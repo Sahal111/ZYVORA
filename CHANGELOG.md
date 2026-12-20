@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-> Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) hanya menampilkan dua commit, `c22347e` dan `1c15c59`, keduanya berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
+> Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
 ## [Belum dirilis] — 2026-12-20
 
@@ -12,10 +12,11 @@
 - 15 uji otomatis (vitest): 9 hitungan + 6 tool pada data `cabai_2024.csv`.
 - Skema database 11 tabel dengan RLS (`supabase/migrations/0001_init.sql`), seed data dummy (`supabase/seed.sql`), skrip impor (`scripts/import_prices.ts`), `.env.example`, `STARTER.md`.
 - Data: `data/cabai_2024.csv` (3.451 baris), diimpor ke Supabase (3.451 observasi, 219 pasar).
+- Fixture respons BMKG nyata `src/test/fixtures/bmkg_32.06.24.2002.json` (commit `c2fbbdb`); `farmers.adm4_code` petani demo diisi `32.06.24.2002` di database dan di `seed.sql` (DEC-020).
 
 ### Diubah
 - `PROJECT.md` versi pertama dipindah ke `docs/archive/PROJECT_GUIDE_v1.md`; aturan lomba diekstrak ke `docs/COMPETITION.md`.
-- Harga minimal petani demo diubah ke Rp50.000 **langsung di database** (belum di `seed.sql`; lihat DEC-011).
+- Harga minimal petani demo diubah ke Rp50.000 **langsung di database** (kini juga di `seed.sql`; lihat DEC-011).
 
 ### Diperbaiki
 - Galat "Node.js 20 detected without native WebSocket support" pada impor: solusi memakai Node 22 (DEC-010).

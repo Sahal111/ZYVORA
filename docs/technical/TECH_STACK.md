@@ -8,7 +8,7 @@
 
 | Teknologi | Versi | Keterangan |
 |---|---|---|
-| TypeScript | **7.1.2** (terbukti) | Dijalankan langsung dengan `tsx`. Berkas `tsconfig.json` di root: **NEEDS VERIFICATION** |
+| TypeScript | **7.1.2** (terbukti) | Dijalankan langsung dengan `tsx`. Berkas tsconfig.json di root: **tidak ada** (T-030) |
 | Node.js | **22.24.0** (terbukti: keluaran `nvm`) | Wajib ≥ 22. Node 20 gagal (DEC-010) |
 | npm | **10.9.9** (terbukti) | |
 | Sistem modul | CommonJS (tanpa `"type": "module"`) | Tidak ada top-level `await` |
@@ -52,7 +52,7 @@ Aturan: tambah dependensi hanya setelah persetujuan pemilik (lihat [AGENTS.md](.
 | Layanan/alat | Peran | Status |
 |---|---|---|
 | Supabase | DB | Aktif |
-| Git + GitHub | Versi kontrol | Remote `origin`: https://github.com/Sahal111/ZYVORA.git (terverifikasi). Visibilitas: NEEDS VERIFICATION |
+| Git + GitHub | Versi kontrol | Remote `origin`: https://github.com/Sahal111/ZYVORA.git (terverifikasi). Publik (clone tanpa login berhasil, 20 Des 2026) |
 | nvm | Manajemen versi Node | Digunakan |
 | Vercel | Deploy | Rencana |
 | Gemini API | LLM | Rencana |
@@ -71,4 +71,4 @@ Aturan: tambah dependensi hanya setelah persetujuan pemilik (lihat [AGENTS.md](.
 
 ## 7. Catatan versi
 
-Versi terpasang diambil dari `npm ls --depth=0` (20 Des 2026) dan tercantum di bagian 2. `package.json` memakai rentang `^` (mis. `^2.109.0`); versi persis dikunci oleh `package-lock.json` (keberadaannya: NEEDS VERIFICATION). TypeScript 7 adalah versi mayor baru: bila muncul perilaku `tsc` yang tidak terduga, cek catatan rilisnya sebelum menyalahkan kode.
+Versi terpasang diambil dari `npm ls --depth=0` (20 Des 2026) dan tercantum di bagian 2. `package.json` memakai rentang `^` (mis. `^2.109.0`); versi persis dikunci oleh `package-lock.json` (ada di repo). TypeScript 7 adalah versi mayor baru: bila muncul perilaku `tsc` yang tidak terduga, cek catatan rilisnya sebelum menyalahkan kode.

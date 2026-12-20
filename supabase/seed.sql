@@ -5,7 +5,7 @@
 
 -- Petani demo (nama kota/kab harus sama dengan kolom admin2 pada data harga)
 insert into farmers (name, admin2, adm4_code, min_price_idr)
-values ('Pak Dedi (dummy)', 'TASIKMALAYA', null, 50000)   -- ASUMSI; adm4_code: TODO-VERIFIKASI
+values ('Pak Dedi (dummy)', 'TASIKMALAYA', '32.06.24.2002', 50000)   -- harga minimal: ASUMSI; adm4_code Desa Singaparna terverifikasi BMKG
 on conflict (name) do nothing;
 
 -- Pembeli dummy. transport_cost_per_kg adalah ASUMSI (tampilkan sebagai asumsi di UI).

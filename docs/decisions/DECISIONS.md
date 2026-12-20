@@ -55,7 +55,7 @@
 - **Dampak:** README dan AGENTS mewajibkan Node 22; sarankan `nvm alias default 22`.
 
 ### DEC-011 Harga minimal petani demo Rp50.000 (bukan Rp55.000)
-- **Status:** Diterapkan manual di database oleh pemilik (`UPDATE farmers ...`). **Terbuka:** sinkronisasi `seed.sql` (T-026).
+- **Status:** Diterapkan manual di database oleh pemilik (`UPDATE farmers ...`) dan sudah disinkronkan ke `seed.sql` (T-026).
 - **Alasan:** dengan 55.000 hanya Bandung lolos; dengan 50.000 Bandung, Bogor, Tasikmalaya lolos dan Jakarta Timur tetap kena peringatan, sehingga demo menampilkan kedua kasus.
 - **Catatan:** angka ini ASUMSI dan harus berlabel di UI/proposal.
 
@@ -94,6 +94,11 @@
 - **Isi:** (1) bacaan dari dokumentasi resmi dicatat dengan tanggal salinan; (2) panggilan nyata diuji dari komputer pemilik dan hasilnya disimpan sebagai fixture. Dokumen menyebut tahap mana yang sudah dicapai.
 - **Alasan:** lingkungan penyusun dokumen tidak dapat memanggil `api.bmkg.go.id` (daftar izin jaringan), dan halaman dokumentasi dapat berubah.
 
+### DEC-020 Lokasi cuaca demo: Desa Singaparna (`32.06.24.2002`)
+- **Status:** Diterapkan oleh pemilik (20 Des 2026).
+- **Alasan:** panggilan nyata ke BMKG untuk kode ini mengembalikan `lokasi.desa` = Singaparna (Kab. Tasikmalaya), sesuai wilayah asal petani demo. Respons disimpan sebagai fixture `src/test/fixtures/bmkg_32.06.24.2002.json` (commit `c2fbbdb`).
+- **Catatan:** kode cadangan (Kel. Yudanagara `32.78.01.1001`) belum diuji.
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |
@@ -104,5 +109,5 @@
 | O-4 | Model Gemini (usulan awal `gemini-3.8-flash`), bentuk API (Interactions vs `generateContent`), dan batas free tier di AI Studio | T-013 |
 | O-5 | Mekanisme masuk web app (akun demo) | Belum didesain |
 | O-6 | Lisensi repo | Belum ditentukan |
-| O-8 | Kode `adm4` demo (kandidat `32.06.24.2002`) valid di BMKG? | T-010 |
+| O-8 | ~~Kode `adm4` demo valid di BMKG?~~ **Selesai 20 Des 2026:** `32.06.24.2002` valid, lihat DEC-020 | T-010 |
 | O-7 | Tagline produk | Usulan: "Jual panen lebih cerdas, keputusan tetap di tangan petani." |

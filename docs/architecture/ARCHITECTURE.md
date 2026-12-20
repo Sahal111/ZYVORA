@@ -116,7 +116,7 @@ Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupa
 |---|---|---|
 | Supabase (PostgreSQL) | Penyimpanan | **Aktif, terbukti** |
 | WFP/HDX (CSV) | Sumber harga | Dipakai (impor manual) |
-| BMKG Prakiraan Cuaca Terbuka | Cuaca 3 hari tingkat kelurahan/desa, 60 permintaan/menit/IP, atribusi wajib | Rencana. Endpoint dan format respons terverifikasi dari repo resmi; panggilan nyata dan kode `adm4` demo belum diuji (lihat DATA.md bagian 6) |
+| BMKG Prakiraan Cuaca Terbuka | Cuaca 3 hari tingkat kelurahan/desa, 60 permintaan/menit/IP, atribusi wajib | Rencana. Endpoint dan format Rencana (tool belum ada). Panggilan nyata terverifikasi 20 Des 2026 untuk `adm4=32.06.24.2002`; respons disimpan sebagai fixture `src/test/fixtures/bmkg_32.06.24.2002.json` (lihat DATA.md bagian 6) |
 | Gemini API | LLM function calling | Rencana. Model dan bentuk API terverifikasi dari dokumentasi; angka free tier hanya ada di AI Studio (lihat DATA.md bagian 7) |
 | BAPANAS (Panel Harga Pangan) | Kandidat sumber harga produsen/grosir | **NEEDS VERIFICATION** |
 | Vercel | Deployment web | Rencana |

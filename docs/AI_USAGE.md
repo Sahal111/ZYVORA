@@ -13,6 +13,8 @@
 | 2026-12-20 | Claude (Anthropic) | `pricing.ts`, `supabase.ts`, `prices.ts`, `context.ts`, `fakeSupabase.ts`, `demo_tools.ts`, uji vitest | Pembuatan kode | (isi nama) |
 | 2026-12-20 | Claude (Anthropic) | Galat Node 20/WebSocket dan `permission denied` pada impor | Debugging | (isi nama) |
 | 2026-12-20 | Claude (Anthropic) | Set dokumentasi (dokumen ini dan pendampingnya) | Dokumentasi | (isi nama) |
+| 2026-12-20 | Claude (Anthropic) | Audit repo (keamanan, impor, skema) dan pembacaan seluruh dokumen | Review dan analisis | (isi nama) |
+| 2026-12-20 | Claude (Anthropic) | Pembaruan dokumen status, `seed.sql`, dan `.gitignore` | Dokumentasi | (isi nama) |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.

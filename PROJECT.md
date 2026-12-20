@@ -21,7 +21,7 @@ Penanda: **FAKTA** (terbukti), **ASUMSI** (angka buatan tim, harus berlabel di U
 | Bidang / fokus | Software Development; Artificial Intelligence dan Agentic Systems |
 | Filosofi nama | ZY: identitas futuristik. V: Vision. ORA: Aura (usulan pemilik) |
 | Pendaftaran tim | **NEEDS VERIFICATION** (batas 4 Januari 2027, Rp79.000) |
-| Repositori | https://github.com/Sahal111/ZYVORA (remote `origin` terverifikasi). Dinyatakan **publik** oleh pemilik (20 Des 2026; belum diverifikasi independen). Wajib publik saat submit |
+| Repositori | https://github.com/Sahal111/ZYVORA (remote `origin` terverifikasi). Publik (terverifikasi: clone tanpa login berhasil, 20 Des 2026). Wajib publik saat submit |
 
 Aturan, tanggal, dan checklist lomba: [docs/COMPETITION.md](docs/COMPETITION.md).
 
@@ -106,7 +106,7 @@ Petani cabai skala kecil sering menjual ke tengkulak. Mereka tidak punya gambara
 | Database (skema, seed, impor data) | **Selesai, terverifikasi di Supabase** |
 | Hitungan murni (lonjakan, estimasi, peringkat) | **Selesai, diuji** |
 | Tool baca (harga, tren, pembeli, pengaturan, petani) | **Selesai, diuji** (database tiruan + Supabase asli via demo) |
-| Cuaca BMKG | Belum |
+| Cuaca BMKG | Endpoint dan lokasi demo terverifikasi, fixture ada; tool `get_weather_forecast` belum |
 | Agen (loop, LLM, rencana) | Belum |
 | Gerbang persetujuan, `send_offer` simulasi | Belum |
 | API HTTP, UI web, deployment | Belum |

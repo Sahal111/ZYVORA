@@ -22,7 +22,7 @@
 | `app_settings` | 4 (seed) | idem |
 | Tabel lain (`agent_*`, `offers`, `approvals`, `outbox`, `weather_cache`) | 0 (belum ditulis kode) | tidak ada kode penulis |
 
-**Penyimpangan dari seed (diketahui):** `farmers.min_price_idr` untuk "Pak Dedi (dummy)" di database kini **50000** (diubah manual dengan `UPDATE` pada 20 Des 2026), sedangkan `supabase/seed.sql` masih berisi **55000**. Lihat DEC-011 dan [TASKS.md](../development/TASKS.md).
+**Sinkron dengan seed (20 Des 2026):** `farmers.min_price_idr` = 50000 dan `farmers.adm4_code` = `32.06.24.2002` untuk "Pak Dedi (dummy)". Keduanya diisi manual lewat `UPDATE` (terbukti dari kueri `select name, adm4_code, min_price_idr from farmers`), dan `supabase/seed.sql` kini memuat nilai yang sama. Lihat DEC-011 dan DEC-020.
 
 ## 3. Tabel
 
@@ -33,7 +33,7 @@
 Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 ### Data sintetis dan pengaturan
-**`farmers`**: `id` (uuid PK), `user_id` (uuid, belum dipakai), `name` (unik), `admin2` (not null), `adm4_code` (kode wilayah BMKG; **kosong**), `min_price_idr` (numeric, not null).
+**`farmers`**: `id` (uuid PK), `user_id` (uuid, belum dipakai), `name` (unik), `admin2` (not null), `adm4_code` (kode wilayah BMKG; `32.06.24.2002` pada petani demo), `min_price_idr` (numeric, not null).
 
 **`buyers`**: `id` (bigint identity PK), `name` (unik), `type` (`pasar_induk`|`katering`|`restoran`), `admin2` (not null), `min_volume_kg`, `max_volume_kg`, `transport_cost_per_kg` (ASUMSI).
 
