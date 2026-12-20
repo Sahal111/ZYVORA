@@ -5,13 +5,13 @@
 
 ## 1. Sumber
 
-| Sumber | Isi | Status pemakaian |
-|---|---|---|
-| **WFP via HDX**, dataset "Indonesia - Food Prices" (`wfp_food_prices_idn.csv`), bersumber dari BPS dan PIHPS Bank Indonesia. Periode 15 Jan 2007 s.d. 15 Nov 2026, diperbarui bulanan (metadata HDX terakhir diubah 22 Nov 2026) | Harga eceran per pasar, bulanan (tanggal 15) | **Dipakai.** Disaring ke cabai 2024+ (`data/cabai_2024.csv`) lalu diimpor |
-| **PIHPS Nasional** (bi.go.id/hargapangan) | Harga eceran harian | Hanya dilihat manual (tampil data 18 Des 2026). API resmi: **tidak ditemukan** |
-| **BAPANAS** lewat Database Non Komoditas Kementan (datanonkom.pertanian.go.id) | Harga tingkat produsen/grosir/konsumen, harian-bulanan, provinsi dan kab/kota, ekspor Excel | **NEEDS VERIFICATION** (lihat bagian 5) |
-| **BMKG** Prakiraan Cuaca Terbuka | Cuaca 3 hari, kelurahan/desa, JSON, update 2x/hari, 60 permintaan/menit/IP, atribusi wajib | Belum dipakai |
-| Petani, pembeli, kontrak | Data sintetis | `supabase/seed.sql` |
+| Sumber                                                                                                                                                                                                                           | Isi                                                                                         | Status pemakaian                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **WFP via HDX**, dataset "Indonesia - Food Prices" (`wfp_food_prices_idn.csv`), bersumber dari BPS dan PIHPS Bank Indonesia. Periode 15 Jan 2007 s.d. 15 Nov 2026, diperbarui bulanan (metadata HDX terakhir diubah 22 Nov 2026) | Harga eceran per pasar, bulanan (tanggal 15)                                                | **Dipakai.** Disaring ke cabai 2024+ (`data/cabai_2024.csv`) lalu diimpor      |
+| **PIHPS Nasional** (bi.go.id/hargapangan)                                                                                                                                                                                        | Harga eceran harian                                                                         | Hanya dilihat manual (tampil data 18 Des 2026). API resmi: **tidak ditemukan** |
+| **BAPANAS** lewat Database Non Komoditas Kementan (datanonkom.pertanian.go.id)                                                                                                                                                   | Harga tingkat produsen/grosir/konsumen, harian-bulanan, provinsi dan kab/kota, ekspor Excel | **NEEDS VERIFICATION** (lihat bagian 5)                                        |
+| **BMKG** Prakiraan Cuaca Terbuka                                                                                                                                                                                                 | Cuaca 3 hari, kelurahan/desa, JSON, update 2x/hari, 60 permintaan/menit/IP, atribusi wajib  | Belum dipakai                                                                  |
+| Petani, pembeli, kontrak                                                                                                                                                                                                         | Data sintetis                                                                               | `supabase/seed.sql`                                                            |
 
 **Atribusi wajib** (README, proposal, UI): WFP (HDX), BPS, PIHPS Bank Indonesia, BMKG (jika dipakai), Badan Pangan Nasional (jika dipakai). Lisensi dataset HDX: **NEEDS VERIFICATION** (tidak ada di berkas metadata; cek halaman dataset).
 
@@ -25,12 +25,12 @@ Dari `wfp_food_prices_idn.csv` (±50 MB, **tidak di-commit**): baris header + ba
 - Tidak ada baris "National Average" pada hasil saringan (importer membuang baris itu jika ada).
 - **Cakupan waktu bolong:**
 
-| Komoditas (nama di data) | Periode | Bulan | Jenis `priceflag` |
-|---|---|---|---|
-| Chili (red, curly) | Jul-Nov 2026 | 5 | `actual` |
-| Chili (red, large) | Jan-Mei 2024 dan Jul-Nov 2026 (celah Jun 2024 s.d. Jun 2026) | 10 | `actual` (529 baris) dan `aggregate` (329 baris) |
-| Chili (red) | Jan-Mei 2024 | 5 | `aggregate` |
-| Chili (bird's eye), (bird's eye, green), (bird's eye, red) | Jan-Mei 2024 | 5 | `aggregate` |
+| Komoditas (nama di data)                                   | Periode                                                      | Bulan | Jenis `priceflag`                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------ | ----- | ------------------------------------------------ |
+| Chili (red, curly)                                         | Jul-Nov 2026                                                 | 5     | `actual`                                         |
+| Chili (red, large)                                         | Jan-Mei 2024 dan Jul-Nov 2026 (celah Jun 2024 s.d. Jun 2026) | 10    | `actual` (529 baris) dan `aggregate` (329 baris) |
+| Chili (red)                                                | Jan-Mei 2024                                                 | 5     | `aggregate`                                      |
+| Chili (bird's eye), (bird's eye, green), (bird's eye, red) | Jan-Mei 2024                                                 | 5     | `aggregate`                                      |
 
 - **Rata-rata nasional cabai merah keriting** (±196-206 pasar per bulan): Jul Rp48.730, Agu Rp46.943, Sep Rp51.951, Okt Rp70.859, Nov Rp79.479.
 - **Nilai uji (Nov 2026, cabai merah keriting, rata-rata pasar per kota):** Bandung 94.075 | Jakarta Timur 66.075 | Bogor 72.500 | Kota Tasikmalaya 71.250 | Kab. Tasikmalaya (`TASIKMALAYA`) 77.500. Nilai ini dikunci di uji otomatis dan dicek lagi saat impor ke Supabase.
@@ -49,6 +49,7 @@ Dari `wfp_food_prices_idn.csv` (±50 MB, **tidak di-commit**): baris header + ba
 ## 5. Verifikasi BAPANAS (belum dilakukan)
 
 Dari satu tangkapan layar (komoditas terpilih: Bawang Merah, tahun 2026, tingkat Konsumen, 38 provinsi). Yang harus dicek sebelum dipakai:
+
 1. Apakah cabai merah keriting/besar tersedia?
 2. Apakah tingkat Produsen tersedia untuk Jawa Barat dan sampai kab/kota?
 3. Arti angka 0 pada tabel (diduga kosong).
@@ -60,6 +61,7 @@ Dari satu tangkapan layar (komoditas terpilih: Bawang Merah, tahun 2026, tingkat
 ## 6. Cuaca BMKG (diverifikasi sebagian, 20 Des 2026)
 
 **Terverifikasi dari repo resmi BMKG** ([infoBMKG/data-cuaca](https://github.com/infoBMKG/data-cuaca); salinan yang dibaca tertanggal 7 Des 2026):
+
 - Endpoint: `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=<kode>` (contoh dari repo: `adm4=31.71.01.1001`).
 - Respons JSON: `lokasi` (`desa`, `kecamatan`, `kotkab`, `provinsi`, `lat`, `lon`, `timezone`) dan `data[0].cuaca` berupa larik hari, tiap hari larik entri dengan `local_datetime`, `weather_desc`, `image`, `t` (°C), `hu` (%), `ws` (km/jam), `wd`, `vs_text`.
 - **Atribusi BMKG wajib** ditampilkan di aplikasi.
@@ -69,20 +71,22 @@ Dari satu tangkapan layar (komoditas terpilih: Bawang Merah, tahun 2026, tingkat
 **Belum terverifikasi:** panggilan **nyata** ke endpoint. Dari lingkungan penyusun dokumen, domain `api.bmkg.go.id` ditolak oleh daftar izin jaringan, sehingga **struktur respons di atas adalah dari dokumentasi, bukan dari respons yang dilihat langsung**. Uji dari komputer pemilik (lihat TASKS.md T-010) dan simpan hasilnya sebagai fixture `src/test/fixtures/`.
 
 **Kode wilayah (`adm4`) kandidat untuk demo.** Format: `<prov>.<kab/kota>.<kecamatan>.<desa/kelurahan>`; desa berawalan 2xxx, kelurahan 1xxx. Daftar kode diambil dari repositori terbuka `kodewilayah/permendagri-72-2019` (`dist/base.csv`). **Peringatan:** itu berbasis Permendagri 72/2019, sedangkan BMKG memakai Kepmendagri 100.1.1-6117/2022; kode bisa berbeda di beberapa wilayah, jadi hasil harus dicocokkan dengan `lokasi.desa` dari respons BMKG.
+Catatan: `api.bmkg.go.id` mengalihkan (301) ke `www.bmkg.go.id`; klien HTTP harus mengikuti redirect (`fetch` melakukannya secara bawaan, `curl` perlu `-L`).
 
-| Wilayah | Kode | Catatan |
-|---|---|---|
-| Kab. Tasikmalaya (kabupaten) | `32.06` | Wilayah asal petani demo (`admin2 = TASIKMALAYA`) |
-| Kec. Singaparna | `32.06.24` | Cocok dengan penamaan dokumen resmi daerah ("320624 ... Kec. Singaparna") |
-| **Desa Singaparna (kandidat demo)** | **`32.06.24.2002`** | **Belum diuji ke BMKG** |
-| Kota Tasikmalaya | `32.78` | 10 kecamatan |
-| Kec. Cihideung / Kel. Yudanagara | `32.78.01` / `32.78.01.1001` | Cadangan (kelurahan) |
+| Wilayah                          | Kode                         | Catatan                                                                      |
+| -------------------------------- | ---------------------------- | ---------------------------------------------------------------------------- |
+| Kab. Tasikmalaya (kabupaten)     | `32.06`                      | Wilayah asal petani demo (`admin2 = TASIKMALAYA`)                            |
+| Kec. Singaparna                  | `32.06.24`                   | Cocok dengan penamaan dokumen resmi daerah ("320624 ... Kec. Singaparna")    |
+| **Desa Singaparna (demo)**       | **`32.06.24.2002`**          | **Terverifikasi 20 Des 2026: respons BMKG mengembalikan `desa: Singaparna`** |
+| Kota Tasikmalaya                 | `32.78`                      | 10 kecamatan                                                                 |
+| Kec. Cihideung / Kel. Yudanagara | `32.78.01` / `32.78.01.1001` | Cadangan (kelurahan)                                                         |
 
 Rencana: cache di `weather_cache` (TTL 6 jam), pakai cache + label jika panggilan gagal. Aturan risiko: `weather_desc` yang memuat "Hujan" pada periode panen diberi tanda risiko.
 
 ## 7. Gemini API (diverifikasi dari dokumentasi resmi, belum dengan kunci)
 
 Sumber: halaman resmi ai.google.dev (salinan tertanggal 2 Nov 2026; halaman bisa sudah berubah, cek ulang saat implementasi).
+
 - SDK JavaScript/TypeScript: paket `@google/genai`, `new GoogleGenAI({})`.
 - Daftar model yang berstatus **stabil** mencakup `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`. Contoh function calling resmi memakai `gemini-3.8-flash`. `gemini-2.0-flash` dan `2.0-flash-lite` **sudah dimatikan**; keluarga 2.5 hanya untuk pengguna lama. Halaman model tidak menyebut model mana yang mendukung function calling.
 - **Batas gratis: angka TIDAK dicantumkan di dokumentasi**; halaman rate limit hanya menyatakan batas berlaku **per proyek** (bukan per kunci), kuota harian direset tengah malam Waktu Pasifik, dan merujuk ke AI Studio untuk angka aktif. Ketersediaan tiap model di tingkat gratis harus dilihat di AI Studio.
