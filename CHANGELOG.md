@@ -1,0 +1,25 @@
+# CHANGELOG.md
+
+> Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) hanya menampilkan dua commit, `c22347e` dan `1c15c59`, keduanya berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
+
+## [Belum dirilis] — 2026-12-20
+
+### Ditambahkan
+- Set dokumentasi: `AGENTS.md`, `README.md`, `PROJECT.md` (baru), `CHANGELOG.md`, dan `docs/` (arsitektur, tech stack, database, data, API, tugas, roadmap, keputusan, aturan lomba, catatan penggunaan AI).
+- Tool baca tahap 1 (`src/agent/tools/prices.ts`, `context.ts`): `getPriceSnapshot`, `getPriceTrend`, `listBuyers`, `getSettings`, `getFarmer`.
+- Fungsi hitung murni (`src/lib/pricing.ts`): `roundToNearest`, `detectSpike`, `rankDestinations`.
+- `src/lib/supabase.ts` (klien server), `src/test/fakeSupabase.ts` (klien tiruan), `scripts/demo_tools.ts` (demo tanpa LLM).
+- 15 uji otomatis (vitest): 9 hitungan + 6 tool pada data `cabai_2024.csv`.
+- Skema database 11 tabel dengan RLS (`supabase/migrations/0001_init.sql`), seed data dummy (`supabase/seed.sql`), skrip impor (`scripts/import_prices.ts`), `.env.example`, `STARTER.md`.
+- Data: `data/cabai_2024.csv` (3.451 baris), diimpor ke Supabase (3.451 observasi, 219 pasar).
+
+### Diubah
+- `PROJECT.md` versi pertama dipindah ke `docs/archive/PROJECT_GUIDE_v1.md`; aturan lomba diekstrak ke `docs/COMPETITION.md`.
+- Harga minimal petani demo diubah ke Rp50.000 **langsung di database** (belum di `seed.sql`; lihat DEC-011).
+
+### Diperbaiki
+- Galat "Node.js 20 detected without native WebSocket support" pada impor: solusi memakai Node 22 (DEC-010).
+- Galat `permission denied for table markets` pada impor pertama: teratasi (penyebab pasti **tidak tercatat**; lihat DATABASE.md bagian 5).
+
+### Diketahui belum ada
+Loop agen, Gemini, BMKG, gerbang persetujuan, API HTTP, UI web, deployment. Lihat [TASKS.md](docs/development/TASKS.md).

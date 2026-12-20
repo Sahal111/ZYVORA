@@ -1,0 +1,156 @@
+# DATABASE.md
+
+> Terakhir diperbarui: 20 Desember 2026.
+> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses).
+> Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
+
+## 1. Engine dan akses
+
+- PostgreSQL (Supabase, paket FREE, proyek "ZYVORA").
+- Akses aplikasi: server/skrip dengan **Secret key** (melewati RLS).
+- **RLS aktif di ke-11 tabel, tanpa satu pun kebijakan.** Akibatnya kunci publik/anon tidak bisa membaca atau menulis apa pun. Disengaja (DEC-012).
+- Migrasi dijalankan manual di SQL Editor.
+
+## 2. Isi data saat ini
+
+| Tabel | Baris | Bukti |
+|---|---|---|
+| `price_observations` | 3.451 | keluaran impor: "3451 observasi" |
+| `markets` | 219 | keluaran impor: "dari 219 pasar" |
+| `buyers` | 8 (seed) | keluaran `npm run demo` memakai pembeli dummy |
+| `farmers` | 1 (seed): "Pak Dedi (dummy)" | idem |
+| `app_settings` | 4 (seed) | idem |
+| Tabel lain (`agent_*`, `offers`, `approvals`, `outbox`, `weather_cache`) | 0 (belum ditulis kode) | tidak ada kode penulis |
+
+**Penyimpangan dari seed (diketahui):** `farmers.min_price_idr` untuk "Pak Dedi (dummy)" di database kini **50000** (diubah manual dengan `UPDATE` pada 20 Des 2026), sedangkan `supabase/seed.sql` masih berisi **55000**. Lihat DEC-011 dan [TASKS.md](../development/TASKS.md).
+
+## 3. Tabel
+
+### Data harga
+**`markets`**: `id` (bigint identity, PK), `name` (text, not null), `admin1` (text), `admin2` (text), `latitude`, `longitude` (double precision). Unik: `(name, admin2)`.
+
+**`price_observations`**: `id` (bigint identity, PK), `obs_date` (date, not null), `market_id` (FK → `markets.id`), `admin1`, `admin2` (text), `commodity` (text, not null), `level` (text, not null; CHECK in `retail|wholesale|producer`), `price_idr` (numeric, not null; CHECK > 0), `unit` (text, default `KG`), `priceflag` (text: `actual`/`aggregate`), `source` (text, not null: `wfp_hdx` | `bapanas` | `pihps_manual`), `retrieved_on` (date).
+Index: `(commodity, admin2, obs_date)`, `(source)`.
+
+### Data sintetis dan pengaturan
+**`farmers`**: `id` (uuid PK), `user_id` (uuid, belum dipakai), `name` (unik), `admin2` (not null), `adm4_code` (kode wilayah BMKG; **kosong**), `min_price_idr` (numeric, not null).
+
+**`buyers`**: `id` (bigint identity PK), `name` (unik), `type` (`pasar_induk`|`katering`|`restoran`), `admin2` (not null), `min_volume_kg`, `max_volume_kg`, `transport_cost_per_kg` (ASUMSI).
+
+**`app_settings`**: `key` (PK), `value` (jsonb), `note`. Isi seed: `shrinkage_pct` 0.05, `wholesale_factor` 0.8, `spike_threshold` 0.2, `price_round_to` 500 (semuanya ASUMSI kecuali pembulatan).
+
+**`weather_cache`**: `adm4_code` (PK), `fetched_at`, `payload` (jsonb). Belum dipakai.
+
+### Agen (belum ditulis oleh kode)
+**`agent_runs`**: `id` (uuid PK), `user_id`, `input_text` (not null), `parsed` (jsonb), `status` (CHECK in `running|awaiting_approval|completed|rejected|failed`), `error`, `created_at`, `updated_at`.
+
+**`agent_steps`** (audit log): `id` (bigint identity PK), `run_id` (FK → `agent_runs`, ON DELETE CASCADE), `seq` (int), `kind` (CHECK in `plan|tool_call|tool_result|message|approval`), `tool_name`, `args`, `result` (jsonb), `latency_ms`, `created_at`. Unik: `(run_id, seq)`.
+
+**`offers`**: `id` (uuid PK), `run_id` (FK, cascade), `buyer_id` (FK → `buyers.id`), `commodity`, `volume_kg`, `price_per_kg`, `status` (CHECK in `draft|pending_approval|sent|cancelled`), `created_at`, `sent_at`. Index: `(run_id)`.
+
+**`approvals`**: `id` (uuid PK), `run_id` (FK, cascade), `action`, `risk`, `params` (jsonb), `params_hash`, `status` (CHECK in `pending|approved|edited|rejected`), `decided_params`, `decided_at`, `created_at`. Index: `(run_id, status)`.
+
+**`outbox`** (pengiriman SIMULASI): `id` (bigint identity PK), `offer_id` (FK → `offers`, cascade), `channel`, `payload` (jsonb), `sent_at`.
+
+## 4. ERD
+
+```mermaid
+erDiagram
+  markets ||--o{ price_observations : "market_id"
+  agent_runs ||--o{ agent_steps : "run_id (cascade)"
+  agent_runs ||--o{ offers : "run_id (cascade)"
+  agent_runs ||--o{ approvals : "run_id (cascade)"
+  buyers ||--o{ offers : "buyer_id"
+  offers ||--o{ outbox : "offer_id (cascade)"
+
+  markets {
+    bigint id PK
+    text name
+    text admin1
+    text admin2
+  }
+  price_observations {
+    bigint id PK
+    date obs_date
+    bigint market_id FK
+    text admin2
+    text commodity
+    text level
+    numeric price_idr
+    text source
+    date retrieved_on
+  }
+  farmers {
+    uuid id PK
+    text name
+    text admin2
+    text adm4_code
+    numeric min_price_idr
+  }
+  buyers {
+    bigint id PK
+    text name
+    text admin2
+    numeric min_volume_kg
+    numeric max_volume_kg
+    numeric transport_cost_per_kg
+  }
+  app_settings {
+    text key PK
+    jsonb value
+  }
+  weather_cache {
+    text adm4_code PK
+    jsonb payload
+  }
+  agent_runs {
+    uuid id PK
+    text status
+    text input_text
+  }
+  agent_steps {
+    bigint id PK
+    uuid run_id FK
+    int seq
+    text kind
+  }
+  offers {
+    uuid id PK
+    uuid run_id FK
+    bigint buyer_id FK
+    text status
+  }
+  approvals {
+    uuid id PK
+    uuid run_id FK
+    text action
+    text params_hash
+    text status
+  }
+  outbox {
+    bigint id PK
+    uuid offer_id FK
+  }
+```
+
+`farmers`, `app_settings`, dan `weather_cache` tidak memiliki foreign key: hubungan dengan `price_observations`/`buyers` hanya lewat nilai teks `admin2` yang harus **sama persis** (huruf kapital, contoh `KOTA BANDUNG`, `TASIKMALAYA`).
+
+## 5. Izin (catatan penting)
+
+Saat impor pertama, pemilik proyek menerima galat `permission denied for table markets`. Dua penyebab yang diusulkan: kunci salah jenis, atau peran `service_role` belum punya hak akses. **Tidak tercatat mana yang akhirnya memperbaiki** (impor berikutnya sukses). Jika perbaikannya berupa `GRANT`, pernyataan itu dijalankan manual dan **belum ada di migrasi**. Pernyataan yang diusulkan saat itu:
+
+```sql
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+```
+
+**NEEDS VERIFICATION:** apakah pernyataan ini dijalankan. Agar skema bisa dibuat ulang dari nol, simpan sebagai `supabase/migrations/0002_grants.sql` (aman dijalankan ulang). Lihat [TASKS.md](../development/TASKS.md).
+
+## 6. Catatan operasional
+
+- Seed (`seed.sql`) idempotent untuk `buyers`/`farmers` (`on conflict do nothing`), sehingga **tidak memperbarui** nilai yang sudah ada. `app_settings` memakai `on conflict do update`.
+- Impor ulang harga menghapus semua baris `source = 'wfp_hdx'` lalu memasukkan ulang; sumber lain tidak tersentuh.
+- Perubahan skema: **migrasi baru**, jangan edit `0001_init.sql`.

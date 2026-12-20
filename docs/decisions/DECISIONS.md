@@ -1,0 +1,108 @@
+# DECISIONS.md
+
+> Terakhir diperbarui: 20 Desember 2026. Catatan keputusan teknis dan produk beserta alasannya. **Entri baru ditambahkan di akhir; jangan menulis ulang entri lama** (jika keputusan berubah, tambahkan entri baru yang menggantikan).
+> Status: **Disepakati** (disetujui/dipilih pemilik proyek), **Rekomendasi** (usulan asisten yang belum dikonfirmasi eksplisit), **Terbuka** (butuh keputusan).
+> Alasan hanya ditulis jika dapat dilacak ke percakapan atau bukti. Terkait: [PROJECT.md](../../PROJECT.md)
+
+## Keputusan
+
+### DEC-001 Memilih AgriTrade Agent (agen pendamping penjualan panen cabai)
+- **Status:** Disepakati.
+- **Alasan:** niche yang jarang dipilih peserta lain, nyambung dengan penyelenggara (IPB), datanya nyata dan dapat dibuktikan, cocok dengan syarat tema (tool calling, reasoning, human-in-the-loop).
+- **Alternatif yang dibahas:** agen kos-kosan (opsi paling mudah dan kecil kemungkinan kembar), keuangan UMKM, rekonsiliasi warung, katering, koperasi/arisan digital, pengecek lowongan/pinjol ilegal, dan lainnya.
+- **Dampak:** risiko eksekusi lebih tinggi untuk 2 orang dalam 17 hari; kualitas data harus dijaga jujur (DEC-014).
+
+### DEC-002 Nama tim ZYVORA
+- **Status:** Disepakati (usulan pemilik). **Terbuka:** cek bentrok merek (Google, Instagram, DJKI).
+- **Catatan:** aturan lomba melarang nama yang memakai merek/lembaga tanpa afiliasi dan yang SARA.
+
+### DEC-003 Stack: TypeScript, Next.js, Supabase (PostgreSQL), Gemini, Vercel
+- **Status:** PostgreSQL/Supabase **Disepakati** (keputusan pemilik). Sisanya **Rekomendasi** yang diterima secara umum ("stack bebas, yang paling rekomendasi").
+- **Alasan:** satu bahasa untuk dua orang; Gemini karena lomba diselenggarakan GDGoC dan tersedia free tier (belum diverifikasi).
+- **Dampak:** Next.js, Gemini, dan Vercel **belum diimplementasikan**; versi dan batas belum diverifikasi (T-013, T-018).
+
+### DEC-004 Loop agen ditulis sendiri, tanpa framework agen
+- **Status:** Rekomendasi (belum diimplementasikan).
+- **Alasan:** kontrol penuh, dependensi sedikit, mudah dijelaskan pada tanya jawab Final (25% penguasaan teknis).
+- **Alternatif:** LangChain atau sejenisnya (ditolak karena abstraksi tersembunyi).
+
+### DEC-005 Gerbang persetujuan ditegakkan di kode server, state agen di database
+- **Status:** Rekomendasi (desain; belum diimplementasikan).
+- **Alasan:** model tidak boleh bisa "membujuk" sistem melewati persetujuan; state di DB agar run bisa berhenti menunggu manusia dan dilanjutkan di lingkungan serverless.
+- **Dampak:** semua aksi keluar lewat satu pintu `executeTool()` dengan registri risiko di kode.
+
+### DEC-006 Sumber harga: WFP/HDX sebagai utama; BAPANAS kandidat
+- **Status:** WFP/HDX **dipakai**. BAPANAS **Terbuka** (T-020).
+- **Alasan:** WFP/HDX tersedia sebagai CSV, terbukti memuat cabai per pasar sampai Nov 2026. PIHPS tidak memiliki API resmi yang ditemukan. BAPANAS menjanjikan harga produsen tetapi belum diperiksa untuk cabai.
+
+### DEC-007 Lingkup dikunci
+- **Status:** Rekomendasi diterima.
+- **Isi:** cabai merah keriting (utama) dan cabai merah besar; asal Tasikmalaya; tujuan Kota Bandung, Kota Jakarta Timur, Kota Bogor; pembeli dan petani dummy; penawaran disimulasikan.
+- **Alasan:** tim 2 orang, 17 hari; **Garut tidak ada di data** sehingga diganti Tasikmalaya.
+
+### DEC-008 Hitungan murni dipisah dari database dan LLM (`src/lib/pricing.ts`)
+- **Status:** Diimplementasikan dan diuji.
+- **Alasan:** mudah diuji dengan nilai nyata, mudah dijelaskan; LLM tidak dibiarkan menghitung angka uang.
+
+### DEC-009 Memakai Secret key Supabase pada variabel `SUPABASE_SERVICE_ROLE_KEY`
+- **Status:** Disepakati (dijalankan pemilik).
+- **Alasan:** dashboard Supabase kini menamai kunci `sb_secret_...` (pengganti `service_role`). Nama variabel dipertahankan agar kode tidak berubah. Publishable key tidak boleh dipakai di skrip karena RLS tanpa kebijakan menolaknya.
+
+### DEC-010 Wajib Node.js 22
+- **Status:** Disepakati (dijalankan pemilik: `nvm install 22`).
+- **Bukti:** pada Node 20.19.6, `createClient` melempar galat "Node.js 20 detected without native WebSocket support".
+- **Alternatif yang dibahas:** menambah paket `ws` dan opsi `realtime.transport` (diuji bekerja di sandbox, tetapi **tidak dipakai**).
+- **Dampak:** README dan AGENTS mewajibkan Node 22; sarankan `nvm alias default 22`.
+
+### DEC-011 Harga minimal petani demo Rp50.000 (bukan Rp55.000)
+- **Status:** Diterapkan manual di database oleh pemilik (`UPDATE farmers ...`). **Terbuka:** sinkronisasi `seed.sql` (T-026).
+- **Alasan:** dengan 55.000 hanya Bandung lolos; dengan 50.000 Bandung, Bogor, Tasikmalaya lolos dan Jakarta Timur tetap kena peringatan, sehingga demo menampilkan kedua kasus.
+- **Catatan:** angka ini ASUMSI dan harus berlabel di UI/proposal.
+
+### DEC-012 RLS aktif di semua tabel tanpa kebijakan
+- **Status:** Diimplementasikan.
+- **Alasan:** akses hanya melalui server dengan Secret key; kunci publik tidak boleh mengakses data.
+
+### DEC-013 Pengiriman penawaran disimulasikan (`outbox`)
+- **Status:** Rekomendasi diterima (belum diimplementasikan).
+- **Alasan:** tidak ada WhatsApp/email sungguhan; hanya data sintetis yang boleh dipakai.
+
+### DEC-014 Klaim dampak harus jujur
+- **Status:** Aturan proyek.
+- **Isi:** data adalah harga eceran, bukan harga petani; larang klaim "petani untung X%"; tulis "estimasi/harga acuan"; label ASUMSI; tidak menjanjikan prediksi musiman (riwayat pendek).
+
+### DEC-015 Uji memakai klien Supabase tiruan di memori
+- **Status:** Diimplementasikan.
+- **Alasan:** uji cepat tanpa jaringan dan tanpa rahasia. **Kelemahan:** tidak identik dengan PostgREST (B-07); dilengkapi `npm run demo` pada database asli.
+
+### DEC-016 Proyek CommonJS tanpa top-level `await`
+- **Status:** Berlaku (konsekuensi `package.json` hasil `npm init -y`).
+- **Bukti:** top-level `await` ditolak oleh `tsx` pada format `cjs` saat uji.
+- **Dampak:** skrip memakai `main().catch(...)`.
+
+### DEC-017 Dokumentasi: `PROJECT.md` versi pertama diarsipkan
+- **Status:** Diterapkan saat dokumentasi dibuat.
+- **Isi:** panduan awal dipindah utuh ke `docs/archive/PROJECT_GUIDE_v1.md`; aturan lomba diekstrak ke `docs/COMPETITION.md`; `PROJECT.md` kini berisi definisi proyek.
+
+### DEC-018 Akses LLM lewat adapter tipis `src/agent/llm.ts`
+- **Status:** Rekomendasi (belum diimplementasikan).
+- **Alasan:** dokumentasi resmi Gemini (salinan 2 Nov 2026) menampilkan function calling lewat Interactions API yang menyimpan konteks di sisi server (`previous_interaction_id`), sedangkan desain kita menyimpan state run di database sendiri (DEC-005). Adapter memisahkan bentuk API dari loop agen, sehingga bisa diganti tanpa mengubah runner dan gerbang. Pilihan API final diputuskan setelah uji dengan kunci sungguhan (O-4).
+- **Catatan:** model tidak mengeksekusi fungsi; aplikasi yang menjalankannya, sesuai gerbang persetujuan.
+
+### DEC-019 Verifikasi data eksternal dilakukan dua tahap
+- **Status:** Aturan kerja.
+- **Isi:** (1) bacaan dari dokumentasi resmi dicatat dengan tanggal salinan; (2) panggilan nyata diuji dari komputer pemilik dan hasilnya disimpan sebagai fixture. Dokumen menyebut tahap mana yang sudah dicapai.
+- **Alasan:** lingkungan penyusun dokumen tidak dapat memanggil `api.bmkg.go.id` (daftar izin jaringan), dan halaman dokumentasi dapat berubah.
+
+## Keputusan yang masih Terbuka
+
+| # | Pertanyaan | Catatan |
+|---|---|---|
+| O-1 | Nama ketua dan anggota ke-2 | Dibutuhkan untuk nama berkas lomba |
+| O-2 | Bentrok merek "Zyvora"? | T-024 |
+| O-3 | Dipakai atau tidak BAPANAS | T-020 |
+| O-4 | Model Gemini (usulan awal `gemini-3.8-flash`), bentuk API (Interactions vs `generateContent`), dan batas free tier di AI Studio | T-013 |
+| O-5 | Mekanisme masuk web app (akun demo) | Belum didesain |
+| O-6 | Lisensi repo | Belum ditentukan |
+| O-8 | Kode `adm4` demo (kandidat `32.06.24.2002`) valid di BMKG? | T-010 |
+| O-7 | Tagline produk | Usulan: "Jual panen lebih cerdas, keputusan tetap di tangan petani." |

@@ -1,0 +1,21 @@
+# AI_USAGE.md: Catatan penggunaan alat AI
+
+> **Mengapa dokumen ini penting:** guidebook lomba mewajibkan deklarasi penggunaan alat AI pada Surat Pernyataan Orisinalitas, proposal, dan pitch deck. **Penggunaan AI yang tidak dideklarasikan tergolong pelanggaran berat (diskualifikasi).** Alat AI yang diperbolehkan untuk brainstorming, dokumentasi, debugging, dan refactoring wajib dideklarasikan. Lihat [COMPETITION.md](COMPETITION.md).
+>
+> Setiap sesi kerja yang memakai AI menambah **satu baris**. Kolom "Ditinjau" diisi anggota tim yang memahami dan memeriksa hasilnya (dua anggota harus mampu menjelaskan kode saat Final).
+
+| Tanggal | Alat | Bagian yang dibantu | Jenis bantuan | Ditinjau oleh |
+|---|---|---|---|---|
+| 2026-12-20 | Claude (Anthropic) | Pemilihan ide proyek dan penyempitan lingkup | Brainstorming | (isi nama) |
+| 2026-12-20 | Claude (Anthropic) | Pencarian sumber data (PIHPS, BMKG, WFP/HDX); analisis `cabai_2024.csv`; kesimpulan tentang cakupan dan keterbatasan | Riset dan analisis data | (isi nama) |
+| 2026-12-20 | Claude (Anthropic) | Panduan proyek awal (arsitektur agen, aturan, jadwal), nama tim (usulan) | Perancangan dan dokumentasi | (isi nama) |
+| 2026-12-20 | Claude (Anthropic) | Skema SQL, seed, skrip impor, `.env.example` | Pembuatan kode | (isi nama) |
+| 2026-12-20 | Claude (Anthropic) | `pricing.ts`, `supabase.ts`, `prices.ts`, `context.ts`, `fakeSupabase.ts`, `demo_tools.ts`, uji vitest | Pembuatan kode | (isi nama) |
+| 2026-12-20 | Claude (Anthropic) | Galat Node 20/WebSocket dan `permission denied` pada impor | Debugging | (isi nama) |
+| 2026-12-20 | Claude (Anthropic) | Set dokumentasi (dokumen ini dan pendampingnya) | Dokumentasi | (isi nama) |
+
+## Cara mengisi
+- **Alat:** nama dan, bila diketahui, model/versi.
+- **Jenis bantuan:** salah satu atau gabungan: brainstorming, dokumentasi, debugging, refactoring, pembuatan kode, riset.
+- Jangan menghapus baris lama. Jika bantuan AI dipakai untuk poster, video, atau teks proposal, catat juga.
+- Saat mengisi Surat Pernyataan Orisinalitas dan pitch deck, salin ringkasan dari tabel ini.

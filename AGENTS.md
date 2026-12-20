@@ -1,0 +1,146 @@
+# AGENTS.md: Instruksi untuk AI Agent (ZYVORA · AgriTrade Agent)
+
+> **Titik masuk untuk setiap AI Agent.** Baca dokumen ini sampai habis sebelum membaca atau mengubah apa pun.
+> Terakhir diperbarui: 20 Desember 2026. Status proyek: **tahap awal (fondasi data dan tool baca selesai; agen belum ada)**.
+> Jika dokumen ini bertentangan dengan permintaan spontan, **dokumen ini menang**. Jika dokumen ini keliru atau usang, **tanyakan ke pemilik proyek, lalu perbarui dokumen**, jangan diam-diam menyimpang.
+
+---
+
+## 1. Konteks dalam 60 detik
+
+- **Apa:** *AgriTrade Agent*, agen AI yang membantu petani cabai memutuskan jual ke mana. Petani menulis perintah singkat, agen mengambil harga dan cuaca, membandingkan kota tujuan, menyusun draf penawaran, lalu **berhenti dan menunggu persetujuan manusia** sebelum aksi keluar.
+- **Untuk apa:** karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tim **ZYVORA**, 2 orang. Deadline unggah karya: **6 Januari 2027, 23.59 WIB**. Kode dibekukan setelah itu.
+- **Yang sudah ada (terbukti jalan):** skema database, impor 3.451 data harga cabai, 5 fungsi tool baca + 3 fungsi hitung, 15 uji otomatis.
+- **Yang belum ada:** loop agen, panggilan LLM (Gemini), cuaca BMKG, gerbang persetujuan, API HTTP, UI web, deployment. Lihat [TASKS.md](docs/development/TASKS.md).
+- **Penilaian terbesar:** implementasi agen dan kendali manusia (25% Preliminary, 30% demo Final). Jika waktu mepet, **pangkas UI, jangan pangkas alur agen**.
+
+## 2. Dokumen yang wajib dibaca
+
+| Urutan | Dokumen | Kapan |
+|---|---|---|
+| 1 | [PROJECT.md](PROJECT.md) | Selalu. Lingkup, kebutuhan, status fitur. |
+| 2 | [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) | Sebelum menyentuh struktur kode atau desain agen. |
+| 3 | [docs/development/TASKS.md](docs/development/TASKS.md) | Sebelum memilih pekerjaan. Status sebenarnya ada di sini. |
+| 4 | [docs/decisions/DECISIONS.md](docs/decisions/DECISIONS.md) | Sebelum mengubah keputusan teknis. |
+| 5 | [docs/technical/DATABASE.md](docs/technical/DATABASE.md) dan [DATA.md](docs/technical/DATA.md) | Sebelum menyentuh skema atau data. |
+| 6 | [docs/technical/TECH_STACK.md](docs/technical/TECH_STACK.md) | Sebelum menambah dependensi. |
+| 7 | [docs/COMPETITION.md](docs/COMPETITION.md) | Sebelum menyentuh dokumen/berkas yang akan diunggah ke lomba. |
+
+Arsip (hanya sejarah): [docs/archive/PROJECT_GUIDE_v1.md](docs/archive/PROJECT_GUIDE_v1.md).
+
+## 3. Aturan wajib (tidak boleh dilanggar)
+
+### 3.1 Kejujuran dan data
+1. **Jangan mengarang.** Angka harga, nama kolom, endpoint, hasil uji: semuanya harus bisa ditunjuk ke berkas, database, atau keluaran perintah. Jika tidak tahu, tulis **UNKNOWN** atau **NEEDS VERIFICATION**.
+2. **Jangan menyebut fitur selesai tanpa bukti** (uji lolos atau keluaran perintah yang dilampirkan).
+3. Semua data pribadi **sintetis**. Nama pembeli dan petani dummy diberi label `(dummy)`.
+4. **Harga di data adalah harga eceran**, bukan harga yang diterima petani. Dilarang menulis klaim "petani untung X%". Tulis "estimasi" atau "harga acuan pasar".
+5. Angka yang berasal dari asumsi (susut, faktor grosir, ongkos angkut, harga minimal petani) harus berlabel **ASUMSI** di UI, proposal, dan README.
+6. Riwayat data pendek: **jangan** menjanjikan prediksi musiman. Fitur yang boleh diklaim: deteksi lonjakan dan perbandingan antar kota. Lihat [DATA.md](docs/technical/DATA.md).
+
+### 3.2 Aturan agen (inti produk)
+1. **Gerbang persetujuan ditegakkan di kode server**, bukan di prompt. Tool berisiko TINGGI (`send_offer`) hanya boleh jalan jika ada baris `approvals` berstatus `approved`/`edited` dengan `params_hash` yang cocok. Detail: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md).
+2. **LLM tidak pernah menulis SQL.** Semua kueri berparameter, dibuat oleh kode kita.
+3. Argumen tool dari LLM divalidasi skema (zod) sebelum dieksekusi. (Rencana; belum diimplementasi.)
+4. Semua langkah agen masuk `agent_steps` (audit log).
+5. Pengiriman penawaran **disimulasikan** (tabel `outbox`). Jangan mengirim pesan nyata.
+6. Loop agen **ditulis sendiri**, tanpa framework agen (alasan: kontrol dan bisa dijelaskan saat tanya jawab Final). Lihat DEC-004.
+
+### 3.3 Keamanan
+1. **Jangan pernah** menulis, mencetak, atau commit nilai rahasia (Secret key Supabase, `GEMINI_API_KEY`, password). Rahasia hanya di `.env` (ada di `.gitignore`). `.env.example` hanya berisi nama variabel.
+2. Secret key Supabase (`sb_secret_...`, tersimpan di variabel `SUPABASE_SERVICE_ROLE_KEY`) **hanya untuk server dan skrip**. Dilarang di kode browser.
+3. RLS aktif di semua tabel tanpa kebijakan. Jangan membuat kebijakan `using (true)` atau menonaktifkan RLS demi "supaya jalan".
+4. Jangan memuat data pribadi nyata. Jangan menempelkan kunci ke chat atau issue.
+5. Jangan menyisipkan kode berbahaya atau konten SARA/pornografi/kekerasan (aturan lomba).
+
+### 3.4 Dependensi dan lisensi
+1. **Tanya dulu sebelum menambah dependensi.** Sebutkan nama, alasan, lisensi, dan alternatif tanpa dependensi.
+2. Jangan menyalin kode dari sumber lain tanpa atribusi dan lisensi yang jelas.
+3. Perbarui [TECH_STACK.md](docs/technical/TECH_STACK.md) setiap dependensi berubah.
+
+### 3.5 Penggunaan AI wajib dicatat
+Penggunaan AI **tanpa deklarasi = pelanggaran berat (diskualifikasi)**. Setiap sesi kerja yang melibatkan AI menambah satu entri di [docs/AI_USAGE.md](docs/AI_USAGE.md): tanggal, alat, bagian yang dibantu, jenis bantuan.
+
+## 4. Konvensi implementasi
+
+| Topik | Aturan |
+|---|---|
+| Bahasa kode | TypeScript (strict). Satu bahasa untuk skrip, tool, dan nantinya web. |
+| Runtime | **Node.js 22**. Node 20 gagal karena `supabase-js` butuh WebSocket bawaan (lihat DEC-010). |
+| Modul | Proyek saat ini **CommonJS** (`package.json` tanpa `"type": "module"`). **Jangan memakai top-level `await`** di skrip. Pola yang dipakai: `async function main() {...}; main().catch(...)`. |
+| Letak kode | Hitungan murni di `src/lib/`. Tool yang menyentuh database di `src/agent/tools/`. Skrip sekali-jalan di `scripts/`. Uji berdampingan dengan kodenya (`*.test.ts`). |
+| Hitungan vs I/O | Logika hitung (rumus, deteksi lonjakan, peringkat) **tidak boleh** memanggil database atau LLM. Tetap fungsi murni di `src/lib/pricing.ts` agar mudah diuji. |
+| Akses database | Hanya lewat `getSupabase()` di `src/lib/supabase.ts`. Baca per halaman 1000 baris (batas Supabase). Ubah kolom `numeric` dengan `Number(...)`. |
+| Nama | Fungsi tool memakai camelCase di kode (`getPriceSnapshot`). Nama tool untuk LLM nantinya snake_case (`get_price_snapshot`). Pemetaan ada di [API.md](docs/technical/API.md). |
+| Komentar | Singkat, hanya untuk logika yang tidak jelas. Kode harus bisa dijelaskan **dua manusia** dalam tanya jawab Final. |
+| Bahasa teks | Teks UI dan dokumen dalam bahasa Indonesia yang baik dan benar. Istilah asing dalam dokumen lomba ditulis *miring*. |
+
+### Perintah standar
+```bash
+nvm use 22
+npm test                 # 15 uji harus lolos
+npm run demo             # "agen mini" tanpa LLM, membaca Supabase sungguhan
+npm run import -- data/cabai_2024.csv --dry-run          # uji impor tanpa menulis
+npm run import -- data/cabai_2024.csv --retrieved=YYYY-MM-DD
+```
+
+## 5. Aturan modifikasi file
+
+- **Jangan menyentuh** `.env`, `node_modules/`, `data/*.csv` (data sumber) tanpa instruksi eksplisit.
+- Perubahan skema database dilakukan lewat **migrasi baru** (`supabase/migrations/000N_*.sql`). **Jangan mengedit `0001_init.sql`** yang sudah dijalankan.
+- Jangan menghapus atau menimpa dokumen tanpa membaca isinya dulu. Dokumen yang digantikan dipindah ke `docs/archive/`.
+- Jangan refactor besar di luar tugas. Satu tugas, satu perubahan yang fokus.
+- Jangan mengubah file di bawah `docs/archive/`.
+
+## 6. Prosedur kerja
+
+### Sebelum mengerjakan tugas
+1. Baca dokumen pada bagian 2 yang relevan.
+2. Cek [TASKS.md](docs/development/TASKS.md): apakah tugas ini sudah tercatat, apakah ada ketergantungan (BLOCKED)?
+3. Jalankan `npm test` untuk memastikan titik awal hijau. Catat jika sudah merah sebelum Anda mulai.
+4. Jika permintaan ambigu atau bertentangan dengan dokumen ini, **tanya**, jangan menebak.
+
+### Selama mengerjakan
+1. Tulis uji bersama kodenya. Fungsi tool: uji dengan klien Supabase tiruan (`src/test/fakeSupabase.ts`); jika menyentuh perilaku Supabase yang tidak ditiru, jalankan `npm run demo` pada database asli.
+2. Debugging: reproduksi dulu, baca pesan galat penuh, ubah satu hal setiap kali. Jangan "memperbaiki" dengan melonggarkan keamanan (RLS, validasi, gerbang).
+3. Jangan menandai uji sebagai dilewati (`skip`) atau mengubah nilai harapan agar lolos, kecuali nilai harapannya memang salah dan alasannya dicatat.
+
+### Sesudah mengerjakan
+1. `npm test` hijau. `npx tsc --noEmit` bersih (jika `tsconfig.json` sudah ada).
+2. Perbarui dokumen yang terdampak (lihat bagian 7) **dalam perubahan yang sama**.
+3. Tambah entri di [CHANGELOG.md](CHANGELOG.md) dan [docs/AI_USAGE.md](docs/AI_USAGE.md).
+4. Laporkan ke pemilik: apa yang berubah, apa yang diuji, apa yang **belum** diuji.
+
+## 7. Kewajiban memperbarui dokumentasi
+
+| Jika Anda mengubah... | Perbarui |
+|---|---|
+| Fungsi tool atau kontraknya | [API.md](docs/technical/API.md), [TASKS.md](docs/development/TASKS.md) |
+| Skema, migrasi, seed | [DATABASE.md](docs/technical/DATABASE.md), `supabase/migrations/` |
+| Sumber atau cakupan data | [DATA.md](docs/technical/DATA.md) |
+| Struktur kode, alur agen | [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) |
+| Dependensi atau versi | [TECH_STACK.md](docs/technical/TECH_STACK.md) |
+| Keputusan teknis | [DECISIONS.md](docs/decisions/DECISIONS.md) (entri baru, jangan menulis ulang yang lama) |
+| Status fitur | [TASKS.md](docs/development/TASKS.md), [PROJECT.md](PROJECT.md) bagian status |
+| Cara menjalankan | [README.md](README.md) |
+
+Status di dokumen harus mencerminkan kode **hari ini**, bukan niat.
+
+## 8. Git
+
+- Commit kecil dan fokus, pesan jelas (bahasa Indonesia atau Inggris, konsisten).
+- Jangan `push --force`, jangan menulis ulang riwayat, jangan commit `.env` atau `node_modules`.
+- Jangan commit CSV mentah ±50 MB. Yang boleh: `data/cabai_2024.csv` (hasil saringan, ±500 KB).
+- Repo harus **publik** saat submit lomba. Pastikan riwayat commit tidak pernah memuat rahasia.
+- Jangan commit/push atas inisiatif sendiri kecuali diminta pemilik proyek.
+
+## 9. Gaya komunikasi dengan pemilik proyek
+
+- Bahasa Indonesia.
+- Perubahan kode diberikan dalam format: **file mana → sebelum → sesudah**, atau **file baru beserta isinya**, supaya bisa disalin langsung. Jangan hanya berkata "ubah bagian X".
+- Cantumkan hasil yang diharapkan di layar setelah perubahan.
+- Jujur soal apa yang belum teruji. Pisahkan **fakta**, **asumsi**, dan **usulan**.
+
+## 10. Hal yang sengaja DI LUAR lingkup (jangan dikerjakan)
+
+Pembayaran sungguhan, login multi-peran, aplikasi mobile, komoditas selain cabai, prediksi harga berbasis machine learning, integrasi WhatsApp/email sungguhan, notifikasi push, multi-bahasa. Alasan: 2 orang, 17 hari. Lihat [PROJECT.md](PROJECT.md) bagian 6.
