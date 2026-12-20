@@ -91,4 +91,10 @@ Sumber: halaman resmi ai.google.dev (salinan tertanggal 2 Nov 2026; halaman bisa
 - Daftar model yang berstatus **stabil** mencakup `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`. Contoh function calling resmi memakai `gemini-3.8-flash`. `gemini-2.0-flash` dan `2.0-flash-lite` **sudah dimatikan**; keluarga 2.5 hanya untuk pengguna lama. Halaman model tidak menyebut model mana yang mendukung function calling.
 - **Batas gratis: angka TIDAK dicantumkan di dokumentasi**; halaman rate limit hanya menyatakan batas berlaku **per proyek** (bukan per kunci), kuota harian direset tengah malam Waktu Pasifik, dan merujuk ke AI Studio untuk angka aktif. Ketersediaan tiap model di tingkat gratis harus dilihat di AI Studio.
 - Contoh function calling di dokumentasi memakai **Interactions API** (`client.interactions.create`, langkah `function_call` / `function_result`, `previous_interaction_id`, `tool_choice` dengan mode `auto`/`any`/`none`/`validated`). Halaman itu **tidak** menyebut apakah `generateContent` masih dianjurkan untuk function calling. Model tidak mengeksekusi fungsi sendiri; aplikasi yang menjalankannya (cocok dengan gerbang persetujuan kita).
-- Implikasi desain: lihat DEC-018 di DECISIONS.md.
+- Implikasi desain: lihat DEC-018 dan DEC-021 di DECISIONS.md.
+- **Batas laju nyata** (halaman Rate Limit AI Studio, proyek "Default Gemini Project", 20 Des 2026; tier tidak tertera di halaman itu). Berlaku per proyek:
+
+| Model | Permintaan/menit | Token/menit | Permintaan/hari |
+|---|---|---|---|
+| `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite` | 15 | 250 ribu | 500 |
+| `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-4-hydrogen`, Helium | 5 | 250 ribu | 20 |

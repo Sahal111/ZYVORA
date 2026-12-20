@@ -24,6 +24,7 @@
 | `typescript` 7.1.2 | dev | Pengecekan tipe | Apache-2.0 |
 | `@types/node` 26.6.12 | dev | Tipe Node | MIT |
 | `vitest` 4.1.12 | dev | Pengujian | MIT |
+| `@google/genai` 3.12.0 | runtime | Klien Gemini (function calling) | Apache-2.0* |
 
 \*Lisensi dibaca dari `node_modules` di lingkungan penyusun dokumen (sandbox), bukan dari komputer pemilik. Lisensi suatu paket stabil lintas versi, tetapi **verifikasi ulang** sebelum menyusun daftar library untuk proposal/pitch deck (wajib memuat daftar library utama beserta lisensinya).
 
@@ -34,7 +35,6 @@
 | Next.js (App Router) | UI + route handler dalam satu repo | Rencana |
 | Tailwind CSS, shadcn/ui, Recharts | UI | Rencana |
 | `zod` | Validasi argumen tool dan input API | Rencana |
-| `@google/genai` | Gemini function calling | Rencana. Contoh resmi memakai model `gemini-3.8-flash`; angka free tier: lihat AI Studio (DATA.md bagian 7) |
 
 Aturan: tambah dependensi hanya setelah persetujuan pemilik (lihat [AGENTS.md](../../AGENTS.md) bagian 3.4).
 
@@ -55,7 +55,7 @@ Aturan: tambah dependensi hanya setelah persetujuan pemilik (lihat [AGENTS.md](.
 | Git + GitHub | Versi kontrol | Remote `origin`: https://github.com/Sahal111/ZYVORA.git (terverifikasi). Publik (clone tanpa login berhasil, 20 Des 2026) |
 | nvm | Manajemen versi Node | Digunakan |
 | Vercel | Deploy | Rencana |
-| Gemini API | LLM | Rencana |
+| Gemini API | LLM | Terverifikasi lewat uji (20 Des 2026); belum dipakai di aplikasi |
 | BMKG API | Cuaca | Rencana |
 
 ## 6. Alasan pemilihan teknologi (yang dapat dibuktikan)
@@ -66,7 +66,7 @@ Aturan: tambah dependensi hanya setelah persetujuan pemilik (lihat [AGENTS.md](.
 | TypeScript satu bahasa | Rekomendasi: cocok untuk dua orang | DEC-003 |
 | Supabase **Secret key** | Pengganti `service_role` pada dashboard Supabase terbaru; RLS tanpa kebijakan menolak kunci publik | DEC-009, DEC-012 |
 | Node 22 | `supabase-js` terbaru butuh WebSocket bawaan (galat nyata terjadi di Node 20) | DEC-010 |
-| Gemini | Lomba diselenggarakan GDGoC; tersedia free tier (**NEEDS VERIFICATION**) | DEC-003 |
+| Gemini (`gemini-3.1-flash-lite`) | Lomba diselenggarakan GDGoC; free tier tersedia (batas: DATA.md bagian 7); model lite dipilih karena latensi sekitar 1-2 detik per panggilan pada uji | DEC-021 |
 | `vitest` + klien tiruan | Uji cepat tanpa jaringan | DEC-015 |
 
 ## 7. Catatan versi

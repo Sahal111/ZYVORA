@@ -20,20 +20,19 @@
 | T-010 | Verifikasi BMKG: panggilan nyata, fixture, `adm4_code` demo | `curl -sL` ke `api.bmkg.go.id/publik/prakiraan-cuaca?adm4=32.06.24.2002` menghasilkan 7.883 byte, disimpan di `src/test/fixtures/bmkg_32.06.24.2002.json` (commit `c2fbbdb`), `lokasi.desa` = Singaparna. Kueri Supabase: `farmers.adm4_code` = `32.06.24.2002` (20 Des 2026) |
 | T-026 | Sinkronkan `seed.sql` dengan database (harga minimal 50.000, `adm4_code`) | `seed.sql` memuat 50000 dan `32.06.24.2002`; kueri `select name, adm4_code, min_price_idr from farmers` mengembalikan nilai yang sama |
 Total uji otomatis: **15 lolos** (keluaran `npm test` pemilik proyek, 20 Des 2026).
+| T-013 | Verifikasi Gemini: function calling, model, latensi, batas laju | `npm run gemini` (20 Des 2026): `gemini-3.1-flash-lite` memilih `get_price_snapshot` dengan argumen benar; 4 dari 5 percobaan menampilkan hasil (satu galat tidak tercatat); putaran 1: 453-1.799 ms, putaran 2: 892-1.322 ms. Lihat DATA.md bagian 7 dan DEC-021 |
 
 ## 2. Sedang dikerjakan (IN PROGRESS)
 
-| ID | Tugas | Sudah | Sisa |
-|---|---|---|---|
-| T-013 | Verifikasi Gemini (**P0**) | Paket `@google/genai`, daftar model stabil, bentuk function calling terbaca dari dokumentasi resmi (DATA.md bagian 7) | Buat kunci di AI Studio, lihat batas gratis nyata, uji satu panggilan function calling, putuskan API (O-4, DEC-018) |
+Tidak ada.
 
 ## 3. Belum dikerjakan (TODO), urut prioritas
 
 | ID | Prioritas | Tugas | Bergantung pada |
 |---|---|---|---|
 | T-011 | **P0** | Tool `get_weather_forecast` + cache `weather_cache` + label "data cache" saat gagal + atribusi BMKG | T-010 |
-| T-012 | **P0** | Registri tool: skema zod per tool, tingkat risiko di kode, nama snake_case untuk LLM; bungkus fungsi yang ada | |
-| T-014 | **P0** | Agent runner: parse perintah, rencana sub-task, loop maks. 12 langkah, state di `agent_runs`/`agent_steps`, retry/backoff | T-012, T-013 |
+| T-012 | **P0** | Registri tool: skema zod per tool dengan `enum` untuk `admin2` (uji Gemini: model mengarang nama seperti `KABUPATEN BANDUNG`), tingkat risiko di kode, nama snake_case untuk LLM; bungkus fungsi yang ada | |
+| T-014 | **P0** | Agent runner: parse perintah, rencana sub-task, loop maks. 12 langkah, state di `agent_runs`/`agent_steps` (simpan `content` model utuh), retry/backoff untuk 503 dan 429, model cadangan lewat env, timeout per panggilan model | T-012 |
 | T-015 | **P0** | `executeTool()` + **gerbang persetujuan** (cek `approvals`, `params_hash`), `create_offer_draft`, `send_offer` simulasi + `outbox` + uji gerbang | T-012, T-014 |
 | T-016 | P1 | Route handler `/api/runs`, `/api/approvals/:id` | T-014, T-015 |
 | T-017 | P1 | Inisialisasi Next.js + Tailwind/shadcn; tiga halaman; kartu persetujuan; linimasa langkah; audit log | T-016 |
@@ -75,13 +74,12 @@ Total uji otomatis: **15 lolos** (keluaran `npm test` pemilik proyek, 20 Des 202
 | Daftar tim sudah dilakukan? | Menu Status Tim di dashboard lomba |
 | Pernyataan `GRANT` dijalankan atau tidak | Lihat DATABASE.md bagian 5 |
 | Lisensi dataset HDX/WFP | Halaman dataset, bagian License |
-| Panggilan nyata Gemini | T-013 |
 | Nama ketua dan anggota ke-2; cek merek "Zyvora" | Pemilik proyek |
 
 **Sudah terverifikasi (20 Des 2026):** skrip `package.json` (`test`, `demo`, `import`), versi dependensi, `package-lock.json` ada, `tsconfig.json` **tidak ada**, struktur direktori `src/ scripts/ supabase/ data/ docs/`, remote Git, `.gitignore` memuat `.env` dan `node_modules/`, riwayat Git bersih dari rahasia, repo publik (clone tanpa login berhasil), `.env.example` ada di repo, fixture BMKG nyata di `src/test/fixtures/bmkg_32.06.24.2002.json`, dan `farmers.adm4_code` terisi di Supabase.
 
 ## 7. Tugas berikutnya (rekomendasi urutan kerja)
 
-1. Selesaikan T-013 (uji panggilan Gemini dengan kunci sungguhan dari AI Studio).
-2. T-012 (registri tool + zod), lalu T-011 (tool cuaca; T-010 sudah selesai).
+1. T-012 (registri tool + zod, dengan `enum` wilayah).
+2. T-011 (tool cuaca; T-010 sudah selesai).
 3. T-014 dan T-015 (runner + gerbang): inti penilaian, kerjakan sebelum UI.

@@ -41,8 +41,9 @@ Salin `.env.example` menjadi `.env`, lalu isi:
 |---|---|---|
 | `SUPABASE_URL` | URL proyek Supabase | Ya |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Secret key** Supabase (`sb_secret_...`). Nama variabel dipertahankan walau kuncinya kini bernama Secret key | Ya |
-| `GEMINI_API_KEY` | Kunci Gemini API | Belum (rencana) |
-| `GEMINI_MODEL` | Nama model | Belum (rencana) |
+| `GEMINI_API_KEY` | Kunci Gemini API | Ya (`npm run gemini`) |
+| `GEMINI_MODEL` | Nama model. Hasil uji: `gemini-3.1-flash-lite` | Ya (`npm run gemini`) |
+| `GEMINI_THINKING` | Opsional: `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`. `MINIMAL` dikenali model lite | Ya (`npm run gemini`) |
 
 **Jangan commit `.env`.** Secret key melewati semua pengamanan database dan hanya boleh dipakai di server atau skrip.
 

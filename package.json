@@ -5,13 +5,15 @@
   "scripts": {
     "test": "vitest run",
     "demo": "tsx scripts/demo_tools.ts",
-    "import": "tsx scripts/import_prices.ts"
+    "import": "tsx scripts/import_prices.ts",
+    "gemini": "tsx scripts/test_gemini.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "@supabase/supabase-js": "^2.109.0",
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10"

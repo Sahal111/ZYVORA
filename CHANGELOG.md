@@ -13,6 +13,7 @@
 - Skema database 11 tabel dengan RLS (`supabase/migrations/0001_init.sql`), seed data dummy (`supabase/seed.sql`), skrip impor (`scripts/import_prices.ts`), `.env.example`, `STARTER.md`.
 - Data: `data/cabai_2024.csv` (3.451 baris), diimpor ke Supabase (3.451 observasi, 219 pasar).
 - Fixture respons BMKG nyata `src/test/fixtures/bmkg_32.06.24.2002.json` (commit `c2fbbdb`); `farmers.adm4_code` petani demo diisi `32.06.24.2002` di database dan di `seed.sql` (DEC-020).
+- Skrip `scripts/test_gemini.ts` (`npm run gemini`) dan dependensi `@google/genai` 3.12.0: uji function calling Gemini dengan loop kecil dan hasil tool dummy.
 
 ### Diubah
 - `PROJECT.md` versi pertama dipindah ke `docs/archive/PROJECT_GUIDE_v1.md`; aturan lomba diekstrak ke `docs/COMPETITION.md`.

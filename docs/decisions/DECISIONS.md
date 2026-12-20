@@ -99,6 +99,17 @@
 - **Alasan:** panggilan nyata ke BMKG untuk kode ini mengembalikan `lokasi.desa` = Singaparna (Kab. Tasikmalaya), sesuai wilayah asal petani demo. Respons disimpan sebagai fixture `src/test/fixtures/bmkg_32.06.24.2002.json` (commit `c2fbbdb`).
 - **Catatan:** kode cadangan (Kel. Yudanagara `32.78.01.1001`) belum diuji.
 
+### DEC-021 Gemini lewat `generateContent`; model utama `gemini-3.1-flash-lite`, cadangan `gemini-3.5-flash-lite`
+- **Status:** Rekomendasi berdasarkan uji nyata (20 Des 2026, `npm run gemini`, hasil tool dummy). Menggantikan bagian "pilihan API final" pada DEC-018.
+- **Bukti:** function calling lewat `ai.models.generateContent` berjalan dua putaran (model memilih tool, hasil tool dikirim sebagai pesan baru, model menjawab). `gemini-3.1-flash-lite` (thinking `MINIMAL`): putaran 453-1.799 ms, argumen kota benar pada semua uji yang menampilkan hasil (4 dari 5 percobaan). `gemini-3.5-flash-lite`: 0,8-1,2 detik, tetapi mengarang nama wilayah (`KAB. BANDUNG`). `gemini-3.8-flash`: 26-175 detik per putaran, 503 berulang. `gemini-3.6-flash`: 21 dan 208 detik. `gemini-4-hydrogen`: menolak thinking `MINIMAL` (400), 503 berulang.
+- **Alasan:** video demo satu take maksimal 3 menit dan live demo 10 menit, sehingga model lambat tidak layak. Batas laju (DATA.md bagian 7): model lite 15 permintaan/menit dan 500/hari; model lain 5/menit dan 20/hari.
+- **Catatan:** satu sampai lima sampel per model dan latensi Google berubah-ubah. Ulangi uji sebelum freeze 4 Jan. Nama wilayah dari model tetap divalidasi `enum` zod di kode (T-012).
+
+### DEC-022 Anggaran panggilan model per run
+- **Status:** Rekomendasi (belum diimplementasikan).
+- **Isi:** loop dikendalikan model dengan function calling, maksimal 12 langkah per run, target 8 atau kurang. Kegagalan 503 dan 429 dicoba ulang dengan *backoff*, lalu beralih ke model cadangan dari env. `content` model disimpan utuh di `agent_steps` (bisa memuat *thought signature*).
+- **Alasan:** kuota dibagi oleh pengujian tim, demo, dan juri. Dengan sekitar 8 panggilan per run, 500 permintaan/hari cukup untuk sekitar 60 run.
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |
@@ -106,7 +117,7 @@
 | O-1 | Nama ketua dan anggota ke-2 | Dibutuhkan untuk nama berkas lomba |
 | O-2 | Bentrok merek "Zyvora"? | T-024 |
 | O-3 | Dipakai atau tidak BAPANAS | T-020 |
-| O-4 | Model Gemini (usulan awal `gemini-3.8-flash`), bentuk API (Interactions vs `generateContent`), dan batas free tier di AI Studio | T-013 |
+| O-4 | ~~Model, bentuk API, batas laju Gemini~~ **Selesai 20 Des 2026:** lihat DEC-021 | T-013 |
 | O-5 | Mekanisme masuk web app (akun demo) | Belum didesain |
 | O-6 | Lisensi repo | Belum ditentukan |
 | O-8 | ~~Kode `adm4` demo valid di BMKG?~~ **Selesai 20 Des 2026:** `32.06.24.2002` valid, lihat DEC-020 | T-010 |
