@@ -1,0 +1,94 @@
+// Logika hitungan murni (tanpa database, tanpa LLM). Mudah diuji dan dijelaskan.
+// Rumus dan asumsi: lihat PROJECT.md bagian 8.5.
+
+export type Settings = {
+  shrinkagePct: number; // ASUMSI: susut bobot (0.05 = 5%)
+  wholesaleFactor: number; // ASUMSI: harga grosir = eceran x faktor, jika data grosir tidak ada
+  spikeThreshold: number; // ASUMSI: 0.2 = lonjakan jika naik >= 20%
+  roundTo: number; // pembulatan harga usulan (Rp)
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  shrinkagePct: 0.05,
+  wholesaleFactor: 0.8,
+  spikeThreshold: 0.2,
+  roundTo: 500,
+};
+
+export function roundToNearest(value: number, step: number): number {
+  return Math.round(value / step) * step;
+}
+
+// ---------- Deteksi lonjakan ----------
+export type MonthlyPoint = { month: string; price: number }; // month: "2026-11"
+
+export type SpikeResult =
+  | { status: "insufficient_data"; points: number }
+  | {
+      status: "ok";
+      isSpike: boolean;
+      latestMonth: string;
+      latest: number;
+      baseline: number; // rata-rata 2 bulan sebelumnya
+      changePct: number; // 0.29 = naik 29%
+    };
+
+export function detectSpike(series: MonthlyPoint[], threshold: number): SpikeResult {
+  const sorted = [...series].sort((a, b) => a.month.localeCompare(b.month));
+  if (sorted.length < 3) return { status: "insufficient_data", points: sorted.length };
+  const latest = sorted[sorted.length - 1];
+  const prev = sorted.slice(-3, -1);
+  const baseline = prev.reduce((sum, p) => sum + p.price, 0) / prev.length;
+  const changePct = (latest.price - baseline) / baseline;
+  return {
+    status: "ok",
+    isSpike: changePct >= threshold,
+    latestMonth: latest.month,
+    latest: latest.price,
+    baseline,
+    changePct,
+  };
+}
+
+// ---------- Estimasi bersih dan peringkat kota tujuan ----------
+export type Destination = {
+  admin2: string;
+  retailPrice: number;
+  wholesalePrice?: number | null; // jika ada data grosir/produsen, dipakai lebih dulu
+  transportPerKg: number; // ASUMSI
+};
+
+export type RankedDestination = {
+  admin2: string;
+  retailPrice: number;
+  referencePrice: number;
+  basis: "wholesale" | "retail_x_factor";
+  transportPerKg: number;
+  netPerKg: number; // indikatif, untuk peringkat (bukan janji pendapatan)
+  suggestedPrice: number; // max(harga minimal petani, net dibulatkan)
+  belowMin: boolean; // true = estimasi pasar di bawah harga minimal petani
+};
+
+export function rankDestinations(
+  destinations: Destination[],
+  farmerMinPrice: number,
+  s: Settings,
+): RankedDestination[] {
+  return destinations
+    .map((d) => {
+      const hasWholesale = d.wholesalePrice !== undefined && d.wholesalePrice !== null;
+      const referencePrice = hasWholesale ? (d.wholesalePrice as number) : d.retailPrice * s.wholesaleFactor;
+      const netPerKg = referencePrice * (1 - s.shrinkagePct) - d.transportPerKg;
+      return {
+        admin2: d.admin2,
+        retailPrice: d.retailPrice,
+        referencePrice,
+        basis: hasWholesale ? ("wholesale" as const) : ("retail_x_factor" as const),
+        transportPerKg: d.transportPerKg,
+        netPerKg,
+        suggestedPrice: Math.max(farmerMinPrice, roundToNearest(netPerKg, s.roundTo)),
+        belowMin: netPerKg < farmerMinPrice,
+      };
+    })
+    .sort((a, b) => b.netPerKg - a.netPerKg);
+}
