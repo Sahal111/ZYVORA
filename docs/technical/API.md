@@ -6,7 +6,7 @@
 
 ## A. Fungsi tool AKTUAL (TypeScript, dipanggil langsung)
 
-Semuanya membaca database lewat `getSupabase()` dan melempar `Error(message)` jika Supabase mengembalikan galat. Belum ada validasi skema (zod) pada input.
+Semuanya membaca database lewat `getSupabase()` dan melempar `Error(message)` jika Supabase mengembalikan galat. Validasi zod dilakukan di src/agent/registry.ts (callTool); fungsi di bawah ini sendiri tidak memvalidasi.
 
 ### `getPriceSnapshot` — `src/agent/tools/prices.ts`
 Harga terbaru per kota/kabupaten (rata-rata semua pasar di wilayah itu).
@@ -49,7 +49,7 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 
 ### Autentikasi / otorisasi / validasi / galat
 - Autentikasi: tidak ada pengguna; kode berjalan sebagai server dengan Secret key.
-- Validasi: **belum ada** (rencana: zod).
+- Validasi: zod di callTool (src/agent/registry.ts); nilai admin2dan komoditas dibatasienum.
 - Galat: `Error` biasa; belum ada kode galat terstruktur.
 
 ## B. Endpoint RENCANA (belum ada)

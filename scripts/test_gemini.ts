@@ -1,46 +1,33 @@
 /**
  * ZYVORA · AgriTrade Agent
- * T-013: uji function calling Gemini (generateContent) dengan loop kecil, tanpa database.
+ * T-013 + T-012: uji function calling Gemini dengan registri tool asli dan Supabase sungguhan.
  *
  * Pemakaian:  npm run gemini
- * Perlu GEMINI_API_KEY dan GEMINI_MODEL di .env.
- * Opsional: GEMINI_THINKING=MINIMAL|LOW|MEDIUM|HIGH untuk membatasi "berpikir" model (lebih cepat).
+ * Perlu GEMINI_API_KEY, GEMINI_MODEL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY di .env.
+ * Opsional: GEMINI_THINKING=MINIMAL|LOW|MEDIUM|HIGH untuk membatasi "berpikir" model.
  *
- * Yang dibuktikan: model memilih tool, kita mengirim hasil tool sebagai pesan baru,
- * model melanjutkan atau memanggil tool lagi. Itu sama dengan loop runner nanti,
- * dengan state di tangan kita (DEC-005, DEC-018). Hasil tool di sini DUMMY.
+ * Ini loop agen paling sederhana: model memilih tool, callTool() memvalidasi (zod) dan
+ * menjalankannya, hasil (atau galat validasi) dikirim kembali ke model. State ada di tangan kita.
+ * Belum ada persetujuan manusia dan belum ada tulis ke database (T-014, T-015).
  */
 import "dotenv/config";
 import {
   GoogleGenAI,
-  Type,
   createPartFromFunctionResponse,
   createUserContent,
   type Content,
   type ThinkingLevel,
 } from "@google/genai";
+import { callTool, geminiDeclarations } from "../src/agent/registry";
 
-const MAX_ROUNDS = 4;
-
-const getPriceSnapshot = {
-  name: "get_price_snapshot",
-  description: "Harga eceran terbaru cabai per kota/kabupaten.",
-  parameters: {
-    type: Type.OBJECT,
-    properties: {
-      commodity: {
-        type: Type.STRING,
-        description: "Contoh: Chili (red, curly)",
-      },
-      admin2List: {
-        type: Type.ARRAY,
-        items: { type: Type.STRING },
-        description: "Contoh: KOTA BANDUNG",
-      },
-    },
-    required: ["commodity", "admin2List"],
-  },
-};
+const MAX_ROUNDS = 6;
+const QUESTION =
+  "Saya petani di Tasikmalaya, akan panen 2000 kg cabai merah keriting minggu depan. " +
+  "Bandingkan harga di Bandung, Jakarta Timur, dan Bogor, beri tahu apakah harga sedang melonjak, " +
+  "dan sebutkan pembeli yang muat volume saya.";
+const SYSTEM =
+  "Kamu asisten penjualan panen cabai untuk petani. Gunakan hanya angka dari tool. " +
+  "Jika data tidak ada, katakan tidak ada. Harga adalah harga eceran, bukan harga yang diterima petani.";
 
 async function main() {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -51,16 +38,13 @@ async function main() {
 
   const ai = new GoogleGenAI({ apiKey });
   const config = {
-    tools: [{ functionDeclarations: [getPriceSnapshot] }],
+    systemInstruction: SYSTEM,
+    tools: [{ functionDeclarations: geminiDeclarations() }],
     ...(level && { thinkingConfig: { thinkingLevel: level } }),
   };
   console.log(`Model: ${model} | thinking: ${level ?? "bawaan"}\n`);
 
-  const contents: Content[] = [
-    createUserContent(
-      "Berapa harga cabai merah keriting di Bandung dan Bogor sekarang?",
-    ),
-  ];
+  const contents: Content[] = [createUserContent(QUESTION)];
 
   for (let round = 1; round <= MAX_ROUNDS; round++) {
     const t0 = Date.now();
@@ -72,7 +56,7 @@ async function main() {
 
     const calls = res.functionCalls;
     if (!calls?.length) {
-      console.log("\nJawaban akhir:", res.text);
+      console.log("\nJawaban akhir:\n" + res.text);
       return;
     }
 
@@ -81,17 +65,20 @@ async function main() {
     if (!modelTurn) throw new Error("Respons model tidak memuat content");
     contents.push(modelTurn);
 
-    const parts = calls.map((c) => {
-      console.log(`  tool: ${c.name} args: ${JSON.stringify(c.args)}`);
-      const cities = (c.args?.admin2List as string[] | undefined) ?? [];
-      const output = {
-        dummy: true,
-        prices: cities.map((admin2) => ({ admin2, avgPrice: 90000 })),
-      };
-      return createPartFromFunctionResponse(c.id ?? "", c.name ?? "", {
-        output,
-      });
-    });
+    const parts = await Promise.all(
+      calls.map(async (c) => {
+        const r = await callTool(c.name ?? "", c.args);
+        console.log(`  tool: ${c.name} args: ${JSON.stringify(c.args)}`);
+        console.log(
+          `    -> ${r.ok ? "ok " + JSON.stringify(r.result).slice(0, 140) : "GALAT " + r.error}`,
+        );
+        return createPartFromFunctionResponse(
+          c.id ?? "",
+          c.name ?? "",
+          r.ok ? { output: r.result } : { error: r.error },
+        );
+      }),
+    );
     contents.push(createUserContent(parts));
   }
   console.log(

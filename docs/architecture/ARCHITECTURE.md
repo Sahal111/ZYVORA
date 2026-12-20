@@ -93,6 +93,7 @@ selesai -> completed (atau failed dengan pesan galat)
 | Impor data | `scripts/import_prices.ts` | CSV WFP/HDX ke `markets` dan `price_observations` | csv-parse, supabase-js |
 | Demo | `scripts/demo_tools.ts` | Merangkai tool + peringkat tanpa LLM | tools, pricing |
 | Klien tiruan uji | `src/test/fakeSupabase.ts` | Meniru query builder (`select/eq/in/gte/order/limit/range/single`, batas 1000 baris) | tidak ada |
+| Registri tool | src/agent/registry.ts|TOOLS(skema zod, risiko),callTool(validasi + eksekusi),geminiDeclarations | tools, zod |
 
 Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupabase()`); lihat [TASKS.md](../development/TASKS.md).
 
@@ -133,6 +134,7 @@ Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupa
 | `supabase/migrations/` | Migrasi SQL berurut. Jangan mengedit yang sudah dijalankan |
 | `data/` | Data sumber kecil yang di-commit |
 | `docs/` | Dokumentasi |
+Nantinya dibungkus skema zod + registri risiko → Dibungkus skema zod + registri risiko di src/agent/registry.ts``
 
 ## 9. Batasan arsitektur yang diketahui
 

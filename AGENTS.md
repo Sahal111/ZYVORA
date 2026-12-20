@@ -41,7 +41,7 @@ Arsip (hanya sejarah): [docs/archive/PROJECT_GUIDE_v1.md](docs/archive/PROJECT_G
 ### 3.2 Aturan agen (inti produk)
 1. **Gerbang persetujuan ditegakkan di kode server**, bukan di prompt. Tool berisiko TINGGI (`send_offer`) hanya boleh jalan jika ada baris `approvals` berstatus `approved`/`edited` dengan `params_hash` yang cocok. Detail: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md).
 2. **LLM tidak pernah menulis SQL.** Semua kueri berparameter, dibuat oleh kode kita.
-3. Argumen tool dari LLM divalidasi skema (zod) sebelum dieksekusi. (Rencana; belum diimplementasi.)
+3. Argumen tool dari LLM divalidasi skema (zod) sebelum dieksekusi (callTooldisrc/agent/registry.ts).
 4. Semua langkah agen masuk `agent_steps` (audit log).
 5. Pengiriman penawaran **disimulasikan** (tabel `outbox`). Jangan mengirim pesan nyata.
 6. Loop agen **ditulis sendiri**, tanpa framework agen (alasan: kontrol dan bisa dijelaskan saat tanya jawab Final). Lihat DEC-004.

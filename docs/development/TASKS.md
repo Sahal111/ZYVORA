@@ -19,9 +19,10 @@
 | T-008 | Set dokumentasi (dokumen ini dan pendampingnya) | Dipasang di repo; arsip `docs/archive/PROJECT_GUIDE_v1.md` terbaca oleh `diff` pemilik (20 Des 2026) |
 | T-010 | Verifikasi BMKG: panggilan nyata, fixture, `adm4_code` demo | `curl -sL` ke `api.bmkg.go.id/publik/prakiraan-cuaca?adm4=32.06.24.2002` menghasilkan 7.883 byte, disimpan di `src/test/fixtures/bmkg_32.06.24.2002.json` (commit `c2fbbdb`), `lokasi.desa` = Singaparna. Kueri Supabase: `farmers.adm4_code` = `32.06.24.2002` (20 Des 2026) |
 | T-026 | Sinkronkan `seed.sql` dengan database (harga minimal 50.000, `adm4_code`) | `seed.sql` memuat 50000 dan `32.06.24.2002`; kueri `select name, adm4_code, min_price_idr from farmers` mengembalikan nilai yang sama |
-Total uji otomatis: **15 lolos** (keluaran `npm test` pemilik proyek, 20 Des 2026).
 | T-013 | Verifikasi Gemini: function calling, model, latensi, batas laju | `npm run gemini` (20 Des 2026): `gemini-3.1-flash-lite` memilih `get_price_snapshot` dengan argumen benar; 4 dari 5 percobaan menampilkan hasil (satu galat tidak tercatat); putaran 1: 453-1.799 ms, putaran 2: 892-1.322 ms. Lihat DATA.md bagian 7 dan DEC-021 |
+| T-012 | Registri tool: skema zod, `enum` wilayah dan komoditas, tingkat risiko di kode, deklarasi Gemini dari skema zod | `src/agent/registry.ts` dan `registry.test.ts`: 24 uji lolos (`npm test`, 20 Des 2026); `npm run gemini` memanggil tool asli |
 
+Total uji otomatis: **24 lolos** (keluaran `npm test` pemilik proyek, 20 Des 2026).
 ## 2. Sedang dikerjakan (IN PROGRESS)
 
 Tidak ada.
@@ -31,8 +32,7 @@ Tidak ada.
 | ID | Prioritas | Tugas | Bergantung pada |
 |---|---|---|---|
 | T-011 | **P0** | Tool `get_weather_forecast` + cache `weather_cache` + label "data cache" saat gagal + atribusi BMKG | T-010 |
-| T-012 | **P0** | Registri tool: skema zod per tool dengan `enum` untuk `admin2` (uji Gemini: model mengarang nama seperti `KABUPATEN BANDUNG`), tingkat risiko di kode, nama snake_case untuk LLM; bungkus fungsi yang ada | |
-| T-014 | **P0** | Agent runner: parse perintah, rencana sub-task, loop maks. 12 langkah, state di `agent_runs`/`agent_steps` (simpan `content` model utuh), retry/backoff untuk 503 dan 429, model cadangan lewat env, timeout per panggilan model | T-012 |
+| T-014 | **P0** | Agent runner: parse perintah, rencana sub-task, loop maks. 12 langkah, state di `agent_runs`/`agent_steps` (simpan `content` model utuh), retry/backoff untuk 503 dan 429, model cadangan lewat env, timeout per panggilan model |  |
 | T-015 | **P0** | `executeTool()` + **gerbang persetujuan** (cek `approvals`, `params_hash`), `create_offer_draft`, `send_offer` simulasi + `outbox` + uji gerbang | T-012, T-014 |
 | T-016 | P1 | Route handler `/api/runs`, `/api/approvals/:id` | T-014, T-015 |
 | T-017 | P1 | Inisialisasi Next.js + Tailwind/shadcn; tiga halaman; kartu persetujuan; linimasa langkah; audit log | T-016 |
@@ -62,8 +62,6 @@ Tidak ada.
 
 ## 5. Technical debt
 
-- Tidak ada validasi input (zod) pada fungsi tool.
-- Nama tool agen belum ada (hanya fungsi TypeScript).
 - Tidak ada CI. Pengecekan tipe (`tsc`) hanya dijalankan manual; keberadaan `tsconfig.json` di repo: **NEEDS VERIFICATION**.
 - Belum ada penulis untuk 6 tabel agen; belum ada uji integrasi ke Supabase asli selain `npm run demo`.
 

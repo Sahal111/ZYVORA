@@ -25,6 +25,7 @@
 | `@types/node` 26.6.12 | dev | Tipe Node | MIT |
 | `vitest` 4.1.12 | dev | Pengujian | MIT |
 | `@google/genai` 3.12.0 | runtime | Klien Gemini (function calling) | Apache-2.0* |
+| zod 4.6.7 | runtime | Validasi argumen tool | MIT |
 
 \*Lisensi dibaca dari `node_modules` di lingkungan penyusun dokumen (sandbox), bukan dari komputer pemilik. Lisensi suatu paket stabil lintas versi, tetapi **verifikasi ulang** sebelum menyusun daftar library untuk proposal/pitch deck (wajib memuat daftar library utama beserta lisensinya).
 
@@ -34,7 +35,7 @@
 |---|---|---|
 | Next.js (App Router) | UI + route handler dalam satu repo | Rencana |
 | Tailwind CSS, shadcn/ui, Recharts | UI | Rencana |
-| `zod` | Validasi argumen tool dan input API | Rencana |
+
 
 Aturan: tambah dependensi hanya setelah persetujuan pemilik (lihat [AGENTS.md](../../AGENTS.md) bagian 3.4).
 

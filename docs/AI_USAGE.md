@@ -16,6 +16,7 @@
 | 2026-12-20 | Claude (Anthropic) | Audit repo (keamanan, impor, skema) dan pembacaan seluruh dokumen | Review dan analisis | (isi nama) |
 | 2026-12-20 | Claude (Anthropic) | Pembaruan dokumen status, `seed.sql`, dan `.gitignore` | Dokumentasi | (isi nama) |
 | 2026-12-20 | Claude (Anthropic) | `scripts/test_gemini.ts` dan analisis hasil uji Gemini (model, latensi, batas laju) | Pembuatan kode dan analisis | (isi nama) |
+| 2026-12-20 | Claude (Anthropic) | src/agent/registry.ts, registry.test.ts, pembaruan scripts/test_gemini.ts | Pembuatan kode | (isi nama) |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.
