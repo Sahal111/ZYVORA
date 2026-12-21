@@ -52,6 +52,12 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 - Validasi: zod di callTool (src/agent/registry.ts); nilai admin2dan komoditas dibatasienum.
 - Galat: `Error` biasa; belum ada kode galat terstruktur.
 
+### estimate_net_return
+- **Fungsi:** `estimateNetReturn(input, farmerName)` di `src/agent/tools/ranking.ts`.
+- **Input dari model:** `commodity`, `admin2List`, `volumeKg`. `farmerName` datang dari sesi (`ToolContext`), bukan dari model.
+- **Output:** `priceDate`, `volumeKg`, `farmerMinPrice`, `ranking[]` (admin2, retailPrice, referencePrice, basis, transportPerKg, netPerKg, suggestedPrice, belowMin), `noBuyerFitsVolume[]`, `noPriceData[]`, `assumptions`, `note`.
+- **Aturan:** ongkos angkut dirata-rata dari pembeli yang muat volume saja. Kota tanpa pembeli yang muat tidak diperingkat dan dilaporkan di `noBuyerFitsVolume`. Semua angka uang dari database dan `rankDestinations`.
+
 ## B. Endpoint RENCANA (belum ada)
 
 | Method | Path | Fungsi | Catatan |

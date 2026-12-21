@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getPriceSnapshot, getPriceTrend } from "./tools/prices";
 import { getSettings, listBuyers } from "./tools/context";
+import { estimateNetReturn } from "./tools/ranking";
 
 // Lingkup dikunci (PROJECT.md bagian 6). Nilai di luar daftar ini ditolak di kode,
 // karena model terbukti mengarang nama seperti "KABUPATEN BANDUNG" (DEC-021).
@@ -27,12 +28,15 @@ const regions = z
 // "risk" dibaca oleh executeTool() dan gerbang persetujuan (T-015), bukan dari keluaran model.
 export type Risk = "low" | "medium" | "high";
 
+// Identitas datang dari sesi (runner), bukan dari model, sehingga model tidak bisa memilih petani lain.
+export type ToolContext = { farmerName: string };
+
 function defineTool<S extends z.ZodType>(t: {
   name: string;
   description: string;
   risk: Risk;
   schema: S;
-  run: (args: z.output<S>) => Promise<unknown>;
+  run: (args: z.output<S>, ctx: ToolContext) => Promise<unknown>;
 }) {
   return t;
 }
@@ -49,7 +53,8 @@ export const TOOLS = [
   defineTool({
     name: "get_price_trend",
     description:
-      "Rata-rata harga eceran per bulan dan tanda lonjakan harga. Tanpa admin2List = semua pasar nasional.",
+      "Rata-rata harga eceran per bulan dan tanda lonjakan harga. Tanpa admin2List = semua pasar nasional " +
+      "(patokan lonjakan; pakai ini kecuali pengguna menanyakan kota tertentu).",
     risk: "low",
     schema: z.object({
       commodity,
@@ -80,6 +85,24 @@ export const TOOLS = [
     }),
     run: (a) => listBuyers(a),
   }),
+  defineTool({
+    name: "estimate_net_return",
+    description:
+      "Peringkat kota tujuan menurut estimasi pendapatan bersih petani per kg dan harga usulan. INDIKATIF: memakai asumsi " +
+      "susut, faktor grosir, dan ongkos angkut pembeli yang muat volume. Harga dan ongkos diambil server; jangan dikarang. " +
+      "noBuyerFitsVolume = kota tanpa pembeli yang muat volume (tidak diperingkat).",
+    risk: "low",
+    schema: z.object({
+      commodity,
+      admin2List: regions,
+      volumeKg: z
+        .number()
+        .positive()
+        .max(100000)
+        .describe("Volume panen dalam kg"),
+    }),
+    run: (a, ctx) => estimateNetReturn(a, ctx.farmerName),
+  }),
 ];
 
 export type ToolResult =
@@ -91,6 +114,7 @@ export type ToolResult =
 export async function callTool(
   name: string,
   rawArgs: unknown,
+  ctx: ToolContext,
 ): Promise<ToolResult> {
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) return { ok: false, error: `Tool tidak dikenal: ${name}` };
@@ -102,10 +126,12 @@ export async function callTool(
     };
   try {
     // Pemetaan nama ke tipe argumen tidak bisa dibuktikan TypeScript; zod di atas yang menjaminnya.
-    return {
-      ok: true,
-      result: await (tool.run as (a: unknown) => Promise<unknown>)(parsed.data),
-    };
+        return {
+          ok: true,
+          result: await (
+            tool.run as (a: unknown, c: ToolContext) => Promise<unknown>
+          )(parsed.data, ctx),
+        };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }

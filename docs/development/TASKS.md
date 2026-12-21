@@ -21,8 +21,9 @@
 | T-026 | Sinkronkan `seed.sql` dengan database (harga minimal 50.000, `adm4_code`) | `seed.sql` memuat 50000 dan `32.06.24.2002`; kueri `select name, adm4_code, min_price_idr from farmers` mengembalikan nilai yang sama |
 | T-013 | Verifikasi Gemini: function calling, model, latensi, batas laju | `npm run gemini` (20 Des 2026): `gemini-3.1-flash-lite` memilih `get_price_snapshot` dengan argumen benar; 4 dari 5 percobaan menampilkan hasil (satu galat tidak tercatat); putaran 1: 453-1.799 ms, putaran 2: 892-1.322 ms. Lihat DATA.md bagian 7 dan DEC-021 |
 | T-012 | Registri tool: skema zod, `enum` wilayah dan komoditas, tingkat risiko di kode, deklarasi Gemini dari skema zod | `src/agent/registry.ts` dan `registry.test.ts`: 24 uji lolos (`npm test`, 20 Des 2026); `npm run gemini` memanggil tool asli |
+| T-031 | Tool `estimate_net_return`: peringkat kota dengan harga, ongkos (pembeli yang muat volume), dan harga minimal petani dari server | `src/agent/tools/ranking.ts`; 28 uji lolos (`npm test`, 21 Des 2026); `npm run gemini` memakai tool ini |
 
-Total uji otomatis: **24 lolos** (keluaran `npm test` pemilik proyek, 20 Des 2026).
+Total uji otomatis: **28 lolos** (keluaran `npm test` pemilik proyek, 20 Des 2026).
 ## 2. Sedang dikerjakan (IN PROGRESS)
 
 Tidak ada.
@@ -53,7 +54,6 @@ Tidak ada.
 |---|---|---|---|
 | B-01 | `detectSpike` | Memakai **dua titik data sebelumnya**, bukan dua bulan kalender; tidak memeriksa bulan bolong | Aman untuk cabai merah keriting (Jul-Nov berurutan). Berisiko untuk komoditas yang bulannya bolong |
 | B-02 | `getPriceSnapshot` | Tanggal terbaru dipilih dari semua wilayah yang diminta; wilayah yang datanya berhenti lebih awal dilaporkan `missing` meski punya data lama | Perlu diketahui agen saat menjelaskan "tidak ada data" |
-| B-03 | `demo_tools.ts` | Ongkos angkut dirata-rata dari **semua** pembeli di kota, bukan hanya yang muat volume | Peringkat demo indikatif; agen nyata sebaiknya memilih pembeli dulu |
 | B-04 | `import_prices.ts` | Hapus-lalu-masukkan **tidak transaksional**: jika gagal di tengah, data lama sudah terhapus | Ulangi impor sampai sukses |
 | B-05 | `import_prices.ts` | Membuat klien Supabase sendiri (tidak lewat `getSupabase()`) | Duplikasi kecil |
 | B-06 | Uji | `tools.test.ts` membaca `data/cabai_2024.csv` relatif ke direktori kerja: jalankan `npm test` dari **root repo**. Uji ikut gagal bila isi CSV berubah (disengaja: mengunci nilai uji) | |

@@ -1,7 +1,17 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { fakeSupabase } from "../test/fakeSupabase";
 import { setSupabaseForTests } from "../lib/supabase";
-import { REGIONS, TOOLS, callTool, geminiDeclarations } from "./registry";
+import {
+  REGIONS,
+  TOOLS,
+  callTool as call,
+  geminiDeclarations,
+  type ToolContext,
+} from "./registry";
+
+const ctx: ToolContext = { farmerName: "Pak Dedi (dummy)" };
+const callTool = (name: string, args: unknown, c: ToolContext = ctx) =>
+  call(name, args, c);
 
 beforeAll(() => {
   const obs = (admin2: string, price: number) => ({
@@ -12,6 +22,21 @@ beforeAll(() => {
     level: "retail",
     price_idr: price,
   });
+  const buyer = (
+    id: number,
+    name: string,
+    admin2: string,
+    min: number,
+    max: number,
+    transport: number,
+  ) => ({
+    id,
+    name,
+    admin2,
+    min_volume_kg: min,
+    max_volume_kg: max,
+    transport_cost_per_kg: transport,
+  });
   setSupabaseForTests(
     fakeSupabase({
       price_observations: [
@@ -19,13 +44,24 @@ beforeAll(() => {
         obs("KOTA BOGOR", 72000),
       ],
       buyers: [
+        buyer(1, "A", "KOTA BANDUNG", 200, 5000, 800),
+        buyer(2, "B", "KOTA BANDUNG", 20, 200, 400), // tidak muat 2000 kg
+        buyer(3, "C", "KOTA BOGOR", 20, 300, 1200), // tidak muat 2000 kg
+      ],
+      farmers: [
         {
           id: 1,
-          name: "A",
-          admin2: "KOTA BANDUNG",
-          min_volume_kg: 200,
-          max_volume_kg: 5000,
-          transport_cost_per_kg: 800,
+          name: "Pak Dedi (dummy)",
+          admin2: "TASIKMALAYA",
+          adm4_code: "32.06.24.2002",
+          min_price_idr: 50000,
+        },
+        {
+          id: 2,
+          name: "Petani Menuntut",
+          admin2: "TASIKMALAYA",
+          adm4_code: null,
+          min_price_idr: 80000,
         },
       ],
     }),
@@ -101,6 +137,52 @@ describe("callTool: eksekusi", () => {
   });
 });
 
+describe("estimate_net_return", () => {
+  const args = {
+    commodity: "Chili (red, curly)",
+    admin2List: ["KOTA BANDUNG", "KOTA BOGOR"],
+    volumeKg: 2000,
+  };
+  type Out = {
+    ranking: {
+      admin2: string;
+      transportPerKg: number;
+      netPerKg: number;
+      suggestedPrice: number;
+      belowMin: boolean;
+    }[];
+    noBuyerFitsVolume: string[];
+  };
+
+  it("ongkos dari pembeli yang muat volume saja; kota tanpa pembeli muat dilaporkan", async () => {
+    const r = await callTool("estimate_net_return", args);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const out = r.result as Out;
+    expect(out.ranking).toHaveLength(1);
+    expect(out.ranking[0].admin2).toBe("KOTA BANDUNG");
+    expect(out.ranking[0].transportPerKg).toBe(800); // bukan rata-rata 600 dengan pembeli B
+    expect(out.ranking[0].netPerKg).toBeCloseTo(94000 * 0.8 * 0.95 - 800, 6); // 70.640
+    expect(out.noBuyerFitsVolume).toEqual(["KOTA BOGOR"]);
+  });
+  it("harga minimal diambil dari petani sesi, bukan dari model", async () => {
+    const r = await callTool("estimate_net_return", args, {
+      farmerName: "Petani Menuntut",
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const top = (r.result as Out).ranking[0];
+    expect(top.belowMin).toBe(true);
+    expect(top.suggestedPrice).toBe(80000);
+  });
+  it("petani tidak dikenal menghasilkan galat, bukan angka", async () => {
+    const r = await callTool("estimate_net_return", args, {
+      farmerName: "Tidak Ada",
+    });
+    expect(r.ok).toBe(false);
+  });
+});
+
 describe("deklarasi Gemini", () => {
   const decls = geminiDeclarations();
   it("satu deklarasi per tool, nama snake_case", () => {
@@ -115,5 +197,11 @@ describe("deklarasi Gemini", () => {
     };
     expect(p.$schema).toBeUndefined();
     expect(p.properties.admin2List.items.enum).toEqual([...REGIONS]);
+  });
+  it("identitas petani tidak muncul di parameter yang bisa diisi model", () => {
+    for (const d of decls)
+      expect(
+        JSON.stringify(d.parametersJsonSchema).toLowerCase(),
+      ).not.toContain("farmer");
   });
 });

@@ -23,8 +23,9 @@ import { callTool, geminiDeclarations } from "../src/agent/registry";
 const MAX_ROUNDS = 6;
 const QUESTION =
   "Saya petani di Tasikmalaya, akan panen 2000 kg cabai merah keriting minggu depan. " +
-  "Bandingkan harga di Bandung, Jakarta Timur, dan Bogor, beri tahu apakah harga sedang melonjak, " +
-  "dan sebutkan pembeli yang muat volume saya.";
+    "Bandingkan Bandung, Jakarta Timur, dan Bogor: kota mana yang paling menguntungkan dan berapa harga usulan, " +
+  "apakah harga sedang melonjak, dan siapa pembeli yang muat volume saya.";
+const CTX = { farmerName: "Pak Dedi (dummy)" }; // identitas dari sesi, bukan dari model
 const SYSTEM =
   "Kamu asisten penjualan panen cabai untuk petani. Gunakan hanya angka dari tool. " +
   "Jika data tidak ada, katakan tidak ada. Harga adalah harga eceran, bukan harga yang diterima petani.";
@@ -67,7 +68,7 @@ async function main() {
 
     const parts = await Promise.all(
       calls.map(async (c) => {
-        const r = await callTool(c.name ?? "", c.args);
+                const r = await callTool(c.name ?? "", c.args, CTX);
         console.log(`  tool: ${c.name} args: ${JSON.stringify(c.args)}`);
         console.log(
           `    -> ${r.ok ? "ok " + JSON.stringify(r.result).slice(0, 140) : "GALAT " + r.error}`,

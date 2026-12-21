@@ -15,6 +15,7 @@
 - Fixture respons BMKG nyata `src/test/fixtures/bmkg_32.06.24.2002.json` (commit `c2fbbdb`); `farmers.adm4_code` petani demo diisi `32.06.24.2002` di database dan di `seed.sql` (DEC-020).
 - Skrip `scripts/test_gemini.ts` (`npm run gemini`) dan dependensi `@google/genai` 3.12.0: uji function calling Gemini dengan loop kecil dan hasil tool dummy.
 - Registri tool src/agent/registry.ts(skema zod,enumwilayah/komoditas,callTool, deklarasi Gemini) dan 9 uji; scripts/test_gemini.tskini memakai registri dan Supabase sungguhan. Dependensi baru:zod 4.6.7 (MIT).
+- Tool estimate_net_return (src/agent/tools/ranking.ts) dan ToolContextdicallTool; 4 uji baru. Menutup B-03.
 
 ### Diubah
 - `PROJECT.md` versi pertama dipindah ke `docs/archive/PROJECT_GUIDE_v1.md`; aturan lomba diekstrak ke `docs/COMPETITION.md`.

@@ -110,6 +110,11 @@
 - **Isi:** loop dikendalikan model dengan function calling, maksimal 12 langkah per run, target 8 atau kurang. Kegagalan 503 dan 429 dicoba ulang dengan *backoff*, lalu beralih ke model cadangan dari env. `content` model disimpan utuh di `agent_steps` (bisa memuat *thought signature*).
 - **Alasan:** kuota dibagi oleh pengujian tim, demo, dan juri. Dengan sekitar 8 panggilan per run, 500 permintaan/hari cukup untuk sekitar 60 run.
 
+### DEC-023 Identitas petani dari sesi, angka uang dari server
+- **Status:** Diterapkan (21 Des 2026).
+- **Isi:** `callTool(name, args, ctx)` menerima `ToolContext` (`farmerName`) dari runner. Parameter `farmerName` tidak ada di skema yang dikirim ke model (diuji di `registry.test.ts`). `estimate_net_return` mengambil harga, ongkos, asumsi, dan harga minimal petani dari database; model hanya memberi komoditas, kota, dan volume.
+- **Alasan:** model tidak boleh memilih petani lain atau mengarang angka uang (DEC-008). Uji Gemini menunjukkan model bisa salah menamai angka di prosa, jadi angka yang ditampilkan harus berasal dari hasil tool.
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |
