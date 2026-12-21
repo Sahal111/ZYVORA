@@ -27,9 +27,9 @@
 - **Alternatif:** LangChain atau sejenisnya (ditolak karena abstraksi tersembunyi).
 
 ### DEC-005 Gerbang persetujuan ditegakkan di kode server, state agen di database
-- **Status:** Rekomendasi (desain; belum diimplementasikan).
+- **Status:** Diterapkan (21 Des 2026), lihat DEC-024.
 - **Alasan:** model tidak boleh bisa "membujuk" sistem melewati persetujuan; state di DB agar run bisa berhenti menunggu manusia dan dilanjutkan di lingkungan serverless.
-- **Dampak:** semua aksi keluar lewat satu pintu `executeTool()` dengan registri risiko di kode.
+- **Dampak:** semua aksi keluar lewat satu pintu `callTool()` dengan registri risiko di kode.
 
 ### DEC-006 Sumber harga: WFP/HDX sebagai utama; BAPANAS kandidat
 - **Status:** WFP/HDX **dipakai**. BAPANAS **Terbuka** (T-020).
@@ -114,6 +114,12 @@
 - **Status:** Diterapkan (21 Des 2026).
 - **Isi:** `callTool(name, args, ctx)` menerima `ToolContext` (`farmerName`) dari runner. Parameter `farmerName` tidak ada di skema yang dikirim ke model (diuji di `registry.test.ts`). `estimate_net_return` mengambil harga, ongkos, asumsi, dan harga minimal petani dari database; model hanya memberi komoditas, kota, dan volume.
 - **Alasan:** model tidak boleh memilih petani lain atau mengarang angka uang (DEC-008). Uji Gemini menunjukkan model bisa salah menamai angka di prosa, jadi angka yang ditampilkan harus berasal dari hasil tool.
+
+### DEC-024 Satu pintu `callTool`; gerbang menghash isi dari database
+- **Status:** Diterapkan (21 Des 2026).
+- **Isi:** di kode, `callTool()` adalah `executeTool()` yang ditulis di dokumen lama. Untuk tool berisiko tinggi, server membaca isi aksi dari database (`approvalParams`), menghitung hash, dan mencari baris `approvals` dengan hash itu. Tidak ada atau masih `pending` berarti berhenti (hasil memuat `awaitingApprovalId`, run menjadi `awaiting_approval`). `rejected` berarti ditolak. `approved` atau `edited` berarti jalan. Isi penawaran yang berubah setelah disetujui mengubah hash sehingga persetujuan batal. Aksi `edit` menulis harga baru ke penawaran dan ke hash, jadi yang disetujui sama dengan yang dikirim. `outbox.offer_id` unik (migrasi 0002) menjadi pagar terakhir terhadap kirim ganda.
+- **Alasan:** model tidak boleh bisa membujuk sistem melewati persetujuan, dan petani harus menyetujui isi yang benar-benar dikirim (DEC-005).
+- **Batas yang diketahui:** pengiriman belum transaksional dan tidak memeriksa ulang hash saat kirim; cukup untuk satu proses per run. Naikkan ke fungsi SQL (RPC) bila run berjalan paralel. Penawaran yang ditolak tetap berstatus `draft`.
 
 ## Keputusan yang masih Terbuka
 

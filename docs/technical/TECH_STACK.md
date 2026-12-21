@@ -8,7 +8,7 @@
 
 | Teknologi | Versi | Keterangan |
 |---|---|---|
-| TypeScript | **7.1.2** (terbukti) | Dijalankan langsung dengan `tsx`. Berkas tsconfig.json di root: **tidak ada** (T-030) |
+| TypeScript | **7.1.2** (terbukti) | Dijalankan langsung dengan `tsx`. tsconfig.json di root (strict, commonjs, 21 Des 2026) |
 | Node.js | **22.24.0** (terbukti: keluaran `nvm`) | Wajib ≥ 22. Node 20 gagal (DEC-010) |
 | npm | **10.9.9** (terbukti) | |
 | Sistem modul | CommonJS (tanpa `"type": "module"`) | Tidak ada top-level `await` |
@@ -22,7 +22,7 @@
 | `dotenv` 18.0.10 | runtime | Memuat `.env` | BSD-2-Clause |
 | `tsx` 4.23.16 | dev | Menjalankan TypeScript | MIT |
 | `typescript` 7.1.2 | dev | Pengecekan tipe | Apache-2.0 |
-| `@types/node` 26.6.12 | dev | Tipe Node | MIT |
+| `@types/node` 26.20.8 | dev | Tipe Node | MIT |
 | `vitest` 4.1.12 | dev | Pengujian | MIT |
 | `@google/genai` 3.12.0 | runtime | Klien Gemini (function calling) | Apache-2.0* |
 | zod 4.6.7 | runtime | Validasi argumen tool | MIT |

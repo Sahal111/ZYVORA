@@ -1,7 +1,7 @@
 # DATABASE.md
 
 > Terakhir diperbarui: 20 Desember 2026.
-> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses).
+> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses). Perubahan sesudahnya: supabase/migrations/0002_outbox_unique_offer.sql (index unik outbox.offer_id, dijalankan 21 Des 2026).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
 ## 1. Engine dan akses
@@ -20,7 +20,8 @@
 | `buyers` | 8 (seed) | keluaran `npm run demo` memakai pembeli dummy |
 | `farmers` | 1 (seed): "Pak Dedi (dummy)" | idem |
 | `app_settings` | 4 (seed) | idem |
-| Tabel lain (`agent_*`, `offers`, `approvals`, `outbox`, `weather_cache`) | 0 (belum ditulis kode) | tidak ada kode penulis |
+| `offers`, `approvals`, `outbox` | 0 (belum ada run nyata) | ditulis oleh `src/agent/tools/offers.ts` dan `approvals.ts` (diuji dengan klien tiruan) |
+| `agent_runs`, `agent_steps`, `weather_cache` | 0 (belum ditulis kode) | runner T-014 dan tool cuaca T-011 |
 
 **Sinkron dengan seed (20 Des 2026):** `farmers.min_price_idr` = 50000 dan `farmers.adm4_code` = `32.06.24.2002` untuk "Pak Dedi (dummy)". Keduanya diisi manual lewat `UPDATE` (terbukti dari kueri `select name, adm4_code, min_price_idr from farmers`), dan `supabase/seed.sql` kini memuat nilai yang sama. Lihat DEC-011 dan DEC-020.
 
@@ -50,7 +51,7 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 **`approvals`**: `id` (uuid PK), `run_id` (FK, cascade), `action`, `risk`, `params` (jsonb), `params_hash`, `status` (CHECK in `pending|approved|edited|rejected`), `decided_params`, `decided_at`, `created_at`. Index: `(run_id, status)`.
 
-**`outbox`** (pengiriman SIMULASI): `id` (bigint identity PK), `offer_id` (FK → `offers`, cascade), `channel`, `payload` (jsonb), `sent_at`.
+**`outbox`** (pengiriman SIMULASI): `id` (bigint identity PK), `offer_id` (FK → `offers`, cascade), `channel`, `payload` (jsonb), `sent_at`. Kolom offer_id unik (index outbox_offer_id_uniq, migrasi 0002): satu penawaran, satu pengiriman.
 
 ## 4. ERD
 
@@ -147,7 +148,7 @@ alter default privileges in schema public grant all on tables to service_role;
 alter default privileges in schema public grant all on sequences to service_role;
 ```
 
-**NEEDS VERIFICATION:** apakah pernyataan ini dijalankan. Agar skema bisa dibuat ulang dari nol, simpan sebagai `supabase/migrations/0002_grants.sql` (aman dijalankan ulang). Lihat [TASKS.md](../development/TASKS.md).
+**NEEDS VERIFICATION:** apakah pernyataan ini dijalankan. Agar skema bisa dibuat ulang dari nol, simpan sebagai `supabase/migrations/0003_grants.sql` (aman dijalankan ulang). Lihat [TASKS.md](../development/TASKS.md).
 
 ## 6. Catatan operasional
 

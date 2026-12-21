@@ -103,8 +103,11 @@ describe("callTool: validasi argumen (zod)", () => {
     ).toBe(false);
   });
   it("menolak tool yang tidak terdaftar", async () => {
-    const r = await callTool("send_offer", {});
-    expect(r).toEqual({ ok: false, error: "Tool tidak dikenal: send_offer" });
+    const r = await callTool("hapus_semua", {});
+    expect(r).toEqual({
+      ok: false,
+      error: "Tool tidak dikenal: hapus_semua",
+    });
   });
 });
 
@@ -198,10 +201,11 @@ describe("deklarasi Gemini", () => {
     expect(p.$schema).toBeUndefined();
     expect(p.properties.admin2List.items.enum).toEqual([...REGIONS]);
   });
-  it("identitas petani tidak muncul di parameter yang bisa diisi model", () => {
-    for (const d of decls)
-      expect(
-        JSON.stringify(d.parametersJsonSchema).toLowerCase(),
-      ).not.toContain("farmer");
+  it("identitas petani dan runId tidak muncul di parameter yang bisa diisi model", () => {
+    for (const d of decls) {
+      const p = JSON.stringify(d.parametersJsonSchema).toLowerCase();
+      expect(p).not.toContain("farmer");
+      expect(p).not.toContain("runid");
+    }
   });
 });

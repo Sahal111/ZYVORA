@@ -2,6 +2,18 @@ import { z } from "zod";
 import { getPriceSnapshot, getPriceTrend } from "./tools/prices";
 import { getSettings, listBuyers } from "./tools/context";
 import { estimateNetReturn } from "./tools/ranking";
+import {
+  createOfferDraft,
+  offerApprovalParams,
+  requireRun,
+  sendOffer,
+} from "./tools/offers";
+import {
+  findApproval,
+  hashParams,
+  requestApproval,
+  type Params,
+} from "./approvals";
 
 // Lingkup dikunci (PROJECT.md bagian 6). Nilai di luar daftar ini ditolak di kode,
 // karena model terbukti mengarang nama seperti "KABUPATEN BANDUNG" (DEC-021).
@@ -25,11 +37,11 @@ const regions = z
   .min(1)
   .describe("Kota/kabupaten, hanya nilai dari daftar");
 
-// "risk" dibaca oleh executeTool() dan gerbang persetujuan (T-015), bukan dari keluaran model.
+// "risk" dibaca oleh callTool() dan gerbang persetujuan, bukan dari keluaran model.
 export type Risk = "low" | "medium" | "high";
 
 // Identitas datang dari sesi (runner), bukan dari model, sehingga model tidak bisa memilih petani lain.
-export type ToolContext = { farmerName: string };
+export type ToolContext = { farmerName: string; runId?: string };
 
 function defineTool<S extends z.ZodType>(t: {
   name: string;
@@ -37,6 +49,8 @@ function defineTool<S extends z.ZodType>(t: {
   risk: Risk;
   schema: S;
   run: (args: z.output<S>, ctx: ToolContext) => Promise<unknown>;
+  // Wajib untuk risk "high": isi yang disetujui petani, dibaca dari database (bukan dari model).
+  approvalParams?: (args: z.output<S>, ctx: ToolContext) => Promise<Params>;
 }) {
   return t;
 }
@@ -103,14 +117,50 @@ export const TOOLS = [
     }),
     run: (a, ctx) => estimateNetReturn(a, ctx.farmerName),
   }),
+  defineTool({
+    name: "create_offer_draft",
+    description:
+      "Buat DRAFT penawaran ke satu pembeli (belum dikirim). buyerId dari list_buyers. " +
+      "Hasil berisi offerId dan belowFarmerMin (true bila harga di bawah harga minimal petani).",
+    risk: "medium",
+    schema: z.object({
+      buyerId: z
+        .number()
+        .int()
+        .positive()
+        .describe("id pembeli dari list_buyers"),
+      commodity,
+      volumeKg: z.number().positive().max(100000).describe("Volume dalam kg"),
+      pricePerKg: z
+        .number()
+        .positive()
+        .max(1000000)
+        .describe("Harga usulan Rp/kg"),
+    }),
+    run: (a, ctx) => createOfferDraft(a, requireRun(ctx.runId), ctx.farmerName),
+  }),
+  defineTool({
+    name: "send_offer",
+    description:
+      "Kirim penawaran (SIMULASI) ke pembeli. Berisiko TINGGI: tidak berjalan sebelum petani menyetujui. " +
+      "Bila hasilnya 'menunggu persetujuan', berhenti dan sampaikan itu ke petani; jangan ulangi panggilan.",
+    risk: "high",
+    schema: z.object({
+      offerId: z.string().uuid().describe("offerId dari create_offer_draft"),
+    }),
+    approvalParams: (a, ctx) =>
+      offerApprovalParams(a.offerId, requireRun(ctx.runId), ctx.farmerName),
+    run: (a, ctx) => sendOffer(a.offerId, requireRun(ctx.runId)),
+  }),
 ];
 
+// awaitingApprovalId terisi bila aksi berisiko tinggi sedang menunggu petani: runner HARUS berhenti (run = awaiting_approval).
 export type ToolResult =
   | { ok: true; result: unknown }
-  | { ok: false; error: string };
+  | { ok: false; error: string; awaitingApprovalId?: string };
 
-// Validasi argumen dari model dengan zod, lalu jalankan. Galat dikembalikan sebagai teks
-// supaya runner bisa meneruskannya ke model (model dapat memperbaiki argumennya).
+// Satu-satunya pintu menjalankan tool (DEC-005). Validasi argumen dengan zod, lalu untuk risiko tinggi
+// lewati gerbang persetujuan. Galat dikembalikan sebagai teks supaya runner bisa meneruskannya ke model.
 export async function callTool(
   name: string,
   rawArgs: unknown,
@@ -126,12 +176,39 @@ export async function callTool(
     };
   try {
     // Pemetaan nama ke tipe argumen tidak bisa dibuktikan TypeScript; zod di atas yang menjaminnya.
+    const run = tool.run as (a: unknown, c: ToolContext) => Promise<unknown>;
+    if (tool.risk === "high") {
+      const snapshot = tool.approvalParams as
+        | ((a: unknown, c: ToolContext) => Promise<Params>)
+        | undefined;
+      if (!ctx.runId || !snapshot)
         return {
-          ok: true,
-          result: await (
-            tool.run as (a: unknown, c: ToolContext) => Promise<unknown>
-          )(parsed.data, ctx),
+          ok: false,
+          error:
+            "Aksi berisiko tinggi hanya bisa dijalankan di dalam run dengan parameter persetujuan",
         };
+      const params = await snapshot(parsed.data, ctx);
+      const found = await findApproval(
+        ctx.runId,
+        tool.name,
+        hashParams(params),
+      );
+      if (!found || found.status === "pending") {
+        const id =
+          found?.id ??
+          (await requestApproval(ctx.runId, tool.name, tool.risk, params));
+        return {
+          ok: false,
+          error:
+            "Menunggu persetujuan petani. Berhenti dan beri tahu petani; jangan ulangi.",
+          awaitingApprovalId: id,
+        };
+      }
+      if (found.status === "rejected")
+        return { ok: false, error: "Petani menolak aksi ini. Jangan ulangi." };
+      // approved / edited dengan hash yang cocok: lanjut jalan.
+    }
+    return { ok: true, result: await run(parsed.data, ctx) };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }

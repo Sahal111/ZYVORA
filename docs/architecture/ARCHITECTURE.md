@@ -1,6 +1,6 @@
 # ARCHITECTURE.md
 
-> Terakhir diperbarui: 20 Desember 2026. Dokumen ini memisahkan **AKTUAL** (ada di kode dan terbukti jalan) dari **RENCANA** (desain yang belum diimplementasikan).
+> Terakhir diperbarui: 21 Desember 2026. Dokumen ini memisahkan **AKTUAL** (ada di kode dan terbukti jalan) dari **RENCANA** (desain yang belum diimplementasikan).
 > Terkait: [PROJECT.md](../../PROJECT.md) | [DATABASE.md](../technical/DATABASE.md) | [API.md](../technical/API.md) | [DECISIONS.md](../decisions/DECISIONS.md)
 
 ## 1. Ringkasan
@@ -8,8 +8,9 @@
 AgriTrade Agent dirancang sebagai aplikasi web tempat petani memberi perintah singkat, lalu **agen AI** (loop buatan sendiri + Gemini function calling) memanggil tool untuk membaca harga, cuaca, dan pembeli, menghitung peringkat kota tujuan, menyusun draf penawaran, dan **berhenti menunggu persetujuan manusia** sebelum aksi keluar. State agen disimpan di database sehingga run bisa berhenti dan dilanjutkan.
 
 Pola arsitektur:
+
 - **Layered, fungsi murni di tengah:** hitungan (rumus, deteksi lonjakan, peringkat) dipisah dari I/O agar mudah diuji dan dijelaskan.
-- **Agent loop dengan state di database** (rencana): setiap request menjalankan satu atau beberapa langkah; aman untuk lingkungan *serverless*.
+- **Agent loop dengan state di database** (rencana): setiap request menjalankan satu atau beberapa langkah; aman untuk lingkungan _serverless_.
 - **Human-in-the-loop berbasis risiko, ditegakkan di server** (rencana): bukan di prompt.
 
 ## 2. Arsitektur AKTUAL (hari ini)
@@ -29,7 +30,7 @@ flowchart LR
   TEST -.-> P
 ```
 
-Yang **tidak** ada hari ini: LLM, cuaca BMKG, API HTTP, UI, gerbang persetujuan. Tabel agen (`agent_runs`, `agent_steps`, `approvals`, `offers`, `outbox`, `weather_cache`) sudah dibuat tetapi **belum ditulis oleh kode apa pun**.
+Yang **tidak** ada hari ini: loop agen (T-014), cuaca BMKG (T-011), API HTTP (T-016), dan UI. Registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, dan `send_offer` simulasi (tulis `outbox`) sudah ada dan diuji dengan klien tiruan. Tabel `agent_runs`/`agent_steps` belum ditulis oleh kode (runner T-014); `approvals`, `offers`, `outbox` ditulis oleh gerbang, tetapi belum diuji terhadap Supabase sungguhan.
 
 ## 3. Arsitektur RENCANA
 
@@ -52,6 +53,7 @@ flowchart TB
 ```
 
 ### Siklus hidup run (RENCANA)
+
 ```
 POST /api/runs        -> buat agent_runs (running), jalankan loop
 loop (maks. 12 langkah):
@@ -66,34 +68,37 @@ selesai -> completed (atau failed dengan pesan galat)
 
 ### Daftar tool dan tingkat risiko (RENCANA)
 
-| Tool (nama untuk LLM) | Jenis | Risiko | Persetujuan | Implementasi hari ini |
-|---|---|---|---|---|
-| `get_price_snapshot` | baca DB | RENDAH | otomatis | `getPriceSnapshot` (ada, bukan tool agen) |
-| `get_price_trend` | baca DB + lonjakan | RENDAH | otomatis | `getPriceTrend` (ada) |
-| `list_buyers` | baca DB | RENDAH | otomatis | `listBuyers` (ada) |
-| `estimate_net_return` | hitung murni | RENDAH | otomatis | `rankDestinations` (ada; nama berbeda) |
-| `get_weather_forecast` | API BMKG + cache | RENDAH | otomatis | belum |
-| `create_offer_draft` | tulis DB | SEDANG | otomatis + dicatat | belum |
-| `send_offer` | aksi keluar (simulasi) | **TINGGI** | **WAJIB** | belum |
+| Tool (nama untuk LLM)  | Jenis                  | Risiko     | Persetujuan        | Implementasi hari ini                                   |
+| ---------------------- | ---------------------- | ---------- | ------------------ | ------------------------------------------------------- |
+| `get_price_snapshot`   | baca DB                | RENDAH     | otomatis           | `getPriceSnapshot` (ada, bukan tool agen)               |
+| `get_price_trend`      | baca DB + lonjakan     | RENDAH     | otomatis           | `getPriceTrend` (ada)                                   |
+| `list_buyers`          | baca DB                | RENDAH     | otomatis           | `listBuyers` (ada)                                      |
+| `estimate_net_return`  | hitung murni           | RENDAH     | otomatis           | `rankDestinations` ada (src/agent/tools/ranking.ts)     |
+| `get_weather_forecast` | API BMKG + cache       | RENDAH     | otomatis           | belum                                                   |
+| `create_offer_draft`   | tulis DB               | SEDANG     | otomatis + dicatat | ada (src/agent/tools/offers.ts)                         |
+| `send_offer`           | aksi keluar (simulasi) | **TINGGI** | **WAJIB**          | ada (src/agent/tools/offers.ts, gerbang di registry.ts) |
 
 ### Aturan gerbang (RENCANA, tidak boleh dilonggarkan)
+
+Hari ini: data persetujuan memuat `farmerMinPrice` dan `pricePerKg`; tampilan peringatan merah menunggu UI (T-016).
+
 1. Tool TINGGI tidak boleh dieksekusi tanpa baris `approvals` berstatus `approved`/`edited` yang `params_hash`-nya cocok. Parameter berubah setelah disetujui berarti persetujuan batal.
-2. `executeTool()` memeriksa risiko dari **tabel registri di kode**, bukan dari keluaran model.
+2. `executeTool()` memeriksa risiko dari **tabel registri di kode**, bukan dari keluaran model (di kode: callTool).
 3. Harga penawaran di bawah harga minimal petani tampil sebagai peringatan merah dan tidak bisa disetujui otomatis.
 4. Semua langkah masuk `agent_steps`.
 
 ## 4. Komponen dan hubungan (AKTUAL)
 
-| Komponen | Berkas | Tanggung jawab | Bergantung pada |
-|---|---|---|---|
-| Hitungan murni | `src/lib/pricing.ts` | `roundToNearest`, `detectSpike`, `rankDestinations`, tipe `Settings`, `DEFAULT_SETTINGS` | tidak ada |
-| Klien database | `src/lib/supabase.ts` | `getSupabase()` (singleton, klien server), `setSupabaseForTests()` | `@supabase/supabase-js`, env |
-| Tool harga | `src/agent/tools/prices.ts` | `getPriceSnapshot`, `getPriceTrend` (baca per halaman 1000 baris) | supabase.ts, pricing.ts |
-| Tool konteks | `src/agent/tools/context.ts` | `listBuyers`, `getSettings`, `getFarmer` | supabase.ts, pricing.ts |
-| Impor data | `scripts/import_prices.ts` | CSV WFP/HDX ke `markets` dan `price_observations` | csv-parse, supabase-js |
-| Demo | `scripts/demo_tools.ts` | Merangkai tool + peringkat tanpa LLM | tools, pricing |
-| Klien tiruan uji | `src/test/fakeSupabase.ts` | Meniru query builder (`select/eq/in/gte/order/limit/range/single`, batas 1000 baris) | tidak ada |
-| Registri tool | src/agent/registry.ts|TOOLS(skema zod, risiko),callTool(validasi + eksekusi),geminiDeclarations | tools, zod |
+| Komponen         | Berkas                       | Tanggung jawab                                                                           | Bergantung pada              |
+| ---------------- | ---------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
+| Hitungan murni   | `src/lib/pricing.ts`         | `roundToNearest`, `detectSpike`, `rankDestinations`, tipe `Settings`, `DEFAULT_SETTINGS` | tidak ada                    |
+| Klien database   | `src/lib/supabase.ts`        | `getSupabase()` (singleton, klien server), `setSupabaseForTests()`                       | `@supabase/supabase-js`, env |
+| Tool harga       | `src/agent/tools/prices.ts`  | `getPriceSnapshot`, `getPriceTrend` (baca per halaman 1000 baris)                        | supabase.ts, pricing.ts      |
+| Tool konteks     | `src/agent/tools/context.ts` | `listBuyers`, `getSettings`, `getFarmer`                                                 | supabase.ts, pricing.ts      |
+| Impor data       | `scripts/import_prices.ts`   | CSV WFP/HDX ke `markets` dan `price_observations`                                        | csv-parse, supabase-js       |
+| Demo             | `scripts/demo_tools.ts`      | Merangkai tool + peringkat tanpa LLM                                                     | tools, pricing               |
+| Klien tiruan uji | `src/test/fakeSupabase.ts`   | Meniru query builder (`select/eq/in/gte/order/limit/range/single`, batas 1000 baris)     | tidak ada                    |
+| Registri tool    | src/agent/registry.ts        | TOOLS(skema zod, risiko),callTool(validasi + eksekusi),geminiDeclarations                | tools, zod                   |
 
 Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupabase()`); lihat [TASKS.md](../development/TASKS.md).
 
@@ -113,27 +118,28 @@ Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupa
 
 ## 7. Integrasi eksternal
 
-| Layanan | Peran | Status |
-|---|---|---|
-| Supabase (PostgreSQL) | Penyimpanan | **Aktif, terbukti** |
-| WFP/HDX (CSV) | Sumber harga | Dipakai (impor manual) |
+| Layanan                      | Peran                                                                       | Status                                                                                                                                                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Supabase (PostgreSQL)        | Penyimpanan                                                                 | **Aktif, terbukti**                                                                                                                                                                                                                |
+| WFP/HDX (CSV)                | Sumber harga                                                                | Dipakai (impor manual)                                                                                                                                                                                                             |
 | BMKG Prakiraan Cuaca Terbuka | Cuaca 3 hari tingkat kelurahan/desa, 60 permintaan/menit/IP, atribusi wajib | Rencana. Endpoint dan format Rencana (tool belum ada). Panggilan nyata terverifikasi 20 Des 2026 untuk `adm4=32.06.24.2002`; respons disimpan sebagai fixture `src/test/fixtures/bmkg_32.06.24.2002.json` (lihat DATA.md bagian 6) |
-| Gemini API | LLM function calling | Rencana. Model dan bentuk API terverifikasi dari dokumentasi; angka free tier hanya ada di AI Studio (lihat DATA.md bagian 7) |
-| BAPANAS (Panel Harga Pangan) | Kandidat sumber harga produsen/grosir | **NEEDS VERIFICATION** |
-| Vercel | Deployment web | Rencana |
+| Gemini API                   | LLM function calling                                                        | Rencana. Model dan bentuk API terverifikasi dari dokumentasi; angka free tier hanya ada di AI Studio (lihat DATA.md bagian 7)                                                                                                      |
+| BAPANAS (Panel Harga Pangan) | Kandidat sumber harga produsen/grosir                                       | **NEEDS VERIFICATION**                                                                                                                                                                                                             |
+| Vercel                       | Deployment web                                                              | Rencana                                                                                                                                                                                                                            |
 
 ## 8. Struktur direktori (penjelasan)
 
-| Path | Fungsi |
-|---|---|
-| `src/lib/` | Kode tanpa efek samping bisnis: hitungan murni dan klien database |
-| `src/agent/tools/` | Fungsi tool yang menyentuh database. Nantinya dibungkus skema zod + registri risiko |
-| `src/agent/` (rencana) | `runner`, `registry`, `gate`, `prompt` |
-| `src/test/` | Pembantu uji (klien tiruan) |
-| `scripts/` | Skrip sekali-jalan (impor, demo) |
-| `supabase/migrations/` | Migrasi SQL berurut. Jangan mengedit yang sudah dijalankan |
-| `data/` | Data sumber kecil yang di-commit |
-| `docs/` | Dokumentasi |
+| Path                   | Fungsi                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `src/lib/`             | Kode tanpa efek samping bisnis: hitungan murni dan klien database                   |
+| `src/agent/tools/`     | Fungsi tool yang menyentuh database. Nantinya dibungkus skema zod + registri risiko |
+| `src/agent/` (rencana) | `runner`, `registry`, `gate`, `prompt`                                              |
+| `src/test/`            | Pembantu uji (klien tiruan)                                                         |
+| `scripts/`             | Skrip sekali-jalan (impor, demo)                                                    |
+| `supabase/migrations/` | Migrasi SQL berurut. Jangan mengedit yang sudah dijalankan                          |
+| `data/`                | Data sumber kecil yang di-commit                                                    |
+| `docs/`                | Dokumentasi                                                                         |
+
 Nantinya dibungkus skema zod + registri risiko → Dibungkus skema zod + registri risiko di src/agent/registry.ts``
 
 ## 9. Batasan arsitektur yang diketahui

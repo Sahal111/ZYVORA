@@ -47,9 +47,22 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 - `rankDestinations(destinations: Destination[], farmerMinPrice, settings): RankedDestination[]`, diurutkan menurun menurut `netPerKg`. Field: `admin2, retailPrice, referencePrice, basis ("wholesale"|"retail_x_factor"), transportPerKg, netPerKg, suggestedPrice, belowMin`.
 - Pemetaan ke tool rencana: `rankDestinations` ⇒ `estimate_net_return` (nama berbeda; belum dibungkus).
 
+### create_offer_draft (risiko SEDANG)
+- **Fungsi:** `createOfferDraft(input, runId, farmerName)` di `src/agent/tools/offers.ts`.
+- **Input dari model:** `buyerId`, `commodity`, `volumeKg`, `pricePerKg`. `runId` dan `farmerName` datang dari sesi.
+- **Output:** `offerId`, `buyer`, `status: "draft"`, `belowFarmerMin` (true bila harga di bawah harga minimal petani).
+- **Efek:** menulis satu baris `offers` berstatus `draft`. Tidak ada yang keluar.
+
+### send_offer (risiko TINGGI, lewat gerbang persetujuan)
+- **Fungsi:** `sendOffer(offerId, runId)`, hanya dipanggil oleh `callTool` setelah gerbang meloloskan.
+- **Input dari model:** `offerId`.
+- **Tanpa persetujuan:** hasil `{ ok: false, awaitingApprovalId }`. Runner harus berhenti; run menjadi `awaiting_approval`.
+- **Persetujuan:** `decideApproval(id, { decision: "approve" | "reject" | "edit", pricePerKg? })` di `src/agent/approvals.ts`, dipanggil route handler `/api/approvals/:id` (T-016).
+- **Efek setelah disetujui:** tulis `outbox` (channel `whatsapp_simulasi`), penawaran menjadi `sent`.
+
 ### Autentikasi / otorisasi / validasi / galat
 - Autentikasi: tidak ada pengguna; kode berjalan sebagai server dengan Secret key.
-- Validasi: zod di callTool (src/agent/registry.ts); nilai admin2dan komoditas dibatasienum.
+- Validasi: zod di callTool (src/agent/registry.ts); nilai admin2dan komoditas dibatasienum { ok: false, error, awaitingApprovalId? }.
 - Galat: `Error` biasa; belum ada kode galat terstruktur.
 
 ### estimate_net_return

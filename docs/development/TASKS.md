@@ -1,6 +1,6 @@
 # TASKS.md
 
-> Terakhir diperbarui: 20 Desember 2026. Status mencerminkan **kode dan bukti hari ini**, bukan niat.
+> Terakhir diperbarui: 21 Desember 2026. Status mencerminkan **kode dan bukti hari ini**, bukan niat.
 > Status: `DONE` | `IN PROGRESS` | `TODO` | `BLOCKED` | `NEEDS VERIFICATION`
 > Aturan: **DONE hanya jika ada bukti** (kolom Bukti). Terkait: [ROADMAP.md](ROADMAP.md) | [PROJECT.md](../../PROJECT.md) | [COMPETITION.md](../COMPETITION.md)
 
@@ -22,8 +22,11 @@
 | T-013 | Verifikasi Gemini: function calling, model, latensi, batas laju | `npm run gemini` (20 Des 2026): `gemini-3.1-flash-lite` memilih `get_price_snapshot` dengan argumen benar; 4 dari 5 percobaan menampilkan hasil (satu galat tidak tercatat); putaran 1: 453-1.799 ms, putaran 2: 892-1.322 ms. Lihat DATA.md bagian 7 dan DEC-021 |
 | T-012 | Registri tool: skema zod, `enum` wilayah dan komoditas, tingkat risiko di kode, deklarasi Gemini dari skema zod | `src/agent/registry.ts` dan `registry.test.ts`: 24 uji lolos (`npm test`, 20 Des 2026); `npm run gemini` memanggil tool asli |
 | T-031 | Tool `estimate_net_return`: peringkat kota dengan harga, ongkos (pembeli yang muat volume), dan harga minimal petani dari server | `src/agent/tools/ranking.ts`; 28 uji lolos (`npm test`, 21 Des 2026); `npm run gemini` memakai tool ini |
+| T-015 | Gerbang persetujuan di server: `callTool` meminta persetujuan untuk tool berisiko tinggi, `create_offer_draft`, `send_offer` simulasi + `outbox`, `decideApproval`, migrasi 0002 | `src/agent/approvals.ts`, `src/agent/tools/offers.ts`, `src/agent/gate.test.ts` (17 uji); `npm test`: 45 lolos (21 Des 2026). Migrasi 0002 dijalankan di Supabase SQL Editor ("Success. No rows returned") |
+| T-030 | `tsconfig.json` dan `@types/node` | `npx tsc --noEmit` tanpa galat (21 Des 2026) |
 
-Total uji otomatis: **28 lolos** (keluaran `npm test` pemilik proyek, 20 Des 2026).
+Total uji otomatis: **45 lolos** (keluaran `npm test` pemilik proyek, 21 Des 2026).
+
 ## 2. Sedang dikerjakan (IN PROGRESS)
 
 Tidak ada.
@@ -33,8 +36,7 @@ Tidak ada.
 | ID | Prioritas | Tugas | Bergantung pada |
 |---|---|---|---|
 | T-011 | **P0** | Tool `get_weather_forecast` + cache `weather_cache` + label "data cache" saat gagal + atribusi BMKG | T-010 |
-| T-014 | **P0** | Agent runner: parse perintah, rencana sub-task, loop maks. 12 langkah, state di `agent_runs`/`agent_steps` (simpan `content` model utuh), retry/backoff untuk 503 dan 429, model cadangan lewat env, timeout per panggilan model |  |
-| T-015 | **P0** | `executeTool()` + **gerbang persetujuan** (cek `approvals`, `params_hash`), `create_offer_draft`, `send_offer` simulasi + `outbox` + uji gerbang | T-012, T-014 |
+| T-014 | **P0** | Agent runner: parse perintah, rencana sub-task, loop maks. 12 langkah, state di `agent_runs`/`agent_steps` (simpan `content` model utuh), retry/backoff untuk 503 dan 429, model cadangan lewat env, timeout per panggilan model | T-012, T-013, T-015 (runner perlu berhenti saat ada awaitingApprovalId) |
 | T-016 | P1 | Route handler `/api/runs`, `/api/approvals/:id` | T-014, T-015 |
 | T-017 | P1 | Inisialisasi Next.js + Tailwind/shadcn; tiga halaman; kartu persetujuan; linimasa langkah; audit log | T-016 |
 | T-018 | P1 | Deploy Vercel; env produksi; uji alur utama 3 kali berturut-turut | T-017 |
@@ -45,7 +47,6 @@ Tidak ada.
 | T-023 | P1 | Video demo satu take (90 dtk-3 mnt, min. 720p) | T-018 |
 | T-024 | P1 | Daftar tim di dashboard (batas 4 Jan 2027); unggah semua berkas sebelum 6 Jan 23.59 WIB (target 5 Jan) | |
 | T-025 | P2 | Migrasi `0002_grants.sql` (lihat DATABASE.md bagian 5) | |
-| T-030 | P2 | Buat `tsconfig.json` (belum ada) agar `tsc --noEmit` bisa dijalankan; Next.js akan membuatnya sendiri saat diinisialisasi | |
 | T-028 | P2 | Persiapan Final jika lolos: pitch deck (daftar library + lisensi + deklarasi AI), video cadangan | |
 
 ## 4. Bug dan keterbatasan yang diketahui
@@ -62,7 +63,7 @@ Tidak ada.
 
 ## 5. Technical debt
 
-- Tidak ada CI. Pengecekan tipe (`tsc`) hanya dijalankan manual; keberadaan `tsconfig.json` di repo: **NEEDS VERIFICATION**.
+- Tidak ada CI. Pengecekan tipe (`npx tsc --noEmit`) dan uji (`npm test`) dijalankan manual.
 - Belum ada penulis untuk 6 tabel agen; belum ada uji integrasi ke Supabase asli selain `npm run demo`.
 
 ## 6. NEEDS VERIFICATION (hal yang belum dicek)
@@ -74,10 +75,11 @@ Tidak ada.
 | Lisensi dataset HDX/WFP | Halaman dataset, bagian License |
 | Nama ketua dan anggota ke-2; cek merek "Zyvora" | Pemilik proyek |
 
-**Sudah terverifikasi (20 Des 2026):** skrip `package.json` (`test`, `demo`, `import`), versi dependensi, `package-lock.json` ada, `tsconfig.json` **tidak ada**, struktur direktori `src/ scripts/ supabase/ data/ docs/`, remote Git, `.gitignore` memuat `.env` dan `node_modules/`, riwayat Git bersih dari rahasia, repo publik (clone tanpa login berhasil), `.env.example` ada di repo, fixture BMKG nyata di `src/test/fixtures/bmkg_32.06.24.2002.json`, dan `farmers.adm4_code` terisi di Supabase.
+**Sudah terverifikasi (20 Des 2026):** skrip `package.json` (`test`, `demo`, `import`), versi dependensi, `package-lock.json` ada, `tsconfig.json` ada (21 Des 2026), struktur direktori `src/ scripts/ supabase/ data/ docs/`, remote Git, `.gitignore` memuat `.env` dan `node_modules/`, riwayat Git bersih dari rahasia, repo publik (clone tanpa login berhasil), `.env.example` ada di repo, fixture BMKG nyata di `src/test/fixtures/bmkg_32.06.24.2002.json`, dan `farmers.adm4_code` terisi di Supabase.
 
 ## 7. Tugas berikutnya (rekomendasi urutan kerja)
 
-1. T-012 (registri tool + zod, dengan `enum` wilayah).
+1. T-016 (route handler)
 2. T-011 (tool cuaca; T-010 sudah selesai).
 3. T-014 dan T-015 (runner + gerbang): inti penilaian, kerjakan sebelum UI.
+

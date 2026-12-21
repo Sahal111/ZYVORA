@@ -2,6 +2,21 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2026-12-21
+
+### Ditambahkan
+- Gerbang persetujuan (T-015): `callTool` meminta persetujuan untuk tool berisiko tinggi dan mengunci isi dengan hash dari database; tool `create_offer_draft` dan `send_offer` (simulasi, tulis `outbox`); `decideApproval` (approve/reject/edit).
+- Migrasi `supabase/migrations/0002_outbox_unique_offer.sql`: index unik `outbox.offer_id` (temuan audit #4), sudah dijalankan di Supabase.
+- `src/agent/approvals.ts`, `src/agent/tools/offers.ts`, `src/agent/gate.test.ts` (17 uji). Total 45 uji lolos.
+- `tsconfig.json` dan `@types/node` (T-030); `npx tsc --noEmit` bersih.
+
+### Diubah
+- `fakeSupabase` mendukung `insert`, `update`, dan kolom unik; tabel yang ditulis tersimpan selama uji berjalan.
+- `ToolContext` memuat `runId` opsional; `ToolResult` memuat `awaitingApprovalId` opsional.
+
+### Diketahui belum ada
+Loop agen (T-014), cuaca BMKG (T-011), API HTTP (T-016), UI, deployment. Gerbang belum diuji terhadap Supabase sungguhan.
+
 ## [Belum dirilis] — 2026-12-20
 
 ### Ditambahkan
@@ -26,4 +41,4 @@
 - Galat `permission denied for table markets` pada impor pertama: teratasi (penyebab pasti **tidak tercatat**; lihat DATABASE.md bagian 5).
 
 ### Diketahui belum ada
-Loop agen, Gemini, BMKG, gerbang persetujuan, API HTTP, UI web, deployment. Lihat [TASKS.md](docs/development/TASKS.md).
+Loop agen, Gemini, BMKG, API HTTP, UI web, deployment. Lihat [TASKS.md](docs/development/TASKS.md).

@@ -1,5 +1,7 @@
-// Klien Supabase TIRUAN untuk uji: meniru query builder (select/eq/in/gte/order/limit/range/single)
+// Klien Supabase TIRUAN untuk uji: meniru query builder (select/insert/update/eq/in/gte/order/limit/range/single)
 // di atas array di memori, termasuk batas 1000 baris per halaman seperti Supabase asli.
+import { randomUUID } from "node:crypto";
+
 type Row = Record<string, any>;
 
 class Query implements PromiseLike<{ data: any; error: any }> {
@@ -8,29 +10,121 @@ class Query implements PromiseLike<{ data: any; error: any }> {
   private lim: number | null = null;
   private rng: [number, number] | null = null;
   private one = false;
-  constructor(private rows: Row[]) {}
-  select(_cols?: string) { return this; }
-  eq(c: string, v: any) { this.filters.push((r) => r[c] === v); return this; }
-  in(c: string, vs: any[]) { this.filters.push((r) => vs.includes(r[c])); return this; }
-  gte(c: string, v: any) { this.filters.push((r) => r[c] >= v); return this; }
-  order(c: string, o?: { ascending?: boolean }) { this.orderBy.push({ col: c, asc: o?.ascending ?? true }); return this; }
-  limit(n: number) { this.lim = n; return this; }
-  range(a: number, b: number) { this.rng = [a, b]; return this; }
-  single() { this.one = true; return this; }
-  private run() {
-    let out = this.rows.filter((r) => this.filters.every((f) => f(r)));
-    for (const o of [...this.orderBy].reverse()) {
-      out = [...out].sort((x, y) => (x[o.col] < y[o.col] ? -1 : x[o.col] > y[o.col] ? 1 : 0) * (o.asc ? 1 : -1));
-    }
-    if (this.rng) out = out.slice(this.rng[0], Math.min(this.rng[1] + 1, this.rng[0] + 1000));
-    else out = out.slice(0, this.lim ?? 1000);
-    if (this.lim !== null && this.rng) out = out.slice(0, this.lim);
-    if (this.one) return out.length === 1 ? { data: out[0], error: null } : { data: null, error: { message: "single: " + out.length + " baris" } };
+  private write:
+    | { kind: "insert"; rows: Row[] }
+    | { kind: "update"; patch: Row }
+    | null = null;
+  constructor(
+    private rows: Row[],
+    private unique: string[],
+  ) {}
+  select(_cols?: string) {
+    return this;
+  }
+  insert(r: Row | Row[]) {
+    this.write = { kind: "insert", rows: Array.isArray(r) ? r : [r] };
+    return this;
+  }
+  update(patch: Row) {
+    this.write = { kind: "update", patch };
+    return this;
+  }
+  eq(c: string, v: any) {
+    this.filters.push((r) => r[c] === v);
+    return this;
+  }
+  in(c: string, vs: any[]) {
+    this.filters.push((r) => vs.includes(r[c]));
+    return this;
+  }
+  gte(c: string, v: any) {
+    this.filters.push((r) => r[c] >= v);
+    return this;
+  }
+  order(c: string, o?: { ascending?: boolean }) {
+    this.orderBy.push({ col: c, asc: o?.ascending ?? true });
+    return this;
+  }
+  limit(n: number) {
+    this.lim = n;
+    return this;
+  }
+  range(a: number, b: number) {
+    this.rng = [a, b];
+    return this;
+  }
+  single() {
+    this.one = true;
+    return this;
+  }
+  private result(out: Row[]) {
+    if (this.one)
+      return out.length === 1
+        ? { data: out[0], error: null }
+        : {
+            data: null,
+            error: { message: "single: " + out.length + " baris" },
+          };
     return { data: out, error: null };
   }
-  then<A, B>(ok?: any, bad?: any): Promise<A | B> { return Promise.resolve(this.run()).then(ok, bad); }
+  private run() {
+    if (this.write?.kind === "insert") {
+      const made: Row[] = [];
+      for (const r of this.write.rows) {
+        const dup =
+          this.unique.length > 0 &&
+          this.unique.every((c) => this.rows.some((x) => x[c] === r[c]));
+        if (dup)
+          return {
+            data: null,
+            error: {
+              message: `duplicate key value violates unique constraint on (${this.unique})`,
+            },
+          };
+        const row = {
+          id: randomUUID(),
+          created_at: new Date().toISOString(),
+          ...r,
+        };
+        this.rows.push(row);
+        made.push(row);
+      }
+      return this.result(made);
+    }
+    if (this.write?.kind === "update") {
+      const hit = this.rows.filter((r) => this.filters.every((f) => f(r)));
+      for (const r of hit) Object.assign(r, this.write.patch);
+      return this.result(hit);
+    }
+    let out = this.rows.filter((r) => this.filters.every((f) => f(r)));
+    for (const o of [...this.orderBy].reverse()) {
+      out = [...out].sort(
+        (x, y) =>
+          (x[o.col] < y[o.col] ? -1 : x[o.col] > y[o.col] ? 1 : 0) *
+          (o.asc ? 1 : -1),
+      );
+    }
+    if (this.rng)
+      out = out.slice(
+        this.rng[0],
+        Math.min(this.rng[1] + 1, this.rng[0] + 1000),
+      );
+    else out = out.slice(0, this.lim ?? 1000);
+    if (this.lim !== null && this.rng) out = out.slice(0, this.lim);
+    return this.result(out);
+  }
+  then<A, B>(ok?: any, bad?: any): Promise<A | B> {
+    return Promise.resolve(this.run()).then(ok, bad);
+  }
 }
 
-export function fakeSupabase(tables: Record<string, Row[]>): any {
-  return { from: (t: string) => new Query(tables[t] ?? []) };
+// unique: kolom unik per tabel, mis. { outbox: "offer_id" }. Tabel yang tidak ada dibuat kosong dan tetap tersimpan.
+export function fakeSupabase(
+  tables: Record<string, Row[]>,
+  unique: Record<string, string> = {},
+): any {
+  return {
+    from: (t: string) =>
+      new Query((tables[t] ??= []), unique[t] ? [unique[t]] : []),
+  };
 }
