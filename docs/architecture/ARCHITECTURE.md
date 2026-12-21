@@ -30,7 +30,7 @@ flowchart LR
   TEST -.-> P
 ```
 
-Yang **tidak** ada hari ini: loop agen (T-014), cuaca BMKG (T-011), API HTTP (T-016), dan UI. Registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, dan `send_offer` simulasi (tulis `outbox`) sudah ada dan diuji dengan klien tiruan. Tabel `agent_runs`/`agent_steps` belum ditulis oleh kode (runner T-014); `approvals`, `offers`, `outbox` ditulis oleh gerbang, tetapi belum diuji terhadap Supabase sungguhan.
+Yang **tidak** ada hari ini: cuaca BMKG (T-011), API HTTP (T-016), dan UI. Sudah ada dan terbukti di Gemini dan Supabase sungguhan (21 Des 2026): registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, `send_offer` simulasi (tulis `outbox`), `decideApproval`, runner agen (`runAgent`), dan adapter Gemini dengan model cadangan.
 
 ## 3. Arsitektur RENCANA
 
@@ -52,7 +52,7 @@ flowchart TB
   UI -->|"setujui / ubah / tolak"| API
 ```
 
-### Siklus hidup run (RENCANA)
+### Siklus hidup run (DITERAPKAN di runner.ts; endpoint HTTP belum ada)
 
 ```
 POST /api/runs        -> buat agent_runs (running), jalankan loop
@@ -78,7 +78,7 @@ selesai -> completed (atau failed dengan pesan galat)
 | `create_offer_draft`   | tulis DB               | SEDANG     | otomatis + dicatat | ada (src/agent/tools/offers.ts)                         |
 | `send_offer`           | aksi keluar (simulasi) | **TINGGI** | **WAJIB**          | ada (src/agent/tools/offers.ts, gerbang di registry.ts) |
 
-### Aturan gerbang (RENCANA, tidak boleh dilonggarkan)
+### Aturan gerbang (DITERAPKAN, tidak boleh dilonggarkan)
 
 Hari ini: data persetujuan memuat `farmerMinPrice` dan `pricePerKg`; tampilan peringatan merah menunggu UI (T-016).
 
@@ -99,6 +99,9 @@ Hari ini: data persetujuan memuat `farmerMinPrice` dan `pricePerKg`; tampilan pe
 | Demo             | `scripts/demo_tools.ts`      | Merangkai tool + peringkat tanpa LLM                                                     | tools, pricing               |
 | Klien tiruan uji | `src/test/fakeSupabase.ts`   | Meniru query builder (`select/eq/in/gte/order/limit/range/single`, batas 1000 baris)     | tidak ada                    |
 | Registri tool    | src/agent/registry.ts        | TOOLS(skema zod, risiko),callTool(validasi + eksekusi),geminiDeclarations                | tools, zod                   |
+| Runner agen | `src/agent/runner.ts` | `createRun`, `runAgent` (loop, replay dari `agent_steps`, berhenti saat menunggu persetujuan) | registry.ts, supabase.ts |
+| Persetujuan | `src/agent/approvals.ts` | `hashParams`, `findApproval`, `requestApproval`, `decideApproval` | supabase.ts |
+| Adapter Gemini | `src/agent/gemini.ts`, `prompt.ts` | `geminiModel`, `withFallback`, instruksi sistem | registry.ts, `@google/genai` |
 
 Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupabase()`); lihat [TASKS.md](../development/TASKS.md).
 
@@ -140,7 +143,7 @@ Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupa
 | `data/`                | Data sumber kecil yang di-commit                                                    |
 | `docs/`                | Dokumentasi                                                                         |
 
-Nantinya dibungkus skema zod + registri risiko → Dibungkus skema zod + registri risiko di src/agent/registry.ts``
+Dibungkus skema zod + registri risiko di src/agent/registry.ts.
 
 ## 9. Batasan arsitektur yang diketahui
 

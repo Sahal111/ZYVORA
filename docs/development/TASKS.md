@@ -22,10 +22,11 @@
 | T-013 | Verifikasi Gemini: function calling, model, latensi, batas laju | `npm run gemini` (20 Des 2026): `gemini-3.1-flash-lite` memilih `get_price_snapshot` dengan argumen benar; 4 dari 5 percobaan menampilkan hasil (satu galat tidak tercatat); putaran 1: 453-1.799 ms, putaran 2: 892-1.322 ms. Lihat DATA.md bagian 7 dan DEC-021 |
 | T-012 | Registri tool: skema zod, `enum` wilayah dan komoditas, tingkat risiko di kode, deklarasi Gemini dari skema zod | `src/agent/registry.ts` dan `registry.test.ts`: 24 uji lolos (`npm test`, 20 Des 2026); `npm run gemini` memanggil tool asli |
 | T-031 | Tool `estimate_net_return`: peringkat kota dengan harga, ongkos (pembeli yang muat volume), dan harga minimal petani dari server | `src/agent/tools/ranking.ts`; 28 uji lolos (`npm test`, 21 Des 2026); `npm run gemini` memakai tool ini |
-| T-015 | Gerbang persetujuan di server: `callTool` meminta persetujuan untuk tool berisiko tinggi, `create_offer_draft`, `send_offer` simulasi + `outbox`, `decideApproval`, migrasi 0002 | `src/agent/approvals.ts`, `src/agent/tools/offers.ts`, `src/agent/gate.test.ts` (17 uji); `npm test`: 45 lolos (21 Des 2026). Migrasi 0002 dijalankan di Supabase SQL Editor ("Success. No rows returned") |
+| T-015 | Gerbang persetujuan di server: `callTool` meminta persetujuan untuk tool berisiko tinggi, `create_offer_draft`, `send_offer` simulasi + `outbox`, `decideApproval`, migrasi 0002 | `src/agent/approvals.ts`, `src/agent/tools/offers.ts`, `src/agent/gate.test.ts` (17 uji). Migrasi 0002 dijalankan di Supabase ("Success. No rows returned"). Uji sungguhan di Supabase (21 Des 2026): `approve` menulis 1 baris `outbox` dengan `offer_id` penawaran yang disetujui; `edit 65000` menghasilkan `outbox.payload.pricePerKg` = 65000; `reject` membuat run `rejected` dan `outbox` tetap berisi 2 baris; keputusan kedua pada persetujuan yang sama ditolak ("Persetujuan sudah diputuskan") |
+| T-014 | Agent runner: loop maks. 12 panggilan model, state di `agent_runs`/`agent_steps` (giliran model disimpan utuh), berhenti saat menunggu persetujuan dan dilanjutkan dari database, retry SDK, model cadangan, timeout | `src/agent/runner.ts`, `gemini.ts`, `prompt.ts`, `scripts/run_agent.ts` (13 uji; `npm test`: 58 lolos). Uji sungguhan (21 Des 2026, `npm run agent`): run `147b952e-4de3-44a8-b120-17e851063ef6` berhenti di `awaiting_approval` dengan 8 langkah, lalu selesai (10 langkah) setelah `approve`; latensi per giliran model 0,5 sampai 8,6 detik, satu run sekitar 15 sampai 18 detik |
 | T-030 | `tsconfig.json` dan `@types/node` | `npx tsc --noEmit` tanpa galat (21 Des 2026) |
 
-Total uji otomatis: **45 lolos** (keluaran `npm test` pemilik proyek, 21 Des 2026).
+Total uji otomatis: **58 lolos** (keluaran `npm test` pemilik proyek, 21 Des 2026).
 
 ## 2. Sedang dikerjakan (IN PROGRESS)
 
@@ -36,7 +37,6 @@ Tidak ada.
 | ID | Prioritas | Tugas | Bergantung pada |
 |---|---|---|---|
 | T-011 | **P0** | Tool `get_weather_forecast` + cache `weather_cache` + label "data cache" saat gagal + atribusi BMKG | T-010 |
-| T-014 | **P0** | Agent runner: parse perintah, rencana sub-task, loop maks. 12 langkah, state di `agent_runs`/`agent_steps` (simpan `content` model utuh), retry/backoff untuk 503 dan 429, model cadangan lewat env, timeout per panggilan model | T-012, T-013, T-015 (runner perlu berhenti saat ada awaitingApprovalId) |
 | T-016 | P1 | Route handler `/api/runs`, `/api/approvals/:id` | T-014, T-015 |
 | T-017 | P1 | Inisialisasi Next.js + Tailwind/shadcn; tiga halaman; kartu persetujuan; linimasa langkah; audit log | T-016 |
 | T-018 | P1 | Deploy Vercel; env produksi; uji alur utama 3 kali berturut-turut | T-017 |
@@ -81,5 +81,5 @@ Tidak ada.
 
 1. T-016 (route handler)
 2. T-011 (tool cuaca; T-010 sudah selesai).
-3. T-014 dan T-015 (runner + gerbang): inti penilaian, kerjakan sebelum UI.
+3. T-016 (route handler `/api/runs` dan `/api/approvals/:id`), lalu T-017 (UI dengan kartu persetujuan). Runner dan gerbang sudah selesai dan terbukti di sistem asli.
 

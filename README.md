@@ -41,9 +41,10 @@ Salin `.env.example` menjadi `.env`, lalu isi:
 |---|---|---|
 | `SUPABASE_URL` | URL proyek Supabase | Ya |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Secret key** Supabase (`sb_secret_...`). Nama variabel dipertahankan walau kuncinya kini bernama Secret key | Ya |
-| `GEMINI_API_KEY` | Kunci Gemini API | Ya (`npm run gemini`) |
-| `GEMINI_MODEL` | Nama model. Hasil uji: `gemini-3.1-flash-lite` | Ya (`npm run gemini`) |
-| `GEMINI_THINKING` | Opsional: `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`. `MINIMAL` dikenali model lite | Ya (`npm run gemini`) |
+| `GEMINI_API_KEY` | Kunci Gemini API | Ya (`npm run gemini`, `npm run agent`) |
+| `GEMINI_MODEL` | Nama model. Hasil uji: `gemini-3.1-flash-lite` | Ya |
+| `GEMINI_FALLBACK_MODEL` | Opsional: model cadangan bila model utama kelebihan beban. Bawaan di `.env.example`: `gemini-3.5-flash-lite` | Ya (`npm run agent`) |
+| `GEMINI_THINKING` | Opsional: `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`. `MINIMAL` dikenali model lite | Ya |
 
 **Jangan commit `.env`.** Secret key melewati semua pengamanan database dan hanya boleh dipakai di server atau skrip.
 
@@ -68,8 +69,11 @@ npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguha
 ## 7. Contoh pemakaian
 
 ```bash
-npm test          # 15 uji harus lolos
-npm run demo      # menjalankan tool terhadap database Supabase
+npm test                 # 58 uji harus lolos
+npx tsc --noEmit         # cek tipe, harus tanpa keluaran
+npm run demo             # menjalankan tool terhadap database Supabase
+npm run agent -- ask "..."                      # agen sungguhan (Gemini + Supabase), menulis data dummy
+npm run agent -- decide <approvalId> approve    # atau reject, atau edit <hargaPerKg>
 ```
 
 Keluaran `npm run demo` (data Nov 2026, harga minimal petani demo Rp50.000, volume 2.000 kg):

@@ -17,8 +17,9 @@
 | 2026-12-20 | Claude (Anthropic) | Pembaruan dokumen status, `seed.sql`, dan `.gitignore` | Dokumentasi | (isi nama) |
 | 2026-12-20 | Claude (Anthropic) | `scripts/test_gemini.ts` dan analisis hasil uji Gemini (model, latensi, batas laju) | Pembuatan kode dan analisis | (isi nama) |
 | 2026-12-20 | Claude (Anthropic) | src/agent/registry.ts, registry.test.ts, pembaruan scripts/test_gemini.ts | Pembuatan kode | (isi nama) |
-| 2026-12-21 | Claude (Anthropic) | src/agent/tools/ranking.ts, perubahan registry.tsdanregistry.test.ts | Pembuatan kode | (isi nama) |
+| 2026-12-21 | Claude (Anthropic) | src/agent/tools/ranking.ts, perubahan registry.ts dan registry.test.ts | Pembuatan kode | (isi nama) |
 | 2026-12-21 | Claude (Anthropic) | `src/agent/approvals.ts`, `src/agent/tools/offers.ts`, `src/agent/registry.ts`, `src/agent/gate.test.ts`, `src/test/fakeSupabase.ts`, `supabase/migrations/0002_outbox_unique_offer.sql`, `tsconfig.json` | Pembuatan dan pengujian kode | (isi nama) |
+| 2026-12-21 | Claude (Anthropic) | `src/agent/runner.ts`, `gemini.ts`, `prompt.ts`, `runner.test.ts`, `gemini.test.ts`, `scripts/run_agent.ts` | Pembuatan dan pengujian kode | (isi nama) |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.

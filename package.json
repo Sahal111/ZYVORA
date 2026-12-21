@@ -6,7 +6,8 @@
     "test": "vitest run",
     "demo": "tsx scripts/demo_tools.ts",
     "import": "tsx scripts/import_prices.ts",
-    "gemini": "tsx scripts/test_gemini.ts"
+    "gemini": "tsx scripts/test_gemini.ts",
+    "agent": "tsx scripts/run_agent.ts"
   },
   "keywords": [],
   "author": "",

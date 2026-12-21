@@ -9,6 +9,9 @@
 - Migrasi `supabase/migrations/0002_outbox_unique_offer.sql`: index unik `outbox.offer_id` (temuan audit #4), sudah dijalankan di Supabase.
 - `src/agent/approvals.ts`, `src/agent/tools/offers.ts`, `src/agent/gate.test.ts` (17 uji). Total 45 uji lolos.
 - `tsconfig.json` dan `@types/node` (T-030); `npx tsc --noEmit` bersih.
+- Runner agen (T-014): `src/agent/runner.ts`, adapter Gemini dengan model cadangan `src/agent/gemini.ts`, instruksi sistem `src/agent/prompt.ts`, skrip `npm run agent`; 13 uji baru. Total 58 uji lolos.
+- `GEMINI_FALLBACK_MODEL` di `.env.example`.
+- Terbukti di Gemini dan Supabase sungguhan: setuju, edit harga, tolak, dan keputusan ganda pada persetujuan yang sama.
 
 ### Diubah
 - `fakeSupabase` mendukung `insert`, `update`, dan kolom unik; tabel yang ditulis tersimpan selama uji berjalan.
@@ -39,6 +42,7 @@ Loop agen (T-014), cuaca BMKG (T-011), API HTTP (T-016), UI, deployment. Gerbang
 ### Diperbaiki
 - Galat "Node.js 20 detected without native WebSocket support" pada impor: solusi memakai Node 22 (DEC-010).
 - Galat `permission denied for table markets` pada impor pertama: teratasi (penyebab pasti **tidak tercatat**; lihat DATABASE.md bagian 5).
+- Instruksi sistem agen: model sempat menanyakan konfirmasi lewat chat alih-alih memanggil `send_offer`, sehingga gerbang persetujuan tidak terpicu. Kini model diminta memanggil `send_offer` langsung (persetujuan diminta oleh sistem).
 
 ### Diketahui belum ada
-Loop agen, Gemini, BMKG, API HTTP, UI web, deployment. Lihat [TASKS.md](docs/development/TASKS.md).
+Cuaca BMKG (T-011), API HTTP (T-016), UI web, deployment.
