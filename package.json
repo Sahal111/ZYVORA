@@ -7,7 +7,8 @@
     "demo": "tsx scripts/demo_tools.ts",
     "import": "tsx scripts/import_prices.ts",
     "gemini": "tsx scripts/test_gemini.ts",
-    "agent": "tsx scripts/run_agent.ts"
+    "agent": "tsx scripts/run_agent.ts",
+    "api": "tsx scripts/serve_api.ts"
   },
   "keywords": [],
   "author": "",

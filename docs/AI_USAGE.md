@@ -21,6 +21,7 @@
 | 2026-12-21 | Claude (Anthropic) | `src/agent/approvals.ts`, `src/agent/tools/offers.ts`, `src/agent/registry.ts`, `src/agent/gate.test.ts`, `src/test/fakeSupabase.ts`, `supabase/migrations/0002_outbox_unique_offer.sql`, `tsconfig.json` | Pembuatan dan pengujian kode | (isi nama) |
 | 2026-12-21 | Claude (Anthropic) | `src/agent/runner.ts`, `gemini.ts`, `prompt.ts`, `runner.test.ts`, `gemini.test.ts`, `scripts/run_agent.ts` | Pembuatan dan pengujian kode | (isi nama) |
 | 2026-12-22 | Claude (Anthropic) | `src/agent/tools/weather.ts`, `weather.test.ts`, `src/agent/registry.ts`, `src/agent/prompt.ts`, `scripts/run_agent.ts`, `src/test/fakeSupabase.ts`; perbaikan label hari dan tanggal; pembaruan dokumen T-011 | Pembuatan, pengujian kode, dan dokumentasi | (isi nama) |
+| 2026-12-22 | Claude (Anthropic) | `src/api/handlers.ts`, `src/api/handlers.test.ts`, `scripts/serve_api.ts`, `package.json` (skrip `api`); pembaruan dokumen T-016 | Pembuatan, pengujian kode, dan dokumentasi | (isi nama) |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.

@@ -1,7 +1,7 @@
 # API.md
 
 > Terakhir diperbarui: 22 Desember 2026.
-> **Tidak ada API HTTP saat ini.** Belum ada server web. Dokumen ini memuat: (A) kontrak fungsi tool yang **sudah ada di kode**, dan (B) endpoint yang **direncanakan** (belum ada, jangan dianggap tersedia).
+> **API HTTP ada sebagai handler (T-016), tetapi belum ada server produksi.** Handler di \src/api/handlers.ts` dipasang di Next.js pada T-017; hari ini bisa dicoba lewat `npm run api` (127.0.0.1:3001). Dokumen ini memuat: (A) kontrak fungsi tool, (B) endpoint HTTP yang sudah ada, dan (C) endpoint yang masih direncanakan.`
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATABASE.md](DATABASE.md)
 
 ## A. Fungsi tool AKTUAL (TypeScript, dipanggil langsung)
@@ -77,13 +77,25 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 - **Output:** `location`, `timezone`, `source` (`live` atau `cache`), `stale`, `ageMinutes`, `note` (hanya bila dari cache), `days[]`, dan `attribution` (BMKG). Tiap hari memuat `date`, `weekday`, `offset`, `label` (`hari ini`, `besok`, `lusa`), `minTempC`, `maxTempC`, `rainSlots` (jumlah slot 3 jam berisi hujan atau petir), dan `slots[]` (`time`, `desc`, `tempC`, `humidityPct`, `windKmh`).
 - **Aturan:** hari dihitung server pada zona waktu lokasi, dan hari yang sudah lewat dibuang. Cache yang berumur kurang dari 3 jam dipakai langsung. Bila BMKG gagal dan ada cache lama, hasilnya `stale: true` dengan catatan "DATA CACHE". Bila tidak ada cache, tool melempar galat dan tidak mengarang angka.
 
-## B. Endpoint RENCANA (belum ada)
+## B. Endpoint HTTP AKTUAL (T-016)
 
-| Method | Path | Fungsi | Catatan |
+Handler: `src/api/handlers.ts` (`createApi({ farmerName, model })`). Identitas petani dan model diberikan server; body tidak pernah menentukan petani (DEC-023). Semua balasan JSON. Galat tak terduga dicatat di server dan klien hanya menerima `{"error":"Terjadi galat di server"}` (500).
+
+| Method | Path | Body | Balasan sukses |
 |---|---|---|---|
-| POST | `/api/runs` | Membuat run dari `input_text`, menjalankan loop agen | Mengembalikan `run_id` dan status |
-| GET | `/api/runs/:id` | Status run, langkah, penawaran, persetujuan | Untuk halaman Detail run |
-| POST | `/api/approvals/:id` | Body `{ decision: "approve"\|"edit"\|"reject", params? }` | Melanjutkan atau menghentikan run. Parameter berubah ⇒ `params_hash` baru |
-| GET/PUT | `/api/settings` | Baca/ubah harga minimal dan asumsi | |
+| POST | `/api/runs` | `{ "inputText": string }` (1 sampai 1000 karakter) | `200 { runId, status: "completed", text }`, `{ runId, status: "awaiting_approval", approvalIds }`, atau `{ runId, status: "failed", error }` |
+| GET | `/api/runs/:id` | | `200 { run, steps, offers, approvals, outbox }` |
+| POST | `/api/approvals/:id` | `{ "decision": "approve" }`, `{ "decision": "reject" }`, atau `{ "decision": "edit", "pricePerKg": number > 0 }` | `200 { runId, status: "rejected" }` untuk reject; selain itu run dilanjutkan dan balasannya sama seperti `POST /api/runs` |
 
-Bentuk persis request/response, otorisasi, dan kode galat: **UNKNOWN** (belum didesain). Perbarui dokumen ini saat endpoint dibuat.
+`steps` memuat `seq`, `kind`, `latency_ms`. Untuk `message`: `text` dan `toolCalls` (nama tool); isi giliran model (termasuk thought signature) tidak dikirim. Untuk `tool_result` dan `approval`: `tool_name`, `args`, dan `result`. UI harus membaca angka dari `tool_result`, bukan dari teks model (DEC-008).
+
+Kode galat: `400` masukan tidak sah atau id bukan UUID; `404` run atau persetujuan tidak ditemukan; `409` persetujuan sudah diputuskan; `500` galat server.
+
+Batas yang diketahui: satu request menunggu agen selesai (sekitar 15 sampai 18 detik); belum ada autentikasi dan pemeriksaan kepemilikan run (T-032).
+
+## C. Endpoint RENCANA (belum ada)
+
+| Method | Path | Fungsi |
+|---|---|---|
+| GET/PUT | `/api/settings` | Baca/ubah harga minimal dan asumsi |
+| GET | `/api/me` | Profil petani dari sesi (T-032) |

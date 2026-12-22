@@ -1,0 +1,235 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Content } from "@google/genai";
+import { fakeSupabase } from "../test/fakeSupabase";
+import { setSupabaseForTests } from "../lib/supabase";
+import type { Model } from "../agent/runner";
+import { createApi } from "./handlers";
+
+const FARMER = "Pak Dedi (dummy)";
+type Tables = Record<string, Record<string, any>[]>;
+let t: Tables;
+
+beforeEach(() => {
+  t = {
+    buyers: [{ id: 1, name: "Pasar Induk A" }],
+    farmers: [
+      {
+        id: 1,
+        name: FARMER,
+        admin2: "TASIKMALAYA",
+        adm4_code: null,
+        min_price_idr: 50000,
+      },
+    ],
+    outbox: [],
+  };
+  setSupabaseForTests(fakeSupabase(t, { outbox: "offer_id" }));
+});
+
+const call = (name: string, args: unknown): Content => ({
+  role: "model",
+  parts: [
+    {
+      functionCall: { name, args: args as Record<string, unknown> },
+      thoughtSignature: "rahasia",
+    } as any,
+  ],
+});
+const say = (text: string): Content => ({ role: "model", parts: [{ text }] });
+const offerIdFrom = (h: Content[]) =>
+  (h.at(-1)!.parts![0].functionResponse!.response as any).output
+    .offerId as string;
+
+// Model tiruan: satu skrip untuk seluruh uji; hitungan giliran dibagi antar panggilan model().
+function api(turns: ((h: Content[]) => Content)[]) {
+  let n = 0;
+  const model: Model = async (h) => {
+    const turn = turns[n++];
+    if (!turn) throw new Error("skrip model habis");
+    return turn(h);
+  };
+  const farmerName = vi.fn(() => FARMER);
+  return { ...createApi({ farmerName, model: () => model }), farmerName };
+}
+const offerFlow = () => [
+  () =>
+    call("create_offer_draft", {
+      buyerId: 1,
+      commodity: "Chili (red, curly)",
+      volumeKg: 2000,
+      pricePerKg: 70000,
+    }),
+  (h: Content[]) => call("send_offer", { offerId: offerIdFrom(h) }),
+  () => say("Terkirim (simulasi)."),
+];
+const post = (body: unknown) =>
+  new Request("http://x/api", {
+    method: "POST",
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+const ID = "00000000-0000-4000-8000-000000000000";
+
+describe("POST /api/runs", () => {
+  it("menjalankan agen dan mengembalikan runId dan hasil", async () => {
+    const a = api([() => say("Halo, Pak.")]);
+    const res = await a.postRun(post({ inputText: "halo" }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      runId: t.agent_runs[0].id,
+      status: "completed",
+      text: "Halo, Pak.",
+    });
+    expect(a.farmerName).toHaveBeenCalledTimes(1);
+  });
+
+  it("body tidak sah: 400 dan tidak ada run dibuat", async () => {
+    const a = api([]);
+    for (const b of [
+      "bukan json",
+      {},
+      { inputText: "   " },
+      { inputText: "x".repeat(1001) },
+      { inputText: 5 },
+    ]) {
+      expect((await a.postRun(post(b))).status).toBe(400);
+    }
+    expect(t.agent_runs ?? []).toHaveLength(0);
+  });
+
+  it("nama petani dari body diabaikan", async () => {
+    const a = api([() => say("ok")]);
+    await a.postRun(
+      post({ inputText: "halo", farmerName: "Orang Lain", farmer: "x" }),
+    );
+    expect(a.farmerName).toHaveReturnedWith(FARMER);
+  });
+
+  it("galat tak terduga: 500 dengan pesan umum, tanpa bocor isi galat", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const a = api([
+      () => {
+        throw new Error("rahasia internal");
+      },
+    ]);
+    const res = await a.postRun(post({ inputText: "halo" }));
+    expect(res.status).toBe(200); // galat model ditangkap runner: run failed, bukan 500
+    expect(await res.json()).toMatchObject({ status: "failed" });
+    setSupabaseForTests({
+      from: () => {
+        throw new Error("db mati: kunci rahasia");
+      },
+    } as any);
+    const res2 = await a.postRun(post({ inputText: "halo" }));
+    expect(res2.status).toBe(500);
+    expect(JSON.stringify(await res2.json())).not.toContain("rahasia");
+    spy.mockRestore();
+  });
+});
+
+describe("alur persetujuan lewat HTTP", () => {
+  it("berhenti di gerbang, GET menampilkan persetujuan, approve melanjutkan sampai selesai", async () => {
+    const a = api(offerFlow());
+    const first = await (
+      await a.postRun(post({ inputText: "kirim penawaran" }))
+    ).json();
+    expect(first.status).toBe("awaiting_approval");
+    expect(t.outbox).toHaveLength(0);
+
+    const view = await (
+      await a.getRun(new Request("http://x"), first.runId)
+    ).json();
+    expect(view.run.status).toBe("awaiting_approval");
+    expect(view.approvals).toHaveLength(1);
+    expect(view.approvals[0]).toMatchObject({
+      id: first.approvalIds[0],
+      action: "send_offer",
+      status: "pending",
+    });
+    expect(view.offers).toHaveLength(1);
+    // giliran model tidak bocor: tidak ada thought signature, hanya teks dan nama tool
+    expect(JSON.stringify(view)).not.toContain("rahasia");
+    expect(view.steps[0]).toMatchObject({
+      kind: "message",
+      toolCalls: ["create_offer_draft"],
+    });
+
+    const done = await a.postApproval(
+      post({ decision: "approve" }),
+      first.approvalIds[0],
+    );
+    expect(done.status).toBe(200);
+    expect(await done.json()).toEqual({
+      runId: first.runId,
+      status: "completed",
+      text: "Terkirim (simulasi).",
+    });
+    expect(t.outbox).toHaveLength(1);
+
+    const after = await (
+      await a.getRun(new Request("http://x"), first.runId)
+    ).json();
+    expect(after.outbox).toHaveLength(1);
+    expect(after.approvals[0].status).toBe("approved");
+  });
+
+  it("edit harga: yang dikirim memakai harga baru", async () => {
+    const a = api(offerFlow());
+    const first = await (await a.postRun(post({ inputText: "kirim" }))).json();
+    const res = await a.postApproval(
+      post({ decision: "edit", pricePerKg: 65000 }),
+      first.approvalIds[0],
+    );
+    expect(res.status).toBe(200);
+    expect(t.outbox[0].payload.pricePerKg).toBe(65000);
+  });
+
+  it("reject: run rejected, tidak ada pengiriman, model tidak dipanggil lagi", async () => {
+    const a = api(offerFlow().slice(0, 2));
+    const first = await (await a.postRun(post({ inputText: "kirim" }))).json();
+    const res = await a.postApproval(
+      post({ decision: "reject" }),
+      first.approvalIds[0],
+    );
+    expect(await res.json()).toEqual({
+      runId: first.runId,
+      status: "rejected",
+    });
+    expect(t.outbox).toHaveLength(0);
+    expect(t.agent_runs[0].status).toBe("rejected");
+  });
+
+  it("keputusan kedua pada persetujuan yang sama: 409", async () => {
+    const a = api(offerFlow());
+    const first = await (await a.postRun(post({ inputText: "kirim" }))).json();
+    await a.postApproval(post({ decision: "approve" }), first.approvalIds[0]);
+    const again = await a.postApproval(
+      post({ decision: "reject" }),
+      first.approvalIds[0],
+    );
+    expect(again.status).toBe(409);
+    expect(t.outbox).toHaveLength(1);
+  });
+
+  it("masukan tidak sah dan id tidak dikenal", async () => {
+    const a = api([]);
+    expect(
+      (await a.postApproval(post({ decision: "approve" }), "bukan-uuid"))
+        .status,
+    ).toBe(400);
+    expect((await a.postApproval(post({ decision: "hapus" }), ID)).status).toBe(
+      400,
+    );
+    expect((await a.postApproval(post({ decision: "edit" }), ID)).status).toBe(
+      400,
+    );
+    expect(
+      (await a.postApproval(post({ decision: "edit", pricePerKg: -1 }), ID))
+        .status,
+    ).toBe(400);
+    expect(
+      (await a.postApproval(post({ decision: "approve" }), ID)).status,
+    ).toBe(404);
+    expect((await a.getRun(new Request("http://x"), ID)).status).toBe(404);
+    expect((await a.getRun(new Request("http://x"), "x")).status).toBe(400);
+  });
+});

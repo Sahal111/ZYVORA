@@ -143,6 +143,12 @@
 - **Temuan uji sungguhan:** model menyebut 22 Des sebagai "besok" padahal itu hari ini. Penyebabnya, instruksi sistem tidak memuat tanggal dan hasil tool tidak punya label relatif, sehingga model menganggap hari pertama data sebagai besok. Setelah label dan tanggal ditambahkan, jawaban menyebut besok = 23 Des.
 - **Batas yang diketahui:** TTL 3 jam belum dicocokkan dengan frekuensi pembaruan BMKG; jalur cache lama baru diuji dengan klien tiruan; "hari ini" dihitung dari jam server, bukan jam petani.
 
+### DEC-028 Handler HTTP memakai Request/Response standar, run berjalan sinkron
+- **Status:** Diterapkan dan terbukti dengan Gemini dan Supabase sungguhan (22 Des 2026).
+- **Isi:** `src/api/handlers.ts` mengekspor fungsi `postRun`, `getRun`, dan `postApproval` yang menerima `Request` dan mengembalikan `Response`. Identitas petani dan pembuat model diberikan lewat `deps`, bukan body. Satu request menjalankan loop agen sampai selesai atau berhenti di gerbang. Riwayat run dikirim ke klien tanpa isi giliran model.
+- **Alasan:** bentuk ini cocok dengan route handler Next.js App Router sehingga T-017 cukup membuat file tipis, dan bisa diuji tanpa framework dan tanpa dependensi baru. Pendekatan sinkron paling sederhana dan cukup untuk demo.
+- **Batas yang diketahui:** run sekitar 15 sampai 18 detik, jadi batas waktu fungsi di Vercel harus diatur (T-018); belum ada pemeriksaan kepemilikan (T-032); tidak ada streaming kemajuan.
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |

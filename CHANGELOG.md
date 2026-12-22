@@ -14,6 +14,7 @@
 - Terbukti di Gemini dan Supabase sungguhan: setuju, edit harga, tolak, dan keputusan ganda pada persetujuan yang sama.
 - Tool cuaca (T-011): `get_weather_forecast` di `src/agent/tools/weather.ts`, cache `weather_cache` (TTL 3 jam), cache lama berlabel bila BMKG gagal, atribusi BMKG, dan hari berlabel hari ini/besok/lusa dari server. 10 uji baru. Total 68 uji lolos. Terbukti dengan BMKG sungguhan (22 Des 2026).
 - Instruksi sistem memuat tanggal hari ini (`systemPrompt()` di `src/agent/prompt.ts`).
+- Handler HTTP (T-016): `src/api/handlers.ts` (`POST /api/runs`, `GET /api/runs/:id`, `POST /api/approvals/:id`), server lokal `scripts/serve_api.ts` (`npm run api`), 9 uji baru. Total 77 uji lolos. Terbukti dengan Gemini dan Supabase sungguhan lewat curl.
 
 ### Diubah
 - `fakeSupabase` mendukung `insert`, `update`, dan kolom unik; tabel yang ditulis tersimpan selama uji berjalan.
@@ -21,7 +22,7 @@
 - `SYSTEM` di `prompt.ts` menjadi fungsi `systemPrompt()` agar tanggal hari ini ikut dikirim ke model.
 
 ### Diketahui belum ada
-API HTTP (T-016), UI, login akun demo (T-032), deployment. Jalur cache lama saat BMKG mati baru diuji dengan klien tiruan.
+API HTTP (T-016), UI, login akun demo (T-032), deployment. dengan UI (T-017), login akun demo (T-032), deployment. Handler HTTP belum terpasang di Next.js.
 
 ### Diperbaiki
 - Model menyebut 22 Des sebagai "besok" padahal itu hari ini (ditemukan di uji sungguhan 22 Des 2026). Penyebab: instruksi sistem tanpa tanggal dan hasil tool tanpa label relatif. Perbaikan: server memberi label dan prompt memuat tanggal (DEC-027).

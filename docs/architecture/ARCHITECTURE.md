@@ -30,7 +30,7 @@ flowchart LR
   TEST -.-> P
 ```
 
-Yang **tidak** ada hari ini: API HTTP (T-016), UI, dan login akun demo (T-032). Sudah ada dan terbukti di Gemini, Supabase, dan BMKG sungguhan (21 sampai 22 Des 2026): registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, `send_offer` simulasi (tulis `outbox`), `decideApproval`, runner agen (`runAgent`), adapter Gemini dengan model cadangan, dan tool cuaca `get_weather_forecast` dengan cache `weather_cache`.
+Yang **tidak** ada hari ini: UI (T-017), login akun demo (T-032), dan pemasangan handler HTTP di Next.js. Handler HTTP (T-016) sudah ada. Sudah ada dan terbukti di Gemini, Supabase, dan BMKG sungguhan (21 sampai 22 Des 2026): registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, `send_offer` simulasi (tulis `outbox`), `decideApproval`, runner agen (`runAgent`), adapter Gemini dengan model cadangan, dan tool cuaca `get_weather_forecast` dengan cache `weather_cache`.
 
 ## 3. Arsitektur RENCANA
 
@@ -80,7 +80,7 @@ selesai -> completed (atau failed dengan pesan galat)
 
 ### Aturan gerbang (DITERAPKAN, tidak boleh dilonggarkan)
 
-Hari ini: data persetujuan memuat `farmerMinPrice` dan `pricePerKg`; tampilan peringatan merah menunggu UI (T-016).
+Hari ini: data persetujuan memuat `farmerMinPrice` dan `pricePerKg`; tampilan peringatan merah menunggu UI (T-017).
 
 1. Tool TINGGI tidak boleh dieksekusi tanpa baris `approvals` berstatus `approved`/`edited` yang `params_hash`-nya cocok. Parameter berubah setelah disetujui berarti persetujuan batal.
 2. `executeTool()` memeriksa risiko dari **tabel registri di kode**, bukan dari keluaran model (di kode: callTool).
