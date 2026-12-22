@@ -1,4 +1,4 @@
-// Klien Supabase TIRUAN untuk uji: meniru query builder (select/insert/update/eq/in/gte/order/limit/range/single)
+// Klien Supabase TIRUAN untuk uji: meniru query builder (select/insert/update/upsert/eq/in/gte/order/limit/range/single/maybeSingle)
 // di atas array di memori, termasuk batas 1000 baris per halaman seperti Supabase asli.
 import { randomUUID } from "node:crypto";
 
@@ -10,9 +10,11 @@ class Query implements PromiseLike<{ data: any; error: any }> {
   private lim: number | null = null;
   private rng: [number, number] | null = null;
   private one = false;
+  private maybe = false;
   private write:
     | { kind: "insert"; rows: Row[] }
     | { kind: "update"; patch: Row }
+    | { kind: "upsert"; row: Row }
     | null = null;
   constructor(
     private rows: Row[],
@@ -23,6 +25,10 @@ class Query implements PromiseLike<{ data: any; error: any }> {
   }
   insert(r: Row | Row[]) {
     this.write = { kind: "insert", rows: Array.isArray(r) ? r : [r] };
+    return this;
+  }
+  upsert(row: Row) {
+    this.write = { kind: "upsert", row };
     return this;
   }
   update(patch: Row) {
@@ -57,7 +63,18 @@ class Query implements PromiseLike<{ data: any; error: any }> {
     this.one = true;
     return this;
   }
+  maybeSingle() {
+    this.maybe = true;
+    return this;
+  }
   private result(out: Row[]) {
+    if (this.maybe)
+      return out.length <= 1
+        ? { data: out[0] ?? null, error: null }
+        : {
+            data: null,
+            error: { message: "maybeSingle: " + out.length + " baris" },
+          };
     if (this.one)
       return out.length === 1
         ? { data: out[0], error: null }
@@ -90,6 +107,16 @@ class Query implements PromiseLike<{ data: any; error: any }> {
         made.push(row);
       }
       return this.result(made);
+    }
+    if (this.write?.kind === "upsert") {
+      // Kunci konflik = kolom unik tabel (mis. weather_cache.adm4_code).
+      const { row } = this.write;
+      const hit = this.rows.find(
+        (x) => x[this.unique[0]] === row[this.unique[0]],
+      );
+      if (hit) Object.assign(hit, row);
+      else this.rows.push({ ...row });
+      return this.result([]);
     }
     if (this.write?.kind === "update") {
       const hit = this.rows.filter((r) => this.filters.every((f) => f(r)));

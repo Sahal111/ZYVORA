@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getPriceSnapshot, getPriceTrend } from "./tools/prices";
 import { getSettings, listBuyers } from "./tools/context";
 import { estimateNetReturn } from "./tools/ranking";
+import { getWeatherForecast } from "./tools/weather";
 import {
   createOfferDraft,
   offerApprovalParams,
@@ -116,6 +117,24 @@ export const TOOLS = [
         .describe("Volume panen dalam kg"),
     }),
     run: (a, ctx) => estimateNetReturn(a, ctx.farmerName),
+  }),
+  defineTool({
+    name: "get_weather_forecast",
+    description:
+      "Prakiraan cuaca BMKG 1 sampai 3 hari untuk lokasi petani (diambil server dari profil petani, tidak perlu diisi). " +
+      "Untuk menilai risiko hujan sekitar panen dan pengiriman. rainSlots = jumlah slot 3 jam yang hujan atau petir. " +
+      "Bila source 'cache' atau stale true, sebutkan itu data cache. Selalu sebut sumbernya BMKG.",
+    risk: "low",
+    schema: z.object({
+      days: z
+        .number()
+        .int()
+        .min(1)
+        .max(3)
+        .optional()
+        .describe("Jumlah hari, bawaan 3"),
+    }),
+    run: (a, ctx) => getWeatherForecast(a, ctx.farmerName),
   }),
   defineTool({
     name: "create_offer_draft",
