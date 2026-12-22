@@ -1,6 +1,6 @@
 # API.md
 
-> Terakhir diperbarui: 20 Desember 2026.
+> Terakhir diperbarui: 22 Desember 2026.
 > **Tidak ada API HTTP saat ini.** Belum ada server web. Dokumen ini memuat: (A) kontrak fungsi tool yang **sudah ada di kode**, dan (B) endpoint yang **direncanakan** (belum ada, jangan dianggap tersedia).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATABASE.md](DATABASE.md)
 
@@ -70,6 +70,12 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 - **Input dari model:** `commodity`, `admin2List`, `volumeKg`. `farmerName` datang dari sesi (`ToolContext`), bukan dari model.
 - **Output:** `priceDate`, `volumeKg`, `farmerMinPrice`, `ranking[]` (admin2, retailPrice, referencePrice, basis, transportPerKg, netPerKg, suggestedPrice, belowMin), `noBuyerFitsVolume[]`, `noPriceData[]`, `assumptions`, `note`.
 - **Aturan:** ongkos angkut dirata-rata dari pembeli yang muat volume saja. Kota tanpa pembeli yang muat tidak diperingkat dan dilaporkan di `noBuyerFitsVolume`. Semua angka uang dari database dan `rankDestinations`.
+
+### get_weather_forecast (risiko RENDAH)
+- **Fungsi:** `getWeatherForecast(input, farmerName, deps?)` di `src/agent/tools/weather.ts`.
+- **Input dari model:** `days` (bilangan bulat 1 sampai 3, opsional, bawaan 3). Lokasi tidak bisa diberikan model: server memakai `farmers.adm4_code` dari sesi. Hari pertama adalah hari ini, jadi `days: 3` mencakup besok dan lusa.
+- **Output:** `location`, `timezone`, `source` (`live` atau `cache`), `stale`, `ageMinutes`, `note` (hanya bila dari cache), `days[]`, dan `attribution` (BMKG). Tiap hari memuat `date`, `weekday`, `offset`, `label` (`hari ini`, `besok`, `lusa`), `minTempC`, `maxTempC`, `rainSlots` (jumlah slot 3 jam berisi hujan atau petir), dan `slots[]` (`time`, `desc`, `tempC`, `humidityPct`, `windKmh`).
+- **Aturan:** hari dihitung server pada zona waktu lokasi, dan hari yang sudah lewat dibuang. Cache yang berumur kurang dari 3 jam dipakai langsung. Bila BMKG gagal dan ada cache lama, hasilnya `stale: true` dengan catatan "DATA CACHE". Bila tidak ada cache, tool melempar galat dan tidak mengarang angka.
 
 ## B. Endpoint RENCANA (belum ada)
 

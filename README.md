@@ -2,7 +2,7 @@
 
 Agen AI yang membantu petani cabai memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
 
-> **Status: dalam pengembangan (tahap awal).** Fondasi data dan tool baca sudah jalan. Agen (LLM), cuaca, gerbang persetujuan, dan antarmuka web **belum diimplementasikan**. Lihat [status per fitur](docs/development/TASKS.md).
+> **Status: dalam pengembangan.** Agen berjalan penuh lewat terminal (`npm run agent`): tool harga, peringkat kota, cuaca BMKG, draf penawaran, dan gerbang persetujuan di server, terbukti dengan Gemini dan Supabase sungguhan. API HTTP dan antarmuka web **belum dibuat**. Lihat [status per fitur](docs/development/TASKS.md).
 >
 > Karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tema: *Agentic Era: Human-AI Collaboration in the Digital Economy*.
 
@@ -20,7 +20,7 @@ Petani cabai kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar 
 - Demo "agen mini" tanpa LLM (`npm run demo`).
 - 15 uji otomatis.
 
-**Direncanakan (belum ada):** perintah bahasa natural dengan Gemini function calling, prakiraan cuaca BMKG, draf penawaran, **gerbang persetujuan**, audit log, antarmuka web, deployment.
+**Direncanakan (belum ada):** API HTTP, antarmuka web dengan kartu persetujuan dan audit log, login akun demo, deployment.
 
 ## 3. Teknologi
 
@@ -69,7 +69,7 @@ npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguha
 ## 7. Contoh pemakaian
 
 ```bash
-npm test                 # 58 uji harus lolos
+npm test                 # 68 uji harus lolos
 npx tsc --noEmit         # cek tipe, harus tanpa keluaran
 npm run demo             # menjalankan tool terhadap database Supabase
 npm run agent -- ask "..."                      # agen sungguhan (Gemini + Supabase), menulis data dummy
@@ -120,6 +120,6 @@ Proyek tim dua orang untuk lomba. Aturan kerja (termasuk untuk AI Agent): [AGENT
 - **Lisensi proyek:** belum ditentukan (**UNKNOWN**). Tambahkan berkas `LICENSE` sebelum repo dipublikasikan.
 - **Atribusi data:**
   - Harga pangan: World Food Programme (WFP) melalui HDX, bersumber dari BPS dan PIHPS Bank Indonesia. Lisensi dataset: **NEEDS VERIFICATION** (cek halaman dataset HDX).
-  - Prakiraan cuaca (rencana): **BMKG** (wajib dicantumkan di aplikasi).
+  - Prakiraan cuaca: **BMKG** (wajib dicantumkan di aplikasi).
   - Data petani, pembeli, dan transaksi: sintetis buatan tim.
 - Lisensi dependensi: [TECH_STACK.md](docs/technical/TECH_STACK.md).

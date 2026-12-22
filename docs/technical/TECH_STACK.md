@@ -57,7 +57,7 @@ Aturan: tambah dependensi hanya setelah persetujuan pemilik (lihat [AGENTS.md](.
 | nvm | Manajemen versi Node | Digunakan |
 | Vercel | Deploy | Rencana |
 | Gemini API | LLM | Terverifikasi lewat uji (20 Des 2026); belum dipakai di aplikasi |
-| BMKG API | Cuaca | Rencana |
+| BMKG API | Cuaca | Aktif (T-011) |
 
 ## 6. Alasan pemilihan teknologi (yang dapat dibuktikan)
 

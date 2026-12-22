@@ -58,7 +58,7 @@ Dari satu tangkapan layar (komoditas terpilih: Bawang Merah, tahun 2026, tingkat
 
 **Aturan keputusan:** jika harga produsen cabai Jawa Barat tersedia, jadikan acuan harga tingkat petani; jika tidak, tetap pakai `wholesale_factor` (ASUMSI, berlabel).
 
-## 6. Cuaca BMKG (diverifikasi sebagian, 20 Des 2026)
+## 6. Cuaca BMKG (diverifikasi, 22 Des 2026).
 
 **Terverifikasi dari repo resmi BMKG** ([infoBMKG/data-cuaca](https://github.com/infoBMKG/data-cuaca); salinan yang dibaca tertanggal 7 Des 2026):
 
@@ -81,7 +81,7 @@ Catatan: `api.bmkg.go.id` mengalihkan (301) ke `www.bmkg.go.id`; klien HTTP haru
 | Kota Tasikmalaya                 | `32.78`                      | 10 kecamatan                                                                 |
 | Kec. Cihideung / Kel. Yudanagara | `32.78.01` / `32.78.01.1001` | Cadangan (kelurahan)                                                         |
 
-Rencana: cache di `weather_cache` (TTL 6 jam), pakai cache + label jika panggilan gagal. Aturan risiko: `weather_desc` yang memuat "Hujan" pada periode panen diberi tanda risiko.
+Diterapkan di T-011 (DEC-027): cache di `weather_cache` dengan TTL 3 jam, dan cache lama dipakai dengan label bila panggilan gagal. Tool menghitung jumlah slot yang `weather_desc`-nya memuat "hujan" atau "petir" sebagai `rainSlots`. Verifikasi dengan panggilan nyata lewat tool (22 Des 2026): skema respons, upsert cache, dan cache hit semuanya berjalan. Yang belum diverifikasi: batas 60 permintaan per menit dan seberapa sering BMKG memperbarui datanya.
 
 ## 7. Gemini API (diverifikasi dari dokumentasi resmi, belum dengan kunci)
 

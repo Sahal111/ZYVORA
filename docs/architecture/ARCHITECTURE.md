@@ -30,7 +30,7 @@ flowchart LR
   TEST -.-> P
 ```
 
-Yang **tidak** ada hari ini: cuaca BMKG (T-011), API HTTP (T-016), dan UI. Sudah ada dan terbukti di Gemini dan Supabase sungguhan (21 Des 2026): registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, `send_offer` simulasi (tulis `outbox`), `decideApproval`, runner agen (`runAgent`), dan adapter Gemini dengan model cadangan.
+Yang **tidak** ada hari ini: API HTTP (T-016), UI, dan login akun demo (T-032). Sudah ada dan terbukti di Gemini, Supabase, dan BMKG sungguhan (21 sampai 22 Des 2026): registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, `send_offer` simulasi (tulis `outbox`), `decideApproval`, runner agen (`runAgent`), adapter Gemini dengan model cadangan, dan tool cuaca `get_weather_forecast` dengan cache `weather_cache`.
 
 ## 3. Arsitektur RENCANA
 
@@ -68,15 +68,15 @@ selesai -> completed (atau failed dengan pesan galat)
 
 ### Daftar tool dan tingkat risiko (RENCANA)
 
-| Tool (nama untuk LLM)  | Jenis                  | Risiko     | Persetujuan        | Implementasi hari ini                                   |
-| ---------------------- | ---------------------- | ---------- | ------------------ | ------------------------------------------------------- |
-| `get_price_snapshot`   | baca DB                | RENDAH     | otomatis           | `getPriceSnapshot` (ada, bukan tool agen)               |
-| `get_price_trend`      | baca DB + lonjakan     | RENDAH     | otomatis           | `getPriceTrend` (ada)                                   |
-| `list_buyers`          | baca DB                | RENDAH     | otomatis           | `listBuyers` (ada)                                      |
-| `estimate_net_return`  | hitung murni           | RENDAH     | otomatis           | `rankDestinations` ada (src/agent/tools/ranking.ts)     |
-| `get_weather_forecast` | API BMKG + cache       | RENDAH     | otomatis           | belum                                                   |
-| `create_offer_draft`   | tulis DB               | SEDANG     | otomatis + dicatat | ada (src/agent/tools/offers.ts)                         |
-| `send_offer`           | aksi keluar (simulasi) | **TINGGI** | **WAJIB**          | ada (src/agent/tools/offers.ts, gerbang di registry.ts) |
+| Tool (nama untuk LLM)  | Jenis                  | Risiko     | Persetujuan        | Implementasi hari ini                                                                 |
+| ---------------------- | ---------------------- | ---------- | ------------------ | ------------------------------------------------------------------------------------- |
+| `get_price_snapshot`   | baca DB                | RENDAH     | otomatis           | `getPriceSnapshot` (ada, bukan tool agen)                                             |
+| `get_price_trend`      | baca DB + lonjakan     | RENDAH     | otomatis           | `getPriceTrend` (ada)                                                                 |
+| `list_buyers`          | baca DB                | RENDAH     | otomatis           | `listBuyers` (ada)                                                                    |
+| `estimate_net_return`  | hitung murni           | RENDAH     | otomatis           | `rankDestinations` ada (src/agent/tools/ranking.ts)                                   |
+| `get_weather_forecast` | API BMKG + cache       | RENDAH     | otomatis           | ya (T-011): lokasi dari profil petani, cache 3 jam, hari berlabel hari ini/besok/lusa |
+| `create_offer_draft`   | tulis DB               | SEDANG     | otomatis + dicatat | ada (src/agent/tools/offers.ts)                                                       |
+| `send_offer`           | aksi keluar (simulasi) | **TINGGI** | **WAJIB**          | ada (src/agent/tools/offers.ts, gerbang di registry.ts)                               |
 
 ### Aturan gerbang (DITERAPKAN, tidak boleh dilonggarkan)
 
@@ -89,19 +89,19 @@ Hari ini: data persetujuan memuat `farmerMinPrice` dan `pricePerKg`; tampilan pe
 
 ## 4. Komponen dan hubungan (AKTUAL)
 
-| Komponen         | Berkas                       | Tanggung jawab                                                                           | Bergantung pada              |
-| ---------------- | ---------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
-| Hitungan murni   | `src/lib/pricing.ts`         | `roundToNearest`, `detectSpike`, `rankDestinations`, tipe `Settings`, `DEFAULT_SETTINGS` | tidak ada                    |
-| Klien database   | `src/lib/supabase.ts`        | `getSupabase()` (singleton, klien server), `setSupabaseForTests()`                       | `@supabase/supabase-js`, env |
-| Tool harga       | `src/agent/tools/prices.ts`  | `getPriceSnapshot`, `getPriceTrend` (baca per halaman 1000 baris)                        | supabase.ts, pricing.ts      |
-| Tool konteks     | `src/agent/tools/context.ts` | `listBuyers`, `getSettings`, `getFarmer`                                                 | supabase.ts, pricing.ts      |
-| Impor data       | `scripts/import_prices.ts`   | CSV WFP/HDX ke `markets` dan `price_observations`                                        | csv-parse, supabase-js       |
-| Demo             | `scripts/demo_tools.ts`      | Merangkai tool + peringkat tanpa LLM                                                     | tools, pricing               |
-| Klien tiruan uji | `src/test/fakeSupabase.ts`   | Meniru query builder (`select/eq/in/gte/order/limit/range/single`, batas 1000 baris)     | tidak ada                    |
-| Registri tool    | src/agent/registry.ts        | TOOLS(skema zod, risiko),callTool(validasi + eksekusi),geminiDeclarations                | tools, zod                   |
-| Runner agen | `src/agent/runner.ts` | `createRun`, `runAgent` (loop, replay dari `agent_steps`, berhenti saat menunggu persetujuan) | registry.ts, supabase.ts |
-| Persetujuan | `src/agent/approvals.ts` | `hashParams`, `findApproval`, `requestApproval`, `decideApproval` | supabase.ts |
-| Adapter Gemini | `src/agent/gemini.ts`, `prompt.ts` | `geminiModel`, `withFallback`, instruksi sistem | registry.ts, `@google/genai` |
+| Komponen         | Berkas                             | Tanggung jawab                                                                                | Bergantung pada              |
+| ---------------- | ---------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------- |
+| Hitungan murni   | `src/lib/pricing.ts`               | `roundToNearest`, `detectSpike`, `rankDestinations`, tipe `Settings`, `DEFAULT_SETTINGS`      | tidak ada                    |
+| Klien database   | `src/lib/supabase.ts`              | `getSupabase()` (singleton, klien server), `setSupabaseForTests()`                            | `@supabase/supabase-js`, env |
+| Tool harga       | `src/agent/tools/prices.ts`        | `getPriceSnapshot`, `getPriceTrend` (baca per halaman 1000 baris)                             | supabase.ts, pricing.ts      |
+| Tool konteks     | `src/agent/tools/context.ts`       | `listBuyers`, `getSettings`, `getFarmer`                                                      | supabase.ts, pricing.ts      |
+| Impor data       | `scripts/import_prices.ts`         | CSV WFP/HDX ke `markets` dan `price_observations`                                             | csv-parse, supabase-js       |
+| Demo             | `scripts/demo_tools.ts`            | Merangkai tool + peringkat tanpa LLM                                                          | tools, pricing               |
+| Klien tiruan uji | `src/test/fakeSupabase.ts`         | Meniru query builder (`select/eq/in/gte/order/limit/range/single`, batas 1000 baris)          | tidak ada                    |
+| Registri tool    | src/agent/registry.ts              | TOOLS(skema zod, risiko),callTool(validasi + eksekusi),geminiDeclarations                     | tools, zod                   |
+| Runner agen      | `src/agent/runner.ts`              | `createRun`, `runAgent` (loop, replay dari `agent_steps`, berhenti saat menunggu persetujuan) | registry.ts, supabase.ts     |
+| Persetujuan      | `src/agent/approvals.ts`           | `hashParams`, `findApproval`, `requestApproval`, `decideApproval`                             | supabase.ts                  |
+| Adapter Gemini   | `src/agent/gemini.ts`, `prompt.ts` | `geminiModel`, `withFallback`, instruksi sistem                                               | registry.ts, `@google/genai` |
 
 Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupabase()`); lihat [TASKS.md](../development/TASKS.md).
 
@@ -121,11 +121,11 @@ Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupa
 
 ## 7. Integrasi eksternal
 
-| Layanan                      | Peran                                                                       | Status                                                                                                                                                                                                                             |
+| Layanan                      | Peran                                                 Status                                                                                                                                                                                                                             |
 | ---------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Supabase (PostgreSQL)        | Penyimpanan                                                                 | **Aktif, terbukti**                                                                                                                                                                                                                |
 | WFP/HDX (CSV)                | Sumber harga                                                                | Dipakai (impor manual)                                                                                                                                                                                                             |
-| BMKG Prakiraan Cuaca Terbuka | Cuaca 3 hari tingkat kelurahan/desa, 60 permintaan/menit/IP, atribusi wajib | Rencana. Endpoint dan format Rencana (tool belum ada). Panggilan nyata terverifikasi 20 Des 2026 untuk `adm4=32.06.24.2002`; respons disimpan sebagai fixture `src/test/fixtures/bmkg_32.06.24.2002.json` (lihat DATA.md bagian 6) |
+| BMKG Prakiraan Cuaca Terbuka | Cuaca 3 hari tingkat kelurahan/desa, 60 permintaan/menit/IP, atribusi wajib | Aktif (T-011, DEC-027). Tool `get_weather_forecast` memanggil endpoint ini dengan timeout 8 detik, memvalidasi respons dengan zod, dan menyimpan hasilnya di `weather_cache` (TTL 3 jam). Terbukti dengan panggilan nyata 22 Des 2026 untuk `adm4=32.06.24.2002` (1.099 ms langsung, 422 ms dari cache). Fixture: `src/test/fixtures/bmkg_32.06.24.2002.json` (lihat DATA.md bagian 6). Batas 60 permintaan per menit belum diverifikasi. |
 | Gemini API                   | LLM function calling                                                        | Rencana. Model dan bentuk API terverifikasi dari dokumentasi; angka free tier hanya ada di AI Studio (lihat DATA.md bagian 7)                                                                                                      |
 | BAPANAS (Panel Harga Pangan) | Kandidat sumber harga produsen/grosir                                       | **NEEDS VERIFICATION**                                                                                                                                                                                                             |
 | Vercel                       | Deployment web                                                              | Rencana                                                                                                                                                                                                                            |
