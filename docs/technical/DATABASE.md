@@ -21,8 +21,7 @@
 | `farmers` | 1 (seed): "Pak Dedi (dummy)" | idem |
 | `app_settings` | 4 (seed) | idem |
 | `agent_runs`, `agent_steps`, `offers`, `approvals`, `outbox` | berisi data uji dummy dari `npm run agent` (21 Des 2026) | ditulis oleh `runner.ts`, `approvals.ts`, `tools/offers.ts`. Bersihkan dengan `delete from agent_runs;` (cascade ke tabel lainnya) |
-| `weather_cache` | 1 baris (`32.06.24.2002`, Desa Singaparna) | ditulis oleh `tools/weather.ts` (upsert per `adm4_code`); TTL 3 jam |`
-| `agent_runs`, `agent_steps`, `weather_cache` | 0 (belum ditulis kode) | runner T-014 dan tool cuaca T-011 |
+| `weather_cache` | 1 baris (`32.06.24.2002`, Desa Singaparna) | ditulis oleh `tools/weather.ts` (upsert per `adm4_code`); TTL 3 jam |
 
 **Sinkron dengan seed (20 Des 2026):** `farmers.min_price_idr` = 50000 dan `farmers.adm4_code` = `32.06.24.2002` untuk "Pak Dedi (dummy)". Keduanya diisi manual lewat `UPDATE` (terbukti dari kueri `select name, adm4_code, min_price_idr from farmers`), dan `supabase/seed.sql` kini memuat nilai yang sama. Lihat DEC-011 dan DEC-020.
 
@@ -41,7 +40,7 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 **`app_settings`**: `key` (PK), `value` (jsonb), `note`. Isi seed: `shrinkage_pct` 0.05, `wholesale_factor` 0.8, `spike_threshold` 0.2, `price_round_to` 500 (semuanya ASUMSI kecuali pembulatan).
 
-**`weather_cache`**: `adm4_code` (PK), `fetched_at`, `payload` (jsonb). Belum dipakai.
+**`weather_cache`**: `adm4_code` (PK), `fetched_at`, `payload` (jsonb).Dipakai oleh \tools/weather.ts` (T-011): satu baris per `adm4_code`, `payload` berisi hasil parse zod, TTL 3 jam.`.
 
 ### Agen (belum ditulis oleh kode)
 **`agent_runs`**: `id` (uuid PK), `user_id`, `input_text` (not null), `parsed` (jsonb), `status` (CHECK in `running|awaiting_approval|completed|rejected|failed`), `error`, `created_at`, `updated_at`.
