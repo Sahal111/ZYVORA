@@ -100,20 +100,45 @@ export async function getWeatherForecast(
     }
   }
 
-  const ageMinutes = Math.round((now() - at) / 60000);
-  const days = data.data[0].cuaca.slice(0, input.days ?? 3).map((day) => ({
-    date: day[0].local_datetime.slice(0, 10),
-    minTempC: Math.min(...day.map((s) => s.t)),
-    maxTempC: Math.max(...day.map((s) => s.t)),
-    rainSlots: day.filter((s) => RAIN.test(s.weather_desc)).length,
-    slots: day.map((s) => ({
-      time: s.local_datetime.slice(11, 16),
-      desc: s.weather_desc,
-      tempC: s.t,
-      humidityPct: s.hu,
-      windKmh: s.ws,
-    })),
-  }));
+    const ageMinutes = Math.round((now() - at) / 60000);
+    // "Hari ini" dihitung di server pada zona waktu lokasi; model tidak boleh menebaknya dari urutan data.
+    const tz = data.lokasi.timezone;
+    const dayNum = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+    const today = dayNum(
+      new Date(now()).toLocaleDateString("en-CA", { timeZone: tz }),
+    );
+    const weekday = new Intl.DateTimeFormat("id-ID", {
+      weekday: "long",
+      timeZone: "UTC",
+    });
+    const upcoming = data.data[0].cuaca
+      .filter((day) => dayNum(day[0].local_datetime) >= today)
+      .slice(0, input.days ?? 3);
+    if (!upcoming.length)
+      throw new Error(
+        "Data prakiraan BMKG sudah lewat; tidak ada hari mendatang",
+      );
+    const days = upcoming.map((day) => {
+      const offset = Math.round(
+        (dayNum(day[0].local_datetime) - today) / 864e5,
+      );
+      return {
+        date: day[0].local_datetime.slice(0, 10),
+        weekday: weekday.format(dayNum(day[0].local_datetime)),
+        offset,
+        label: ["hari ini", "besok", "lusa"][offset] ?? `${offset} hari lagi`,
+        minTempC: Math.min(...day.map((s) => s.t)),
+        maxTempC: Math.max(...day.map((s) => s.t)),
+        rainSlots: day.filter((s) => RAIN.test(s.weather_desc)).length,
+        slots: day.map((s) => ({
+          time: s.local_datetime.slice(11, 16),
+          desc: s.weather_desc,
+          tempC: s.t,
+          humidityPct: s.hu,
+          windKmh: s.ws,
+        })),
+      };
+    });
   const l = data.lokasi;
   return {
     location: `${l.desa}, ${l.kecamatan}, ${l.kotkab}, ${l.provinsi}`,

@@ -21,7 +21,7 @@
 | `farmers` | 1 (seed): "Pak Dedi (dummy)" | idem |
 | `app_settings` | 4 (seed) | idem |
 | `agent_runs`, `agent_steps`, `offers`, `approvals`, `outbox` | berisi data uji dummy dari `npm run agent` (21 Des 2026) | ditulis oleh `runner.ts`, `approvals.ts`, `tools/offers.ts`. Bersihkan dengan `delete from agent_runs;` (cascade ke tabel lainnya) |
-| `weather_cache` | 0 | tool cuaca T-011 belum ada |
+| `weather_cache` | 1 baris (`32.06.24.2002`, Desa Singaparna) | ditulis oleh `tools/weather.ts` (upsert per `adm4_code`); TTL 3 jam |`
 | `agent_runs`, `agent_steps`, `weather_cache` | 0 (belum ditulis kode) | runner T-014 dan tool cuaca T-011 |
 
 **Sinkron dengan seed (20 Des 2026):** `farmers.min_price_idr` = 50000 dan `farmers.adm4_code` = `32.06.24.2002` untuk "Pak Dedi (dummy)". Keduanya diisi manual lewat `UPDATE` (terbukti dari kueri `select name, adm4_code, min_price_idr from farmers`), dan `supabase/seed.sql` kini memuat nilai yang sama. Lihat DEC-011 dan DEC-020.

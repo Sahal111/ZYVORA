@@ -15,7 +15,7 @@ import "dotenv/config";
 import type { ThinkingLevel } from "@google/genai";
 import { decideApproval, type Decision } from "../src/agent/approvals";
 import { geminiModel } from "../src/agent/gemini";
-import { SYSTEM } from "../src/agent/prompt";
+import { systemPrompt } from "../src/agent/prompt";
 import { createRun, runAgent } from "../src/agent/runner";
 import { getSupabase } from "../src/lib/supabase";
 
@@ -30,7 +30,7 @@ function model() {
   return geminiModel({
     apiKey,
     models: fallback ? [primary, fallback] : [primary],
-    system: SYSTEM,
+    system: systemPrompt(),
     thinking: process.env.GEMINI_THINKING as ThinkingLevel | undefined,
   });
 }

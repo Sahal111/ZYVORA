@@ -122,7 +122,7 @@ export const TOOLS = [
     name: "get_weather_forecast",
     description:
       "Prakiraan cuaca BMKG 1 sampai 3 hari untuk lokasi petani (diambil server dari profil petani, tidak perlu diisi). " +
-      "Untuk menilai risiko hujan sekitar panen dan pengiriman. rainSlots = jumlah slot 3 jam yang hujan atau petir. " +
+      "Hari pertama = hari ini; pakai days 3 untuk mencakup besok dan lusa. Tiap hari punya label (hari ini/besok/lusa). Untuk menilai risiko hujan sekitar panen dan pengiriman. rainSlots = jumlah slot 3 jam yang hujan atau petir. " +
       "Bila source 'cache' atau stale true, sebutkan itu data cache. Selalu sebut sumbernya BMKG.",
     risk: "low",
     schema: z.object({

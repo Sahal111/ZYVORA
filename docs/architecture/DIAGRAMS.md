@@ -1,6 +1,6 @@
 # DIAGRAMS.md
 
-> Terakhir diperbarui: 21 Desember 2026. Disusun dari kode di commit `be42527` (`src/agent/*`, `scripts/run_agent.ts`, `supabase/migrations/*`).
+> Terakhir diperbarui: 21 Desember 2026. Disusun dari kode di commit `b92a6d9` dan diperbarui untuk T-011 (`src/agent/*`, `scripts/run_agent.ts`, `supabase/migrations/*`).
 > Berisi: **Use Case Diagram**, **Activity Diagram**, dan **Sequence Diagram** AgriTrade Agent.
 > Terkait: [ARCHITECTURE.md](ARCHITECTURE.md) | [DATABASE.md](../technical/DATABASE.md) | [API.md](../technical/API.md) | [TASKS.md](../development/TASKS.md)
 
@@ -11,7 +11,7 @@ Setiap diagram memakai penanda status agar tidak menggambarkan fitur yang belum 
 | Penanda | Arti |
 |---|---|
 | **AKTUAL** | Sudah ada di kode dan teruji. Hari ini dijalankan lewat terminal (`npm run agent`). |
-| **RENCANA** | Belum ada di kode. Tertulis di [TASKS.md](../development/TASKS.md) (T-011, T-016, T-017). |
+| **RENCANA** | Belum ada di kode. Tertulis di [TASKS.md](../development/TASKS.md) (T-016, T-017, T-032). |
 
 Perbedaan penting hari ini: **belum ada server web, UI, dan login**. Keputusan: web app memakai **akun demo** (Supabase Auth, email dan sandi), sebagai rencana; lihat DEC-026 di [DECISIONS.md](../decisions/DECISIONS.md).
 
@@ -32,7 +32,7 @@ Diagram memakai Mermaid. Use case digambar dengan `flowchart` karena Mermaid tid
 | Gemini API | Sistem eksternal: menalar dan memilih tool. | AKTUAL |
 | Supabase (Postgres) | Sistem eksternal: menyimpan data, state run, persetujuan, outbox. | AKTUAL |
 | Supabase Auth | Sistem eksternal: memverifikasi email dan sandi akun demo, menerbitkan sesi. | RENCANA |
-| BMKG | Sistem eksternal: prakiraan cuaca. | RENCANA (T-011) |
+| BMKG | Sistem eksternal: prakiraan cuaca (Prakiraan Cuaca Terbuka). | AKTUAL |
 | Pembeli | Penerima penawaran. Pengiriman **disimulasikan** lewat tabel `outbox`; pembeli tidak berinteraksi dengan sistem. | SIMULASI |
 
 ### 1.2 Diagram
@@ -56,7 +56,7 @@ flowchart LR
         UC6(["UC-06 Kirim penawaran<br/>simulasi (AKTUAL)"])
         UC7(["UC-07 Putuskan persetujuan:<br/>setujui / ubah harga / tolak<br/>(AKTUAL)"])
         UC8(["UC-08 Lihat jejak audit<br/>langkah agen<br/>(AKTUAL di DB,<br/>tampilan RENCANA)"])
-        UC9(["UC-09 Lihat prakiraan cuaca<br/>(RENCANA)"])
+        UC9(["UC-09 Lihat prakiraan cuaca<br/>(AKTUAL)"]).
         UC10(["UC-10 Impor data harga<br/>(AKTUAL)"])
         UC11(["UC-11 Migrasi, seed,<br/>dan uji (AKTUAL)"])
         UC12(["UC-12 Masuk dengan akun demo<br/>dan keluar (RENCANA)"])
@@ -101,7 +101,7 @@ flowchart LR
 | UC-06 | Kirim penawaran (simulasi) | Petani | Draft ada; persetujuan petani | Baris `outbox` (saluran `whatsapp_simulasi`), `offers.status = sent` | `send_offer` (risiko TINGGI) |
 | UC-07 | Putuskan persetujuan | Petani | Ada `approvals` berstatus `pending` | `approved`, `edited` (harga diubah, hash dihitung ulang), atau `rejected` (run berstatus `rejected`) | `decideApproval` di `approvals.ts` |
 | UC-08 | Lihat jejak audit | Petani/penguji | Run sudah berjalan | Urutan langkah `message`, `tool_result`, `approval` dengan latensi | tabel `agent_steps`; skrip mencetak ringkasannya |
-| UC-09 | Lihat prakiraan cuaca | Petani (lewat agen) | `farmers.adm4_code` terisi (`32.06.24.2002`) | Prakiraan BMKG dengan label cache saat gagal dan atribusi BMKG | **belum ada** (T-011); fixture ada di `src/test/fixtures/` |
+| UC-09 | Lihat prakiraan cuaca | Petani (lewat agen) | `farmers.adm4_code` terisi (`32.06.24.2002`) | Prakiraan BMKG 1 sampai 3 hari. Tiap hari berlabel `hari ini`/`besok`/`lusa` yang dihitung server (WIB), dilengkapi jumlah slot hujan, label cache bila data berasal dari cache, dan atribusi BMKG | `get_weather_forecast` (`tools/weather.ts`) |
 | UC-10 | Impor data harga | Tim | File `data/cabai_2024.csv` | 3.451 observasi dan 219 pasar masuk database | `scripts/import_prices.ts` |
 | UC-11 | Migrasi, seed, uji | Tim | Akses Supabase | 11 tabel, indeks unik outbox, data dummy; `npm test` | `supabase/*`, `*.test.ts` |
 | UC-12 | Masuk dengan akun demo dan keluar | Petani, Supabase Auth | Akun demo dibuat tim di Supabase dan ditautkan ke `farmers.user_id`; kredensial demo dicantumkan di README | Sesi aktif; server mengenali petani dari sesi, bukan dari input pengguna atau model. Keluar menghapus sesi | **belum ada** (RENCANA, T-032); kolom `user_id` sudah disiapkan di `farmers` dan `agent_runs` |
@@ -228,7 +228,7 @@ flowchart TD
     E -- ya --> G["npm run import"]
     G --> H["Upsert markets, hapus lalu<br/>masukkan price_observations<br/>(batch 1000)"]
     H --> I["npm run demo<br/>(uji sambungan dan tool baca)"]
-    I --> J["npm test<br/>(58 uji)"]
+    I --> J["npm test<br/>(68 uji)"]
     J --> K([Siap menjalankan agen])
 ```
 
@@ -371,35 +371,38 @@ sequenceDiagram
     end
 ```
 
-### 3.4 Prakiraan cuaca BMKG dengan cache (RENCANA, T-011)
+### 3.4 Prakiraan cuaca BMKG dengan cache (AKTUAL, T-011)
 
-Belum ada di kode. Endpoint dan format respons sudah terverifikasi (T-010), fixture di `src/test/fixtures/bmkg_32.06.24.2002.json`. Diagram ini adalah rancangan, bukan perilaku saat ini.
+Terbukti di sistem asli (22 Des 2026): panggilan pertama ke BMKG memakan 1.099 ms, panggilan berikutnya dari cache 422 ms. Cache berlaku 3 jam. Lokasi selalu dari `farmers.adm4_code`, bukan dari model. Hari ini dihitung server pada zona waktu lokasi, sehingga model tidak perlu menebak "besok".
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant LLM as Gemini
     participant Reg as registry.ts<br/>callTool
-    participant W as get_weather_forecast<br/>(belum dibuat)
-    participant DB as Supabase<br/>weather_cache
+    participant W as get_weather_forecast<br/>(weather.ts)
+    participant DB as Supabase
     participant BMKG as api.bmkg.go.id
 
-    LLM-->>Reg: get_weather_forecast()
+    LLM-->>Reg: get_weather_forecast({days})
+    Reg->>Reg: zod: days 1 sampai 3
     Reg->>W: jalankan (risiko RENDAH)
-    W->>DB: ambil adm4_code petani
-    W->>BMKG: GET prakiraan-cuaca?adm4=32.06.24.2002<br/>(redirect 301 diikuti)
-    alt berhasil
-        BMKG-->>W: JSON (data[0].cuaca, .flat())
-        W->>DB: simpan weather_cache
-        W-->>Reg: prakiraan + atribusi BMKG
-    else gagal atau timeout
-        W->>DB: ambil cache terakhir
-        alt cache ada
-            W-->>Reg: prakiraan + label "data cache" + waktu ambil
-        else tidak ada
-            W-->>Reg: galat teks "cuaca tidak tersedia"
+    W->>DB: farmers (adm4_code), weather_cache
+    alt cache ada dan umur kurang dari 3 jam
+        W->>W: pakai cache (source: cache)
+    else cache kosong, rusak, atau kedaluwarsa
+        W->>BMKG: GET prakiraan-cuaca?adm4=...<br/>(timeout 8 detik, parse zod)
+        alt berhasil
+            BMKG-->>W: JSON
+            W->>DB: upsert weather_cache
+        else gagal dan ada cache lama
+            W->>W: pakai cache lama (stale: true, catatan DATA CACHE)
+        else gagal dan tidak ada cache
+            W-->>Reg: galat "tidak tersedia dan belum ada cache"
         end
     end
+    W->>W: buang hari yang sudah lewat,<br/>beri label hari ini / besok / lusa
+    W-->>Reg: hari, slot, rainSlots, atribusi BMKG
     Reg-->>LLM: functionResponse
 ```
 
@@ -494,7 +497,8 @@ sequenceDiagram
 | 2.2, 3.2 (varian) | `src/agent/approvals.ts` (`decideApproval`, `hashParams`) |
 | 2.3 | `scripts/import_prices.ts`, `supabase/migrations/*`, `supabase/seed.sql` |
 | 3.3 | `src/agent/tools/ranking.ts`, `prices.ts`, `context.ts`, `src/lib/pricing.ts` |
-| 2.1a, 3.4, 3.5, 3.6 | belum ada; lihat T-011, T-016, T-017, T-032 |
+| 2.1a, 3.5, 3.6 | belum ada; lihat, T-016, T-017, T-032 |
+| 3.4 | `\src/agent/tools/weather.ts`, `src/agent/registry.ts` |
 
 ## 5. Batasan yang perlu diketahui pembaca
 

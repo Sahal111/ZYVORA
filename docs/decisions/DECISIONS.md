@@ -136,6 +136,13 @@
 - **Risiko:** menambah satu titik gagal saat juri mencoba. Mitigasi: uji login pada deployment sebelum freeze 4 Jan, dan siapkan akun cadangan.
 - **Catatan:** akun harus khusus demo dan berdata dummy, bukan akun pribadi tim.
 
+### DEC-027 Tool cuaca: lokasi dari server, cache 3 jam, hari relatif dihitung server
+- **Status:** Diterapkan dan terbukti di sistem asli (22 Des 2026).
+- **Isi:** `get_weather_forecast` mengambil lokasi dari `farmers.adm4_code` (argumen lokasi dari model diabaikan), memvalidasi respons BMKG dengan zod, dan menyimpan hasil parse di `weather_cache`. Cache yang berumur kurang dari 3 jam dipakai langsung. Bila BMKG gagal, cache lama dipakai dan dilabeli `stale: true` dengan catatan "DATA CACHE"; tanpa cache, tool mengembalikan galat, bukan angka karangan. Server menghitung hari ini pada zona waktu lokasi, membuang hari yang sudah lewat, dan memberi tiap hari label `hari ini`/`besok`/`lusa` serta nama hari. Instruksi sistem memuat tanggal hari ini (WIB).
+- **Alasan:** BMKG tidak punya batas laju yang terverifikasi (60 permintaan per menit belum dikonfirmasi), dan cache menjaga demo tetap jalan saat BMKG lambat. Identitas lokasi dari server selaras DEC-023.
+- **Temuan uji sungguhan:** model menyebut 22 Des sebagai "besok" padahal itu hari ini. Penyebabnya, instruksi sistem tidak memuat tanggal dan hasil tool tidak punya label relatif, sehingga model menganggap hari pertama data sebagai besok. Setelah label dan tanggal ditambahkan, jawaban menyebut besok = 23 Des.
+- **Batas yang diketahui:** TTL 3 jam belum dicocokkan dengan frekuensi pembaruan BMKG; jalur cache lama baru diuji dengan klien tiruan; "hari ini" dihitung dari jam server, bukan jam petani.
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |

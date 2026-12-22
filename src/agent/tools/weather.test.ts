@@ -15,7 +15,7 @@ const FIXTURE = JSON.parse(
 );
 const FARMER = "Pak Dedi (dummy)";
 const ADM4 = "32.06.24.2002";
-const T0 = Date.parse("2026-12-21T05:00:00Z");
+const T0 = Date.parse("2026-12-20T12:00:00Z");
 const HOUR = 3600 * 1000;
 
 type Tables = Record<string, Record<string, any>[]>;
@@ -142,6 +142,26 @@ describe("get_weather_forecast", () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 
+    it("label relatif dihitung dari tanggal server (WIB), data lampau dibuang", async () => {
+      const r = await run(okFetch());
+      expect(r.days.map((d) => [d.label, d.weekday])).toEqual([
+        ["hari ini", "Minggu"],
+        ["besok", "Senin"],
+        ["lusa", "Selasa"],
+      ]);
+      // 22 Des 06:00 WIB: hari 20 dan 21 sudah lewat, tinggal "hari ini" = 22.
+      t.weather_cache.length = 0;
+      seedCache(HOUR);
+      const late = Date.parse("2026-12-21T23:00:00Z");
+      const r2 = await getWeatherForecast({}, FARMER, {
+        fetch: failFetch(),
+        now: () => late,
+      });
+      expect(r2.days.map((d) => [d.date, d.label])).toEqual([
+        ["2026-12-22", "hari ini"],
+      ]);
+    });
+    
   it("days membatasi jumlah hari", async () => {
     expect((await run(okFetch(), T0, 1)).days).toHaveLength(1);
     expect((await run(okFetch(), T0, 2)).days).toHaveLength(2);
