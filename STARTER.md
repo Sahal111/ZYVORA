@@ -1,5 +1,7 @@
 # STARTER.md: Cara memakai berkas starter ZYVORA
 
+> **DEPRECATED (23 Des 2026):** panduan penyiapan awal, disimpan sebagai riwayat. Bagian "Langkah berikutnya" dan rujukan nomor bagian `PROJECT.md` sudah usang. Gunakan [README.md](README.md) dan [TASKS.md](docs/development/TASKS.md).
+
 > Diperbarui 20 Des 2026: istilah *Secret key*, syarat Node 22. Skrip `npm run import`, `npm run demo`, dan `npm test` tersedia di `package.json`. Dokumentasi lengkap proyek: [README.md](README.md).
 
 Isi paket ini:

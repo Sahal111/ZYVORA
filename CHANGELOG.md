@@ -4,13 +4,20 @@
 
 ## [Belum dirilis] — 2026-12-23
 
+### Diubah (dokumentasi saja)
+
+- Sinkronisasi dengan `RENCANA.md`: `PROJECT.md`, `AGENTS.md`, `DECISIONS.md` (DEC-029 s.d. DEC-037, O-9 s.d. O-20), arsitektur, diagram, database, API, data, tech stack, tugas, roadmap, lomba, dan README. `STARTER.md` ditandai usang.
+- Koreksi status usang (agen, cuaca, handler, dependensi, jumlah uji) dan satu galat sintaks Mermaid di `DIAGRAMS.md`.
+
 ### Ditambahkan
+
 - `RENCANA.md`: konsolidasi audit status aktual, gap analysis 20 domain, keputusan scope, arsitektur target buyer network, usulan migrasi `0003`–`0005`, rencana bertahap, risiko, dan pertanyaan terbuka.
 - Catatan verifikasi sesi ini: `npm test` 79/80 lolos (1 uji cuaca gagal karena fixture/tanggal), `npx tsc --noEmit` bersih; uji live Supabase/Gemini/BMKG belum dijalankan ulang.
 
 ## [Belum dirilis] — 2026-12-22
 
 ### Ditambahkan
+
 - Gerbang persetujuan (T-015): `callTool` meminta persetujuan untuk tool berisiko tinggi dan mengunci isi dengan hash dari database; tool `create_offer_draft` dan `send_offer` (simulasi, tulis `outbox`); `decideApproval` (approve/reject/edit).
 - Migrasi `supabase/migrations/0002_outbox_unique_offer.sql`: index unik `outbox.offer_id` (temuan audit #4), sudah dijalankan di Supabase.
 - `src/agent/approvals.ts`, `src/agent/tools/offers.ts`, `src/agent/gate.test.ts` (17 uji). Total 45 uji lolos.
@@ -23,6 +30,7 @@
 - Handler HTTP (T-016): `src/api/handlers.ts` (`POST /api/runs`, `GET /api/runs/:id`, `POST /api/approvals/:id`), server lokal `scripts/serve_api.ts` (`npm run api`), 9 uji baru. Total 77 uji lolos. Terbukti dengan Gemini dan Supabase sungguhan lewat curl.
 
 ### Diubah
+
 - `fakeSupabase` mendukung `insert`, `update`, dan kolom unik; tabel yang ditulis tersimpan selama uji berjalan.
 - `ToolContext` memuat `runId` opsional; `ToolResult` memuat `awaitingApprovalId` opsional.
 - `SYSTEM` di `prompt.ts` menjadi fungsi `systemPrompt()` agar tanggal hari ini ikut dikirim ke model.
@@ -30,14 +38,17 @@
 - `.gitignore`: tambah `.next/`, `.vercel/`, `coverage/`, `*.log`, `.DS_Store`.
 
 ### Diketahui belum ada
+
 API HTTP (T-016), UI, login akun demo (T-032), deployment. dengan UI (T-017), login akun demo (T-032), deployment. Handler HTTP belum terpasang di Next.js.
 
 ### Diperbaiki
+
 - Model menyebut 22 Des sebagai "besok" padahal itu hari ini (ditemukan di uji sungguhan 22 Des 2026). Penyebab: instruksi sistem tanpa tanggal dan hasil tool tanpa label relatif. Perbaikan: server memberi label dan prompt memuat tanggal (DEC-027).
 
 ## [Belum dirilis] — 2026-12-20
 
 ### Ditambahkan
+
 - Set dokumentasi: `AGENTS.md`, `README.md`, `PROJECT.md` (baru), `CHANGELOG.md`, dan `docs/` (arsitektur, tech stack, database, data, API, tugas, roadmap, keputusan, aturan lomba, catatan penggunaan AI).
 - Tool baca tahap 1 (`src/agent/tools/prices.ts`, `context.ts`): `getPriceSnapshot`, `getPriceTrend`, `listBuyers`, `getSettings`, `getFarmer`.
 - Fungsi hitung murni (`src/lib/pricing.ts`): `roundToNearest`, `detectSpike`, `rankDestinations`.
@@ -51,13 +62,16 @@ API HTTP (T-016), UI, login akun demo (T-032), deployment. dengan UI (T-017), lo
 - Tool estimate_net_return (src/agent/tools/ranking.ts) dan ToolContextdicallTool; 4 uji baru. Menutup B-03.
 
 ### Diubah
+
 - `PROJECT.md` versi pertama dipindah ke `docs/archive/PROJECT_GUIDE_v1.md`; aturan lomba diekstrak ke `docs/COMPETITION.md`.
 - Harga minimal petani demo diubah ke Rp50.000 **langsung di database** (kini juga di `seed.sql`; lihat DEC-011).
 
 ### Diperbaiki
+
 - Galat "Node.js 20 detected without native WebSocket support" pada impor: solusi memakai Node 22 (DEC-010).
 - Galat `permission denied for table markets` pada impor pertama: teratasi (penyebab pasti **tidak tercatat**; lihat DATABASE.md bagian 5).
 - Instruksi sistem agen: model sempat menanyakan konfirmasi lewat chat alih-alih memanggil `send_offer`, sehingga gerbang persetujuan tidak terpicu. Kini model diminta memanggil `send_offer` langsung (persetujuan diminta oleh sistem).
 
 ### Diketahui belum ada
+
 Cuaca BMKG (T-011), API HTTP (T-016), UI web, deployment.

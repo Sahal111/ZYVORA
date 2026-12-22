@@ -1,7 +1,7 @@
 # TECH_STACK.md
 
-> Terakhir diperbarui: 20 Desember 2026.
-> **Versi:** seluruh nomor versi berasal dari keluaran `npm ls --depth=0` dan `package.json` pemilik proyek (20 Desember 2026), kecuali kolom lisensi (lihat catatan di bawah tabel).
+> Terakhir diperbarui: 23 Desember 2026.
+> **Versi:** seluruh nomor versi berasal dari keluaran `npm ls --depth=0` dan `package.json` pemilik proyek (20 Desember 2026), diperiksa ulang dengan `npm ls --depth=0` di sandbox pada 23 Desember 2026, kecuali kolom lisensi (lihat catatan di bawah tabel).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DECISIONS.md](../decisions/DECISIONS.md)
 
 ## 1. Bahasa dan runtime
@@ -22,22 +22,29 @@
 | `dotenv` 18.0.10 | runtime | Memuat `.env` | BSD-2-Clause |
 | `tsx` 4.23.16 | dev | Menjalankan TypeScript | MIT |
 | `typescript` 7.1.2 | dev | Pengecekan tipe | Apache-2.0 |
-| `@types/node` 26.20.8 | dev | Tipe Node | MIT |
+| `@types/node` 22.20.8 | dev | Tipe Node | MIT |
 | `vitest` 4.1.12 | dev | Pengujian | MIT |
 | `@google/genai` 3.12.0 | runtime | Klien Gemini (function calling) | Apache-2.0* |
 | zod 4.6.7 | runtime | Validasi argumen tool | MIT |
+| `next` 16.5.3 | runtime | UI (route handler API belum dibuat) | MIT* |
+| `react`, `react-dom` 19.3.1 | runtime | UI | MIT* |
+| `tailwindcss`, `@tailwindcss/postcss` 4.3.5 | dev | Gaya | MIT* |
+| `@types/react` 19.3.4, `@types/react-dom` 19.3.0 | dev | Tipe | MIT* |
 
 \*Lisensi dibaca dari `node_modules` di lingkungan penyusun dokumen (sandbox), bukan dari komputer pemilik. Lisensi suatu paket stabil lintas versi, tetapi **verifikasi ulang** sebelum menyusun daftar library untuk proposal/pitch deck (wajib memuat daftar library utama beserta lisensinya).
 
-## 3. Dependensi RENCANA (belum terpasang)
+## 3. Dependensi dan integrasi yang belum ada
 
 | Teknologi | Fungsi | Status |
 |---|---|---|
-| Next.js (App Router) | UI + route handler dalam satu repo | Rencana |
-| Tailwind CSS, shadcn/ui, Recharts | UI | Rencana |
+| shadcn/ui, Recharts | UI | PROPOSED; belum terpasang, belum disetujui |
+| Search API (discovery) | Pencarian buyer bersama Gemini grounding | Arah DECIDED (DEC-029); provider **OPEN** |
+| Email provider | Outreach | Arah DECIDED (DEC-031); provider **OPEN** |
+| WhatsApp Business | Outreach | Arah DECIDED (DEC-031); Cloud API atau penyedia lain **OPEN** |
+| `@supabase/ssr` | Sesi | **Tidak dipakai** (DEC-030) |
+| Playwright | Uji E2E | PROPOSED; tanya dulu |
 
-
-Aturan: tambah dependensi hanya setelah persetujuan pemilik (lihat [AGENTS.md](../../AGENTS.md) bagian 3.4).
+Aturan: tambah dependensi hanya setelah persetujuan pemilik ([AGENTS.md](../../AGENTS.md) 3.4).
 
 ## 4. Database
 
@@ -56,7 +63,7 @@ Aturan: tambah dependensi hanya setelah persetujuan pemilik (lihat [AGENTS.md](.
 | Git + GitHub | Versi kontrol | Remote `origin`: https://github.com/Sahal111/ZYVORA.git (terverifikasi). Publik (clone tanpa login berhasil, 20 Des 2026) |
 | nvm | Manajemen versi Node | Digunakan |
 | Vercel | Deploy | Rencana |
-| Gemini API | LLM | Terverifikasi lewat uji (20 Des 2026); belum dipakai di aplikasi |
+| Gemini API | LLM | Dipakai agen (`src/agent/gemini.ts`) |
 | BMKG API | Cuaca | Aktif (T-011) |
 
 ## 6. Alasan pemilihan teknologi (yang dapat dibuktikan)

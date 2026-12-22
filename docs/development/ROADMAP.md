@@ -1,6 +1,6 @@
 # ROADMAP.md
 
-> Terakhir diperbarui: 20 Desember 2026.
+> Terakhir diperbarui: 23 Desember 2026.
 > Label: **FAKTA** (tanggal resmi lomba), **USULAN** (jadwal internal yang diusulkan; secara umum diterima pemilik proyek, tetapi belum dikonfirmasi per tahap), **IDE** (belum disepakati, di luar komitmen lomba).
 > Terkait: [TASKS.md](TASKS.md) | [COMPETITION.md](../COMPETITION.md) | [PROJECT.md](../../PROJECT.md)
 
@@ -22,27 +22,31 @@ Rincian: [COMPETITION.md](../COMPETITION.md).
 | Fase | Tanggal | Isi | Status |
 |---|---|---|---|
 | 0. Fondasi | 20 Des | Skema, seed, impor, hitungan murni, tool baca, dokumentasi | **Selesai** (lebih cepat dari usulan awal, yang menjadwalkan 22-23 Des) |
-| 1. Inti agen | 21-27 Des | Verifikasi BMKG/Gemini, registri tool + zod, cuaca, runner, **gerbang persetujuan**, `send_offer` simulasi, audit log; alur lengkap berjalan lewat API | Belum |
-| 2. Antarmuka | 28-30 Des | Tiga halaman, kartu persetujuan, linimasa langkah. Mulai proposal paralel | Belum |
-| 3. Stabilisasi | 31 Des-3 Jan | Deploy, uji alur berulang, skenario gagal, README final, akun demo; proposal, poster, surat orisinalitas | Belum |
-| 4. Freeze dan rekam | 4 Jan | Kode dibekukan; rekam video satu take dari versi ter-deploy | Belum |
-| 5. Unggah | 5 Jan (cadangan 6 Jan) | Unggah semua berkas; cek nama, ukuran, tautan | Belum |
+| 1. Inti agen | 21-27 Des | Registri, cuaca, runner, gerbang, simulasi, audit, handler API | **Sebagian besar selesai**; route Next.js belum |
+| 2. Antarmuka dan keamanan | 23-30 Des | Login/ownership, route API, UI tersambung, `sendOffer` transaksional. Proposal paralel | UI mock saja |
+| 3. Stabilisasi | 31 Des-3 Jan | Deploy, uji berulang, skenario gagal, README, dokumen lomba | Belum |
+| 4. Freeze dan rekam | 4 Jan | Kode dibekukan; video satu take | Belum |
+| 5. Unggah | 5 Jan (cadangan 6 Jan) | Unggah semua berkas | Belum |
 | 6. Final (jika lolos) | 11-17 Jan | Pitch deck (15 slide), video cadangan, latihan demo 10 menit + tanya jawab | Bersyarat |
 
 **Aturan pemangkasan:** jika tertinggal pada 27 Des, pangkas UI dan fitur tambahan, **bukan alur agen**.
 
 ## 3. Target
 
-### Jangka pendek (sampai 27 Des)
-Alur end-to-end berjalan lewat API: perintah → parse → tool (harga, tren, cuaca, pembeli) → peringkat → draf → **berhenti di gerbang** → persetujuan → `send_offer` simulasi → audit log.
+### Jangka pendek (Competition MVP)
+Alur agen + persetujuan + audit dari browser, login demo, outbox simulasi, deploy, dokumen lomba.
 
-### Jangka menengah (28 Des - 6 Jan)
-Aplikasi ter-deploy dan stabil, tiga halaman, dokumen lomba lengkap, submit sebelum batas.
+### Jangka panjang (Product Vision, PROPOSED; bukan komitmen lomba)
 
-### Jangka panjang (setelah lomba; **IDE**, bukan komitmen)
-- Harga tingkat produsen/grosir (BAPANAS) bila terverifikasi.
-- Komoditas dan wilayah lain; riwayat harga lebih panjang agar prediksi musiman layak.
-- Pengiriman nyata (WhatsApp/email) dengan persetujuan tetap di server.
+| Fase | Isi | Syarat lanjut |
+|---|---|---|
+| 0. Stabilisasi, keamanan, kontrak domain | Auth, ownership, route, transaksi kirim, baseline hijau, desain approval dan skema | Fondasi wajib sebelum API dibuka |
+| 1. Buyer Network dan supply/demand | Lifecycle, evidence, panen, demand, matching, alokasi atomik | Fase 0 |
+| 2. Discovery dan Hybrid Outreach (**simulasi**) | Discovery, Buyer Intelligence, Direct Outreach, Invitation, riwayat | Fase 1 |
+| 3. Buyer Portal | Undangan, akun, konfirmasi demand, respons penawaran, agreement awal | Fase 1 dan fondasi keamanan |
+| 4. Live dan hardening | Email/WhatsApp live, webhook, consent/opt-out, negosiasi penuh, fulfillment, CI, observability | Fase 2 dan 3, plus izin eksplisit (O-18) |
+
+Arah lain yang masih IDE: harga produsen/grosir, komoditas dan wilayah lain, riwayat harga lebih panjang.
 
 ## 4. Ketergantungan antar fitur
 
@@ -59,6 +63,8 @@ flowchart LR
   I --> J["Video + dokumen (T-022, T-023)"]
   J --> K["Unggah (T-024)"]
 ```
+
+Diagram di atas untuk Competition MVP. Product Vision: Fase 0 → 1 → {2, 3} → 4.
 
 ## 5. Prioritas
 

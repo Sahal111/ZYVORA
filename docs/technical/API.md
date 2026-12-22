@@ -1,6 +1,6 @@
 # API.md
 
-> Terakhir diperbarui: 22 Desember 2026.
+> Terakhir diperbarui: 23 Desember 2026.
 > **API HTTP ada sebagai handler (T-016), tetapi belum ada server produksi.** Handler di \src/api/handlers.ts` dipasang di Next.js pada T-017; hari ini bisa dicoba lewat `npm run api` (127.0.0.1:3001). Dokumen ini memuat: (A) kontrak fungsi tool, (B) endpoint HTTP yang sudah ada, dan (C) endpoint yang masih direncanakan.`
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATABASE.md](DATABASE.md)
 
@@ -16,7 +16,7 @@ Harga terbaru per kota/kabupaten (rata-rata semua pasar di wilayah itu).
 | Input | `{ commodity: string; admin2List: string[]; level?: "retail"\|"wholesale"\|"producer" }` (default `retail`) |
 | Output | `{ date: string\|null; level; prices: {admin2, avgPrice, marketCount}[]; missing: string[] }` |
 | Perilaku | `date` = tanggal terbaru untuk komoditas/level (di antara wilayah yang diminta). Wilayah tanpa data pada tanggal itu masuk `missing`, **tidak dikarang**. Komoditas tak dikenal: `date: null`, `prices: []` |
-| Nama untuk LLM (rencana) | `get_price_snapshot` |
+| Nama untuk LLM | `get_price_snapshot` |
 
 ### `getPriceTrend` — `src/agent/tools/prices.ts`
 Rata-rata harga per bulan dan deteksi lonjakan.
@@ -27,25 +27,25 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 | Output | `{ commodity; level; series: {month: "YYYY-MM", price}[]; spike: SpikeResult }` |
 | `SpikeResult` | `{status:"insufficient_data", points}` atau `{status:"ok", isSpike, latestMonth, latest, baseline, changePct}` |
 | Perilaku | Jendela `months` dihitung mundur dari tanggal data terbaru komoditas tersebut (bukan dari hari ini). Lonjakan = harga bulan terakhir ≥ `(1+threshold)` × rata-rata **dua titik data sebelumnya**; butuh ≥ 3 titik |
-| Nama untuk LLM (rencana) | `get_price_trend` |
+| Nama untuk LLM | `get_price_trend` |
 
 ### `listBuyers` — `src/agent/tools/context.ts`
 | | |
 |---|---|
 | Input | `{ admin2List: string[]; volumeKg: number }` |
 | Output | baris `buyers` + `fitsVolume: boolean` (`min_volume_kg ≤ volumeKg ≤ max_volume_kg`) |
-| Nama untuk LLM (rencana) | `list_buyers` |
+| Nama untuk LLM | `list_buyers` |
 
 ### `getSettings` / `getFarmer` — `src/agent/tools/context.ts`
 - `getSettings(): Promise<Settings>` membaca `app_settings`, jatuh ke `DEFAULT_SETTINGS` bila kunci tidak ada.
 - `getFarmer(name): Promise<{id,name,admin2,adm4_code,min_price_idr:number}>` (galat jika nama tidak ditemukan atau ganda).
-- Bukan tool untuk LLM; dipakai runner/skrip.
+- Bukan tool untuk LLM; dipakai tool lain dan skrip.
 
 ### Fungsi murni — `src/lib/pricing.ts`
 - `roundToNearest(value, step)`
 - `detectSpike(series: MonthlyPoint[], threshold): SpikeResult`
 - `rankDestinations(destinations: Destination[], farmerMinPrice, settings): RankedDestination[]`, diurutkan menurun menurut `netPerKg`. Field: `admin2, retailPrice, referencePrice, basis ("wholesale"|"retail_x_factor"), transportPerKg, netPerKg, suggestedPrice, belowMin`.
-- Pemetaan ke tool rencana: `rankDestinations` ⇒ `estimate_net_return` (nama berbeda; belum dibungkus).
+- `rankDestinations` dibungkus sebagai tool `estimate_net_return`.
 
 ### create_offer_draft (risiko SEDANG)
 - **Fungsi:** `createOfferDraft(input, runId, farmerName)` di `src/agent/tools/offers.ts`.
@@ -93,9 +93,20 @@ Kode galat: `400` masukan tidak sah atau id bukan UUID; `404` run atau persetuju
 
 Batas yang diketahui: satu request menunggu agen selesai (sekitar 15 sampai 18 detik); belum ada autentikasi dan pemeriksaan kepemilikan run (T-032).
 
-## C. Endpoint RENCANA (belum ada)
+## C. Endpoint yang belum ada (PROPOSED)
 
-| Method | Path | Fungsi |
-|---|---|---|
-| GET/PUT | `/api/settings` | Baca/ubah harga minimal dan asumsi |
-| GET | `/api/me` | Profil petani dari sesi (T-032) |
+Tidak satu pun aktif. Route Next.js `src/app/api/` juga belum ada.
+
+**Syarat umum:** sesi wajib (kecuali publik), kepemilikan objek diperiksa di server, validasi zod, idempotency key pada mutasi berisiko, audit. Galat: 400, 401, 403, 404, 409, 429, 502; detail internal tidak dikirim ke klien.
+
+| Kelompok | Endpoint usulan |
+|---|---|
+| Petani/operator | `GET /api/me`, `GET/PUT /api/settings`, `GET/POST /api/harvests`, `PATCH /api/harvests/:id`, `GET /api/buyers`, `POST /api/matches`, `POST /api/allocations`, `GET/POST /api/offers`, `POST /api/offers/:id/negotiation`, `POST /api/agreements/:id/confirm`, `POST /api/fulfillments` |
+| Discovery dan outreach | `GET/POST /api/prospects`, `POST /api/prospects/:id/qualify`, `POST /api/prospects/:id/invite`, `GET/POST /api/outreach/...`, `GET /api/messages/:id` |
+| Buyer Portal | `GET /api/buyer/invitations/:token`, `POST /api/buyer/register`, `GET/PATCH /api/buyer/profile`, `GET/POST/PATCH /api/buyer/demands`, `GET /api/buyer/offers`, `POST /api/buyer/offers/:id/respond`, `POST /api/buyer/agreements/:id/confirm` |
+| Approval | Perluasan `POST /api/approvals/:id` untuk aksi non-run bergantung O-9 |
+| Webhook | `POST /api/webhooks/email`, `POST /api/webhooks/whatsapp` (verifikasi signature, anti-replay, idempoten) |
+
+## D. Tool LLM usulan (PROPOSED)
+
+`discover_buyers`, `list_buyer_prospects`, `get_buyer_intelligence`, `qualify_buyer_prospect`, `create_harvest`/`update_harvest`, `find_matches`, `compare_offers`, `create_allocation`, `send_outreach`, `send_invitation`, dan seterusnya (risiko dan batas: [RENCANA.md](../../RENCANA.md) bagian 28.1). Semua tetap lewat `callTool`. Tidak semua aksi domain perlu menjadi tool; aksi berisiko tinggi sebaiknya aksi manusia di UI.

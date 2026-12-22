@@ -126,6 +126,19 @@ Kalau tertinggal pada 27 Des: pangkas UI dan fitur tambahan, **bukan** alur agen
 | Aplikasi mati sebelum 19/30 Jan | Pantau, jangan biarkan Supabase terjeda, simpan kunci/kuota cadangan |
 | Terlambat unggah | Target 5 Jan; waktu server dashboard yang berlaku |
 
+## E. Lingkup demonstrasi (diperbarui 23 Des 2026; lingkup final OPEN, O-19)
+
+| Komponen | Kondisi 23 Des | Untuk demo |
+|---|---|---|
+| Agen 7 tool, persetujuan, audit | Berjalan (terminal/API lokal) | Wajib, tampil di dasbor |
+| Login demo, route API, dasbor nyata, deploy | Belum | Wajib diusahakan |
+| Pengiriman penawaran | Simulasi | Tetap simulasi dan disebut jujur |
+| Data | Harga eceran nyata (data terbuka); petani/pembeli dummy | Berlabel |
+| Irisan Buyer Network + Buyer Intelligence + draf Direct Outreach | Belum | Opsional, hanya dengan data sintetis/terkurasi |
+| Buyer Portal, discovery nyata, negosiasi, agreement, fulfillment, live email/WA | Belum | Tidak wajib; boleh disebut sebagai roadmap |
+
+**Bila waktu kurang:** pangkas irisan opsional dan hiasan UI dulu. Jangan pangkas alur agen, gerbang persetujuan, kejujuran data, dan keamanan dasar. Video, deployment, dan repo harus versi yang sama.
+
 ---
 
 *Akhir dokumen. Setiap perubahan keputusan: ubah di sini, catat alasan di `docs/DECISIONS.md`.*

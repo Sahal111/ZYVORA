@@ -1,6 +1,6 @@
 # DIAGRAMS.md
 
-> Terakhir diperbarui: 21 Desember 2026. Disusun dari kode di commit `b92a6d9` dan diperbarui untuk T-011 (`src/agent/*`, `scripts/run_agent.ts`, `supabase/migrations/*`).
+> Terakhir diperbarui: 23 Desember 2026. Disusun dari kode di commit `b92a6d9` dan diperbarui untuk T-011 (`src/agent/*`, `scripts/run_agent.ts`, `supabase/migrations/*`).
 > Berisi: **Use Case Diagram**, **Activity Diagram**, dan **Sequence Diagram** AgriTrade Agent.
 > Terkait: [ARCHITECTURE.md](ARCHITECTURE.md) | [DATABASE.md](../technical/DATABASE.md) | [API.md](../technical/API.md) | [TASKS.md](../development/TASKS.md)
 
@@ -11,11 +11,11 @@ Setiap diagram memakai penanda status agar tidak menggambarkan fitur yang belum 
 | Penanda | Arti |
 |---|---|
 | **AKTUAL** | Sudah ada di kode dan teruji. Hari ini dijalankan lewat terminal (`npm run agent`). |
-| **RENCANA** | Belum ada di kode. Tertulis di [TASKS.md](../development/TASKS.md) (T-016, T-017, T-032). |
+| **RENCANA / PROPOSED** | Belum ada di kode. Lihat [TASKS.md](../development/TASKS.md) dan [RENCANA.md](../../RENCANA.md). |
 
-Perbedaan penting hari ini: **belum ada server web, UI, dan login**. Keputusan: web app memakai **akun demo** (Supabase Auth, email dan sandi), sebagai rencana; lihat DEC-026 di [DECISIONS.md](../decisions/DECISIONS.md).
+Perbedaan penting hari ini: handler HTTP sudah ada (server lokal `npm run api`) dan halaman UI masih **mock**; **belum ada route Next.js, deployment, dan login**. Keputusan: web app memakai **akun demo** (Supabase Auth, email dan sandi), sebagai rencana; lihat DEC-026 di [DECISIONS.md](../decisions/DECISIONS.md).
 
-Hari ini **belum ada** login: skrip memakai Secret key Supabase dan nama petani dari `FARMER_NAME`. Petani berinteraksi lewat perintah `npm run agent -- ask "..."` dan `npm run agent -- decide <approvalId> approve|reject|edit <harga>`. Di diagram, langkah "membuka halaman" atau "menekan tombol" adalah rencana (T-016, T-017); logika di belakangnya sudah ada.
+Hari ini **belum ada** login: skrip memakai Secret key Supabase dan nama petani dari `FARMER_NAME`. Petani berinteraksi lewat perintah `npm run agent -- ask "..."` dan `npm run agent -- decide <approvalId> approve|reject|edit <harga>`. Di diagram, langkah "membuka halaman" atau "menekan tombol" adalah rencana (T-017); logika di belakangnya sudah ada.
 
 Diagram memakai Mermaid. Use case digambar dengan `flowchart` karena Mermaid tidak punya diagram use case bawaan: aktor berbentuk lingkaran ganda, use case berbentuk oval.
 
@@ -56,7 +56,7 @@ flowchart LR
         UC6(["UC-06 Kirim penawaran<br/>simulasi (AKTUAL)"])
         UC7(["UC-07 Putuskan persetujuan:<br/>setujui / ubah harga / tolak<br/>(AKTUAL)"])
         UC8(["UC-08 Lihat jejak audit<br/>langkah agen<br/>(AKTUAL di DB,<br/>tampilan RENCANA)"])
-        UC9(["UC-09 Lihat prakiraan cuaca<br/>(AKTUAL)"]).
+        UC9(["UC-09 Lihat prakiraan cuaca<br/>(AKTUAL)"])
         UC10(["UC-10 Impor data harga<br/>(AKTUAL)"])
         UC11(["UC-11 Migrasi, seed,<br/>dan uji (AKTUAL)"])
         UC12(["UC-12 Masuk dengan akun demo<br/>dan keluar (RENCANA)"])
@@ -438,9 +438,9 @@ sequenceDiagram
     end
 ```
 
-### 3.6 Alur web dengan sesi dan otorisasi (RENCANA, T-016 dan T-017)
+### 3.6 Alur web dengan sesi dan otorisasi (RENCANA, T-017 dan T-032)
 
-Rancangan target; semua elemen "Next.js" dan "route handler" belum ada. `runner.ts`, `approvals.ts`, dan `registry.ts` sudah ada. Identitas petani selalu diturunkan dari sesi di server (selaras DEC-023); model dan klien tidak pernah menyebut nama petani.
+Rancangan target; route Next.js belum ada (handler di `src/api/handlers.ts` sudah ada). `runner.ts`, `approvals.ts`, dan `registry.ts` sudah ada. Identitas petani selalu diturunkan dari sesi di server (selaras DEC-023); model dan klien tidak pernah menyebut nama petani.
 
 ```mermaid
 sequenceDiagram
@@ -507,4 +507,100 @@ sequenceDiagram
 3. Harga yang dipakai adalah harga **eceran** (WFP/HDX), bukan harga yang diterima petani. Faktor grosir 0,8, susut 5%, dan ongkos angkut pembeli adalah asumsi dummy.
 4. Tidak ada kunci antarproses pada `runAgent`; dua pemanggilan bersamaan pada run yang sama ditolak oleh constraint unik `(run_id, seq)` (lihat komentar `shortcut` di `runner.ts`).
 5. Data petani dan pembeli adalah dummy; tidak ada data pribadi nyata. Kredensial akun demo yang dicantumkan di README adalah akun khusus demo berdata dummy, bukan akun pribadi tim.
-6. Login (UC-12) dan pengecekan kepemilikan run di route handler adalah rancangan; hari ini tidak ada pemeriksaan pengguna karena belum ada server web.
+6. Login (UC-12) dan pengecekan kepemilikan run di route handler adalah rancangan; handler yang ada belum memeriksa pengguna.
+
+---
+
+## 6. Diagram target Product Vision (semua PROPOSED, belum ada di kode)
+
+Arsitektur aktual dan target: [ARCHITECTURE.md](ARCHITECTURE.md) bagian 2 dan 3.
+
+### 6.1 Panen sampai fulfillment
+
+```mermaid
+flowchart TD
+  A["Panen"] --> B["Discovery / registrasi / input operator"]
+  B --> C["Buyer Network"]
+  C --> D{"Demand terkonfirmasi?"}
+  D -->|ya| E["Matching deterministik"]
+  D -->|belum| O["Direct Outreach<br/>draf + approval"]
+  O --> R{"Tertarik?"}
+  R -->|ya| K["Konfirmasi demand"] --> E
+  R -->|tidak/belum| C
+  E --> F["Penawaran formal + approval"] --> G["Negosiasi"] --> H["Agreement dua pihak"] --> I["Fulfillment berbukti"]
+```
+
+### 6.2 Buyer Discovery
+
+```mermaid
+sequenceDiagram
+  actor P as Petani/Operator
+  participant A as Agent Runtime
+  participant D as Discovery
+  participant X as Grounding + Search API
+  participant DB as Database
+  P->>A: cari calon pembeli
+  A->>D: discover_buyers
+  D->>X: kueri terbatas
+  X-->>D: hasil (data tidak tepercaya)
+  D->>DB: simpan prospect + sumber + confidence, cek duplikat
+  A-->>P: alasan relevansi dan yang belum diketahui
+```
+
+### 6.3 Lifecycle buyer
+
+```mermaid
+stateDiagram-v2
+  [*] --> Prospect
+  Prospect --> Qualified: cek awal
+  Prospect --> Rejected
+  Qualified --> Verified: evidence diperiksa manusia
+  Qualified --> Rejected
+  Verified --> Active: demand terkonfirmasi dan berlaku
+  Active --> Verified: tidak ada demand valid
+  Verified --> Inactive
+  Active --> Inactive
+```
+
+### 6.4 Direct Outreach
+
+```mermaid
+sequenceDiagram
+  actor P as Petani
+  participant S as Server
+  participant B as Buyer (boleh tanpa akun)
+  P->>S: pilih prospect dan draf
+  S-->>P: minta persetujuan isi, penerima, kanal
+  P->>S: setuju / ubah / tolak
+  S->>B: kirim (default simulasi, tidak benar-benar terkirim)
+  B-->>S: respons
+  S->>S: catat di riwayat hubungan
+```
+
+### 6.5 Buyer Invitation
+
+```mermaid
+sequenceDiagram
+  actor P as Petani
+  participant S as Server
+  actor B as Buyer
+  P->>S: setujui undangan
+  S->>B: tautan bertoken
+  B->>S: daftar, lengkapi profil dan evidence
+  S->>S: verifikasi oleh manusia
+  B->>S: isi dan konfirmasi demand
+  S->>S: buyer Active, masuk matching
+```
+
+### 6.6 Matching, approval, transaksi
+
+```mermaid
+flowchart LR
+  H["Volume tersedia"] --> F["Hard filter"]
+  Q["Demand valid"] --> F
+  F --> M["Skor + alasan + peringatan"]
+  M --> A{"Disetujui manusia?"}
+  A -->|ya| T["RPC atomik: alokasi"]
+  T --> N["Negosiasi"] --> G{"Petani DAN buyer setuju?"}
+  G -->|ya| Z["Agreement aktif"]
+```

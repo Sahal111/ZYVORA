@@ -2,7 +2,7 @@
 
 Agen AI yang membantu petani cabai memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
 
-> **Status: dalam pengembangan.** Agen berjalan penuh lewat terminal (`npm run agent`): tool harga, peringkat kota, cuaca BMKG, draf penawaran, dan gerbang persetujuan di server, terbukti dengan Gemini dan Supabase sungguhan. Handler HTTP sudah ada (uji lokal dengan `npm run api`); antarmuka web belum dibuat. Lihat [status per fitur](docs/development/TASKS.md).
+> **Status: dalam pengembangan.** Agen, gerbang persetujuan, dan handler HTTP berjalan lewat terminal/server lokal. UI web masih **mock**; belum ada login maupun deployment. Lihat [status per fitur](docs/development/TASKS.md).
 >
 > Karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tema: *Agentic Era: Human-AI Collaboration in the Digital Economy*.
 
@@ -12,19 +12,21 @@ Petani cabai kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar 
 
 ## 2. Fitur utama
 
-**Sudah diimplementasikan (dengan bukti uji/jalan):**
-- Penyimpanan data harga pangan per pasar di PostgreSQL (Supabase): 3.451 observasi cabai, 219 pasar.
-- Skrip impor data CSV format WFP/HDX, dengan mode `--dry-run` dan cek kewajaran.
-- Tool baca: harga terbaru per kota, tren bulanan dengan deteksi lonjakan, daftar pembeli yang muat volume, pengaturan asumsi, data petani.
-- Peringkat kota tujuan berdasarkan estimasi bersih per kg (memakai ASUMSI), dengan peringatan jika di bawah harga minimal petani.
-- Demo "agen mini" tanpa LLM (`npm run demo`).
-- Uji otomatis (`\npm test`).
+**Cara kerja:** petani bertanya → agen memanggil tool (harga, tren, pembeli, peringkat, cuaca) → menyusun draf → berhenti → petani setuju/ubah/tolak → pengiriman **disimulasikan** → langkah tercatat.
 
-**Direncanakan (belum ada):** API HTTP, antarmuka web dengan kartu persetujuan dan audit log, login akun demo, deployment.
+**Sudah diimplementasikan:**
+- Data harga cabai (3.451 observasi, 219 pasar) dan skrip impor.
+- Loop agen buatan sendiri dengan 7 tool dan Gemini.
+- Peringkat kota (indikatif, memakai ASUMSI) dan cuaca BMKG dengan cache.
+- Gerbang persetujuan di server, audit langkah, handler HTTP.
+
+**Arah produk (belum diimplementasikan):**
+- **Hybrid Buyer Network:** satu jaringan untuk buyer dari pencarian internet, pendaftaran mandiri, dan input manual, dengan status *Prospect → Qualified → Verified → Active*. *Active* hanya bila ada demand terkonfirmasi.
+- **Hybrid Outreach:** *Direct Outreach* (buyer tidak perlu akun) dan *Buyer Invitation* (mengajak buyer mendaftar), keduanya dengan persetujuan petani.
 
 ## 3. Teknologi
 
-TypeScript (Node.js 22), Supabase (PostgreSQL), `@supabase/supabase-js`, `csv-parse`, `dotenv`, `tsx`, `vitest`. Rencana: Next.js, Gemini API, Vercel. Rincian dan lisensi: [TECH_STACK.md](docs/technical/TECH_STACK.md).
+TypeScript (Node.js 22), Supabase (PostgreSQL), `@supabase/supabase-js`, `@google/genai` (Gemini), `zod`, Next.js, React, Tailwind CSS, `csv-parse`, `dotenv`, `tsx`, `vitest`. Rencana: Vercel. Rincian dan lisensi: [TECH_STACK.md](docs/technical/TECH_STACK.md).
 
 ## 4. Prasyarat sistem
 
@@ -58,7 +60,7 @@ npm install
 cp .env.example .env              # lalu isi nilainya
 ```
 
-Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan isi `supabase/migrations/0001_init.sql`, lalu `supabase/seed.sql`. Panduan langkah demi langkah: [STARTER.md](STARTER.md).
+Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan `supabase/migrations/0001_init.sql`, `0002_outbox_unique_offer.sql`, lalu `supabase/seed.sql`. Panduan langkah demi langkah: [STARTER.md](STARTER.md).
 
 Impor data harga:
 ```bash
@@ -69,7 +71,9 @@ npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguha
 ## 7. Contoh pemakaian
 
 ```bash
-npm test                 # 80 uji harus lolos
+npm test                 # 80 uji (per 23 Des: 1 uji cuaca gagal karena fixture kedaluwarsa)
+npm run api              # handler HTTP di 127.0.0.1:3001 (tanpa autentikasi, lokal saja)
+npm run dev              # UI Next.js (masih mock)
 npx tsc --noEmit         # cek tipe, harus tanpa keluaran
 npm run demo             # menjalankan tool terhadap database Supabase
 npm run agent -- ask "..."                      # agen sungguhan (Gemini + Supabase), menulis data dummy
@@ -90,26 +94,21 @@ Angka "net" dan "usulan" bersifat **indikatif** dan memakai **ASUMSI** (susut 5%
 
 ## 8. Kredensial demo
 
-Belum ada (antarmuka web belum dibuat). Akan diisi saat deployment.
+Belum ada (login belum dibuat). Akan diisi saat deployment.
 
-## 9. Struktur direktori
+## 9. Struktur direktori dan dokumentasi
 
 ```
-.
-├─ AGENTS.md  PROJECT.md  README.md  CHANGELOG.md  STARTER.md
-├─ data/cabai_2024.csv           # data harga hasil saringan (±500 KB)
-├─ docs/                         # dokumentasi (lihat PROJECT.md bagian 11)
-├─ scripts/                      # import_prices.ts, demo_tools.ts
-├─ src/
-│  ├─ lib/                       # pricing.ts (hitungan murni), supabase.ts
-│  ├─ agent/tools/               # prices.ts, context.ts (tool baca)
-│  └─ test/                      # fakeSupabase.ts (klien tiruan untuk uji)
-└─ supabase/
-   ├─ migrations/0001_init.sql
-   └─ seed.sql
+src/lib/       hitungan murni, klien database
+src/agent/     runner, registry, approvals, gemini, tools/
+src/api/       handler HTTP
+src/app/       UI Next.js (mock)
+scripts/       impor, demo, agen, server API
+supabase/      migrations/, seed.sql
+data/  docs/
 ```
 
-Struktur `src/`, `scripts/`, `supabase/`, dan `data/` terverifikasi dengan `ls -R` pada 20 Desember 2026.
+Utama: [PROJECT.md](PROJECT.md) · [RENCANA.md](RENCANA.md) (rencana) · [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) · [TASKS.md](docs/development/TASKS.md) · [DECISIONS.md](docs/decisions/DECISIONS.md) · [COMPETITION.md](docs/COMPETITION.md)
 
 ## 10. Kontribusi
 

@@ -1,6 +1,6 @@
 # DECISIONS.md
 
-> Terakhir diperbarui: 20 Desember 2026. Catatan keputusan teknis dan produk beserta alasannya. **Entri baru ditambahkan di akhir; jangan menulis ulang entri lama** (jika keputusan berubah, tambahkan entri baru yang menggantikan).
+> Terakhir diperbarui: 23 Desember 2026. Catatan keputusan teknis dan produk beserta alasannya. **Entri baru ditambahkan di akhir; jangan menulis ulang entri lama** (jika keputusan berubah, tambahkan entri baru yang menggantikan).
 > Status: **Disepakati** (disetujui/dipilih pemilik proyek), **Rekomendasi** (usulan asisten yang belum dikonfirmasi eksplisit), **Terbuka** (butuh keputusan).
 > Alasan hanya ditulis jika dapat dilacak ke percakapan atau bukti. Terkait: [PROJECT.md](../../PROJECT.md)
 
@@ -149,6 +149,42 @@
 - **Alasan:** bentuk ini cocok dengan route handler Next.js App Router sehingga T-017 cukup membuat file tipis, dan bisa diuji tanpa framework dan tanpa dependensi baru. Pendekatan sinkron paling sederhana dan cukup untuk demo.
 - **Batas yang diketahui:** run sekitar 15 sampai 18 detik, jadi batas waktu fungsi di Vercel harus diatur (T-018); belum ada pemeriksaan kepemilikan (T-032); tidak ada streaming kemajuan.
 
+### DEC-029 Discovery memakai Gemini grounding + external search API
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1).
+- **Isi:** provider search **OPEN**. Belum diimplementasikan.
+
+### DEC-030 Auth memakai `@supabase/supabase-js` + cookie, tanpa `@supabase/ssr`
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1).
+- **Isi:** melengkapi DEC-026. Refresh token, cookie, dan CSRF **NEEDS VERIFICATION** (spike sebelum dipakai).
+
+### DEC-031 Arah outreach: email dan WhatsApp Business nyata
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1).
+- **Isi:** arah produk saja. Default tetap `simulation`; DEC-013 dan AGENTS.md 3.2.5 tetap berlaku sampai izin live dicatat (O-18). Provider **OPEN**.
+
+### DEC-032 Hybrid Buyer Network sebagai pusat ekosistem
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1).
+- **Isi:** sumber discovery, self-registration, dan assisted/manual; satu funnel dan aturan eligibility. Mencakup Discovery, Registration, Qualification, Verification, Demand, Relationship, Status.
+
+### DEC-033 Direct Outreach independen dari Buyer Invitation/Portal
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1).
+- **Isi:** buyer eksternal boleh menerima penawaran awal tanpa akun. Riwayat disambungkan bila kemudian mendaftar.
+
+### DEC-034 Buyer Intelligence dan riwayat hubungan buyer adalah bagian inti
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1).
+- **Isi:** alasan potensi + sumber + hal yang belum diketahui; bukan evidence verifikasi dan bukan demand.
+
+### DEC-035 Product Vision dipisahkan dari Competition MVP
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1).
+- **Isi:** Fase 0-4 adalah peta Product Vision. Lingkup MVP final **OPEN** (O-19).
+
+### DEC-036 Tugas audit 23 Des hanya menghasilkan `RENCANA.md`
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1). Berlaku untuk tugas audit itu saja.
+- **Isi:** tidak mengubah kode, migrasi, config, dependensi.
+
+### DEC-037 Catatan status atas DEC-003, DEC-004, DEC-013, DEC-018, DEC-022
+- **Status:** IMPLEMENTED (diperiksa di kode, 23 Des 2026). Entri lama tidak diubah.
+- **Isi:** loop agen tanpa framework (DEC-004), outbox simulasi (DEC-013), dan batas 12 panggilan (DEC-022) sudah ada. Next.js, React, Tailwind terpasang (DEC-003); Vercel belum. Adapter LLM berada di `src/agent/gemini.ts`, bukan `llm.ts` (DEC-018).
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |
@@ -161,3 +197,15 @@
 | O-6 | Lisensi repo | Belum ditentukan |
 | O-8 | ~~Kode `adm4` demo valid di BMKG?~~ **Selesai 20 Des 2026:** `32.06.24.2002` valid, lihat DEC-020 | T-010 |
 | O-7 | Tagline produk | Usulan: "Jual panen lebih cerdas, keputusan tetap di tangan petani." |
+| O-9 | `approvals` digeneralisasi atau tabel approval domain terpisah? | OPEN |
+| O-10 | `outbox` lama dipertahankan atau dimigrasikan? | OPEN |
+| O-11 | Status awal 8 buyer dummy: `qualified` atau `prospect` (bukan `active`) | OPEN |
+| O-12 | Provider search, email, WhatsApp; domain/nomor; batas biaya | OPEN |
+| O-13 | Open signup buyer atau hanya undangan? | OPEN |
+| O-14 | Siapa yang mengualifikasi/memverifikasi buyer; boleh dibantu tool dengan approval? | OPEN |
+| O-15 | Kebijakan alokasi parsial dan siapa yang menyetujui | OPEN |
+| O-16 | Kebijakan negosiasi: siapa mengubah harga/volume, batas bawah, masa berlaku | OPEN |
+| O-17 | Pencatat fulfillment dan bukti yang diterima | OPEN |
+| O-18 | Perubahan resmi AGENTS.md dan pengesahan lingkup untuk live outreach | OPEN |
+| O-19 | Lingkup final Competition MVP dan yang dipangkas bila waktu kurang | OPEN |
+| O-20 | Retensi data pribadi dan opt-out | OPEN |

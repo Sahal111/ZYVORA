@@ -1,6 +1,6 @@
 # ARCHITECTURE.md
 
-> Terakhir diperbarui: 21 Desember 2026. Dokumen ini memisahkan **AKTUAL** (ada di kode dan terbukti jalan) dari **RENCANA** (desain yang belum diimplementasikan).
+> Terakhir diperbarui: 23 Desember 2026. Dokumen ini memisahkan **AKTUAL / IMPLEMENTED** (ada di kode) dari **TARGET / PROPOSED** (belum diimplementasikan). Acuan arah: [RENCANA.md](../../RENCANA.md).
 > Terkait: [PROJECT.md](../../PROJECT.md) | [DIAGRAMS.md](DIAGRAMS.md) | [DATABASE.md](../technical/DATABASE.md) | [API.md](../technical/API.md) | [DECISIONS.md](../decisions/DECISIONS.md)
 
 ## 1. Ringkasan
@@ -10,8 +10,8 @@ AgriTrade Agent dirancang sebagai aplikasi web tempat petani memberi perintah si
 Pola arsitektur:
 
 - **Layered, fungsi murni di tengah:** hitungan (rumus, deteksi lonjakan, peringkat) dipisah dari I/O agar mudah diuji dan dijelaskan.
-- **Agent loop dengan state di database** (rencana): setiap request menjalankan satu atau beberapa langkah; aman untuk lingkungan _serverless_.
-- **Human-in-the-loop berbasis risiko, ditegakkan di server** (rencana): bukan di prompt.
+- **Agent loop dengan state di database** (implemented): setiap request menjalankan satu atau beberapa langkah; aman untuk lingkungan _serverless_.
+- **Human-in-the-loop berbasis risiko, ditegakkan di server** (implemented): bukan di prompt.
 
 ## 2. Arsitektur AKTUAL (hari ini)
 
@@ -21,43 +21,86 @@ flowchart LR
   IMP -->|"supabase-js (Secret key)"| DB[("Supabase PostgreSQL<br/>11 tabel, RLS aktif")]
   SEED["supabase/seed.sql<br/>(data dummy)"] --> DB
   DEMO["scripts/demo_tools.ts<br/>(agen mini tanpa LLM)"] --> T
+  CLI["scripts/run_agent.ts"] --> RUN["agent/runner.ts"]
+  HTTP["api/handlers.ts<br/>(lokal: npm run api)"] --> RUN
+  RUN <--> GEM["agent/gemini.ts → Gemini"]
+  RUN --> REG["registry.ts callTool()<br/>zod + risiko"]
+  REG --> T
+  REG --> GATE["approvals.ts<br/>params_hash"]
+  GATE --> DB
+  RUN --> DB
+  MOCK["UI Next.js (mock,<br/>belum memanggil API)"]
   subgraph LIB["src/"]
     T["agent/tools/prices.ts, context.ts<br/>getPriceSnapshot, getPriceTrend,<br/>listBuyers, getSettings, getFarmer"] --> P["lib/pricing.ts<br/>detectSpike, rankDestinations<br/>(fungsi murni)"]
     T --> S["lib/supabase.ts<br/>getSupabase()"]
   end
   S -->|"supabase-js (Secret key)"| DB
-  TEST["vitest: 15 uji<br/>+ test/fakeSupabase.ts"] -.-> T
+  TEST["vitest: 80 uji<br/>+ test/fakeSupabase.ts"] -.-> T
   TEST -.-> P
 ```
 
-Yang **tidak** ada hari ini: UI (T-017), login akun demo (T-032), dan pemasangan handler HTTP di Next.js. Handler HTTP (T-016) sudah ada. Sudah ada dan terbukti di Gemini, Supabase, dan BMKG sungguhan (21 sampai 22 Des 2026): registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, `send_offer` simulasi (tulis `outbox`), `decideApproval`, runner agen (`runAgent`), adapter Gemini dengan model cadangan, dan tool cuaca `get_weather_forecast` dengan cache `weather_cache`.
+Yang **tidak** ada hari ini: UI yang tersambung data (T-017; halaman mock sudah ada), login akun demo (T-032), dan pemasangan handler HTTP di Next.js. Handler HTTP (T-016) sudah ada. Sudah ada dan terbukti di Gemini, Supabase, dan BMKG sungguhan (21 sampai 22 Des 2026): registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, `send_offer` simulasi (tulis `outbox`), `decideApproval`, runner agen (`runAgent`), adapter Gemini dengan model cadangan, dan tool cuaca `get_weather_forecast` dengan cache `weather_cache`.
 
-## 3. Arsitektur RENCANA
+## 3. Arsitektur TARGET (PROPOSED)
+
+Modular monolith Next.js. Agent Runtime yang ada **dipertahankan**.
+
+### 3.1 Competition MVP
 
 ```mermaid
 flowchart TB
-  U["Petani (browser)"] --> UI["Next.js UI<br/>Beranda, Detail run, Pengaturan"]
-  UI --> API["Route handlers<br/>/api/runs, /api/approvals"]
-  API --> R["Agent runner<br/>(loop buatan sendiri, maks. 12 langkah)"]
-  R <-->|"function calling"| LLM["Gemini"]
-  R --> X["executeTool()<br/>satu-satunya pintu eksekusi"]
-  X -->|"risiko RENDAH/SEDANG"| TOOLS["Tool baca/hitung/draf"]
-  X -->|"risiko TINGGI tanpa persetujuan"| GATE{{"Gerbang persetujuan<br/>(cek approvals + params_hash)"}}
-  GATE -->|"belum disetujui"| WAIT["run.status = awaiting_approval<br/>BERHENTI"]
-  GATE -->|"approved / edited"| SEND["send_offer (simulasi)<br/>tulis outbox"]
+  U["Petani (browser)"] --> UI["Next.js UI"]
+  UI --> API["Route handlers<br/>sesi + ownership + zod"]
+  API --> R["runner.ts (ada)<br/>maks. 12 panggilan"]
+  R <--> LLM["Gemini"]
+  R --> X["callTool() (ada)"]
+  X --> TOOLS["7 tool (ada)"]
+  X --> GATE{{"Gerbang persetujuan (ada)"}}
+  GATE -->|approved/edited| SEND["send_offer simulasi<br/>(dibuat transaksional)"]
   TOOLS --> DB[("Supabase")]
   SEND --> DB
-  R --> DB
-  TOOLS --> BMKG["BMKG API<br/>+ weather_cache"]
-  UI -->|"setujui / ubah / tolak"| API
+  UI -->|setujui/ubah/tolak| API
 ```
 
-### Siklus hidup run (DITERAPKAN di runner.ts; endpoint HTTP belum ada)
+### 3.2 Product Vision: Hybrid Buyer Network
+
+```mermaid
+flowchart TB
+  F["UI Petani"] --> API["API"]
+  B["Buyer Portal"] --> API
+  API --> R["Agent Runtime (dipertahankan)"]
+  API --> S["Domain services<br/>Buyer Network, supply, matching,<br/>offer, negosiasi"]
+  R --> S
+  S --> M["src/lib/matching.ts<br/>(murni)"]
+  S --> D["src/discovery/"] --> EXT["Grounding + search API (TBD)"]
+  S --> O["src/outreach/<br/>default simulasi"] --> PROV["Email / WhatsApp (TBD)"]
+  S --> A{{"Approval"}}
+  S --> DB[("Supabase + RPC atomik")]
+  PROV -->|webhook bertanda tangan| API
+```
+
+### 3.3 Batas tanggung jawab
+
+| AI (model) | Backend |
+|---|---|
+| Memilih tool, merangkum sumber, Buyer Intelligence, menjelaskan matching dan risiko, menyusun draf | Validasi, sesi/ownership, state machine, hitungan uang, matching, alokasi atomik, hash approval, audit, idempotensi |
+| Tidak menulis SQL, tidak mengaktifkan buyer, tidak mengonfirmasi demand, tidak menyetujui kesepakatan | Menegakkan larangan itu di kode, bukan hanya di prompt |
+
+Konten web, email, dan pesan buyer diperlakukan sebagai data tidak tepercaya.
+
+### 3.4 Hybrid Outreach
+
+- **Direct Outreach:** prospect/buyer → draf → approval → antrean (idempoten) → kirim atau simulasi → respons dicatat. Tanpa akun buyer.
+- **Buyer Invitation:** approval → undangan bertoken → registrasi → verifikasi → demand dikonfirmasi → matching.
+
+Diagram urutan: [DIAGRAMS.md](DIAGRAMS.md) bagian 6.
+
+### Siklus hidup run (IMPLEMENTED di runner.ts dan handlers.ts; route Next.js belum ada)
 
 ```
 POST /api/runs        -> buat agent_runs (running), jalankan loop
 loop (maks. 12 langkah):
-  model memilih tool_call -> validasi argumen (zod) -> executeTool()
+  model memilih tool_call -> validasi argumen (zod) -> callTool()
   tool TINGGI tanpa persetujuan -> buat approvals(pending),
       run.status = awaiting_approval, BERHENTI
 POST /api/approvals/:id  {decision: approve|edit|reject, params?}
@@ -66,11 +109,11 @@ POST /api/approvals/:id  {decision: approve|edit|reject, params?}
 selesai -> completed (atau failed dengan pesan galat)
 ```
 
-### Daftar tool dan tingkat risiko (RENCANA)
+### Daftar tool dan tingkat risiko (IMPLEMENTED)
 
 | Tool (nama untuk LLM)  | Jenis                  | Risiko     | Persetujuan        | Implementasi hari ini                                                                 |
 | ---------------------- | ---------------------- | ---------- | ------------------ | ------------------------------------------------------------------------------------- |
-| `get_price_snapshot`   | baca DB                | RENDAH     | otomatis           | `getPriceSnapshot` (ada, bukan tool agen)                                             |
+| `get_price_snapshot`   | baca DB                | RENDAH     | otomatis           | `getPriceSnapshot` (ada)                                                       |
 | `get_price_trend`      | baca DB + lonjakan     | RENDAH     | otomatis           | `getPriceTrend` (ada)                                                                 |
 | `list_buyers`          | baca DB                | RENDAH     | otomatis           | `listBuyers` (ada)                                                                    |
 | `estimate_net_return`  | hitung murni           | RENDAH     | otomatis           | `rankDestinations` ada (src/agent/tools/ranking.ts)                                   |
@@ -83,7 +126,7 @@ selesai -> completed (atau failed dengan pesan galat)
 Hari ini: data persetujuan memuat `farmerMinPrice` dan `pricePerKg`; tampilan peringatan merah menunggu UI (T-017).
 
 1. Tool TINGGI tidak boleh dieksekusi tanpa baris `approvals` berstatus `approved`/`edited` yang `params_hash`-nya cocok. Parameter berubah setelah disetujui berarti persetujuan batal.
-2. `executeTool()` memeriksa risiko dari **tabel registri di kode**, bukan dari keluaran model (di kode: callTool).
+2. `callTool()` memeriksa risiko dari **tabel registri di kode**, bukan dari keluaran model.
 3. Harga penawaran di bawah harga minimal petani tampil sebagai peringatan merah dan tidak bisa disetujui otomatis.
 4. Semua langkah masuk `agent_steps`.
 
@@ -117,7 +160,8 @@ Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupa
 ## 6. Autentikasi dan otorisasi
 
 - **Aktual:** tidak ada pengguna aplikasi. Skrip dan server memakai Secret key Supabase (melewati RLS). Semua tabel ber-RLS **tanpa kebijakan**, sehingga kunci publik (anon/publishable) tidak punya akses.
-- **Rencana:** akun demo untuk web app (kolom `user_id` sudah disiapkan di `farmers` dan `agent_runs`, belum dipakai). Mekanisme masuk: **UNKNOWN** (belum diputuskan).
+- **Belum ada pemeriksaan kepemilikan** di handler; identitas petani datang dari `deps.farmerName`.
+- **Rencana (DEC-030):** `supabase-js` + cookie; akun demo untuk web app (kolom `user_id` sudah disiapkan di `farmers` dan `agent_runs`, belum dipakai). Refresh/CSRF **NEEDS VERIFICATION**. Buyer (Product Vision) lewat `buyer_members`.
 
 ## 7. Integrasi eksternal
 
@@ -126,7 +170,7 @@ Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupa
 | Supabase (PostgreSQL)        | Penyimpanan                                                                 | **Aktif, terbukti**                                                                                                                                                                                                                |
 | WFP/HDX (CSV)                | Sumber harga                                                                | Dipakai (impor manual)                                                                                                                                                                                                             |
 | BMKG Prakiraan Cuaca Terbuka | Cuaca 3 hari tingkat kelurahan/desa, 60 permintaan/menit/IP, atribusi wajib | Aktif (T-011, DEC-027). Tool `get_weather_forecast` memanggil endpoint ini dengan timeout 8 detik, memvalidasi respons dengan zod, dan menyimpan hasilnya di `weather_cache` (TTL 3 jam). Terbukti dengan panggilan nyata 22 Des 2026 untuk `adm4=32.06.24.2002` (1.099 ms langsung, 422 ms dari cache). Fixture: `src/test/fixtures/bmkg_32.06.24.2002.json` (lihat DATA.md bagian 6). Batas 60 permintaan per menit belum diverifikasi. |
-| Gemini API                   | LLM function calling                                                        | Rencana. Model dan bentuk API terverifikasi dari dokumentasi; angka free tier hanya ada di AI Studio (lihat DATA.md bagian 7)                                                                                                      |
+| Gemini API                   | LLM function calling                                                        | Aktif (DEC-021, `generateContent`)   |
 | BAPANAS (Panel Harga Pangan) | Kandidat sumber harga produsen/grosir                                       | **NEEDS VERIFICATION**                                                                                                                                                                                                             |
 | Vercel                       | Deployment web                                                              | Rencana                                                                                                                                                                                                                            |
 
@@ -136,7 +180,9 @@ Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupa
 | ---------------------- | ----------------------------------------------------------------------------------- |
 | `src/lib/`             | Kode tanpa efek samping bisnis: hitungan murni dan klien database                   |
 | `src/agent/tools/`     | Fungsi tool yang menyentuh database. Nantinya dibungkus skema zod + registri risiko |
-| `src/agent/` (rencana) | `runner`, `registry`, `gate`, `prompt`                                              |
+| `src/agent/`           | `runner`, `registry`, `approvals`, `gemini`, `prompt`                               |
+| `src/api/`             | Handler HTTP                                                                        |
+| `src/app/`             | UI Next.js (mock)                                                                   |
 | `src/test/`            | Pembantu uji (klien tiruan)                                                         |
 | `scripts/`             | Skrip sekali-jalan (impor, demo)                                                    |
 | `supabase/migrations/` | Migrasi SQL berurut. Jangan mengedit yang sudah dijalankan                          |
@@ -148,5 +194,8 @@ Dibungkus skema zod + registri risiko di src/agent/registry.ts.
 ## 9. Batasan arsitektur yang diketahui
 
 - Klien tiruan di uji **tidak** menjamin perilaku persis Supabase/PostgREST; verifikasi dengan `npm run demo` pada database asli.
-- Fungsi serverless punya batas durasi; desain "satu langkah per request + state di DB" dipilih untuk itu. Batas durasi Vercel: **NEEDS VERIFICATION**.
+- Fungsi serverless punya batas durasi; state run disimpan di DB agar bisa dilanjutkan; saat ini satu request menjalankan loop sinkron (DEC-028, sekitar 15-18 detik). Batas durasi Vercel: **NEEDS VERIFICATION**.
 - Hanya satu klien Supabase server; belum ada pemisahan klien baca/tulis.
+- Approval terikat ke `agent_runs` (`run_id NOT NULL`), belum bisa dipakai aksi non-agen (O-9).
+- `sendOffer` belum transaksional.
+- Belum ada lapisan service/domain, adapter discovery, atau outreach.

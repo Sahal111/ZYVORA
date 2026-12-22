@@ -1,7 +1,8 @@
 # TASKS.md
 
-> Terakhir diperbarui: 21 Desember 2026. Status mencerminkan **kode dan bukti hari ini**, bukan niat.
+> Terakhir diperbarui: 23 Desember 2026. Status mencerminkan **kode dan bukti hari ini**, bukan niat.
 > Status: `DONE` | `IN PROGRESS` | `TODO` | `BLOCKED` | `NEEDS VERIFICATION`
+> `DONE` setara `IMPLEMENTED`. TODO di sini berstatus PROPOSED. Uji live pada bukti lama tidak diulang pada 23 Des.
 > Aturan: **DONE hanya jika ada bukti** (kolom Bukti). Terkait: [ROADMAP.md](ROADMAP.md) | [PROJECT.md](../../PROJECT.md) | [COMPETITION.md](../COMPETITION.md)
 
 ## 1. Selesai (DONE)
@@ -28,27 +29,48 @@
 | T-016 | Handler HTTP `POST /api/runs`, `GET /api/runs/:id`, `POST /api/approvals/:id` (Request/Response standar, siap dipasang di route handler Next.js), server lokal `npm run api` untuk uji dengan curl | `src/api/handlers.ts`, `handlers.test.ts` (9 uji), `scripts/serve_api.ts`; `npm test`: 77 lolos, `npx tsc --noEmit` bersih (22 Des 2026). Uji sungguhan dengan curl (22 Des 2026): run `273bc17f-b0c8-47c4-8ab3-1a641c355368` berhenti di `awaiting_approval` (13 detik), `GET` menampilkan persetujuan `pending`, `approve` menyelesaikan run, `approve` kedua ditolak. Pemasangan di Next.js ada di T-017 |
 | T-030 | `tsconfig.json` dan `@types/node` | `npx tsc --noEmit` tanpa galat (21 Des 2026) |
 
-Total uji otomatis: **80 lolos** (keluaran `npm test` pemilik proyek, 22 Des 2026).
+Total uji otomatis: **80**. Lolos semua pada 22 Des 2026 (keluaran pemilik); pada **23 Des 2026: 79 lolos, 1 gagal** (`weather.test.ts`, fixture kedaluwarsa; T-033). `npx tsc --noEmit` bersih.
 
 ## 2. Sedang dikerjakan (IN PROGRESS)
 
-Tidak ada.
+| ID | Keadaan |
+|---|---|
+| T-017 | Sebagian: Next.js + Tailwind terpasang; halaman `/`, `/masuk`, `/dasbor` masih mock dengan data hardcoded dan tombol nonaktif. Belum memanggil API |
 
-## 3. Belum dikerjakan (TODO), urut prioritas
+## 3. Belum dikerjakan (TODO)
 
-| ID | Prioritas | Tugas | Bergantung pada |
-|---|---|---|---|
-| T-017 | P1 | Inisialisasi Next.js + Tailwind/shadcn; tiga halaman; kartu persetujuan; linimasa langkah; audit log | T-016 |
-| T-018 | P1 | Deploy Vercel; env produksi; uji alur utama 3 kali berturut-turut | T-017 |
-| T-019 | P1 | Skenario gagal teruji: cuaca gagal (cache), harga di bawah minimal, pengguna menolak | T-015 |
-| T-020 | P1 | Verifikasi BAPANAS (harga produsen cabai Jawa Barat); jika ada, impor sebagai `source='bapanas'`, `level='producer'` (skrip baru, jangan memasukkan angka 0) | |
-| T-021 | P1 | README final (kredensial demo, URL deploy), `LICENSE`, `.env.example` lengkap | T-018 |
-| T-022 | P1 | Proposal PDF, poster 1080×1350 + QR, Surat Orisinalitas (deklarasi AI dari `AI_USAGE.md`) | |
-| T-023 | P1 | Video demo satu take (90 dtk-3 mnt, min. 720p) | T-018 |
-| T-024 | P1 | Daftar tim di dashboard (batas 4 Jan 2027); unggah semua berkas sebelum 6 Jan 23.59 WIB (target 5 Jan) | |
-| T-025 | P2 | Migrasi `0002_grants.sql` (lihat DATABASE.md bagian 5) | |
-| T-028 | P2 | Persiapan Final jika lolos: pitch deck (daftar library + lisensi + deklarasi AI), video cadangan | |
-| T-032 | P1 | Login akun demo: Supabase Auth, halaman masuk, verifikasi sesi di route handler, tautkan `farmers.user_id`, cek kepemilikan run/persetujuan, kredensial di README | T-016 |
+Prioritas: P0 sebelum hal lain, P1 berikutnya, P2 kemudian. Fase mengacu [ROADMAP.md](ROADMAP.md).
+
+### 3.1 Fase 0 dan Competition MVP
+
+| ID | Prio | Tugas | Acceptance criteria | Bergantung pada |
+|---|---|---|---|---|
+| T-033 | P0 | Perbaiki uji cuaca yang bergantung tanggal (atur waktu uji) | 80/80 lolos tanpa melonggarkan validasi produksi atau `skip` | |
+| T-032 | P0 | Login akun demo, sesi cookie, ownership (DEC-026, DEC-030) | Dua akun tidak bisa saling membaca atau memutus approval; CSRF diuji | Spike cookie/refresh |
+| T-017 | P0 | Route `src/app/api`, sambungkan UI, kartu persetujuan, linimasa | Alur tanya sampai setuju jalan dari browser; angka dari `tool_result`. Route tidak diekspos publik sebelum T-032 | T-016 |
+| T-034 | P0 | `sendOffer` transaksional dan cek ulang hash | Gagal kirim tidak meninggalkan state setengah; tidak ada kirim ganda | |
+| T-018 | P1 | Deploy Vercel; env produksi; batas waktu fungsi | Alur utama sukses 3 kali berturut-turut | T-017, T-032 |
+| T-019 | P1 | Skenario gagal (cuaca gagal, harga di bawah minimal, ditolak) | Tiap skenario teruji | T-015 |
+| T-020 | P1 | Verifikasi BAPANAS; impor bila ada (`level='producer'`, tanpa angka 0) | Keputusan tercatat di DATA.md | |
+| T-021 | P1 | README final, `LICENSE`, `.env.example` | 9 bagian README lomba | T-018 |
+| T-022 | P1 | Proposal, poster + QR, Surat Orisinalitas | Sesuai COMPETITION.md | |
+| T-023 | P1 | Video demo satu take | 90 detik-3 menit, min. 720p | T-018 |
+| T-024 | P1 | Daftar tim (batas 4 Jan); unggah (target 5 Jan) | Status diterima; berkas terunggah | |
+| T-025 | P2 | Migrasi `GRANT` (nomor migrasi berikutnya; lihat DATABASE.md bagian 5) | Skema dapat dibuat ulang | Verifikasi live |
+| T-028 | P2 | Persiapan Final (pitch deck, video cadangan) | | Lolos Preliminary |
+
+### 3.2 Product Vision Fase 1-4 (tidak wajib untuk lomba)
+
+| ID | Fase | Prio | Tugas | Acceptance criteria | Bergantung pada |
+|---|---|---|---|---|---|
+| T-035 | 0 | P0 (desain) | Putuskan approval (O-9), `outbox` (O-10), skema network | Entri di DECISIONS.md | Pemilik |
+| T-036 | 1 | P1 | Lifecycle buyer, prospect, evidence; seed sintetis eksplisit | Tidak bisa `verified` tanpa evidence | T-035, O-11 |
+| T-037 | 1 | P1 | Panen, demand, `matching.ts`, alokasi atomik | Tidak bisa over-allocate (uji paralel); tanpa demand tidak `active`; tiap match punya alasan | T-036, T-032 |
+| T-038 | 2 | P1 | Discovery + Buyer Intelligence | Sumber wajib; tidak bisa membuat `active`; duplikat digabung; URL internal ditolak | T-036, O-12 |
+| T-039 | 2 | P1 | Direct Outreach dan Invitation (simulasi), riwayat hubungan | Tanpa approval tidak terkirim; simulasi tidak menyentuh provider | T-036, O-9 |
+| T-040 | 3 | P2 | Buyer Portal, konfirmasi demand | Buyer hanya akses miliknya; undangan sekali pakai | T-032, T-037, T-039 |
+| T-041 | 3-4 | P2 | Negosiasi, agreement, fulfillment | Aktif hanya jika dua pihak setuju; fulfillment tidak melebihi agreement | T-037, T-040 |
+| T-042 | 4 | P2 | Email/WhatsApp live, webhook, consent/opt-out, CI, observability, rate limit | Tidak ada pesan live tanpa approval dan mode; webhook tak bertanda tangan ditolak | T-039, O-18 |
 
 ## 4. Bug dan keterbatasan yang diketahui
 
@@ -60,12 +82,15 @@ Tidak ada.
 | B-05 | `import_prices.ts` | Membuat klien Supabase sendiri (tidak lewat `getSupabase()`) | Duplikasi kecil |
 | B-06 | Uji | `tools.test.ts` membaca `data/cabai_2024.csv` relatif ke direktori kerja: jalankan `npm test` dari **root repo**. Uji ikut gagal bila isi CSV berubah (disengaja: mengunci nilai uji) | |
 | B-07 | Uji | Klien tiruan tidak menjamin perilaku PostgREST sama persis | Verifikasi dengan `npm run demo` |
+| B-08 | `weather.test.ts` | Bergantung tanggal sistem terhadap fixture 20-22 Des | 1 uji gagal (T-033) |
+| B-09 | API | Tanpa autentikasi dan pemeriksaan kepemilikan | Jangan diekspos publik (T-032) |
+| B-10 | `sendOffer` | Tidak transaksional | State bisa tidak konsisten (T-034) |
 
 
 ## 5. Technical debt
 
 - Tidak ada CI. Pengecekan tipe (`npx tsc --noEmit`) dan uji (`npm test`) dijalankan manual.
-- Belum ada penulis untuk 6 tabel agen; belum ada uji integrasi ke Supabase asli selain `npm run demo`.
+- Belum ada uji integrasi ke Supabase asli selain `npm run demo`.
 
 ## 6. NEEDS VERIFICATION (hal yang belum dicek)
 
@@ -80,6 +105,7 @@ Tidak ada.
 
 ## 7. Tugas berikutnya (rekomendasi urutan kerja)
 
-1. T-017 (Next.js, halaman, kartu persetujuan, linimasa, audit log), memakai handler dari T-016.
-2. T-032 (akun demo) dan T-018 (deploy Vercel; atur batas waktu fungsi, karena satu run sekitar 15 sampai 18 detik).`
-
+1. T-033 (baseline hijau).
+2. T-032 dan T-034 (keamanan).
+3. T-017 lalu T-018 (atur batas waktu fungsi; satu run sekitar 15-18 detik).
+4. Dokumen lomba (T-021 s.d. T-024).

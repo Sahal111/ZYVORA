@@ -1,6 +1,6 @@
 # DATABASE.md
 
-> Terakhir diperbarui: 20 Desember 2026.
+> Terakhir diperbarui: 23 Desember 2026.
 > **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses). Perubahan sesudahnya: supabase/migrations/0002_outbox_unique_offer.sql (index unik outbox.offer_id, dijalankan 21 Des 2026).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
@@ -42,7 +42,7 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 **`weather_cache`**: `adm4_code` (PK), `fetched_at`, `payload` (jsonb).Dipakai oleh \tools/weather.ts` (T-011): satu baris per `adm4_code`, `payload` berisi hasil parse zod, TTL 3 jam.`.
 
-### Agen (belum ditulis oleh kode)
+### Agen (ditulis oleh runner, approvals, offers)
 **`agent_runs`**: `id` (uuid PK), `user_id`, `input_text` (not null), `parsed` (jsonb), `status` (CHECK in `running|awaiting_approval|completed|rejected|failed`), `error`, `created_at`, `updated_at`.
 
 **`agent_steps`** (audit log): `id` (bigint identity PK), `run_id` (FK → `agent_runs`, ON DELETE CASCADE), `seq` (int), `kind` (CHECK in `plan|tool_call|tool_result|message|approval`), `tool_name`, `args`, `result` (jsonb), `latency_ms`, `created_at`. Unik: `(run_id, seq)`.
@@ -148,10 +148,39 @@ alter default privileges in schema public grant all on tables to service_role;
 alter default privileges in schema public grant all on sequences to service_role;
 ```
 
-**NEEDS VERIFICATION:** apakah pernyataan ini dijalankan. Agar skema bisa dibuat ulang dari nol, simpan sebagai `supabase/migrations/0003_grants.sql` (aman dijalankan ulang). Lihat [TASKS.md](../development/TASKS.md).
+**NEEDS VERIFICATION:** apakah pernyataan ini dijalankan. Agar skema bisa dibuat ulang dari nol, simpan sebagai migrasi baru bernomor berikutnya (mis. `0003_grants.sql`) (aman dijalankan ulang). Lihat [TASKS.md](../development/TASKS.md).
 
 ## 6. Catatan operasional
 
 - Seed (`seed.sql`) idempotent untuk `buyers`/`farmers` (`on conflict do nothing`), sehingga **tidak memperbarui** nilai yang sudah ada. `app_settings` memakai `on conflict do update`.
 - Impor ulang harga menghapus semua baris `source = 'wfp_hdx'` lalu memasukkan ulang; sumber lain tidak tersentuh.
 - Perubahan skema: **migrasi baru**, jangan edit `0001_init.sql`.
+
+## 7. Keterbatasan skema aktual
+
+| Tabel | Keterbatasan |
+|---|---|
+| `buyers` | Tanpa status, kontak, sumber, evidence; 8 baris dummy, bukan buyer aktif |
+| `offers` | Tanpa `harvest_id`/`demand_id`; status `pending_approval` tidak dipakai kode; tanpa negosiasi |
+| `approvals` | `run_id NOT NULL`; tanpa aktor atau idempotency key |
+| `outbox` | Satu baris per offer; `sent_at NOT NULL` tidak mewakili antrean; tanpa status provider/retry |
+| `farmers.user_id`, `agent_runs.user_id` | Belum dipakai |
+
+RLS tanpa kebijakan **bukan** pengganti otorisasi aplikasi karena server memakai Secret key.
+
+## 8. Rancangan evolusi (PROPOSED, **belum ada di database**)
+
+| Kelompok | Tabel usulan |
+|---|---|
+| Buyer Network | `buyer_prospects`, `buyer_insights`, `buyer_verifications`, `buyer_members`, `buyer_invitations` (token di-hash), `buyer_relationship_events` |
+| Supply-demand | `harvests`, `demands`, `demand_matches`, `allocations` |
+| Transaksi | `negotiation_events` (append-only), `agreements`, `fulfillment_events` |
+| Komunikasi | `communication_threads`, `messages` (idempotency key unik) |
+
+Kolom rinci: [RENCANA.md](../../RENCANA.md) bagian 27.
+
+**Perubahan tabel lama yang diusulkan:** `buyers` (status, `record_kind`, sumber, kontak); `offers` (relasi panen/demand, status tambahan secara aditif); `approvals` (generalisasi atau tabel baru, O-9); `outbox` (O-10).
+
+**Aturan:** check constraint untuk volume tidak negatif dan status; index FK/status/tanggal; RLS aktif tanpa kebijakan permisif; kepemilikan diperiksa server. RPC/transaksi untuk konfirmasi demand, `allocate_supply` (mengunci baris panen dan demand), pelepasan alokasi, persetujuan agreement, fulfillment, dan antrean pesan. RPC tidak dibuka untuk `anon`.
+
+**Strategi migrasi `0003+`:** (1) verifikasi skema live sama dengan berkas; (2) lifecycle/prospect/evidence + seed sintetis; (3) panen, demand, matching, alokasi + RPC; (4) negosiasi, agreement, fulfillment; (5) approval umum, komunikasi, invitation/member. Jangan mengedit `0001`/`0002`; jangan drop kolom sebelum dependensinya pindah.

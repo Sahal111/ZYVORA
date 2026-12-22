@@ -1,6 +1,6 @@
 # DATA.md: Sumber, cakupan, dan keterbatasan data
 
-> Terakhir diperbarui: 20 Desember 2026. Semua angka "terverifikasi" berasal dari analisis berkas `cabai_2024.csv` oleh pemilik proyek dan dari keluaran impor/demo.
+> Terakhir diperbarui: 23 Desember 2026. Semua angka "terverifikasi" berasal dari analisis berkas `cabai_2024.csv` oleh pemilik proyek dan dari keluaran impor/demo.
 > Terkait: [DATABASE.md](DATABASE.md) | [PROJECT.md](../../PROJECT.md)
 
 ## 1. Sumber
@@ -10,7 +10,7 @@
 | **WFP via HDX**, dataset "Indonesia - Food Prices" (`wfp_food_prices_idn.csv`), bersumber dari BPS dan PIHPS Bank Indonesia. Periode 15 Jan 2007 s.d. 15 Nov 2026, diperbarui bulanan (metadata HDX terakhir diubah 22 Nov 2026) | Harga eceran per pasar, bulanan (tanggal 15)                                                | **Dipakai.** Disaring ke cabai 2024+ (`data/cabai_2024.csv`) lalu diimpor      |
 | **PIHPS Nasional** (bi.go.id/hargapangan)                                                                                                                                                                                        | Harga eceran harian                                                                         | Hanya dilihat manual (tampil data 18 Des 2026). API resmi: **tidak ditemukan** |
 | **BAPANAS** lewat Database Non Komoditas Kementan (datanonkom.pertanian.go.id)                                                                                                                                                   | Harga tingkat produsen/grosir/konsumen, harian-bulanan, provinsi dan kab/kota, ekspor Excel | **NEEDS VERIFICATION** (lihat bagian 5)                                        |
-| **BMKG** Prakiraan Cuaca Terbuka                                                                                                                                                                                                 | Cuaca 3 hari, kelurahan/desa, JSON, update 2x/hari, 60 permintaan/menit/IP, atribusi wajib  | Belum dipakai                                                                  |
+| **BMKG** Prakiraan Cuaca Terbuka                                                                                                                                                                                                 | Cuaca 3 hari, kelurahan/desa, JSON, update 2x/hari, 60 permintaan/menit/IP, atribusi wajib  | Dipakai (tool cuaca)                                                                   |
 | Petani, pembeli, kontrak                                                                                                                                                                                                         | Data sintetis                                                                               | `supabase/seed.sql`                                                            |
 
 **Atribusi wajib** (README, proposal, UI): WFP (HDX), BPS, PIHPS Bank Indonesia, BMKG (jika dipakai), Badan Pangan Nasional (jika dipakai). Lisensi dataset HDX: **NEEDS VERIFICATION** (tidak ada di berkas metadata; cek halaman dataset).
@@ -83,7 +83,7 @@ Catatan: `api.bmkg.go.id` mengalihkan (301) ke `www.bmkg.go.id`; klien HTTP haru
 
 Diterapkan di T-011 (DEC-027): cache di `weather_cache` dengan TTL 3 jam, dan cache lama dipakai dengan label bila panggilan gagal. Tool menghitung jumlah slot yang `weather_desc`-nya memuat "hujan" atau "petir" sebagai `rainSlots`. Verifikasi dengan panggilan nyata lewat tool (22 Des 2026): skema respons, upsert cache, dan cache hit semuanya berjalan. Yang belum diverifikasi: batas 60 permintaan per menit dan seberapa sering BMKG memperbarui datanya.
 
-## 7. Gemini API (diverifikasi dari dokumentasi resmi, belum dengan kunci)
+## 7. Gemini API (dokumentasi resmi; kemudian diuji dengan kunci pada 20-21 Des, lihat DEC-021)
 
 Sumber: halaman resmi ai.google.dev (salinan tertanggal 2 Nov 2026; halaman bisa sudah berubah, cek ulang saat implementasi).
 
@@ -98,3 +98,17 @@ Sumber: halaman resmi ai.google.dev (salinan tertanggal 2 Nov 2026; halaman bisa
 |---|---|---|---|
 | `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite` | 15 | 250 ribu | 500 |
 | `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-4-hydrogen`, Helium | 5 | 250 ribu | 20 |
+
+## 8. Data Buyer Network dan supply (aturan; sebagian besar PROPOSED)
+
+| Jenis data | Status | Aturan |
+|---|---|---|
+| Harga | IMPLEMENTED (WFP/HDX) | **Eceran**, bukan *farmgate* (harga di tingkat petani). Data farmgate belum ada |
+| Cuaca | IMPLEMENTED (BMKG) | Tampilkan sumber, waktu, dan label cache |
+| Buyer | 8 data sintetis | Berlabel dummy; bukan buyer aktif; tidak masuk matching nyata |
+| Prospect hasil discovery | PROPOSED | Wajib `source_url`, provider, waktu, cuplikan/evidence, confidence. Belum tentu valid |
+| Buyer Intelligence | PROPOSED | Analisis; bukan evidence verifikasi, bukan demand. Cantumkan yang belum diketahui |
+| Demand | PROPOSED | Hanya sah bila dikonfirmasi buyer, dengan kanal, bukti, aktor, dan masa berlaku |
+| Panen | PROPOSED | Estimasi dipisah dari volume tersedia |
+
+**Kualitas dan batasan:** bedakan `real` dan `synthetic`; data yang tidak ada ditulis tidak diketahui, tidak dikarang; data pribadi nyata tidak dipakai sebelum ada consent, kebijakan retensi, dan opt-out (O-20).
