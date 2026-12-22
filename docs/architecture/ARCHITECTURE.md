@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > Terakhir diperbarui: 21 Desember 2026. Dokumen ini memisahkan **AKTUAL** (ada di kode dan terbukti jalan) dari **RENCANA** (desain yang belum diimplementasikan).
-> Terkait: [PROJECT.md](../../PROJECT.md) | [DATABASE.md](../technical/DATABASE.md) | [API.md](../technical/API.md) | [DECISIONS.md](../decisions/DECISIONS.md)
+> Terkait: [PROJECT.md](../../PROJECT.md) | [DIAGRAMS.md](DIAGRAMS.md) | [DATABASE.md](../technical/DATABASE.md) | [API.md](../technical/API.md) | [DECISIONS.md](../decisions/DECISIONS.md)
 
 ## 1. Ringkasan
 

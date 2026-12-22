@@ -48,6 +48,7 @@ Tidak ada.
 | T-024 | P1 | Daftar tim di dashboard (batas 4 Jan 2027); unggah semua berkas sebelum 6 Jan 23.59 WIB (target 5 Jan) | |
 | T-025 | P2 | Migrasi `0002_grants.sql` (lihat DATABASE.md bagian 5) | |
 | T-028 | P2 | Persiapan Final jika lolos: pitch deck (daftar library + lisensi + deklarasi AI), video cadangan | |
+| T-032 | P1 | Login akun demo: Supabase Auth, halaman masuk, verifikasi sesi di route handler, tautkan `farmers.user_id`, cek kepemilikan run/persetujuan, kredensial di README | T-016 |
 
 ## 4. Bug dan keterbatasan yang diketahui
 

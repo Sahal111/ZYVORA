@@ -129,6 +129,13 @@
 - **Temuan uji sungguhan:** pada percobaan pertama model menanyakan konfirmasi lewat chat dan tidak memanggil `send_offer`, sehingga tidak ada persetujuan dan tidak ada yang terkirim. Penyebabnya instruksi sistem kurang tegas; `src/agent/prompt.ts` kini menyuruh model memanggil `send_offer` langsung karena persetujuan diminta oleh sistem. Setelah perbaikan, tiga run berturut-turut berhenti di gerbang. Perilaku model tetap perlu diuji ulang sebelum code freeze 4 Jan.
 - **Batas yang diketahui:** tidak ada kunci antarproses (pemanggilan ganda pada run yang sama ditolak oleh unique `(run_id, seq)`); run yang ditolak petani berhenti tanpa model menjelaskannya; retry SDK dan perpindahan ke model cadangan baru diuji dengan galat tiruan, belum dengan 503 sungguhan.
 
+### DEC-026 Web app memakai akun demo (Supabase Auth, email dan sandi)
+- **Status:** Rekomendasi (belum diimplementasikan; T-032).
+- **Isi:** satu akun demo dibuat di Supabase Auth dan ditautkan ke petani dummy lewat `farmers.user_id`. Kredensial dicantumkan di README. Route handler memverifikasi sesi, mengambil `farmerName` dari `farmers`, dan memeriksa bahwa `agent_runs`/`approvals` milik petani itu sebelum memproses. Akses database tetap lewat Secret key di server; RLS tanpa kebijakan tidak diubah.
+- **Alasan:** aturan lomba mengizinkan akun demo yang dicantumkan di README. `user_id` sudah ada di skema.
+- **Risiko:** menambah satu titik gagal saat juri mencoba. Mitigasi: uji login pada deployment sebelum freeze 4 Jan, dan siapkan akun cadangan.
+- **Catatan:** akun harus khusus demo dan berdata dummy, bukan akun pribadi tim.
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |
@@ -137,7 +144,7 @@
 | O-2 | Bentrok merek "Zyvora"? | T-024 |
 | O-3 | Dipakai atau tidak BAPANAS | T-020 |
 | O-4 | ~~Model, bentuk API, batas laju Gemini~~ **Selesai 20 Des 2026:** lihat DEC-021 | T-013 |
-| O-5 | Mekanisme masuk web app (akun demo) | Belum didesain |
+| O-5 | Mekanisme masuk web app (akun demo) | Diputuskan di DEC-026; implementasi T-032 |
 | O-6 | Lisensi repo | Belum ditentukan |
 | O-8 | ~~Kode `adm4` demo valid di BMKG?~~ **Selesai 20 Des 2026:** `32.06.24.2002` valid, lihat DEC-020 | T-010 |
 | O-7 | Tagline produk | Usulan: "Jual panen lebih cerdas, keputusan tetap di tangan petani." |
