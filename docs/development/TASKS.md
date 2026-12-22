@@ -28,7 +28,7 @@
 | T-016 | Handler HTTP `POST /api/runs`, `GET /api/runs/:id`, `POST /api/approvals/:id` (Request/Response standar, siap dipasang di route handler Next.js), server lokal `npm run api` untuk uji dengan curl | `src/api/handlers.ts`, `handlers.test.ts` (9 uji), `scripts/serve_api.ts`; `npm test`: 77 lolos, `npx tsc --noEmit` bersih (22 Des 2026). Uji sungguhan dengan curl (22 Des 2026): run `273bc17f-b0c8-47c4-8ab3-1a641c355368` berhenti di `awaiting_approval` (13 detik), `GET` menampilkan persetujuan `pending`, `approve` menyelesaikan run, `approve` kedua ditolak. Pemasangan di Next.js ada di T-017 |
 | T-030 | `tsconfig.json` dan `@types/node` | `npx tsc --noEmit` tanpa galat (21 Des 2026) |
 
-Total uji otomatis: **77 lolos** (keluaran `npm test` pemilik proyek, 22 Des 2026).
+Total uji otomatis: **80 lolos** (keluaran `npm test` pemilik proyek, 22 Des 2026).
 
 ## 2. Sedang dikerjakan (IN PROGRESS)
 
@@ -56,7 +56,7 @@ Tidak ada.
 |---|---|---|---|
 | B-01 | `detectSpike` | Memakai **dua titik data sebelumnya**, bukan dua bulan kalender; tidak memeriksa bulan bolong | Aman untuk cabai merah keriting (Jul-Nov berurutan). Berisiko untuk komoditas yang bulannya bolong |
 | B-02 | `getPriceSnapshot` | Tanggal terbaru dipilih dari semua wilayah yang diminta; wilayah yang datanya berhenti lebih awal dilaporkan `missing` meski punya data lama | Perlu diketahui agen saat menjelaskan "tidak ada data" |
-| B-04 | `import_prices.ts` | Hapus-lalu-masukkan **tidak transaksional**: jika gagal di tengah, data lama sudah terhapus | Ulangi impor sampai sukses |
+| B-04 | `import_prices.ts` | Tidak transaksional (klien JS tidak punya transaksi). Baris baru dimasukkan dulu, baru baris lama dihapus; gagal saat memasukkan membatalkan baris baru. Data ganda terlihat sesaat di antara dua langkah, dan bila penghapusan lama gagal, jalankan impor ulang | Perbaikan audit #2 (22 Des 2026) |
 | B-05 | `import_prices.ts` | Membuat klien Supabase sendiri (tidak lewat `getSupabase()`) | Duplikasi kecil |
 | B-06 | Uji | `tools.test.ts` membaca `data/cabai_2024.csv` relatif ke direktori kerja: jalankan `npm test` dari **root repo**. Uji ikut gagal bila isi CSV berubah (disengaja: mengunci nilai uji) | |
 | B-07 | Uji | Klien tiruan tidak menjamin perilaku PostgREST sama persis | Verifikasi dengan `npm run demo` |

@@ -228,7 +228,7 @@ flowchart TD
     E -- ya --> G["npm run import"]
     G --> H["Upsert markets, hapus lalu<br/>masukkan price_observations<br/>(batch 1000)"]
     H --> I["npm run demo<br/>(uji sambungan dan tool baca)"]
-    I --> J["npm test<br/>(77 uji)"]
+    I --> J["npm test<br/>(80 uji)"]
     J --> K([Siap menjalankan agen])
 ```
 

@@ -2,7 +2,7 @@
 
 Agen AI yang membantu petani cabai memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
 
-> **Status: dalam pengembangan.** Agen berjalan penuh lewat terminal (`npm run agent`): tool harga, peringkat kota, cuaca BMKG, draf penawaran, dan gerbang persetujuan di server, terbukti dengan Gemini dan Supabase sungguhan. Handler HTTP sudah ada (`uji lokal dengan \npm run api`); antarmuka web belum dibuat.` Lihat [status per fitur](docs/development/TASKS.md).
+> **Status: dalam pengembangan.** Agen berjalan penuh lewat terminal (`npm run agent`): tool harga, peringkat kota, cuaca BMKG, draf penawaran, dan gerbang persetujuan di server, terbukti dengan Gemini dan Supabase sungguhan. Handler HTTP sudah ada (uji lokal dengan `npm run api`); antarmuka web belum dibuat. Lihat [status per fitur](docs/development/TASKS.md).
 >
 > Karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tema: *Agentic Era: Human-AI Collaboration in the Digital Economy*.
 
@@ -18,7 +18,7 @@ Petani cabai kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar 
 - Tool baca: harga terbaru per kota, tren bulanan dengan deteksi lonjakan, daftar pembeli yang muat volume, pengaturan asumsi, data petani.
 - Peringkat kota tujuan berdasarkan estimasi bersih per kg (memakai ASUMSI), dengan peringatan jika di bawah harga minimal petani.
 - Demo "agen mini" tanpa LLM (`npm run demo`).
-- 15 uji otomatis.
+- Uji otomatis (`\npm test`).
 
 **Direncanakan (belum ada):** API HTTP, antarmuka web dengan kartu persetujuan dan audit log, login akun demo, deployment.
 
@@ -69,7 +69,7 @@ npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguha
 ## 7. Contoh pemakaian
 
 ```bash
-npm test                 # 77 uji harus lolos
+npm test                 # 80 uji harus lolos
 npx tsc --noEmit         # cek tipe, harus tanpa keluaran
 npm run demo             # menjalankan tool terhadap database Supabase
 npm run agent -- ask "..."                      # agen sungguhan (Gemini + Supabase), menulis data dummy

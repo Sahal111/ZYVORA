@@ -20,6 +20,8 @@
 - `fakeSupabase` mendukung `insert`, `update`, dan kolom unik; tabel yang ditulis tersimpan selama uji berjalan.
 - `ToolContext` memuat `runId` opsional; `ToolResult` memuat `awaitingApprovalId` opsional.
 - `SYSTEM` di `prompt.ts` menjadi fungsi `systemPrompt()` agar tanggal hari ini ikut dikirim ke model.
+- `scripts/import_prices.ts`: baris baru dimasukkan sebelum baris lama dihapus dan dibatalkan bila gagal (audit #2); tanggal CSV dan `--retrieved` divalidasi sebagai tanggal kalender; logika dipindah ke `src/lib/importPrices.ts` (3 uji baru, total 80 lolos).
+- `.gitignore`: tambah `.next/`, `.vercel/`, `coverage/`, `*.log`, `.DS_Store`.
 
 ### Diketahui belum ada
 API HTTP (T-016), UI, login akun demo (T-032), deployment. dengan UI (T-017), login akun demo (T-032), deployment. Handler HTTP belum terpasang di Next.js.

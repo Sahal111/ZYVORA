@@ -11,13 +11,15 @@
  * --dry-run     : hanya membaca dan menampilkan ringkasan, TIDAK menyentuh database.
  * --retrieved=  : tanggal pengambilan data (default: hari ini), disimpan di kolom retrieved_on.
  *
- * Aman dijalankan ulang: baris dengan source 'wfp_hdx' dihapus lalu dimasukkan lagi.
+ * Aman dijalankan ulang: baris baru dimasukkan dulu, baris lama dengan source 'wfp_hdx' dihapus sesudahnya.
+ * Jika memasukkan gagal di tengah, baris baru dibatalkan dan data lama tetap utuh.
  * Memerlukan SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY di .env (hanya untuk non-dry-run).
  */
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { createClient } from "@supabase/supabase-js";
+import { isRealDate, replaceSource } from "../src/lib/importPrices";
 
 const SOURCE = "wfp_hdx";
 const BATCH = 1000;
@@ -42,6 +44,10 @@ const retrieved =
   args.find((a) => a.startsWith("--retrieved="))?.split("=")[1] ??
   new Date().toISOString().slice(0, 10);
 
+if (!/^\d{4}-\d{2}-\d{2}$/.test(retrieved) || !isRealDate(retrieved)) {
+  console.error(`--retrieved harus tanggal sah YYYY-MM-DD, diterima: ${retrieved}`);
+  process.exit(1);
+}
 if (!file) {
   console.error("Pemakaian: npx tsx scripts/import_prices.ts <berkas.csv> [--dry-run] [--retrieved=YYYY-MM-DD]");
   process.exit(1);
@@ -83,7 +89,7 @@ for (const r of rows) {
     continue;
   }
   const date = (r.date ?? "").trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isRealDate(date)) {
     skipped.noDate++;
     continue;
   }
@@ -182,10 +188,7 @@ async function main() {
     if (!data || data.length < 1000) break;
   }
 
-  // c) hapus data lama dari sumber ini, lalu masukkan ulang
-  const del = await supabase.from("price_observations").delete().eq("source", SOURCE);
-  if (del.error) throw new Error(`Gagal menghapus data lama: ${del.error.message}`);
-
+  // c) masukkan data baru, lalu hapus data lama (lihat replaceSource)
   const payload = obs.map((o) => ({
     obs_date: o.obs_date,
     market_id: idByKey.get(o.marketKey) ?? null,
@@ -199,11 +202,9 @@ async function main() {
     source: SOURCE,
     retrieved_on: retrieved,
   }));
-  for (let i = 0; i < payload.length; i += BATCH) {
-    const { error } = await supabase.from("price_observations").insert(payload.slice(i, i + BATCH));
-    if (error) throw new Error(`Gagal insert (batch ${i / BATCH + 1}): ${error.message}`);
-    process.stdout.write(`\rMemasukkan ${Math.min(i + BATCH, payload.length)}/${payload.length}`);
-  }
+  await replaceSource(supabase, "price_observations", SOURCE, payload, BATCH, (done) =>
+    process.stdout.write(`\rMemasukkan ${done}/${payload.length}`),
+  );
   console.log(`\nSelesai. ${payload.length} observasi dari ${marketList.length} pasar. retrieved_on=${retrieved}`);
 }
 
