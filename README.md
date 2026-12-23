@@ -73,13 +73,28 @@ npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguha
 
 ```bash
 npm test                 # 88 uji
-npm run api              # handler HTTP di 127.0.0.1:3001; setiap permintaan butuh header `Authorization: Bearer <token akses>` (T-032)
-npm run dev              # UI Next.js (masih mock)
+npm run api              # handler HTTP di 127.0.0.1:3001; wajib header Authorization: Bearer <token>, tanpa itu 401
+npm run dev              # UI Next.js; halaman /masuk memakai login sungguhan, /dasbor masih data contoh
 npx tsc --noEmit         # cek tipe, harus tanpa keluaran
 npm run demo             # menjalankan tool terhadap database Supabase
 npm run agent -- ask "..."                      # agen sungguhan (Gemini + Supabase), menulis data dummy
 npm run agent -- decide <approvalId> approve    # atau reject, atau edit <hargaPerKg>
 ```
+Memanggil API lokal dengan token (token tidak dicetak ke layar):
+
+```bash
+set -a; source .env; set +a
+export TOKEN=$(curl -s "$SUPABASE_URL/auth/v1/token?grant_type=password" \
+  -H "apikey: $SUPABASE_ANON_KEY" -H "Content-Type: application/json" \
+  -d '{"email":"test@gmail.com","password":"<kata sandi akun demo>"}' \
+  | node -pe 'JSON.parse(require("fs").readFileSync(0)).access_token')
+
+curl -s -X POST http://127.0.0.1:3001/api/runs \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"text":"Harga cabai hari ini dan buyer terbaik?"}'
+```
+
+Token berlaku sekitar 1 jam. Pakai `export` agar variabel terbaca proses anak.
 
 Keluaran `npm run demo` (data Nov 2026, harga minimal petani demo Rp50.000, volume 2.000 kg):
 
@@ -95,7 +110,12 @@ Angka "net" dan "usulan" bersifat **indikatif** dan memakai **ASUMSI** (susut 5%
 
 ## 8. Kredensial demo
 
-Belum ada (login belum dibuat). Akan diisi saat deployment.
+Akun demo untuk juri (data sintetis berlabel `(dummy)`, DEC-038):
+
+- Surel: `test@gmail.com`
+- Kata sandi: diberikan terpisah kepada juri, tidak ditulis di repositori.
+
+Akun ini terhubung ke petani `Pak Dedi (dummy)`. Akun demo adalah solusi Competition MVP; pendaftaran petani nyata ada di T-044 (Product Vision). Setiap run memanggil Gemini dengan kuota terbatas, jadi kata sandi akun demo diganti setelah penjurian.
 
 ## 9. Struktur direktori dan dokumentasi
 

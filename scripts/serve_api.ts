@@ -40,6 +40,7 @@ createServer(async (inc, out) => {
   for await (const c of inc) chunks.push(c as Buffer);
   const req = new Request(`http://localhost${inc.url}`, {
     method: inc.method,
+    headers: inc.headers as Record<string, string>, // tanpa ini header Authorization tidak sampai ke handler
     body: inc.method === "POST" ? Buffer.concat(chunks) : undefined,
   });
   const path = new URL(req.url).pathname.split("/").filter(Boolean);
