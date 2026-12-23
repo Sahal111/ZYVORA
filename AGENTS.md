@@ -45,7 +45,7 @@ Arsip (hanya sejarah): [docs/archive/PROJECT_GUIDE_v1.md](docs/archive/PROJECT_G
 2. **LLM tidak pernah menulis SQL.** Semua kueri berparameter, dibuat oleh kode kita.
 3. Argumen tool dari LLM divalidasi skema (zod) sebelum dieksekusi (`callTool` di `src/agent/registry.ts`).
 4. Semua langkah agen masuk `agent_steps` (audit log).
-5. Pengiriman penawaran **disimulasikan** (tabel `outbox`). Jangan mengirim pesan nyata.
+5. Saat ini pengiriman penawaran **disimulasikan** (tabel `outbox`). Pesan email atau WhatsApp nyata tidak boleh dikirim sampai seluruh syarat aktivasi di bagian "Email/WhatsApp nyata" di bawah terpenuhi dan pemilik proyek memberi izin eksplisit yang tercatat di `DECISIONS.md`. Integrasi nyata adalah arah pengembangan produk (DEC-031), bukan larangan permanen.
 6. Loop agen **ditulis sendiri**, tanpa framework agen (alasan: kontrol dan bisa dijelaskan saat tanya jawab Final). Lihat DEC-004.
 7. **Pertahankan Agent Runtime yang ada** (`runner`, `registry`/`callTool`, `approvals`). Jangan membuat ulang atau menambah framework agen tanpa keputusan pemilik.
 8. Persetujuan manusia wajib untuk kirim pesan, alokasi volume, persetujuan penawaran, kesepakatan, dan aktivasi integrasi live. AI tidak boleh menyetujui atas nama petani atau buyer.
@@ -161,7 +161,16 @@ Status di dokumen harus mencerminkan kode **hari ini**, bukan niat.
 
 **Di luar Competition MVP, bagian dari Product Vision:** Buyer Portal, login multi-peran sederhana (petani/buyer), negosiasi, agreement, fulfillment, discovery internet. Kerjakan hanya bila pemilik memintanya sebagai tugas. Lihat [PROJECT.md](PROJECT.md) bagian 6.
 
-**Email/WhatsApp nyata:** pemilik memutuskan ini sebagai **arah produk** (DEC-031), tetapi **belum diizinkan diimplementasikan atau diaktifkan**. Aturan 3.2.5 tetap berlaku. Izin live memerlukan pembaruan eksplisit dokumen ini dan DECISIONS.md, pengesahan lingkup lomba, persetujuan per pesan, consent/opt-out, verifikasi webhook, idempotensi, dan batas laju (OPEN, O-18).
+**Email/WhatsApp nyata:** pemilik memutuskan ini sebagai **arah pengembangan produk** (DEC-031). Mode default tetap `simulation`. Kode integrasi boleh disiapkan di belakang mode `simulation` hanya jika pemilik memintanya sebagai tugas; mode `live` tidak boleh diaktifkan sebelum semua syarat berikut terpenuhi dan terdokumentasi:
+
+1. Konfigurasi provider lengkap: provider email dan provider WhatsApp dipilih (masih OPEN, O-12), domain pengirim, nomor bisnis, template, kredensial di `.env` server (tidak pernah di browser atau repositori), dan webhook.
+2. Persyaratan keamanan terpenuhi: verifikasi tanda tangan webhook, idempotensi pengiriman, batas laju, penanganan data pribadi, dan redaksi log.
+3. Consent dan opt-out untuk penerima, termasuk pencatatan dan penghormatan opt-out (kebijakan retensi masih OPEN, O-20).
+4. Persetujuan manusia untuk setiap pesan keluar, ditegakkan di kode server dan tercatat di audit log, sesuai aturan 3.2.8. AI tidak boleh menyetujui atas nama petani atau buyer.
+5. Status `sent`, `delivered`, dan `read` hanya berasal dari callback provider; status lokal tanpa callback tidak boleh diberi klaim lebih tinggi.
+6. Izin eksplisit pemilik proyek untuk mengaktifkan mode `live`, dicatat di `DECISIONS.md` (menutup O-18), dan dokumen ini diperbarui pada saat yang sama. Untuk lomba, pengesahan lingkup juga diperlukan: tidak ada pesan nyata dikirim dalam demo atau video kecuali pemilik menyetujuinya.
+
+Sampai semua syarat itu terpenuhi, setiap jalur kode yang menyentuh provider harus gagal tertutup (tidak mengirim) jika mode bukan `live`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

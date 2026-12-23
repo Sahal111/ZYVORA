@@ -35,42 +35,92 @@ Total uji otomatis: **80**. Lolos semua pada 22 Des 2026 (keluaran pemilik); pad
 
 | ID | Keadaan |
 |---|---|
-| T-017 | Sebagian: Next.js + Tailwind terpasang; halaman `/`, `/masuk`, `/dasbor` masih mock dengan data hardcoded dan tombol nonaktif. Belum memanggil API |
+| T-017 | Sebagian. Terpasang: Next.js + Tailwind dan tiga halaman mock (`/`, `/masuk`, `/dasbor`), lihat bagian 2.1. Belum ada: direktori `src/app/api/` (handler HTTP baru dapat dijalankan lewat `npm run api`), pemanggilan API dari UI, sesi login, kartu persetujuan yang aktif |
+
+### 2.1 Halaman UI yang tersedia hari ini (diverifikasi pada kode, HEAD `35172ef`)
+
+Hanya tiga halaman yang ada di `src/app/`: `page.tsx` (`/`), `masuk/page.tsx` (`/masuk`), dan `dasbor/page.tsx` (`/dasbor`) dengan `dasbor/layout.tsx`. Tidak ada direktori `src/app/api/`, tidak ada route lain.
+
+| Halaman | Berkas | Keadaan nyata |
+|---|---|---|
+| `/` | `src/app/page.tsx` | Landing statis. Tombol "Coba sebagai petani demo" menuju `/masuk`. Memakai komponen `PapanHarga` dengan angka contoh. Tidak memanggil API |
+| `/masuk` | `src/app/masuk/page.tsx` | Form email dan sandi dengan `<form action="/dasbor">`. Tidak memeriksa akun, tidak membuat sesi |
+| `/dasbor` | `src/app/dasbor/page.tsx` dan `layout.tsx` | Mock. Cuaca, langkah agen, dan panel persetujuan berisi data contoh (uji 20 sampai 22 Des 2026). Kolom tanya dan tombol persetujuan `disabled`. Menu samping (Beranda, Tanya agen, Persetujuan, Riwayat run) semuanya menaut ke `/dasbor`; itu bukan halaman terpisah. Nama pada panel samping adalah teks tetap "Pak Dedi (dummy)" |
+
+**Halaman target (rancangan, belum ada):** tampilan tanya agen yang tersambung, kartu persetujuan aktif, linimasa langkah dari `agent_steps`, tabel peringkat dari `tool_result`, dan riwayat run. Rancangan "tiga halaman" lama di jadwal COMPETITION.md adalah target, bukan implementasi. Entri menu "Tanya agen", "Persetujuan", dan "Riwayat run" hari ini hanya label, belum halaman.
 
 ## 3. Belum dikerjakan (TODO)
 
-Prioritas: P0 sebelum hal lain, P1 berikutnya, P2 kemudian. Fase mengacu [ROADMAP.md](ROADMAP.md).
+Setiap tugas punya dua prioritas yang sengaja dipisahkan:
+
+- **Prio Produk:** urutan pengembangan menurut visi jangka panjang AgriTrade Agent dan kepentingannya bagi alur utama produk. Tidak berubah hanya karena jadwal lomba.
+- **Prio Lomba:** apa yang benar-benar diperlukan untuk demonstrasi kompetisi (Competition MVP). Nilai: P0 (wajib sebelum hal lain), P1 (wajib berikutnya), P2 (jika waktu ada), Opsional (boleh didemokan bila waktu cukup, tidak wajib), dan Tidak wajib. Lingkup final Competition MVP masih OPEN (O-19).
+
+Sebuah fitur boleh penting bagi produk tetapi tidak wajib untuk lomba (contoh: panen dan matching). Menurunkan Prio Lomba tidak menurunkan Prio Produk. Fase mengacu [ROADMAP.md](ROADMAP.md).
 
 ### 3.1 Fase 0 dan Competition MVP
 
-| ID | Prio | Tugas | Acceptance criteria | Bergantung pada |
-|---|---|---|---|---|
-| T-033 | P0 | Perbaiki uji cuaca yang bergantung tanggal (atur waktu uji) | 80/80 lolos tanpa melonggarkan validasi produksi atau `skip` | |
-| T-032 | P0 | Login akun demo, sesi cookie, ownership (DEC-026, DEC-030) | Dua akun tidak bisa saling membaca atau memutus approval; CSRF diuji | Spike cookie/refresh |
-| T-017 | P0 | Route `src/app/api`, sambungkan UI, kartu persetujuan, linimasa | Alur tanya sampai setuju jalan dari browser; angka dari `tool_result`. Route tidak diekspos publik sebelum T-032 | T-016 |
-| T-034 | P0 | `sendOffer` transaksional dan cek ulang hash | Gagal kirim tidak meninggalkan state setengah; tidak ada kirim ganda | |
-| T-018 | P1 | Deploy Vercel; env produksi; batas waktu fungsi | Alur utama sukses 3 kali berturut-turut | T-017, T-032 |
-| T-019 | P1 | Skenario gagal (cuaca gagal, harga di bawah minimal, ditolak) | Tiap skenario teruji | T-015 |
-| T-020 | P1 | Verifikasi BAPANAS; impor bila ada (`level='producer'`, tanpa angka 0) | Keputusan tercatat di DATA.md | |
-| T-021 | P1 | README final, `LICENSE`, `.env.example` | 9 bagian README lomba | T-018 |
-| T-022 | P1 | Proposal, poster + QR, Surat Orisinalitas | Sesuai COMPETITION.md | |
-| T-023 | P1 | Video demo satu take | 90 detik-3 menit, min. 720p | T-018 |
-| T-024 | P1 | Daftar tim (batas 4 Jan); unggah (target 5 Jan) | Status diterima; berkas terunggah | |
-| T-025 | P2 | Migrasi `GRANT` (nomor migrasi berikutnya; lihat DATABASE.md bagian 5) | Skema dapat dibuat ulang | Verifikasi live |
-| T-028 | P2 | Persiapan Final (pitch deck, video cadangan) | | Lolos Preliminary |
-
-### 3.2 Product Vision Fase 1-4 (tidak wajib untuk lomba)
-
-| ID | Fase | Prio | Tugas | Acceptance criteria | Bergantung pada |
+| ID | Prio Produk | Prio Lomba | Tugas | Acceptance criteria | Bergantung pada |
 |---|---|---|---|---|---|
-| T-035 | 0 | P0 (desain) | Putuskan approval (O-9), `outbox` (O-10), skema network | Entri di DECISIONS.md | Pemilik |
-| T-036 | 1 | P1 | Lifecycle buyer, prospect, evidence; seed sintetis eksplisit | Tidak bisa `verified` tanpa evidence | T-035, O-11 |
-| T-037 | 1 | P1 | Panen, demand, `matching.ts`, alokasi atomik | Tidak bisa over-allocate (uji paralel); tanpa demand tidak `active`; tiap match punya alasan | T-036, T-032 |
-| T-038 | 2 | P1 | Discovery + Buyer Intelligence | Sumber wajib; tidak bisa membuat `active`; duplikat digabung; URL internal ditolak | T-036, O-12 |
-| T-039 | 2 | P1 | Direct Outreach dan Invitation (simulasi), riwayat hubungan | Tanpa approval tidak terkirim; simulasi tidak menyentuh provider | T-036, O-9 |
-| T-040 | 3 | P2 | Buyer Portal, konfirmasi demand | Buyer hanya akses miliknya; undangan sekali pakai | T-032, T-037, T-039 |
-| T-041 | 3-4 | P2 | Negosiasi, agreement, fulfillment | Aktif hanya jika dua pihak setuju; fulfillment tidak melebihi agreement | T-037, T-040 |
-| T-042 | 4 | P2 | Email/WhatsApp live, webhook, consent/opt-out, CI, observability, rate limit | Tidak ada pesan live tanpa approval dan mode; webhook tak bertanda tangan ditolak | T-039, O-18 |
+| T-033 | P0 | P0 | Perbaiki uji cuaca yang bergantung tanggal (atur waktu uji) | 80/80 lolos tanpa melonggarkan validasi produksi atau `skip` | |
+| T-032a | P0 | P0 | Autentikasi dasar: halaman masuk, verifikasi kredensial di server, sesi cookie `httpOnly` (`secure` di produksi, `sameSite=lax`), keluar | Tanpa sesi sah, route mutasi dan baca mengembalikan 401; tidak ada token di `localStorage`; kedaluwarsa sesi ditangani dan diuji | Spike cookie/refresh (NEEDS VERIFICATION) |
+| T-032b | P0 | P0 | Otorisasi dan kepemilikan: identitas petani dari sesi (`farmers.user_id`), cek kepemilikan `agent_runs` dan `approvals` di server | Dua akun tidak bisa saling membaca atau memutus approval (objek milik akun lain mengembalikan 404); identitas tidak pernah dari body atau argumen model (DEC-023); uji lintas akun lulus; CSRF diuji | T-032a, T-016 |
+| T-017 | P0 | P0 | Route `src/app/api/` yang memasang handler T-016, UI tersambung (kolom tanya, kartu persetujuan, linimasa langkah, tabel peringkat) | Lihat bagian 3.1.1 | T-016, T-032a, T-032b, T-034 |
+| T-034 | P0 | P0 | `sendOffer` transaksional dan cek ulang hash | Gagal kirim tidak meninggalkan state setengah; tidak ada kirim ganda | |
+| T-018 | P1 | P1 | Deploy Vercel; env produksi; batas waktu fungsi | Alur utama sukses 3 kali berturut-turut | T-017 |
+| T-019 | P1 | P1 | Skenario gagal (cuaca gagal, harga di bawah minimal, ditolak) | Tiap skenario teruji | T-015 |
+| T-020 | P1 | P1 | Verifikasi BAPANAS; impor bila ada (`level='producer'`, tanpa angka 0) | Keputusan tercatat di DATA.md | |
+| T-021 | P1 | P1 | README final, `LICENSE`, `.env.example` | 9 bagian README lomba | T-018 |
+| T-022 | P1 | P1 | Proposal, poster + QR, Surat Orisinalitas | Sesuai COMPETITION.md | |
+| T-023 | P1 | P1 | Video demo satu take | 90 detik-3 menit, min. 720p | T-018 |
+| T-024 | P1 | P1 | Daftar tim (batas 4 Jan); unggah (target 5 Jan) | Status diterima; berkas terunggah | |
+| T-025 | P2 | P2 | Migrasi `GRANT` (nomor migrasi berikutnya; lihat DATABASE.md bagian 5) | Skema dapat dibuat ulang | Verifikasi live |
+| T-028 | P2 | P2 | Persiapan Final (pitch deck, video cadangan) | | Lolos Preliminary |
+
+#### 3.1.1 T-017: alasan P0, dependensi, dan acceptance criteria
+
+**Alasan teknis P0.** Hari ini seluruh alur agen (runner, gerbang persetujuan, simulasi kirim) hanya bisa dijalankan dari skrip dan dari server lokal `npm run api`. Tidak ada route di `src/app/api/`, dan dasbor adalah mock dengan kolom tanya dan tombol persetujuan nonaktif. Tanpa T-017 tidak ada alur yang dapat didemonstrasikan dari browser, dan tiga tugas wajib lomba bergantung padanya secara langsung: T-018 (deploy; Vercel hanya menjalankan route Next.js), T-023 (video direkam dari versi yang ter-deploy), dan T-021 (README memuat tautan dan akun demo). T-017 juga menjadi satu-satunya jalan agar penilaian terbesar lomba (alur agen dan kendali manusia) tampil di antarmuka.
+
+**Dependensi.**
+- T-016 (selesai): handler `postRun`, `getRun`, `postApproval` di `src/api/handlers.ts`.
+- T-032a dan T-032b: route tidak boleh diekspos publik sebelum ada sesi dan cek kepemilikan. Handler memakai kunci Secret Supabase yang melewati RLS, sehingga route tanpa auth dapat dipakai siapa pun untuk memicu panggilan Gemini (kuota 500 permintaan per hari dipakai bersama) dan menyetujui atau menolak penawaran.
+- T-034: endpoint persetujuan memicu `sendOffer`; transaksi dan cek ulang hash harus ada sebelum endpoint itu terbuka bagi pengguna.
+- Tidak bergantung pada T-033, tetapi baseline uji hijau diperlukan sebelum menyatakan T-017 selesai.
+
+**Acceptance criteria.**
+1. Route `POST /api/runs`, `GET /api/runs/[id]`, dan `POST /api/approvals/[id]` ada di `src/app/api/`, memakai handler T-016 tanpa menduplikasi logika gerbang.
+2. Tanpa sesi sah semua route mengembalikan 401; run atau approval milik akun lain mengembalikan 404 (bergantung T-032b).
+3. Dari browser: pengguna masuk, mengetik pertanyaan, melihat linimasa langkah dari `agent_steps`, melihat kartu persetujuan dengan parameter penawaran, lalu menyetujui, mengubah, atau menolak, dan hasilnya tampil. Keputusan kedua pada approval yang sama ditolak dengan pesan yang jelas.
+4. Semua angka uang dan peringkat pada UI berasal dari `tool_result` (DEC-008), bukan dari teks model dan bukan dari data hardcoded.
+5. Status pengiriman ditulis jujur sebagai simulasi (outbox), tidak sebagai pengiriman nyata.
+6. Keadaan kosong, memuat, dan galat tampil (misalnya kuota model habis atau BMKG gagal); data contoh dan banner "Tampilan contoh" dihapus dari `/dasbor`.
+7. Satu run memakan sekitar 15 sampai 18 detik (DEC-028); batas waktu fungsi untuk route ini ditetapkan di T-018. Batas durasi fungsi pada deployment nyata **NEEDS VERIFICATION** (O-25); jangan berasumsi sebelum konfigurasi deployment dan paket diperiksa.
+8. `npm test` tetap hijau dan `npx tsc --noEmit` bersih; ada uji route atau handler untuk kasus 401, 404, dan keputusan ganda.
+
+### 3.2 Product Vision Fase 1-4
+
+Fase ini tidak seluruhnya wajib untuk lomba. Kolom Prio Lomba menunjukkan apa yang diperlukan untuk demonstrasi; lingkup final menunggu O-19.
+
+| ID | Fase | Prio Produk | Prio Lomba | Tugas | Acceptance criteria | Bergantung pada |
+|---|---|---|---|---|---|---|
+| T-035 | 0 | P0 (desain) | Tidak wajib | Putuskan approval (O-9), `outbox` (O-10), skema network | Entri di DECISIONS.md | Pemilik |
+| T-036 | 1 | P0 | Opsional (O-19) | Lifecycle buyer, prospect, evidence; seed sintetis eksplisit | Tidak bisa `verified` tanpa evidence | T-035, O-11 |
+| T-037 | 1 | P0 | Opsional (O-19) | Panen, demand, `matching.ts`, alokasi atomik | Tidak bisa over-allocate (uji paralel); tanpa demand tidak `active`; tiap match punya alasan | T-036, T-032a, T-032b |
+| T-038 | 2 | P1 | Tidak wajib | Discovery + Buyer Intelligence | Sumber wajib; tidak bisa membuat `active`; duplikat digabung; URL internal ditolak | T-036, O-12 |
+| T-039 | 2 | P1 | Opsional (O-19) | Direct Outreach dan Invitation (simulasi), riwayat hubungan | Tanpa approval tidak terkirim; simulasi tidak menyentuh provider | T-036, O-9 |
+| T-040 | 3 | P2 | Tidak wajib | Buyer Portal, konfirmasi demand | Buyer hanya akses miliknya; undangan sekali pakai | T-032a, T-032b, T-043, T-037, T-039 |
+| T-041 | 3-4 | P2 | Tidak wajib | Negosiasi, agreement, fulfillment | Aktif hanya jika dua pihak setuju; fulfillment tidak melebihi agreement | T-037, T-040 |
+| T-042 | 4 | P2 | Tidak wajib | Email/WhatsApp live, webhook, consent/opt-out, CI, observability, rate limit | Tidak ada pesan live tanpa approval dan mode; webhook tak bertanda tangan ditolak; syarat aktivasi di AGENTS.md terpenuhi | T-039, O-18 |
+| T-043 | 3 | P1 | Tidak wajib | RBAC multi-peran (petani, buyer, operator): model peran, tabel keanggotaan (misalnya `buyer_members`), pembatasan route per peran | Buyer tidak bisa mengakses data petani dan sebaliknya; peran dicek di server pada setiap route; uji lintas peran | T-032a, T-032b, O-13, O-14 |
+| T-044 | 3 | OPEN (O-27) | Tidak wajib | Registrasi petani nyata: petani mendaftar sendiri, mengelola profil dan informasi panennya sendiri | Registrasi terbuka tidak aktif sebelum autentikasi, otorisasi dan kepemilikan, RLS, validasi input, dan perlindungan data siap dan teruji; data panen dan profil hanya bisa diakses pemiliknya; data sintetis dan data nyata terpisah; kebijakan retensi dan opt-out (O-20) ditetapkan | T-032a, T-032b, T-025, O-20, O-24 |
+
+**Tiga lapisan keamanan identitas** (dibedakan agar kebutuhan dasar tidak hilang saat RBAC ditunda):
+
+1. **Autentikasi dasar (T-032a):** membuktikan siapa penggunanya. Wajib di Competition MVP dan wajib sebelum route API dibuka.
+2. **Otorisasi dan kepemilikan (T-032b):** memastikan pengguna hanya mengakses objek miliknya (run, approval, kelak panen, penawaran). Wajib di Competition MVP. Setiap fitur bisnis baru yang menyimpan data per pengguna harus lolos lapisan ini sebelum dikembangkan.
+3. **RBAC multi-peran (T-043):** peran berbeda (petani, buyer, operator) dengan hak berbeda. Tidak wajib di Competition MVP; dibutuhkan sebelum Buyer Portal (T-040). Prio Produk T-043 adalah P1 (ditetapkan pemilik, 23 Des 2026).
+
+T-044 (registrasi petani nyata) adalah kebutuhan Product Vision yang dipertahankan, bukan bagian Competition MVP (DEC-038). T-032 sebelumnya dipakai sebagai satu nomor untuk login dan kepemilikan. Rujukan "T-032" di dokumen lain (DEC-026, DEC-030, ARCHITECTURE, DIAGRAMS, README) berarti gabungan T-032a dan T-032b.
 
 ## 4. Bug dan keterbatasan yang diketahui
 
@@ -106,6 +156,6 @@ Prioritas: P0 sebelum hal lain, P1 berikutnya, P2 kemudian. Fase mengacu [ROADMA
 ## 7. Tugas berikutnya (rekomendasi urutan kerja)
 
 1. T-033 (baseline hijau).
-2. T-032 dan T-034 (keamanan).
+2. T-032a, T-032b, dan T-034 (keamanan dasar; syarat sebelum route dibuka).
 3. T-017 lalu T-018 (atur batas waktu fungsi; satu run sekitar 15-18 detik).
 4. Dokumen lomba (T-021 s.d. T-024).

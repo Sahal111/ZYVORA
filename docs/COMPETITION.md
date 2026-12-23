@@ -86,7 +86,7 @@ Waktu resmi adalah waktu server Dashboard Peserta. Email/WhatsApp tidak menggant
 | 20-21 Des | Setup dan verifikasi | **Daftar tim di dashboard.** Repo publik, proyek Next.js + Supabase, kunci Gemini, uji satu panggilan Gemini dan satu panggilan BMKG. Selesaikan verifikasi data (lihat [DATA.md](technical/DATA.md) bagian 5-6 dan [TASKS.md](development/TASKS.md) bagian 6). |
 | 22-23 Des | Data dan tool baca | Migrasi skema, impor `cabai_*.csv`, seed pembeli/petani dummy. Tool `get_price_snapshot`, `get_price_trend`, `list_buyers`, `estimate_net_return` + uji. |
 | 24-27 Des | **Inti agen** | Loop agen, parse dan plan, `get_weather_forecast` + cache, `create_offer_draft`, **gerbang persetujuan** + `send_offer` simulasi, audit log. Alur lengkap jalan lewat API. |
-| 28-30 Des | UI | Tiga halaman, kartu persetujuan, linimasa langkah, tabel peringkat. Mulai tulis proposal (latar belakang, solusi, arsitektur) paralel. |
+| 28-30 Des | UI | Target (rancangan, belum seluruhnya ada): tiga halaman (`/`, `/masuk`, `/dasbor`) sudah ada sebagai mock; yang masih harus dibuat adalah sambungan ke API (T-017), kartu persetujuan aktif, linimasa langkah, dan tabel peringkat. Mulai tulis proposal (latar belakang, solusi, arsitektur) paralel. |
 | 31 Des-2 Jan | Stabilisasi | Deploy Vercel. Uji alur utama berulang. Penanganan error dan skenario gagal (T-019 di [TASKS.md](development/TASKS.md)). README 9 bagian. Akun demo. |
 | 2-3 Jan | Dokumen | Proposal final (PDF sesuai format), poster 1080x1350 + QR, Surat Orisinalitas (isi deklarasi AI dari `AI_USAGE.md`). |
 | **4 Jan** | **FREEZE** | Kode dibekukan. Rekam video **satu take** dari versi yang ter-deploy. Unggah ke YouTube Unlisted/Drive dan uji tautan tanpa login. |

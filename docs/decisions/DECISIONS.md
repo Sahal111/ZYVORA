@@ -130,7 +130,7 @@
 - **Batas yang diketahui:** tidak ada kunci antarproses (pemanggilan ganda pada run yang sama ditolak oleh unique `(run_id, seq)`); run yang ditolak petani berhenti tanpa model menjelaskannya; retry SDK dan perpindahan ke model cadangan baru diuji dengan galat tiruan, belum dengan 503 sungguhan.
 
 ### DEC-026 Web app memakai akun demo (Supabase Auth, email dan sandi)
-- **Status:** Rekomendasi (belum diimplementasikan; T-032).
+- **Status:** Rekomendasi untuk Competition MVP (belum diimplementasikan; T-032a dan T-032b). Registrasi petani nyata adalah kebutuhan Product Vision terpisah (DEC-038).
 - **Isi:** satu akun demo dibuat di Supabase Auth dan ditautkan ke petani dummy lewat `farmers.user_id`. Kredensial dicantumkan di README. Route handler memverifikasi sesi, mengambil `farmerName` dari `farmers`, dan memeriksa bahwa `agent_runs`/`approvals` milik petani itu sebelum memproses. Akses database tetap lewat Secret key di server; RLS tanpa kebijakan tidak diubah.
 - **Alasan:** aturan lomba mengizinkan akun demo yang dicantumkan di README. `user_id` sudah ada di skema.
 - **Risiko:** menambah satu titik gagal saat juri mencoba. Mitigasi: uji login pada deployment sebelum freeze 4 Jan, dan siapkan akun cadangan.
@@ -159,7 +159,7 @@
 
 ### DEC-031 Arah outreach: email dan WhatsApp Business nyata
 - **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1).
-- **Isi:** arah produk saja. Default tetap `simulation`; DEC-013 dan AGENTS.md 3.2.5 tetap berlaku sampai izin live dicatat (O-18). Provider **OPEN**.
+- **Isi:** email dan WhatsApp nyata adalah arah pengembangan produk. Default tetap `simulation`. Mode `live` hanya boleh diaktifkan setelah syarat aktivasi di AGENTS.md (konfigurasi provider, keamanan, consent dan opt-out, persetujuan manusia per pesan, dan izin eksplisit pemilik) terpenuhi dan dicatat (O-18). DEC-013 berlaku sebagai aturan mode sampai izin itu dicatat. Provider **OPEN** (O-12).
 
 ### DEC-032 Hybrid Buyer Network sebagai pusat ekosistem
 - **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026; RENCANA.md 33.1).
@@ -185,6 +185,12 @@
 - **Status:** IMPLEMENTED (diperiksa di kode, 23 Des 2026). Entri lama tidak diubah.
 - **Isi:** loop agen tanpa framework (DEC-004), outbox simulasi (DEC-013), dan batas 12 panggilan (DEC-022) sudah ada. Next.js, React, Tailwind terpasang (DEC-003); Vercel belum. Adapter LLM berada di `src/agent/gemini.ts`, bukan `llm.ts` (DEC-018).
 
+### DEC-038 Akun demo untuk Competition MVP; registrasi petani nyata untuk Product Vision
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026).
+- **Isi:** Competition MVP memakai akun demo dan data sintetis yang diberi label jelas, dan data sintetis tidak dicampur dengan data pengguna nyata. Product Vision mencakup registrasi petani nyata: petani mengelola profil dan informasi panennya sendiri, dengan ownership dan perlindungan data yang benar. Registrasi terbuka hanya boleh diaktifkan setelah autentikasi, otorisasi dan kepemilikan, RLS, validasi, dan perlindungan data siap dan teruji (T-044).
+- **Alasan:** kebutuhan registrasi nyata tidak dihapus dari visi produk, tetapi tidak dipaksakan masuk Competition MVP.
+- **Catatan:** aturan AGENTS.md 3.3 butir 4 ("jangan memuat data pribadi nyata") dan aturan data sintetis di COMPETITION.md tetap berlaku sampai pemilik mengubahnya secara eksplisit. Kebijakan retensi dan opt-out masih OPEN (O-20). Keputusan teknis yang belum dibuat: identitas petani berbasis `farmers.id` atau nama, dan sumber daftar desa untuk lokasi (O-24 sisa).
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |
@@ -206,6 +212,13 @@
 | O-15 | Kebijakan alokasi parsial dan siapa yang menyetujui | OPEN |
 | O-16 | Kebijakan negosiasi: siapa mengubah harga/volume, batas bawah, masa berlaku | OPEN |
 | O-17 | Pencatat fulfillment dan bukti yang diterima | OPEN |
-| O-18 | Perubahan resmi AGENTS.md dan pengesahan lingkup untuk live outreach | OPEN |
+| O-18 | Izin eksplisit pemilik untuk mengaktifkan mode `live` email/WhatsApp setelah syarat aktivasi di AGENTS.md terpenuhi, dan pengesahan lingkup lomba. Teks syarat sudah ditulis di AGENTS.md (23 Des 2026). Pemilik menegaskan pada 23 Des 2026 bahwa izin belum diberikan; simulasi tetap default | OPEN |
 | O-19 | Lingkup final Competition MVP dan yang dipangkas bila waktu kurang | OPEN |
 | O-20 | Retensi data pribadi dan opt-out | OPEN |
+| O-21 | ~~Prio Produk T-036, T-037, T-043~~ **Selesai 23 Des 2026:** T-036 dan T-037 P0, T-043 P1 (Prio Lomba: T-036 dan T-037 Opsional, T-043 tidak wajib). Lihat TASKS.md bagian 3 | |
+| O-22 | NEEDS VERIFICATION: RENCANA.md bagian 23.1 menyebut enam berkas uji yang tidak ada. Pemilik menyetujui koreksi pada prinsipnya; teks final (patch v2 Bagian A.1) menunggu persetujuan akhir. `RENCANA.md` belum diubah | OPEN |
+| O-23 | NEEDS VERIFICATION: RENCANA.md bagian 24.1 menyebut `GEMINI_MODELS` default `gemini-2.5-flash`, `normalizeArgs`, dan "parsing JSON longgar" yang tidak ada di kode. Pemilik menyetujui koreksi pada prinsipnya; teks final (patch v2 Bagian A.2) menunggu persetujuan akhir. `RENCANA.md` belum diubah | OPEN |
+| O-24 | ~~Akun demo atau registrasi terbuka~~ **Diputuskan 23 Des 2026 (DEC-038):** Competition MVP akun demo + data sintetis; registrasi petani nyata untuk Product Vision (T-044). **Sisa OPEN:** identitas berbasis `farmers.id` atau nama, dan sumber daftar desa (lisensi dataset kode wilayah) | Sebagian OPEN |
+| O-25 | NEEDS VERIFICATION: batas durasi fungsi Vercel. Bukti sejauh ini ada di bagian "Bukti O-25" di patch v2. Belum diverifikasi pada deployment nyata | NEEDS VERIFICATION |
+| O-26 | Label tugas: pemilik menyebut T-036 sebagai "manajemen panen" dan T-037 sebagai "supply-demand matching", sedangkan di TASKS.md T-036 adalah lifecycle buyer, prospect, dan evidence, dan T-037 mencakup panen, demand, `matching.ts`, dan alokasi. Prioritas P0 sudah diterapkan menurut nomor tugas. Apakah panen dipisah menjadi tugas sendiri atau label diselaraskan? | OPEN |
+| O-27 | Prio Produk T-044 (registrasi petani nyata) belum ditetapkan | OPEN |

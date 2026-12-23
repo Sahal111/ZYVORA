@@ -101,9 +101,11 @@ Tujuan lomba: lolos Preliminary (5 finalis) dengan alur agen end-to-end yang sta
 - Komoditas: cabai merah keriting (utama) dan cabai merah besar. Asal Tasikmalaya; tujuan Kota Bandung, Kota Jakarta Timur, Kota Bogor.
 - 8 pembeli dummy, 1 petani dummy.
 - Pengiriman disimulasikan (tabel `outbox`).
-- Web app. UI mock saat ini: landing (`/`), `/masuk`, `/dasbor`.
+- Web app. Halaman yang ada hari ini (diverifikasi pada kode, 23 Des 2026): landing (`/`), `/masuk`, dan `/dasbor`, ketiganya mock dengan data contoh. Belum ada route API, login nyata, atau pemanggilan agen dari UI. Halaman target (tanya agen yang tersambung, kartu persetujuan aktif, linimasa langkah, riwayat run) masih rancangan; lihat TASKS.md bagian 2.1.
 
-**Di luar Competition MVP** (sebagian masuk Product Vision): Buyer Portal, login multi-peran, email/WhatsApp nyata, discovery internet nyata, negosiasi, agreement, fulfillment.
+**Di luar Competition MVP** (sebagian masuk Product Vision): registrasi petani nyata, Buyer Portal, login multi-peran (RBAC), email/WhatsApp nyata, discovery internet nyata, negosiasi, agreement, fulfillment.
+
+**Akun dan data (DEC-038).** Competition MVP memakai akun demo dan data sintetis berlabel jelas, tanpa mencampur data sintetis dengan data pengguna nyata. Product Vision mencakup registrasi petani nyata: petani mengelola profil dan informasi panennya sendiri dengan ownership dan perlindungan data yang benar. Registrasi terbuka baru boleh diaktifkan setelah autentikasi, otorisasi dan kepemilikan, RLS, validasi, dan perlindungan data siap (T-044).
 
 **Di luar lingkup sampai ada keputusan baru:** pembayaran/escrow, aplikasi mobile, komoditas lain, prediksi harga berbasis machine learning, notifikasi push, multi-bahasa.
 

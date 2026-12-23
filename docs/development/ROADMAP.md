@@ -23,7 +23,7 @@ Rincian: [COMPETITION.md](../COMPETITION.md).
 |---|---|---|---|
 | 0. Fondasi | 20 Des | Skema, seed, impor, hitungan murni, tool baca, dokumentasi | **Selesai** (lebih cepat dari usulan awal, yang menjadwalkan 22-23 Des) |
 | 1. Inti agen | 21-27 Des | Registri, cuaca, runner, gerbang, simulasi, audit, handler API | **Sebagian besar selesai**; route Next.js belum |
-| 2. Antarmuka dan keamanan | 23-30 Des | Login/ownership, route API, UI tersambung, `sendOffer` transaksional. Proposal paralel | UI mock saja |
+| 2. Antarmuka dan keamanan | 23-30 Des | Autentikasi dasar dan otorisasi/kepemilikan (T-032a, T-032b), `sendOffer` transaksional (T-034), route API dan UI tersambung (T-017). Proposal paralel. RBAC multi-peran (T-043) tidak termasuk | Halaman `/`, `/masuk`, `/dasbor` ada tetapi mock; belum ada route API |
 | 3. Stabilisasi | 31 Des-3 Jan | Deploy, uji berulang, skenario gagal, README, dokumen lomba | Belum |
 | 4. Freeze dan rekam | 4 Jan | Kode dibekukan; video satu take | Belum |
 | 5. Unggah | 5 Jan (cadangan 6 Jan) | Unggah semua berkas | Belum |
@@ -40,10 +40,10 @@ Alur agen + persetujuan + audit dari browser, login demo, outbox simulasi, deplo
 
 | Fase | Isi | Syarat lanjut |
 |---|---|---|
-| 0. Stabilisasi, keamanan, kontrak domain | Auth, ownership, route, transaksi kirim, baseline hijau, desain approval dan skema | Fondasi wajib sebelum API dibuka |
+| 0. Stabilisasi, keamanan, kontrak domain | Autentikasi dasar, otorisasi dan kepemilikan, route, transaksi kirim, baseline hijau, desain approval dan skema | Fondasi wajib sebelum API dibuka |
 | 1. Buyer Network dan supply/demand | Lifecycle, evidence, panen, demand, matching, alokasi atomik | Fase 0 |
 | 2. Discovery dan Hybrid Outreach (**simulasi**) | Discovery, Buyer Intelligence, Direct Outreach, Invitation, riwayat | Fase 1 |
-| 3. Buyer Portal | Undangan, akun, konfirmasi demand, respons penawaran, agreement awal | Fase 1 dan fondasi keamanan |
+| 3. Buyer Portal | RBAC multi-peran (T-043), undangan, akun, konfirmasi demand, respons penawaran, agreement awal | Fase 1 dan fondasi keamanan |
 | 4. Live dan hardening | Email/WhatsApp live, webhook, consent/opt-out, negosiasi penuh, fulfillment, CI, observability | Fase 2 dan 3, plus izin eksplisit (O-18) |
 
 Arah lain yang masih IDE: harga produsen/grosir, komoditas dan wilayah lain, riwayat harga lebih panjang.
@@ -68,8 +68,24 @@ Diagram di atas untuk Competition MVP. Product Vision: Fase 0 → 1 → {2, 3} �
 
 ## 5. Prioritas
 
-1. **Alur agen + gerbang persetujuan** (bobot 25% Preliminary, 30% demo Final).
-2. **Stabilitas dan deployment** (20% fungsionalitas; juri menguji tautan sendiri).
-3. **Dokumen dan video** (proposal, README, video; format salah bisa dikenai pengurangan poin).
-4. UI/UX dan poster (10%).
-5. Fitur tambahan (BAPANAS, `confirm_deal`): hanya jika semuanya selesai.
+Prioritas dilihat dari dua sudut pandang yang tidak boleh dicampur. Rincian per tugas ada di [TASKS.md](TASKS.md) bagian 3.
+
+### 5.1 Competition Priority (yang diperlukan untuk demonstrasi lomba)
+
+1. **Fondasi keamanan dasar:** autentikasi dasar dan otorisasi/kepemilikan (T-032a, T-032b), `sendOffer` transaksional (T-034), dan baseline uji hijau (T-033). Syarat sebelum route API dibuka.
+2. **Alur agen + gerbang persetujuan tersambung ke browser (T-017)** (bobot 25% Preliminary, 30% demo Final). Tanpa T-017 alur itu tidak dapat didemonstrasikan.
+3. **Stabilitas dan deployment** (20% fungsionalitas; juri menguji tautan sendiri).
+4. **Dokumen dan video** (proposal, README, video; format salah bisa dikenai pengurangan poin).
+5. UI/UX dan poster (10%).
+6. Fitur tambahan (BAPANAS, `confirm_deal`, irisan Buyer Network, panen, dan matching): hanya jika semuanya selesai. Lingkup final Competition MVP masih OPEN (O-19).
+
+Aturan pemangkasan: jika waktu kurang, pangkas UI dan fitur tambahan, bukan alur agen dan gerbang persetujuan. Panen dan matching tidak wajib untuk demonstrasi lomba, tetapi itu tidak menurunkan kepentingannya bagi produk.
+
+### 5.2 Product Priority (urutan pengembangan menurut visi jangka panjang)
+
+1. **Fondasi identitas dan keamanan** (autentikasi dasar, otorisasi dan kepemilikan). Setiap fitur yang menyimpan data per pengguna bergantung padanya.
+2. **Inti alur produk:** Buyer Network sebagai pusat ekosistem (DEC-032), lalu panen, demand, dan matching dengan alokasi atomik (T-036, T-037). Ini jalur utama supply ke demand ke matching, sehingga dinilai berdasarkan kepentingannya bagi alur produk, bukan berdasarkan jadwal lomba. Prio Produk P0 untuk T-036 dan T-037 ditetapkan pemilik pada 23 Des 2026.
+3. Discovery, Buyer Intelligence, dan Direct Outreach/Invitation dalam mode simulasi (T-038, T-039).
+4. RBAC multi-peran (T-043, P1) dan Buyer Portal (T-040); registrasi petani nyata (T-044) setelah fondasi keamanan dan perlindungan data siap.
+5. Negosiasi, agreement, fulfillment (T-041).
+6. Email/WhatsApp live, webhook, consent/opt-out, CI, dan observability (T-042), hanya setelah syarat aktivasi di AGENTS.md terpenuhi dan pemilik memberi izin (O-18).

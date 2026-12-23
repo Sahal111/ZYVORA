@@ -1001,7 +1001,7 @@ flowchart LR
 - `npm test` (vitest): **79 lolos, 1 gagal dari 80 uji / 9 berkas** per 23 Des 2026.
 - Kegagalan: `src/agent/tools/weather.test.ts:189` — `expected false to be true`; uji memakai fixture BMKG 20–22 Des 2026 terhadap `Date.now()` sehingga tanggal kedaluwarsa seiring waktu. Ini bug ketergantungan waktu pada fixture, bukan bukti fitur cuaca berubah.
 - `npx tsc --noEmit`: bersih.
-- Cakupan yang ada: `pricing.test.ts`, `weather.test.ts`, `offers.test.ts`, `prices.test.ts`, `estimates.test.ts`, `context.test.ts`, `ranking.test.ts`, `approvals.test.ts`, `runner.test.ts` (daftar 9 berkas); `fakeSupabase` dipakai untuk tool.
+- Cakupan yang ada (9 berkas): `src/agent/gate.test.ts`, `src/agent/gemini.test.ts`, `src/agent/registry.test.ts`, `src/agent/runner.test.ts`, `src/agent/tools/tools.test.ts`, `src/agent/tools/weather.test.ts`, `src/api/handlers.test.ts`, `src/lib/importPrices.test.ts`, `src/lib/pricing.test.ts`; `fakeSupabase` (`src/test/fakeSupabase.ts`) dipakai untuk tool.
 - Tidak ada script lint di `package.json`; tidak ada CI, coverage, atau uji E2E (Playwright belum terpasang).
 
 ### 23.2 Kekurangan pengujian untuk target
@@ -1039,7 +1039,7 @@ flowchart LR
 
 ### 24.1 Gemini / LLM — FAKTA
 
-- `src/agent/gemini.ts` memakai `@google/genai`, urutan model `GEMINI_MODELS` (default `gemini-2.5-flash`), fallback hanya untuk error 503/429/5xx, timeout panggilan, parsing JSON longgar, `normalizeArgs` ai di registry.
+- `src/agent/gemini.ts` memakai `@google/genai`. Urutan model dibaca pemanggil dari `GEMINI_MODEL` (wajib; tidak ada model default di kode) dan `GEMINI_FALLBACK_MODEL` (opsional); contoh nilai di `.env.example` adalah `gemini-3.1-flash-lite` dan `gemini-3.5-flash-lite` (DEC-021). Model cadangan dipakai hanya untuk galat sementara (status 408, 429, 500, 502, 503, 504, 529, serta `AbortError` dan `TimeoutError`); timeout panggilan 30 detik.
 - API key dibaca dari env server; tidak pernah ke browser.
 - **USULAN discovery:** grounding Google Search untuk kandidat buyer + external search API (provider TBD) untuk pencarian yang dapat diaudit; setiap klaim harus menyimpan URL sumber. API key, kuota, biaya, syarat penggunaan, dan batas pencarian belum diketahui — **NEEDS VERIFICATION**.
 
