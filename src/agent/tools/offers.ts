@@ -17,7 +17,7 @@ export async function createOfferDraft(
     pricePerKg: number;
   },
   runId: string,
-  farmerName: string,
+  farmerId: string,
 ) {
   const db = getSupabase();
   const buyer = await db
@@ -39,7 +39,7 @@ export async function createOfferDraft(
     .select("id")
     .single();
   if (error) throw new Error(error.message);
-  const farmer = await getFarmer(farmerName);
+  const farmer = await getFarmer(farmerId);
   return {
     offerId: data.id as string,
     buyer: buyer.data.name as string,
@@ -84,10 +84,10 @@ async function loadOffer(offerId: string, runId: string) {
 export async function offerApprovalParams(
   offerId: string,
   runId: string,
-  farmerName: string,
+  farmerId: string,
 ) {
   const offer = await loadOffer(offerId, runId);
-  const farmer = await getFarmer(farmerName);
+  const farmer = await getFarmer(farmerId);
   return { ...offer, farmerMinPrice: farmer.min_price_idr };
 }
 
@@ -97,10 +97,10 @@ export async function offerApprovalParams(
 export async function sendOffer(
   offerId: string,
   runId: string,
-  farmerName: string,
+  farmerId: string,
 ) {
   const offer = await loadOffer(offerId, runId);
-  const farmer = await getFarmer(farmerName);
+  const farmer = await getFarmer(farmerId);
   const approval = await findApproval(
     runId,
     "send_offer",

@@ -6,6 +6,8 @@ import { decideApproval } from "./approvals";
 import { MAX_MODEL_CALLS, createRun, runAgent, type Model } from "./runner";
 
 const FARMER = "Pak Dedi (dummy)";
+const FID = "00000000-0000-4000-8000-0000000000f1";
+
 type Tables = Record<string, Record<string, any>[]>;
 let t: Tables;
 
@@ -14,7 +16,7 @@ beforeEach(() => {
     buyers: [{ id: 1, name: "Pasar Induk A" }],
     farmers: [
       {
-        id: 1,
+        id: FID,
         name: FARMER,
         admin2: "TASIKMALAYA",
         adm4_code: null,
@@ -71,7 +73,7 @@ describe("runAgent", () => {
   it("menjawab tanpa tool: selesai dan tercatat", async () => {
     const runId = await createRun("halo");
     const { model } = scripted([() => say("Halo, Pak.")]);
-    const out = await runAgent(runId, FARMER, model);
+    const out = await runAgent(runId, FID, model);
     expect(out).toEqual({ status: "completed", text: "Halo, Pak." });
     expect(t.agent_runs[0].status).toBe("completed");
     expect(t.agent_steps.map((s) => s.kind)).toEqual(["message"]);
@@ -81,19 +83,19 @@ describe("runAgent", () => {
     const runId = await createRun("kirim penawaran");
     const { model, seen } = offerFlow();
 
-    const first = await runAgent(runId, FARMER, model);
+    const first = await runAgent(runId, FID, model);
     expect(first.status).toBe("awaiting_approval");
     expect(t.agent_runs[0].status).toBe("awaiting_approval");
     expect(t.outbox).toHaveLength(0);
     expect(seen).toHaveLength(2); // giliran 1 (draft) dan 2 (send_offer); belum ada giliran 3
 
     const approvalId = (first as { approvalIds: string[] }).approvalIds[0];
-    await expect(runAgent(runId, FARMER, model)).rejects.toThrow(
+    await expect(runAgent(runId, FID, model)).rejects.toThrow(
       /awaiting_approval/,
     ); // belum boleh jalan sebelum diputuskan
 
     await decideApproval(approvalId, { decision: "approve" });
-    const second = await runAgent(runId, FARMER, model);
+    const second = await runAgent(runId, FID, model);
     expect(second).toEqual({
       status: "completed",
       text: "Penawaran sudah terkirim (simulasi).",
@@ -115,11 +117,11 @@ describe("runAgent", () => {
   it("giliran model disimpan utuh dan dikirim balik apa adanya (termasuk thought signature)", async () => {
     const runId = await createRun("kirim penawaran");
     const { model, seen } = offerFlow();
-    const first = await runAgent(runId, FARMER, model);
+    const first = await runAgent(runId, FID, model);
     await decideApproval((first as { approvalIds: string[] }).approvalIds[0], {
       decision: "approve",
     });
-    await runAgent(runId, FARMER, model);
+    await runAgent(runId, FID, model);
     const last = seen.at(-1)!;
     expect(last[1]).toEqual(call("create_offer_draft", draftArgs));
     expect((last[1].parts![0] as any).thoughtSignature).toBe(
@@ -137,12 +139,12 @@ describe("runAgent", () => {
   it("ditolak petani: run rejected dan tidak bisa dilanjutkan", async () => {
     const runId = await createRun("kirim penawaran");
     const { model } = offerFlow();
-    const first = await runAgent(runId, FARMER, model);
+    const first = await runAgent(runId, FID, model);
     await decideApproval((first as { approvalIds: string[] }).approvalIds[0], {
       decision: "reject",
     });
     expect(t.agent_runs[0].status).toBe("rejected");
-    await expect(runAgent(runId, FARMER, model)).rejects.toThrow(/rejected/);
+    await expect(runAgent(runId, FID, model)).rejects.toThrow(/rejected/);
     expect(t.outbox).toHaveLength(0);
   });
 
@@ -152,7 +154,7 @@ describe("runAgent", () => {
       () => call("tool_palsu", {}),
       () => say("selesai"),
     ]);
-    await runAgent(runId, FARMER, model);
+    await runAgent(runId, FID, model);
     const resp = seen[1].at(-1)!.parts![0].functionResponse!.response as any;
     expect(resp.error).toContain("Tool tidak dikenal");
   });
@@ -162,7 +164,7 @@ describe("runAgent", () => {
     const { model, seen } = scripted(
       Array.from({ length: 20 }, () => () => call("tool_palsu", {})),
     );
-    const out = await runAgent(runId, FARMER, model);
+    const out = await runAgent(runId, FID, model);
     expect(out.status).toBe("failed");
     expect(seen).toHaveLength(MAX_MODEL_CALLS);
     expect(t.agent_runs[0]).toMatchObject({ status: "failed" });
@@ -171,7 +173,7 @@ describe("runAgent", () => {
 
   it("model melempar galat: run failed dengan pesan galat", async () => {
     const runId = await createRun("x");
-    const out = await runAgent(runId, FARMER, async () => {
+    const out = await runAgent(runId, FID, async () => {
       throw new Error("503 UNAVAILABLE");
     });
     expect(out).toEqual({ status: "failed", error: "503 UNAVAILABLE" });
@@ -183,7 +185,7 @@ describe("runAgent", () => {
 
   it("jawaban model kosong: run failed", async () => {
     const runId = await createRun("x");
-    const out = await runAgent(runId, FARMER, async () => ({
+    const out = await runAgent(runId, FID, async () => ({
       role: "model",
       parts: [],
     }));

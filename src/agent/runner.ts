@@ -103,7 +103,7 @@ async function finish(
 // shortcut: tidak ada kunci antarproses; dua pemanggilan bersamaan pada run yang sama ditolak oleh unique (run_id, seq).
 export async function runAgent(
   runId: string,
-  farmerName: string,
+  farmerId: string,
   model: Model,
 ): Promise<RunOutcome> {
   const db = getSupabase();
@@ -126,7 +126,7 @@ export async function runAgent(
   if (e2) throw new Error(e2.message);
   const steps: Step[] = rows ?? [];
   let seq = steps.length ? steps[steps.length - 1].seq + 1 : 1;
-  const ctx = { farmerName, runId };
+  const ctx = { farmerId, runId };
 
   async function addStep(
     kind: string,

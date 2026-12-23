@@ -14,6 +14,8 @@ const FIXTURE = JSON.parse(
   ),
 );
 const FARMER = "Pak Dedi (dummy)";
+const FID = "00000000-0000-4000-8000-0000000000f1";
+
 const ADM4 = "32.06.24.2002";
 const T0 = Date.parse("2026-12-20T12:00:00Z");
 const HOUR = 3600 * 1000;
@@ -25,7 +27,7 @@ beforeEach(() => {
   t = {
     farmers: [
       {
-        id: 1,
+        id: FID,
         name: FARMER,
         admin2: "TASIKMALAYA",
         adm4_code: ADM4,
@@ -50,7 +52,7 @@ const rejectFetch = () =>
     throw new Error("jaringan putus");
   }) as unknown as typeof fetch;
 const run = (fetchFn: typeof fetch, now = T0, days?: number) =>
-  getWeatherForecast({ days }, FARMER, { fetch: fetchFn, now: () => now });
+  getWeatherForecast({ days }, FID, { fetch: fetchFn, now: () => now });
 const seedCache = (ageMs: number, payload: unknown = FIXTURE) =>
   t.weather_cache.push({
     adm4_code: ADM4,
@@ -153,7 +155,7 @@ describe("get_weather_forecast", () => {
       t.weather_cache.length = 0;
       seedCache(HOUR);
       const late = Date.parse("2026-12-21T23:00:00Z");
-      const r2 = await getWeatherForecast({}, FARMER, {
+      const r2 = await getWeatherForecast({}, FID, {
         fetch: failFetch(),
         now: () => late,
       });
@@ -187,7 +189,7 @@ describe("get_weather_forecast", () => {
          const r = await callTool(
            "get_weather_forecast",
            { adm4: "99.99.99.9999", days: 1 },
-           { farmerName: FARMER },
+           { farmerId: FID },
          );
          expect(r.ok).toBe(true);
          expect(String(f.mock.calls[0][0])).toContain(`adm4=${ADM4}`);
@@ -201,7 +203,7 @@ describe("get_weather_forecast", () => {
         await callTool(
           "get_weather_forecast",
           { days: 9 },
-          { farmerName: FARMER },
+          { farmerId: FID },
         )
       ).ok,
     ).toBe(false);

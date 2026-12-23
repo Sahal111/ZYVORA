@@ -46,12 +46,12 @@ async function fetchBmkg(adm4: string, f: typeof fetch): Promise<Forecast> {
 // kedaluwarsa dicoba diperbarui; bila BMKG gagal, cache lama dipakai dan dilabeli.
 export async function getWeatherForecast(
   input: { days?: number },
-  farmerName: string,
+  farmerId: string,
   deps: { fetch?: typeof fetch; now?: () => number } = {},
 ) {
   const f = deps.fetch ?? fetch;
   const now = deps.now ?? Date.now;
-  const farmer = await getFarmer(farmerName);
+  const farmer = await getFarmer(farmerId);
   const adm4 = farmer.adm4_code as string | null;
   if (!adm4 || !ADM4.test(adm4))
     throw new Error(

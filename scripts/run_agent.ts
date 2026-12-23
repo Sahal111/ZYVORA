@@ -18,8 +18,9 @@ import { geminiModel } from "../src/agent/gemini";
 import { systemPrompt } from "../src/agent/prompt";
 import { createRun, runAgent } from "../src/agent/runner";
 import { getSupabase } from "../src/lib/supabase";
+import { farmerIdByName } from "../src/agent/tools/context";
 
-const FARMER = process.env.FARMER_NAME ?? "Pak Dedi (dummy)";
+const FARMER_NAME = process.env.FARMER_NAME ?? "Pak Dedi (dummy)";
 
 function model() {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -62,7 +63,7 @@ async function main() {
   const [cmd, a, b, c] = process.argv.slice(2);
   if (cmd === "ask" && a) {
     const runId = await createRun(a);
-    await show(runId, await runAgent(runId, FARMER, model()));
+    await show(runId, await runAgent(runId, await farmerIdByName(FARMER_NAME), model()));
   } else if (cmd === "decide" && a && b) {
         const { data, error } = await getSupabase()
           .from("approvals")
@@ -84,7 +85,7 @@ async function main() {
     await decideApproval(a, d);
     if (d.decision === "reject")
       return console.log("Ditolak. Run berstatus rejected.");
-    await show(data.run_id, await runAgent(data.run_id, FARMER, model()));
+    await show(data.run_id, await runAgent(data.run_id, await farmerIdByName(FARMER_NAME), model()));
   } else {
     throw new Error(
       'Pemakaian: npm run agent -- ask "..." | decide <approvalId> approve|reject|edit [harga]',

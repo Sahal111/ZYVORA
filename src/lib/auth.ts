@@ -6,7 +6,7 @@ import { getSupabase } from "./supabase";
 // shortcut: tanpa penyegaran token; sesi berakhir saat token akses kedaluwarsa (bawaan Supabase 1 jam) dan petani masuk lagi. Upgrade ke @supabase/ssr bila perlu sesi panjang.
 export const SESSION_COOKIE = "zy_session";
 
-export type AuthFarmer = { name: string; userId: string; admin2: string };
+export type AuthFarmer = { id: string; name: string; userId: string; admin2: string };
 
 export async function signIn(email: string, password: string) {
   const url = process.env.SUPABASE_URL;
@@ -33,11 +33,11 @@ export async function farmerFromToken(
   if (error || !u.user) return null;
   const { data: f, error: e2 } = await db
     .from("farmers")
-    .select("name,admin2")
+    .select("id,name,admin2")
     .eq("user_id", u.user.id)
     .maybeSingle();
   if (e2) throw new Error(e2.message);
-  return f ? { name: f.name, admin2: f.admin2, userId: u.user.id } : null;
+  return f ? { id: f.id, name: f.name, admin2: f.admin2, userId: u.user.id } : null;
 }
 
 export function tokenFromCookieHeader(header: string | null) {

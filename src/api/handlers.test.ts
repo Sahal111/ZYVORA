@@ -7,12 +7,16 @@ import type { AuthFarmer } from "../lib/auth";
 import { createApi } from "./handlers";
 
 const FARMER = "Pak Dedi (dummy)";
+const FID = "00000000-0000-4000-8000-0000000000f1";
+
 const ME: AuthFarmer = {
+  id: FID,
   name: FARMER,
   admin2: "TASIKMALAYA",
   userId: "user-1",
 };
 const OTHER: AuthFarmer = {
+  id: "00000000-0000-4000-8000-0000000000f2",
   name: "Bu Lain (dummy)",
   admin2: "KOTA BOGOR",
   userId: "user-2",
@@ -25,7 +29,7 @@ beforeEach(() => {
     buyers: [{ id: 1, name: "Pasar Induk A" }],
     farmers: [
       {
-        id: 1,
+        id: FID,
         name: FARMER,
         admin2: "TASIKMALAYA",
         adm4_code: null,

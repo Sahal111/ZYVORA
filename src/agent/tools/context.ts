@@ -29,12 +29,23 @@ export async function getSettings(): Promise<Settings> {
   };
 }
 
-export async function getFarmer(name: string) {
+export async function getFarmer(id: string) {
   const { data, error } = await getSupabase()
     .from("farmers")
     .select("id,name,admin2,adm4_code,min_price_idr")
-    .eq("name", name)
+    .eq("id", id)
     .single();
   if (error) throw new Error(error.message);
   return { ...data, min_price_idr: Number(data.min_price_idr) };
+}
+
+// Hanya untuk skrip CLI; nama tidak unik, jadi galat bila lebih dari satu petani bernama sama.
+export async function farmerIdByName(name: string) {
+  const { data, error } = await getSupabase()
+    .from("farmers")
+    .select("id")
+    .eq("name", name)
+    .single();
+  if (error) throw new Error(`Petani "${name}": ${error.message}`);
+  return data.id as string;
 }

@@ -42,7 +42,7 @@ const regions = z
 export type Risk = "low" | "medium" | "high";
 
 // Identitas datang dari sesi (runner), bukan dari model, sehingga model tidak bisa memilih petani lain.
-export type ToolContext = { farmerName: string; runId?: string };
+export type ToolContext = { farmerId: string; runId?: string };
 
 function defineTool<S extends z.ZodType>(t: {
   name: string;
@@ -116,7 +116,7 @@ export const TOOLS = [
         .max(100000)
         .describe("Volume panen dalam kg"),
     }),
-    run: (a, ctx) => estimateNetReturn(a, ctx.farmerName),
+    run: (a, ctx) => estimateNetReturn(a, ctx.farmerId),
   }),
   defineTool({
     name: "get_weather_forecast",
@@ -134,7 +134,7 @@ export const TOOLS = [
         .optional()
         .describe("Jumlah hari, bawaan 3"),
     }),
-    run: (a, ctx) => getWeatherForecast(a, ctx.farmerName),
+    run: (a, ctx) => getWeatherForecast(a, ctx.farmerId),
   }),
   defineTool({
     name: "create_offer_draft",
@@ -156,7 +156,7 @@ export const TOOLS = [
         .max(1000000)
         .describe("Harga usulan Rp/kg"),
     }),
-    run: (a, ctx) => createOfferDraft(a, requireRun(ctx.runId), ctx.farmerName),
+    run: (a, ctx) => createOfferDraft(a, requireRun(ctx.runId), ctx.farmerId),
   }),
   defineTool({
     name: "send_offer",
@@ -168,9 +168,9 @@ export const TOOLS = [
       offerId: z.string().uuid().describe("offerId dari create_offer_draft"),
     }),
     approvalParams: (a, ctx) =>
-      offerApprovalParams(a.offerId, requireRun(ctx.runId), ctx.farmerName),
+      offerApprovalParams(a.offerId, requireRun(ctx.runId), ctx.farmerId),
     run: (a, ctx) =>
-      sendOffer(a.offerId, requireRun(ctx.runId), ctx.farmerName),
+      sendOffer(a.offerId, requireRun(ctx.runId), ctx.farmerId),
   }),
 ];
 

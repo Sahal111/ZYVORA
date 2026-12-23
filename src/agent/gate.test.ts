@@ -8,7 +8,8 @@ import { sendOffer } from "./tools/offers";
 const RUN = "00000000-0000-4000-8000-000000000001";
 const OTHER_RUN = "00000000-0000-4000-8000-000000000002";
 const OFFER = "11111111-1111-4111-8111-111111111111";
-const ctx: ToolContext = { farmerName: "Pak Dedi (dummy)", runId: RUN };
+const FID = "00000000-0000-4000-8000-0000000000f1";
+const ctx: ToolContext = { farmerId: FID, runId: RUN };
 
 type Tables = Record<string, Record<string, any>[]>;
 let t: Tables;
@@ -19,7 +20,7 @@ beforeEach(() => {
     buyers: [{ id: 1, name: "Pasar Induk A" }],
     farmers: [
       {
-        id: 1,
+        id: FID,
         name: "Pak Dedi (dummy)",
         admin2: "TASIKMALAYA",
         adm4_code: null,
@@ -159,7 +160,7 @@ describe("gerbang persetujuan send_offer", () => {
   });
 
   it("tanpa runId: ditolak", async () => {
-    const r = await send({ farmerName: ctx.farmerName });
+    const r = await send({ farmerId: ctx.farmerId });
     expect(r.ok).toBe(false);
     expect(t.approvals).toHaveLength(0);
   });
@@ -176,7 +177,7 @@ describe("gerbang persetujuan send_offer", () => {
 
 describe("sendOffer (T-034): pagar sendiri, di luar gerbang", () => {
   it("tanpa persetujuan: ditolak, tidak ada yang ditulis", async () => {
-    await expect(sendOffer(OFFER, RUN, ctx.farmerName)).rejects.toThrow(
+    await expect(sendOffer(OFFER, RUN, ctx.farmerId)).rejects.toThrow(
       /Persetujuan tidak cocok/,
     );
     expect(t.outbox).toHaveLength(0);
@@ -192,7 +193,7 @@ describe("sendOffer (T-034): pagar sendiri, di luar gerbang", () => {
       return rpc(n, a);
     };
     setSupabaseForTests(fake);
-    await expect(sendOffer(OFFER, RUN, ctx.farmerName)).rejects.toThrow(
+    await expect(sendOffer(OFFER, RUN, ctx.farmerId)).rejects.toThrow(
       /Gagal mengirim/,
     );
     expect(t.outbox).toHaveLength(0);
@@ -236,7 +237,7 @@ describe("create_offer_draft", () => {
     expect(
       (
         await callTool("create_offer_draft", args, {
-          farmerName: ctx.farmerName,
+          farmerId: ctx.farmerId,
         })
       ).ok,
     ).toBe(false);

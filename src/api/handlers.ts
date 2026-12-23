@@ -50,7 +50,7 @@ export function createApi(deps: ApiDeps) {
       if (!b)
         return fail(400, "inputText wajib diisi (1 sampai 1000 karakter)");
       const runId = await createRun(b.inputText, farmer.userId);
-      const out = await runAgent(runId, farmer.name, deps.model());
+      const out = await runAgent(runId, farmer.id, deps.model());
       return json({ runId, ...out });
     } catch (e) {
       return serverError(e);
@@ -160,7 +160,7 @@ export function createApi(deps: ApiDeps) {
         return json({ runId: a.run_id, status: "rejected" });
       const out: RunOutcome = await runAgent(
         a.run_id,
-        farmer.name,
+        farmer.id,
         deps.model(),
       );
       return json({ runId: a.run_id, ...out });

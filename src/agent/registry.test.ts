@@ -9,7 +9,9 @@ import {
   type ToolContext,
 } from "./registry";
 
-const ctx: ToolContext = { farmerName: "Pak Dedi (dummy)" };
+const FID = "00000000-0000-4000-8000-0000000000f1";
+const FID2 = "00000000-0000-4000-8000-0000000000f2";
+const ctx: ToolContext = { farmerId: FID };
 const callTool = (name: string, args: unknown, c: ToolContext = ctx) =>
   call(name, args, c);
 
@@ -50,14 +52,14 @@ beforeAll(() => {
       ],
       farmers: [
         {
-          id: 1,
+          id: FID,
           name: "Pak Dedi (dummy)",
           admin2: "TASIKMALAYA",
           adm4_code: "32.06.24.2002",
           min_price_idr: 50000,
         },
         {
-          id: 2,
+          id: FID2,
           name: "Petani Menuntut",
           admin2: "TASIKMALAYA",
           adm4_code: null,
@@ -170,7 +172,7 @@ describe("estimate_net_return", () => {
   });
   it("harga minimal diambil dari petani sesi, bukan dari model", async () => {
     const r = await callTool("estimate_net_return", args, {
-      farmerName: "Petani Menuntut",
+      farmerId: FID2,
     });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -180,7 +182,7 @@ describe("estimate_net_return", () => {
   });
   it("petani tidak dikenal menghasilkan galat, bukan angka", async () => {
     const r = await callTool("estimate_net_return", args, {
-      farmerName: "Tidak Ada",
+      farmerId: "00000000-0000-4000-8000-0000000000ff",
     });
     expect(r.ok).toBe(false);
   });

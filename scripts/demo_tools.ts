@@ -2,7 +2,7 @@
 // Jalankan: npx tsx scripts/demo_tools.ts
 import "dotenv/config";
 import { getPriceSnapshot, getPriceTrend } from "../src/agent/tools/prices";
-import { getFarmer, getSettings, listBuyers } from "../src/agent/tools/context";
+import { getFarmer, farmerIdByName, getSettings, listBuyers } from "../src/agent/tools/context";
 import { rankDestinations } from "../src/lib/pricing";
 
 const COMMODITY = "Chili (red, curly)";
@@ -12,7 +12,7 @@ const VOLUME_KG = 2000;
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
 async function main() {
-  const [settings, farmer] = await Promise.all([getSettings(), getFarmer("Pak Dedi (dummy)")]);
+  const [settings, farmer] = await Promise.all([getSettings(), farmerIdByName("Pak Dedi (dummy)").then(getFarmer)]);
   console.log(`Petani: ${farmer.name} | minimal ${rp(farmer.min_price_idr)}/kg | volume ${VOLUME_KG} kg\n`);
 
   const trend = await getPriceTrend({ commodity: COMMODITY, months: 6, threshold: settings.spikeThreshold });

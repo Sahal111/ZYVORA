@@ -8,11 +8,11 @@ import { getPriceSnapshot } from "./prices";
 // volume (menutup B-03). Kota tanpa pembeli yang muat dilaporkan, tidak diperingkat.
 export async function estimateNetReturn(
   input: { commodity: string; admin2List: string[]; volumeKg: number },
-  farmerName: string,
+  farmerId: string,
 ) {
   const [settings, farmer, snap, buyers] = await Promise.all([
     getSettings(),
-    getFarmer(farmerName),
+    getFarmer(farmerId),
     getPriceSnapshot({
       commodity: input.commodity,
       admin2List: input.admin2List,

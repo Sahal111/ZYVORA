@@ -8,13 +8,14 @@ import {
   tokenFromCookieHeader,
 } from "./auth";
 
+const FID = "00000000-0000-4000-8000-0000000000f1";
 const U1 = "11111111-1111-4111-8111-111111111111";
 let t: Record<string, Record<string, any>[]>;
 
 beforeEach(() => {
   t = {
     farmers: [
-      { id: 1, name: "Pak Dedi (dummy)", admin2: "TASIKMALAYA", user_id: U1 },
+      { id: FID, name: "Pak Dedi (dummy)", admin2: "TASIKMALAYA", user_id: U1 },
       {
         id: 2,
         name: "Tanpa akun (dummy)",
@@ -43,6 +44,7 @@ beforeEach(() => {
 describe("farmerFromToken", () => {
   it("token sah: petani tertaut", async () => {
     expect(await farmerFromToken("ok-1")).toEqual({
+      id: FID,
       name: "Pak Dedi (dummy)",
       admin2: "TASIKMALAYA",
       userId: U1,

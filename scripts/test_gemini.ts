@@ -19,18 +19,20 @@ import {
   type ThinkingLevel,
 } from "@google/genai";
 import { callTool, geminiDeclarations } from "../src/agent/registry";
+import { farmerIdByName } from "../src/agent/tools/context";
 
 const MAX_ROUNDS = 6;
 const QUESTION =
   "Saya petani di Tasikmalaya, akan panen 2000 kg cabai merah keriting minggu depan. " +
     "Bandingkan Bandung, Jakarta Timur, dan Bogor: kota mana yang paling menguntungkan dan berapa harga usulan, " +
   "apakah harga sedang melonjak, dan siapa pembeli yang muat volume saya.";
-const CTX = { farmerName: "Pak Dedi (dummy)" }; // identitas dari sesi, bukan dari model
+let CTX: { farmerId: string }; // identitas dari sesi, bukan dari model
 const SYSTEM =
   "Kamu asisten penjualan panen cabai untuk petani. Gunakan hanya angka dari tool. " +
   "Jika data tidak ada, katakan tidak ada. Harga adalah harga eceran, bukan harga yang diterima petani.";
 
 async function main() {
+  CTX = { farmerId: await farmerIdByName("Pak Dedi (dummy)") };
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL;
   if (!apiKey || !model)
