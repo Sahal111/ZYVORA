@@ -1,4 +1,14 @@
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  Plus_Jakarta_Sans,
+  Rubik,
+} from "next/font/google";
+
+export const rubik = Rubik({
+  subsets: ["latin"],
+  variable: "--font-rubik-src",
+  display: "swap",
+});
 
 // Bricolage Grotesque untuk judul dan angka besar (bentuknya sedikit kasar, seperti huruf cetak label pasar);
 // Plus Jakarta Sans untuk teks dan antarmuka (jernih di layar kecil, huruf rancangan studio Jakarta).
