@@ -45,7 +45,7 @@ Arsip (hanya sejarah): [docs/archive/PROJECT_GUIDE_v1.md](docs/archive/PROJECT_G
 2. **LLM tidak pernah menulis SQL.** Semua kueri berparameter, dibuat oleh kode kita.
 3. Argumen tool dari LLM divalidasi skema (zod) sebelum dieksekusi (`callTool` di `src/agent/registry.ts`).
 4. Semua langkah agen masuk `agent_steps` (audit log).
-5. Saat ini pengiriman penawaran **disimulasikan** (tabel `outbox`). Pesan email atau WhatsApp nyata tidak boleh dikirim sampai seluruh syarat aktivasi di bagian "Email/WhatsApp nyata" di bawah terpenuhi dan pemilik proyek memberi izin eksplisit yang tercatat di `DECISIONS.md`. Integrasi nyata adalah arah pengembangan produk (DEC-031), bukan larangan permanen.
+5. Saat ini pengiriman penawaran **disimulasikan** (tabel `outbox`); `simulation` adalah mode default. Pesan email atau WhatsApp nyata tidak boleh dikirim sampai seluruh syarat aktivasi di bagian "Email/WhatsApp nyata" di bawah terpenuhi dan pemilik proyek memberi izin eksplisit yang tercatat di `DECISIONS.md`; mode `live` gagal tertutup bila satu syarat saja belum terpenuhi. Integrasi nyata adalah arah pengembangan produk (DEC-031), bukan larangan permanen.
 6. Loop agen **ditulis sendiri**, tanpa framework agen (alasan: kontrol dan bisa dijelaskan saat tanya jawab Final). Lihat DEC-004.
 7. **Pertahankan Agent Runtime yang ada** (`runner`, `registry`/`callTool`, `approvals`). Jangan membuat ulang atau menambah framework agen tanpa keputusan pemilik.
 8. Persetujuan manusia wajib untuk kirim pesan, alokasi volume, persetujuan penawaran, kesepakatan, dan aktivasi integrasi live. AI tidak boleh menyetujui atas nama petani atau buyer.
@@ -170,7 +170,14 @@ Status di dokumen harus mencerminkan kode **hari ini**, bukan niat.
 5. Status `sent`, `delivered`, dan `read` hanya berasal dari callback provider; status lokal tanpa callback tidak boleh diberi klaim lebih tinggi.
 6. Izin eksplisit pemilik proyek untuk mengaktifkan mode `live`, dicatat di `DECISIONS.md` (menutup O-18), dan dokumen ini diperbarui pada saat yang sama. Untuk lomba, pengesahan lingkup juga diperlukan: tidak ada pesan nyata dikirim dalam demo atau video kecuali pemilik menyetujuinya.
 
-Sampai semua syarat itu terpenuhi, setiap jalur kode yang menyentuh provider harus gagal tertutup (tidak mengirim) jika mode bukan `live`.
+**Mode `simulation` tetap simulasi.** `simulation` adalah mode default dan satu-satunya mode yang aktif tanpa konfigurasi tambahan. Di mode ini pesan tetap disusun, melewati persetujuan manusia, dan dicatat di `outbox` sebagai simulasi tanpa memanggil provider; syarat konfigurasi `live` tidak diperlukan. Nilai mode yang kosong, tidak dikenal, atau salah ketik diperlakukan sebagai `simulation`.
+
+**Mode `live` gagal tertutup (fail-closed).** Mode `live` hanya berjalan bila **semua** syarat 1 sampai 6 di atas terpenuhi sekaligus. Dua pemeriksaan di bawah ini terpisah dan masing-masing diperiksa di kode server pada setiap kejadian, bukan hanya saat aplikasi dimulai:
+
+1. **Validasi pengiriman keluar** (sebelum provider dipanggil, per pesan). Wajib: konfigurasi provider lengkap; consent dan status opt-out penerima diketahui dan mengizinkan; persetujuan manusia untuk pesan itu ada dan hash-nya cocok; kunci idempotensi pengiriman ada; batas laju belum terlampaui; izin eksplisit pemilik tercatat di `DECISIONS.md`. Bila satu syarat belum terpenuhi atau tidak dapat diperiksa, jalur kode wajib menolak pengiriman, tidak memanggil provider, dan mencatat penolakan beserta alasannya di audit log. Penolakan tidak dialihkan diam-diam ke simulasi yang tampak terkirim; status pesan tetap jujur dan tidak menjadi `sent`.
+2. **Validasi webhook masuk** (status pengiriman dan balasan dari provider, di endpoint webhook). Wajib: tanda tangan valid dengan rahasia dari env server; event idempoten (event yang sama tidak diproses dua kali); event dapat dipetakan ke pesan atau thread yang dikenal. Bila gagal, event ditolak tanpa mengubah status pesan dan penolakan dicatat. Webhook yang valid tidak pernah memberi izin untuk mengirim, dan webhook yang gagal tidak membatalkan keputusan pengiriman yang sudah diperiksa di langkah 1.
+
+Persetujuan manusia untuk alokasi volume tetap diwajibkan oleh aturan 3.2.8; mekanisme dan siapa yang menyetujui alokasi belum diputuskan (O-9, O-15: OPEN).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

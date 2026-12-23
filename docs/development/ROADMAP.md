@@ -41,7 +41,7 @@ Alur agen + persetujuan + audit dari browser, login demo, outbox simulasi, deplo
 | Fase | Isi | Syarat lanjut |
 |---|---|---|
 | 0. Stabilisasi, keamanan, kontrak domain | Autentikasi dasar, otorisasi dan kepemilikan, route, transaksi kirim, baseline hijau, desain approval dan skema | Fondasi wajib sebelum API dibuka |
-| 1. Buyer Network dan supply/demand | Lifecycle, evidence, panen, demand, matching, alokasi atomik | Fase 0 |
+| 1. Buyer Network dan supply/demand | Lifecycle buyer, prospect, evidence (T-036); manajemen panen (T-045); demand dan konfirmasi (T-046); matching dan alokasi atomik (T-037) | Fase 0 |
 | 2. Discovery dan Hybrid Outreach (**simulasi**) | Discovery, Buyer Intelligence, Direct Outreach, Invitation, riwayat | Fase 1 |
 | 3. Buyer Portal | RBAC multi-peran (T-043), undangan, akun, konfirmasi demand, respons penawaran, agreement awal | Fase 1 dan fondasi keamanan |
 | 4. Live dan hardening | Email/WhatsApp live, webhook, consent/opt-out, negosiasi penuh, fulfillment, CI, observability | Fase 2 dan 3, plus izin eksplisit (O-18) |
@@ -77,14 +77,14 @@ Prioritas dilihat dari dua sudut pandang yang tidak boleh dicampur. Rincian per 
 3. **Stabilitas dan deployment** (20% fungsionalitas; juri menguji tautan sendiri).
 4. **Dokumen dan video** (proposal, README, video; format salah bisa dikenai pengurangan poin).
 5. UI/UX dan poster (10%).
-6. Fitur tambahan (BAPANAS, `confirm_deal`, irisan Buyer Network, panen, dan matching): hanya jika semuanya selesai. Lingkup final Competition MVP masih OPEN (O-19).
+6. Fitur tambahan (BAPANAS, `confirm_deal`, irisan Buyer Network, panen, demand, dan matching): hanya jika semuanya selesai. Lingkup final Competition MVP masih OPEN (O-19).
 
 Aturan pemangkasan: jika waktu kurang, pangkas UI dan fitur tambahan, bukan alur agen dan gerbang persetujuan. Panen dan matching tidak wajib untuk demonstrasi lomba, tetapi itu tidak menurunkan kepentingannya bagi produk.
 
 ### 5.2 Product Priority (urutan pengembangan menurut visi jangka panjang)
 
 1. **Fondasi identitas dan keamanan** (autentikasi dasar, otorisasi dan kepemilikan). Setiap fitur yang menyimpan data per pengguna bergantung padanya.
-2. **Inti alur produk:** Buyer Network sebagai pusat ekosistem (DEC-032), lalu panen, demand, dan matching dengan alokasi atomik (T-036, T-037). Ini jalur utama supply ke demand ke matching, sehingga dinilai berdasarkan kepentingannya bagi alur produk, bukan berdasarkan jadwal lomba. Prio Produk P0 untuk T-036 dan T-037 ditetapkan pemilik pada 23 Des 2026.
+2. **Inti alur produk:** Buyer Network dan lifecycle buyer sebagai pusat ekosistem (T-036, DEC-032), lalu manajemen panen (T-045), demand dan konfirmasi kebutuhan buyer (T-046), dan matching dengan alokasi atomik (T-037). Ini jalur utama supply ke demand ke matching, sehingga dinilai berdasarkan kepentingannya bagi alur produk, bukan berdasarkan jadwal lomba. Urutan ketergantungan: T-036 dan T-045 lebih dulu, lalu T-046 (butuh buyer dari T-036), lalu T-037 (butuh T-036, T-045, dan T-046). Prio Produk P0 untuk T-036, T-037, T-045, dan T-046 ditetapkan pemilik pada 23 Des 2026; demand terkonfirmasi adalah prasyarat buyer `active` dan matching.
 3. Discovery, Buyer Intelligence, dan Direct Outreach/Invitation dalam mode simulasi (T-038, T-039).
 4. RBAC multi-peran (T-043, P1) dan Buyer Portal (T-040); registrasi petani nyata (T-044) setelah fondasi keamanan dan perlindungan data siap.
 5. Negosiasi, agreement, fulfillment (T-041).

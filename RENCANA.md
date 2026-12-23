@@ -1039,7 +1039,7 @@ flowchart LR
 
 ### 24.1 Gemini / LLM — FAKTA
 
-- `src/agent/gemini.ts` memakai `@google/genai`. Urutan model dibaca pemanggil dari `GEMINI_MODEL` (wajib; tidak ada model default di kode) dan `GEMINI_FALLBACK_MODEL` (opsional); contoh nilai di `.env.example` adalah `gemini-3.1-flash-lite` dan `gemini-3.5-flash-lite` (DEC-021). Model cadangan dipakai hanya untuk galat sementara (status 408, 429, 500, 502, 503, 504, 529, serta `AbortError` dan `TimeoutError`); timeout panggilan 30 detik.
+- `src/agent/gemini.ts` memakai `@google/genai`. Urutan model dibaca pemanggil dari `GEMINI_MODEL` (wajib; tidak ada model default di kode) dan `GEMINI_FALLBACK_MODEL` (opsional); contoh nilai di `.env.example` adalah `gemini-3.1-flash-lite` dan `gemini-3.5-flash-lite` (DEC-021). Model cadangan dipakai hanya untuk galat sementara (status 408, 429, 500, 502, 503, 504, 529, serta `AbortError` dan `TimeoutError`). Timeout 30 detik (`httpOptions.timeout: 30000`) berlaku untuk satu permintaan HTTP ke model Gemini, dan SDK dapat mengulang sampai 3 percobaan (`retryOptions.attempts: 3`); angka itu bukan batas waktu keseluruhan Agent Run. Satu run dibatasi `MAX_MODEL_CALLS = 12` panggilan model (`src/agent/runner.ts`).
 - API key dibaca dari env server; tidak pernah ke browser.
 - **USULAN discovery:** grounding Google Search untuk kandidat buyer + external search API (provider TBD) untuk pencarian yang dapat diaudit; setiap klaim harus menyimpan URL sumber. API key, kuota, biaya, syarat penggunaan, dan batas pencarian belum diketahui — **NEEDS VERIFICATION**.
 
