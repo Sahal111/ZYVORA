@@ -28,14 +28,15 @@
 | T-011 | Tool `get_weather_forecast`: lokasi dari profil petani, cache `weather_cache` (TTL 3 jam), pakai cache lama berlabel bila BMKG gagal, atribusi BMKG, hari dilabeli `hari ini`/`besok`/`lusa` oleh server | `src/agent/tools/weather.ts` dan `weather.test.ts` (10 uji); `npm test`: 68 lolos, `npx tsc --noEmit` bersih (22 Des 2026). Uji sungguhan: run `72341601...` memanggil BMKG langsung (1.099 ms), run `a475d94a...` dari cache (422 ms, jawaban menyebut "data cache"), baris `weather_cache` untuk `32.06.24.2002` ada di Supabase. Uji ulang setelah perbaikan tanggal (run `f77c80f9-5ad1-40d3-8058-993fed7036ba`): besok = Rabu 23 Des, lusa = Kamis 24 Des. Jalur cache lama saat BMKG mati baru diuji dengan klien tiruan |
 | T-016 | Handler HTTP `POST /api/runs`, `GET /api/runs/:id`, `POST /api/approvals/:id` (Request/Response standar, siap dipasang di route handler Next.js), server lokal `npm run api` untuk uji dengan curl | `src/api/handlers.ts`, `handlers.test.ts` (9 uji), `scripts/serve_api.ts`; `npm test`: 77 lolos, `npx tsc --noEmit` bersih (22 Des 2026). Uji sungguhan dengan curl (22 Des 2026): run `273bc17f-b0c8-47c4-8ab3-1a641c355368` berhenti di `awaiting_approval` (13 detik), `GET` menampilkan persetujuan `pending`, `approve` menyelesaikan run, `approve` kedua ditolak. Pemasangan di Next.js ada di T-017 |
 | T-030 | `tsconfig.json` dan `@types/node` | `npx tsc --noEmit` tanpa galat (21 Des 2026) |
-
-Total uji otomatis: **80**. Lolos semua pada 22 Des 2026 (keluaran pemilik); pada **23 Des 2026: 79 lolos, 1 gagal** (`weather.test.ts`, fixture kedaluwarsa; T-033). `npx tsc --noEmit` bersih.
+| T-033 | Uji cuaca tidak lagi bergantung pada jam sistem: uji `callTool` membekukan `Date` ke fixture (`vi.useFakeTimers({ toFake: ["Date"] })`); validasi produksi tidak dilonggarkan dan tidak ada `skip` | `src/agent/tools/weather.test.ts`; `npm test` 80 dari 80 lolos dan `npx tsc --noEmit` bersih (keluaran pemilik, 23 Des 2026 12:38) |
+Total uji otomatis: **88** (80 ditambah 5 uji `src/lib/auth.test.ts` dan 3 uji sesi dan kepemilikan di `src/api/handlers.test.ts`). Lolos semua pada 23 Des 2026 (keluaran pemilik, 13:24). `npx tsc --noEmit` bersih.
 
 ## 2. Sedang dikerjakan (IN PROGRESS)
 
 | ID | Keadaan |
 |---|---|
 | T-017 | Sebagian. Terpasang: Next.js + Tailwind dan tiga halaman mock (`/`, `/masuk`, `/dasbor`), lihat bagian 2.1. Belum ada: direktori `src/app/api/` (handler HTTP baru dapat dijalankan lewat `npm run api`), pemanggilan API dari UI, sesi login, kartu persetujuan yang aktif |
+| T-032a, T-032b | Sebagian. Ada di kode dan lolos uji dengan tiruan Supabase: `src/lib/auth.ts` (sesi dari cookie `zy_session` atau header `Authorization: Bearer`), 401 tanpa sesi dan 404 untuk run atau persetujuan milik akun lain di `src/api/handlers.ts`, `createRun` menyimpan `user_id`, migrasi `supabase/migrations/0003_farmers_user_unique.sql` (dijalankan di Supabase 23 Des 2026). Halaman `/masuk` memanggil server action dan `/dasbor` memanggil `requireFarmer()`. Belum: verifikasi live (login sungguhan, `curl` bertoken) dan uji di browser; penyegaran token (sesi berakhir saat token kedaluwarsa, sekitar 1 jam); CSRF belum diuji (NEEDS VERIFICATION) |
 
 ### 2.1 Halaman UI yang tersedia hari ini (diverifikasi pada kode, HEAD `35172ef`)
 
@@ -62,7 +63,6 @@ Sebuah fitur boleh penting bagi produk tetapi tidak wajib untuk lomba (contoh: p
 
 | ID | Prio Produk | Prio Lomba | Tugas | Acceptance criteria | Bergantung pada |
 |---|---|---|---|---|---|
-| T-033 | P0 | P0 | Perbaiki uji cuaca yang bergantung tanggal (atur waktu uji) | 80/80 lolos tanpa melonggarkan validasi produksi atau `skip` | |
 | T-032a | P0 | P0 | Autentikasi dasar: halaman masuk, verifikasi kredensial di server, sesi cookie `httpOnly` (`secure` di produksi, `sameSite=lax`), keluar | Tanpa sesi sah, route mutasi dan baca mengembalikan 401; tidak ada token di `localStorage`; kedaluwarsa sesi ditangani dan diuji | Spike cookie/refresh (NEEDS VERIFICATION) |
 | T-032b | P0 | P0 | Otorisasi dan kepemilikan: identitas petani dari sesi (`farmers.user_id`), cek kepemilikan `agent_runs` dan `approvals` di server | Dua akun tidak bisa saling membaca atau memutus approval (objek milik akun lain mengembalikan 404); identitas tidak pernah dari body atau argumen model (DEC-023); uji lintas akun lulus; CSRF diuji | T-032a, T-016 |
 | T-017 | P0 | P0 | Route `src/app/api/` yang memasang handler T-016, UI tersambung (kolom tanya, kartu persetujuan, linimasa langkah, tabel peringkat) | Lihat bagian 3.1.1 | T-016, T-032a, T-032b, T-034 |

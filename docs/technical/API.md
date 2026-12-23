@@ -78,8 +78,7 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 - **Aturan:** hari dihitung server pada zona waktu lokasi, dan hari yang sudah lewat dibuang. Cache yang berumur kurang dari 3 jam dipakai langsung. Bila BMKG gagal dan ada cache lama, hasilnya `stale: true` dengan catatan "DATA CACHE". Bila tidak ada cache, tool melempar galat dan tidak mengarang angka.
 
 ## B. Endpoint HTTP AKTUAL (T-016)
-
-Handler: `src/api/handlers.ts` (`createApi({ farmerName, model })`). Identitas petani dan model diberikan server; body tidak pernah menentukan petani (DEC-023). Semua balasan JSON. Galat tak terduga dicatat di server dan klien hanya menerima `{"error":"Terjadi galat di server"}` (500).
+Handler: `src/api/handlers.ts` (`createApi({ farmer, model })`). `deps.farmer(req)` mengembalikan petani dari sesi (`src/lib/auth.ts`: cookie `zy_session` atau header `Authorization: Bearer <token akses Supabase>`) atau `null`; model diberikan server. Body tidak pernah menentukan petani (DEC-023). Run dan persetujuan hanya bisa dilihat dan diputuskan pemiliknya (`agent_runs.user_id`). Semua balasan JSON. Galat tak terduga dicatat di server dan klien hanya menerima `{"error":"Terjadi galat di server"}` (500).
 
 | Method | Path | Body | Balasan sukses |
 |---|---|---|---|
@@ -89,9 +88,9 @@ Handler: `src/api/handlers.ts` (`createApi({ farmerName, model })`). Identitas p
 
 `steps` memuat `seq`, `kind`, `latency_ms`. Untuk `message`: `text` dan `toolCalls` (nama tool); isi giliran model (termasuk thought signature) tidak dikirim. Untuk `tool_result` dan `approval`: `tool_name`, `args`, dan `result`. UI harus membaca angka dari `tool_result`, bukan dari teks model (DEC-008).
 
-Kode galat: `400` masukan tidak sah atau id bukan UUID; `404` run atau persetujuan tidak ditemukan; `409` persetujuan sudah diputuskan; `500` galat server.
+Kode galat: `400` masukan tidak sah atau id bukan UUID; `401` tanpa sesi yang sah; `404` run atau persetujuan tidak ditemukan atau milik akun lain (sengaja tidak dibedakan agar keberadaannya tidak bocor); `409` persetujuan sudah diputuskan; `500` galat server.
 
-Batas yang diketahui: satu request menunggu agen selesai (sekitar 15 sampai 18 detik); belum ada autentikasi dan pemeriksaan kepemilikan run (T-032).
+Batas yang diketahui: satu request menunggu agen selesai (sekitar 15 sampai 18 detik); sesi tidak disegarkan (berakhir saat token akses kedaluwarsa, sekitar 1 jam); CSRF belum diuji (NEEDS VERIFICATION); autentikasi dan kepemilikan baru diuji dengan tiruan Supabase, belum diverifikasi live (T-032).
 
 ## C. Endpoint yang belum ada (PROPOSED)
 

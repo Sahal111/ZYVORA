@@ -6,18 +6,20 @@ import {
   type Model,
   type RunOutcome,
 } from "../agent/runner";
+import type { AuthFarmer } from "../lib/auth";
 import { getSupabase } from "../lib/supabase";
 
-// Handler HTTP T-016 memakai Request/Response standar (cocok dengan route handler Next.js App Router di T-017),
-// jadi bisa diuji tanpa framework. Identitas petani dan model datang dari luar (deps), tidak pernah dari body.
-// shortcut: belum ada pemeriksaan kepemilikan run/persetujuan karena hanya ada satu petani demo; T-032 menambahkannya lewat deps.farmerName(req).
+// Handler HTTP (T-016, T-032) memakai Request/Response standar (cocok dengan route handler Next.js App Router),
+// jadi bisa diuji tanpa framework. Petani datang dari sesi (deps.farmer), model dari deps.model; body tidak pernah menentukan keduanya.
+// Run dan persetujuan hanya bisa dilihat dan diputuskan oleh pemiliknya; milik orang lain dijawab 404, bukan 403, supaya keberadaannya tidak bocor.
 export type ApiDeps = {
-  farmerName: (req: Request) => string | Promise<string>;
+  farmer: (req: Request) => Promise<AuthFarmer | null>;
   model: () => Model;
 };
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const fail = (status: number, error: string) => json({ error }, status);
+const UNAUTH = () => fail(401, "Perlu masuk terlebih dahulu");
 
 const RunBody = z.object({ inputText: z.string().trim().min(1).max(1000) });
 const DecisionBody = z.discriminatedUnion("decision", [
@@ -41,15 +43,14 @@ function serverError(e: unknown) {
 export function createApi(deps: ApiDeps) {
   // POST /api/runs  { inputText }
   async function postRun(req: Request) {
-    const b = await body(req, RunBody);
-    if (!b) return fail(400, "inputText wajib diisi (1 sampai 1000 karakter)");
     try {
-      const runId = await createRun(b.inputText);
-      const out = await runAgent(
-        runId,
-        await deps.farmerName(req),
-        deps.model(),
-      );
+      const farmer = await deps.farmer(req);
+      if (!farmer) return UNAUTH();
+      const b = await body(req, RunBody);
+      if (!b)
+        return fail(400, "inputText wajib diisi (1 sampai 1000 karakter)");
+      const runId = await createRun(b.inputText, farmer.userId);
+      const out = await runAgent(runId, farmer.name, deps.model());
       return json({ runId, ...out });
     } catch (e) {
       return serverError(e);
@@ -57,17 +58,21 @@ export function createApi(deps: ApiDeps) {
   }
 
   // GET /api/runs/:id
-  async function getRun(_req: Request, id: string) {
+  async function getRun(req: Request, id: string) {
     if (!Id.safeParse(id).success) return fail(400, "id run tidak sah");
     try {
+      const farmer = await deps.farmer(req);
+      if (!farmer) return UNAUTH();
       const db = getSupabase();
-      const { data: run, error } = await db
+      const { data: found, error } = await db
         .from("agent_runs")
-        .select("id,input_text,status,error,created_at,updated_at")
+        .select("id,input_text,status,error,created_at,updated_at,user_id")
         .eq("id", id)
         .maybeSingle();
       if (error) throw new Error(error.message);
-      if (!run) return fail(404, "Run tidak ditemukan");
+      if (!found || found.user_id !== farmer.userId)
+        return fail(404, "Run tidak ditemukan");
+      const { user_id: _pemilik, ...run } = found;
       const [steps, offers, approvals] = await Promise.all([
         db
           .from("agent_steps")
@@ -117,20 +122,32 @@ export function createApi(deps: ApiDeps) {
   // POST /api/approvals/:id  { decision: "approve" | "reject" | "edit", pricePerKg? }
   async function postApproval(req: Request, id: string) {
     if (!Id.safeParse(id).success) return fail(400, "id persetujuan tidak sah");
-    const b = await body(req, DecisionBody);
-    if (!b)
-      return fail(
-        400,
-        "decision harus approve, reject, atau edit (edit butuh pricePerKg > 0)",
-      );
     try {
-      const { data: a, error } = await getSupabase()
+      const farmer = await deps.farmer(req);
+      if (!farmer) return UNAUTH();
+      const b = await body(req, DecisionBody);
+      if (!b)
+        return fail(
+          400,
+          "decision harus approve, reject, atau edit (edit butuh pricePerKg > 0)",
+        );
+      const db = getSupabase();
+      const { data: a, error } = await db
         .from("approvals")
         .select("run_id")
         .eq("id", id)
         .maybeSingle();
       if (error) throw new Error(error.message);
-      if (!a) return fail(404, "Persetujuan tidak ditemukan");
+      const owner = a
+        ? await db
+            .from("agent_runs")
+            .select("user_id")
+            .eq("id", a.run_id)
+            .maybeSingle()
+        : null;
+      if (owner?.error) throw new Error(owner.error.message);
+      if (!a || owner?.data?.user_id !== farmer.userId)
+        return fail(404, "Persetujuan tidak ditemukan");
       try {
         await decideApproval(id, b);
       } catch (e) {
@@ -143,7 +160,7 @@ export function createApi(deps: ApiDeps) {
         return json({ runId: a.run_id, status: "rejected" });
       const out: RunOutcome = await runAgent(
         a.run_id,
-        await deps.farmerName(req),
+        farmer.name,
         deps.model(),
       );
       return json({ runId: a.run_id, ...out });

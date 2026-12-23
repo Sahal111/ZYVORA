@@ -43,6 +43,7 @@ Salin `.env.example` menjadi `.env`, lalu isi:
 |---|---|---|
 | `SUPABASE_URL` | URL proyek Supabase | Ya |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Secret key** Supabase (`sb_secret_...`). Nama variabel dipertahankan walau kuncinya kini bernama Secret key | Ya |
+| `SUPABASE_ANON_KEY` | Kunci publik (publishable/anon) Supabase untuk login petani. Jangan ditempel di chat atau issue | Ya (`npm run api`, UI) |
 | `GEMINI_API_KEY` | Kunci Gemini API | Ya (`npm run gemini`, `npm run agent`) |
 | `GEMINI_MODEL` | Nama model. Hasil uji: `gemini-3.1-flash-lite` | Ya |
 | `GEMINI_FALLBACK_MODEL` | Opsional: model cadangan bila model utama kelebihan beban. Bawaan di `.env.example`: `gemini-3.5-flash-lite` | Ya (`npm run agent`) |
@@ -71,8 +72,8 @@ npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguha
 ## 7. Contoh pemakaian
 
 ```bash
-npm test                 # 80 uji (per 23 Des: 1 uji cuaca gagal karena fixture kedaluwarsa)
-npm run api              # handler HTTP di 127.0.0.1:3001 (tanpa autentikasi, lokal saja)
+npm test                 # 88 uji
+npm run api              # handler HTTP di 127.0.0.1:3001; setiap permintaan butuh header `Authorization: Bearer <token akses>` (T-032)
 npm run dev              # UI Next.js (masih mock)
 npx tsc --noEmit         # cek tipe, harus tanpa keluaran
 npm run demo             # menjalankan tool terhadap database Supabase

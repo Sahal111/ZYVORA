@@ -10,7 +10,7 @@
 
 - **Apa:** *AgriTrade Agent*, agen AI yang membantu petani cabai memutuskan jual ke mana. Petani menulis perintah singkat, agen mengambil harga dan cuaca, membandingkan kota tujuan, menyusun draf penawaran, lalu **berhenti dan menunggu persetujuan manusia** sebelum aksi keluar.
 - **Untuk apa:** karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tim **ZYVORA**, 2 orang. Deadline unggah karya: **6 Januari 2027, 23.59 WIB**. Kode dibekukan setelah itu.
-- **Yang sudah ada:** skema 11 tabel, data harga, loop agen buatan sendiri, 7 tool, Gemini, cuaca BMKG, gerbang persetujuan, handler HTTP, 80 uji (79 lolos per 23 Des 2026; 1 uji cuaca gagal karena fixture kedaluwarsa).
+- **Yang sudah ada:** skema 11 tabel, data harga, loop agen buatan sendiri, 7 tool, Gemini, cuaca BMKG, gerbang persetujuan, handler HTTP, 88 uji (semua lolos per 23 Des 2026).
 - **Yang belum ada:** route Next.js, login/ownership, UI tersambung data, deployment, Buyer Network. Lihat [TASKS.md](docs/development/TASKS.md).
 - **Arah produk:** Hybrid Buyer Network dan Hybrid Outreach ([PROJECT.md](PROJECT.md) bagian 3). Itu Product Vision, **bukan** daftar wajib lomba.
 - **Penilaian terbesar:** implementasi agen dan kendali manusia (25% Preliminary, 30% demo Final). Jika waktu mepet, **pangkas UI, jangan pangkas alur agen**.
@@ -90,7 +90,7 @@ Penggunaan AI **tanpa deklarasi = pelanggaran berat (diskualifikasi)**. Setiap s
 ### Perintah standar
 ```bash
 nvm use 22
-npm test                 # 80 uji; per 23 Des 2026: 79 lolos, 1 uji cuaca gagal (T-033)
+npm test                 # 88 uji; semua lolos per 23 Des 2026
 npx tsc --noEmit
 npm run api              # handler HTTP lokal
 npm run demo             # "agen mini" tanpa LLM, membaca Supabase sungguhan

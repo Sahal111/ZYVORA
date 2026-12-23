@@ -35,7 +35,7 @@ flowchart LR
     T --> S["lib/supabase.ts<br/>getSupabase()"]
   end
   S -->|"supabase-js (Secret key)"| DB
-  TEST["vitest: 80 uji<br/>+ test/fakeSupabase.ts"] -.-> T
+    TEST["vitest: 88 uji<br/>+ test/fakeSupabase.ts"] -.-> T
   TEST -.-> P
 ```
 

@@ -4,6 +4,11 @@
 
 ## [Belum dirilis] — 2026-12-23
 
+### Ditambahkan dan diubah (kode)
+
+- T-033: uji cuaca `callTool` tidak lagi bergantung pada jam sistem (`Date` dibekukan ke fixture di `weather.test.ts`); 80 dari 80 uji lolos.
+- T-032a dan T-032b (sebagian): sesi login lewat Supabase Auth dengan cookie `zy_session` (`src/lib/auth.ts`, `src/app/session.ts`, `src/app/masuk/`); handler HTTP memakai `deps.farmer(req)`, mengembalikan 401 tanpa sesi dan 404 untuk objek milik akun lain; `createRun` menyimpan `user_id`; migrasi `0003_farmers_user_unique.sql`; variabel `SUPABASE_ANON_KEY`. 88 uji lolos. Belum diverifikasi live dan di browser.
+
 ### Diubah (dokumentasi saja)
 
 - Sinkronisasi dengan `RENCANA.md`: `PROJECT.md`, `AGENTS.md`, `DECISIONS.md` (DEC-029 s.d. DEC-037, O-9 s.d. O-20), arsitektur, diagram, database, API, data, tech stack, tugas, roadmap, lomba, dan README. `STARTER.md` ditandai usang.

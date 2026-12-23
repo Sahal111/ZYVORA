@@ -1,7 +1,7 @@
 # DATABASE.md
 
 > Terakhir diperbarui: 23 Desember 2026.
-> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses). Perubahan sesudahnya: supabase/migrations/0002_outbox_unique_offer.sql (index unik outbox.offer_id, dijalankan 21 Des 2026).
+> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses). Perubahan sesudahnya: supabase/migrations/0002_outbox_unique_offer.sql (index unik outbox.offer_id, dijalankan 21 Des 2026); supabase/migrations/0003_farmers_user_unique.sql (index unik parsial `farmers(user_id)`, dijalankan 23 Des 2026).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
 ## 1. Engine dan akses
@@ -34,7 +34,7 @@
 Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 ### Data sintetis dan pengaturan
-**`farmers`**: `id` (uuid PK), `user_id` (uuid, belum dipakai), `name` (unik), `admin2` (not null), `adm4_code` (kode wilayah BMKG; `32.06.24.2002` pada petani demo), `min_price_idr` (numeric, not null).
+**`farmers`**: `id` (uuid PK), `user_id` (uuid; tautan ke akun Supabase Auth, unik bila terisi sejak migrasi 0003; dipakai login sejak T-032), `name` (unik), `admin2` (not null), `adm4_code` (kode wilayah BMKG; `32.06.24.2002` pada petani demo), `min_price_idr` (numeric, not null).
 
 **`buyers`**: `id` (bigint identity PK), `name` (unik), `type` (`pasar_induk`|`katering`|`restoran`), `admin2` (not null), `min_volume_kg`, `max_volume_kg`, `transport_cost_per_kg` (ASUMSI).
 
@@ -164,7 +164,7 @@ alter default privileges in schema public grant all on sequences to service_role
 | `offers` | Tanpa `harvest_id`/`demand_id`; status `pending_approval` tidak dipakai kode; tanpa negosiasi |
 | `approvals` | `run_id NOT NULL`; tanpa aktor atau idempotency key |
 | `outbox` | Satu baris per offer; `sent_at NOT NULL` tidak mewakili antrean; tanpa status provider/retry |
-| `farmers.user_id`, `agent_runs.user_id` | Belum dipakai |
+| `farmers.user_id`, `agent_runs.user_id` | Dipakai sejak T-032: `farmers.user_id` menautkan akun login ke petani; `agent_runs.user_id` menyimpan pemilik run dari sesi |
 
 RLS tanpa kebijakan **bukan** pengganti otorisasi aplikasi karena server memakai Secret key.
 

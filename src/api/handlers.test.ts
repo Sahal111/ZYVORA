@@ -3,9 +3,20 @@ import type { Content } from "@google/genai";
 import { fakeSupabase } from "../test/fakeSupabase";
 import { setSupabaseForTests } from "../lib/supabase";
 import type { Model } from "../agent/runner";
+import type { AuthFarmer } from "../lib/auth";
 import { createApi } from "./handlers";
 
 const FARMER = "Pak Dedi (dummy)";
+const ME: AuthFarmer = {
+  name: FARMER,
+  admin2: "TASIKMALAYA",
+  userId: "user-1",
+};
+const OTHER: AuthFarmer = {
+  name: "Bu Lain (dummy)",
+  admin2: "KOTA BOGOR",
+  userId: "user-2",
+};
 type Tables = Record<string, Record<string, any>[]>;
 let t: Tables;
 
@@ -48,8 +59,13 @@ function api(turns: ((h: Content[]) => Content)[]) {
     if (!turn) throw new Error("skrip model habis");
     return turn(h);
   };
-  const farmerName = vi.fn(() => FARMER);
-  return { ...createApi({ farmerName, model: () => model }), farmerName };
+  let current: AuthFarmer | null = ME;
+  const farmer = vi.fn(async () => current);
+  return {
+    ...createApi({ farmer, model: () => model }),
+    farmer,
+    as: (f: AuthFarmer | null) => (current = f),
+  };
 }
 const offerFlow = () => [
   () =>
@@ -79,7 +95,8 @@ describe("POST /api/runs", () => {
       status: "completed",
       text: "Halo, Pak.",
     });
-    expect(a.farmerName).toHaveBeenCalledTimes(1);
+    expect(a.farmer).toHaveBeenCalledTimes(1);
+    expect(t.agent_runs[0].user_id).toBe("user-1");
   });
 
   it("body tidak sah: 400 dan tidak ada run dibuat", async () => {
@@ -101,7 +118,7 @@ describe("POST /api/runs", () => {
     await a.postRun(
       post({ inputText: "halo", farmerName: "Orang Lain", farmer: "x" }),
     );
-    expect(a.farmerName).toHaveReturnedWith(FARMER);
+    expect(t.agent_runs[0].user_id).toBe("user-1"); // dari sesi, bukan dari body
   });
 
   it("galat tak terduga: 500 dengan pesan umum, tanpa bocor isi galat", async () => {
@@ -231,5 +248,47 @@ describe("alur persetujuan lewat HTTP", () => {
     ).toBe(404);
     expect((await a.getRun(new Request("http://x"), ID)).status).toBe(404);
     expect((await a.getRun(new Request("http://x"), "x")).status).toBe(400);
+  });
+});
+
+describe("sesi dan kepemilikan (T-032)", () => {
+  it("tanpa sesi: 401 di ketiga endpoint, tidak ada run dibuat dan model tidak dipanggil", async () => {
+    const a = api([]);
+    a.as(null);
+    expect((await a.postRun(post({ inputText: "halo" }))).status).toBe(401);
+    expect((await a.getRun(new Request("http://x"), ID)).status).toBe(401);
+    expect(
+      (await a.postApproval(post({ decision: "approve" }), ID)).status,
+    ).toBe(401);
+    expect(t.agent_runs ?? []).toHaveLength(0);
+  });
+
+  it("run dan persetujuan milik orang lain: 404 dan tidak berubah", async () => {
+    const a = api(offerFlow());
+    const first = await (await a.postRun(post({ inputText: "kirim" }))).json();
+    a.as(OTHER);
+    expect((await a.getRun(new Request("http://x"), first.runId)).status).toBe(
+      404,
+    );
+    const res = await a.postApproval(
+      post({ decision: "approve" }),
+      first.approvalIds[0],
+    );
+    expect(res.status).toBe(404);
+    expect(t.approvals[0].status).toBe("pending");
+    expect(t.outbox).toHaveLength(0);
+    a.as(ME); // pemilik tetap bisa
+    expect((await a.getRun(new Request("http://x"), first.runId)).status).toBe(
+      200,
+    );
+  });
+
+  it("GET tidak membocorkan user_id pemilik", async () => {
+    const a = api([() => say("Halo.")]);
+    const { runId } = await (
+      await a.postRun(post({ inputText: "halo" }))
+    ).json();
+    const view = await (await a.getRun(new Request("http://x"), runId)).json();
+    expect(JSON.stringify(view)).not.toContain("user-1");
   });
 });

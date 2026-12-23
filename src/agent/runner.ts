@@ -14,10 +14,14 @@ export type RunOutcome =
 
 type Step = { seq: number; kind: string; result: any };
 
-export async function createRun(inputText: string) {
+export async function createRun(inputText: string, userId?: string) {
   const { data, error } = await getSupabase()
     .from("agent_runs")
-    .insert({ input_text: inputText, status: "running" })
+    .insert({
+      input_text: inputText,
+      status: "running",
+      user_id: userId ?? null,
+    })
     .select("id")
     .single();
   if (error) throw new Error(error.message);

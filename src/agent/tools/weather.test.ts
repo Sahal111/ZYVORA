@@ -179,19 +179,23 @@ describe("get_weather_forecast", () => {
       async (..._args: unknown[]) =>
         new Response(JSON.stringify(FIXTURE), { status: 200 }),
     );
-    vi.stubGlobal("fetch", f);
-    try {
-      const r = await callTool(
-        "get_weather_forecast",
-        { adm4: "99.99.99.9999", days: 1 },
-        { farmerName: FARMER },
-      );
-      expect(r.ok).toBe(true);
-      expect(String(f.mock.calls[0][0])).toContain(`adm4=${ADM4}`);
-      expect(String(f.mock.calls[0][0])).not.toContain("99.99");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+       vi.stubGlobal("fetch", f);
+       // callTool memakai Date.now; bekukan ke T0 agar fixture tidak kedaluwarsa.
+       vi.useFakeTimers({ toFake: ["Date"] });
+       vi.setSystemTime(T0);
+       try {
+         const r = await callTool(
+           "get_weather_forecast",
+           { adm4: "99.99.99.9999", days: 1 },
+           { farmerName: FARMER },
+         );
+         expect(r.ok).toBe(true);
+         expect(String(f.mock.calls[0][0])).toContain(`adm4=${ADM4}`);
+         expect(String(f.mock.calls[0][0])).not.toContain("99.99");
+       } finally {
+         vi.useRealTimers();
+         vi.unstubAllGlobals();
+       }
     expect(
       (
         await callTool(

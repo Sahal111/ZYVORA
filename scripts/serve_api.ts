@@ -7,12 +7,13 @@
  *   curl -s localhost:3001/api/runs -d '{"inputText":"..."}'
  *   curl -s localhost:3001/api/runs/<runId>
  *   curl -s localhost:3001/api/approvals/<approvalId> -d '{"decision":"approve"}'
- * Perlu env yang sama dengan `npm run agent`.
+ * Perlu env yang sama dengan `npm run agent`, ditambah SUPABASE_ANON_KEY, dan header `Authorization: Bearer <token akses>` pada setiap permintaan (sejak T-032).
  */
 import "dotenv/config";
 import { createServer } from "node:http";
 import type { ThinkingLevel } from "@google/genai";
 import { createApi } from "../src/api/handlers";
+import { farmerFromRequest } from "../src/lib/auth";
 import { geminiModel } from "../src/agent/gemini";
 import { systemPrompt } from "../src/agent/prompt";
 
@@ -23,7 +24,7 @@ if (!apiKey || !primary)
 const fallback = process.env.GEMINI_FALLBACK_MODEL;
 
 const api = createApi({
-  farmerName: () => process.env.FARMER_NAME ?? "Pak Dedi (dummy)",
+  farmer: farmerFromRequest, // butuh header Authorization: Bearer <token akses Supabase> (lihat README)
   model: () =>
     geminiModel({
       apiKey,

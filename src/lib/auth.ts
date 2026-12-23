@@ -1,0 +1,58 @@
+import { createClient } from "@supabase/supabase-js";
+import { getSupabase } from "./supabase";
+
+// Sesi T-032 (DEC-030): login lewat Supabase Auth, token akses disimpan di cookie httpOnly, dan SETIAP permintaan
+// memverifikasi token itu ke Supabase lalu mencari petani lewat farmers.user_id. Identitas petani tidak pernah datang dari body atau model (DEC-023).
+// shortcut: tanpa penyegaran token; sesi berakhir saat token akses kedaluwarsa (bawaan Supabase 1 jam) dan petani masuk lagi. Upgrade ke @supabase/ssr bila perlu sesi panjang.
+export const SESSION_COOKIE = "zy_session";
+
+export type AuthFarmer = { name: string; userId: string; admin2: string };
+
+export async function signIn(email: string, password: string) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_ANON_KEY;
+  if (!url || !key)
+    throw new Error("SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi di .env");
+  const { data, error } = await createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  }).auth.signInWithPassword({ email, password });
+  if (error || !data.session) return null; // pesan Supabase tidak diteruskan: tidak membedakan surel salah dan sandi salah
+  return {
+    accessToken: data.session.access_token,
+    expiresIn: data.session.expires_in,
+  };
+}
+
+// null = token tidak sah, kedaluwarsa, atau akun belum tertaut ke petani.
+export async function farmerFromToken(
+  token: string | undefined | null,
+): Promise<AuthFarmer | null> {
+  if (!token) return null;
+  const db = getSupabase();
+  const { data: u, error } = await db.auth.getUser(token);
+  if (error || !u.user) return null;
+  const { data: f, error: e2 } = await db
+    .from("farmers")
+    .select("name,admin2")
+    .eq("user_id", u.user.id)
+    .maybeSingle();
+  if (e2) throw new Error(e2.message);
+  return f ? { name: f.name, admin2: f.admin2, userId: u.user.id } : null;
+}
+
+export function tokenFromCookieHeader(header: string | null) {
+  for (const part of (header ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i).trim() === SESSION_COOKIE)
+      return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return null;
+}
+
+// Untuk route handler: cookie dari browser, atau header Authorization: Bearer (alat uji seperti curl).
+export function farmerFromRequest(req: Request) {
+  const bearer = req.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
+  return farmerFromToken(
+    bearer ?? tokenFromCookieHeader(req.headers.get("cookie")),
+  );
+}
