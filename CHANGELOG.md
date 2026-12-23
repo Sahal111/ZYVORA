@@ -8,6 +8,7 @@
 
 - T-033: uji cuaca `callTool` tidak lagi bergantung pada jam sistem (`Date` dibekukan ke fixture di `weather.test.ts`); 80 dari 80 uji lolos.
 - T-032a dan T-032b (sebagian): sesi login lewat Supabase Auth dengan cookie `zy_session` (`src/lib/auth.ts`, `src/app/session.ts`, `src/app/masuk/`); handler HTTP memakai `deps.farmer(req)`, mengembalikan 401 tanpa sesi dan 404 untuk objek milik akun lain; `createRun` menyimpan `user_id`; migrasi `0003_farmers_user_unique.sql`; variabel `SUPABASE_ANON_KEY`. 88 uji lolos. ... Terverifikasi 23 Des: login di browser (salah dan benar), API tanpa sesi 401, token palsu 401, run dengan Bearer token `completed`. Belum terverifikasi: uji lintas akun di DB nyata, CSRF, refresh token (T-032b). dan di browser.
+- T-034: `sendOffer` atomik. Migrasi `0004_send_offer_tx.sql` (fungsi `send_offer_tx`, sudah dijalankan di Supabase), cek ulang hash persetujuan di `src/agent/tools/offers.ts`, dua uji baru (total 90 uji). Terbukti pada run live 23 Des 18:01.
 
 ### Diubah (dokumentasi saja)
 

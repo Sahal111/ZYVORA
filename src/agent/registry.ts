@@ -169,7 +169,8 @@ export const TOOLS = [
     }),
     approvalParams: (a, ctx) =>
       offerApprovalParams(a.offerId, requireRun(ctx.runId), ctx.farmerName),
-    run: (a, ctx) => sendOffer(a.offerId, requireRun(ctx.runId)),
+    run: (a, ctx) =>
+      sendOffer(a.offerId, requireRun(ctx.runId), ctx.farmerName),
   }),
 ];
 
@@ -198,8 +199,7 @@ export async function callTool(
     const run = tool.run as (a: unknown, c: ToolContext) => Promise<unknown>;
     if (tool.risk === "high") {
       const snapshot = tool.approvalParams as
-        | ((a: unknown, c: ToolContext) => Promise<Params>)
-        | undefined;
+        ((a: unknown, c: ToolContext) => Promise<Params>) | undefined;
       if (!ctx.runId || !snapshot)
         return {
           ok: false,

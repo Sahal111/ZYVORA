@@ -61,7 +61,7 @@ npm install
 cp .env.example .env              # lalu isi nilainya
 ```
 
-Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan `supabase/migrations/0001_init.sql`, `0002_outbox_unique_offer.sql`, lalu `supabase/seed.sql`. Panduan langkah demi langkah: [STARTER.md](STARTER.md).
+Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan `supabase/migrations/0001_init.sql`, `0002_outbox_unique_offer.sql`, `0003_farmers_user_unique.sql`, `0004_send_offer_tx.sql`, lalu `supabase/seed.sql` Panduan langkah demi langkah: [STARTER.md](STARTER.md).
 
 Impor data harga:
 ```bash
@@ -72,7 +72,7 @@ npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguha
 ## 7. Contoh pemakaian
 
 ```bash
-npm test                 # 88 uji
+npm test                 # 90 uji
 npm run api              # handler HTTP di 127.0.0.1:3001; wajib header Authorization: Bearer <token>, tanpa itu 401
 npm run dev              # UI Next.js; halaman /masuk memakai login sungguhan, /dasbor masih data contoh
 npx tsc --noEmit         # cek tipe, harus tanpa keluaran

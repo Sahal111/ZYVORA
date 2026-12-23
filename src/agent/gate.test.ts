@@ -3,6 +3,7 @@ import { fakeSupabase } from "../test/fakeSupabase";
 import { setSupabaseForTests } from "../lib/supabase";
 import { decideApproval, hashParams } from "./approvals";
 import { TOOLS, callTool, type ToolContext } from "./registry";
+import { sendOffer } from "./tools/offers";
 
 const RUN = "00000000-0000-4000-8000-000000000001";
 const OTHER_RUN = "00000000-0000-4000-8000-000000000002";
@@ -170,6 +171,32 @@ describe("gerbang persetujuan send_offer", () => {
     expect(r.ok).toBe(false);
     expect(t.offers[0].status).toBe("draft");
     expect(t.outbox).toHaveLength(1);
+  });
+});
+
+describe("sendOffer (T-034): pagar sendiri, di luar gerbang", () => {
+  it("tanpa persetujuan: ditolak, tidak ada yang ditulis", async () => {
+    await expect(sendOffer(OFFER, RUN, ctx.farmerName)).rejects.toThrow(
+      /Persetujuan tidak cocok/,
+    );
+    expect(t.outbox).toHaveLength(0);
+    expect(t.offers[0].status).toBe("draft");
+  });
+
+  it("isi berubah di antara cek hash dan tulis: fungsi atomik menolak, tidak setengah jadi", async () => {
+    await decideApproval(await awaitingId(), { decision: "approve" });
+    const fake = fakeSupabase(t, { outbox: "offer_id" });
+    const rpc = fake.rpc;
+    fake.rpc = (n: string, a: any) => {
+      t.offers[0].price_per_kg = 1; // diubah pihak lain tepat setelah cek hash
+      return rpc(n, a);
+    };
+    setSupabaseForTests(fake);
+    await expect(sendOffer(OFFER, RUN, ctx.farmerName)).rejects.toThrow(
+      /Gagal mengirim/,
+    );
+    expect(t.outbox).toHaveLength(0);
+    expect(t.offers[0].status).toBe("draft");
   });
 });
 

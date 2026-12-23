@@ -1,4 +1,5 @@
 import { getSupabase } from "../../lib/supabase";
+import { findApproval, hashParams } from "../approvals";
 import { getFarmer } from "./context";
 
 export function requireRun(runId?: string) {
@@ -91,26 +92,34 @@ export async function offerApprovalParams(
 }
 
 // ---------- TOOL: send_offer (risiko TINGGI: hanya dipanggil setelah gerbang meloloskan) ----------
-// shortcut: tanpa transaksi dan tanpa cek ulang hash saat kirim, aman selama satu run dijalankan satu proses;
-// naikkan ke fungsi SQL (RPC) bila run paralel. Unik outbox.offer_id mencegah kirim ganda.
-export async function sendOffer(offerId: string, runId: string) {
+// Cek ulang hash persetujuan tepat sebelum kirim, lalu tulis atomik lewat fungsi SQL send_offer_tx (migrasi 0004):
+// update penawaran hanya jika isinya masih sama dengan yang dicek, dan outbox ditulis dalam transaksi yang sama.
+export async function sendOffer(
+  offerId: string,
+  runId: string,
+  farmerName: string,
+) {
   const offer = await loadOffer(offerId, runId);
-  const db = getSupabase();
-  const ins = await db
-    .from("outbox")
-    .insert({
-      offer_id: offerId,
-      channel: "whatsapp_simulasi",
-      payload: offer,
-    });
-  if (ins.error)
+  const farmer = await getFarmer(farmerName);
+  const approval = await findApproval(
+    runId,
+    "send_offer",
+    hashParams({ ...offer, farmerMinPrice: farmer.min_price_idr }),
+  );
+  if (approval?.status !== "approved" && approval?.status !== "edited")
+    throw new Error("Persetujuan tidak cocok dengan isi penawaran saat ini");
+  const { error } = await getSupabase().rpc("send_offer_tx", {
+    p_offer_id: offerId,
+    p_run_id: runId,
+    p_buyer_id: offer.buyerId,
+    p_commodity: offer.commodity,
+    p_volume: offer.volumeKg,
+    p_price: offer.pricePerKg,
+    p_payload: offer,
+  });
+  if (error)
     throw new Error(
-      `Gagal menulis outbox (mungkin sudah terkirim): ${ins.error.message}`,
+      `Gagal mengirim (penawaran berubah atau sudah terkirim): ${error.message}`,
     );
-  const upd = await db
-    .from("offers")
-    .update({ status: "sent", sent_at: new Date().toISOString() })
-    .eq("id", offerId);
-  if (upd.error) throw new Error(upd.error.message);
   return { sent: true, simulated: true, ...offer };
 }

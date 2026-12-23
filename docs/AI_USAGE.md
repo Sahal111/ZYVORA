@@ -27,6 +27,7 @@
 | 2026-12-23 | Claude (Anthropic) | Sinkronisasi dokumentasi repository dengan `RENCANA.md` | Dokumentasi dan review | (isi nama) |
 | 2026-12-23 | Claude (Anthropic) | Patch sinkronisasi dokumen: syarat aktivasi live, dua jenis prioritas, pemecahan T-032, DEC-038 (akun demo dan registrasi nyata), halaman UI aktual, temuan ketidaksesuaian RENCANA.md, bukti dokumentasi batas durasi Vercel; verifikasi daftar berkas uji, konfigurasi model Gemini, dan halaman UI pada kode | Dokumentasi dan riset | (isi nama) |
 | 2026-12-23 | Claude (Anthropic) | T-033 (uji cuaca) dan T-032 (sesi login, kepemilikan run, halaman masuk) beserta uji dan pembaruan dokumen | Pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-23 | Claude (Anthropic) | `supabase/migrations/0004_send_offer_tx.sql`, `src/agent/tools/offers.ts`, `src/agent/registry.ts`, `src/test/fakeSupabase.ts`, `src/agent/gate.test.ts` | `sendOffer` atomik dan cek ulang hash (T-034) | Saya jalankan migrasi dan uji, SQL diuji di Postgres, dan run live di Supabase dan Gemini sungguhan |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.

@@ -53,6 +53,8 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 **`outbox`** (pengiriman SIMULASI): `id` (bigint identity PK), `offer_id` (FK → `offers`, cascade), `channel`, `payload` (jsonb), `sent_at`. Kolom offer_id unik (index outbox_offer_id_uniq, migrasi 0002): satu penawaran, satu pengiriman.
 
+**Fungsi `send_offer_tx`** (migrasi `0004_send_offer_tx.sql`): mengubah `offers.status` dari `draft` ke `sent` dan menulis `outbox` dalam satu transaksi. Update hanya berhasil bila penawaran masih `draft` dan pembeli, komoditas, volume, serta harganya sama dengan argumen; selain itu galat `offer_changed_or_not_draft` dan seluruhnya batal. Hak eksekusi hanya untuk `service_role`.
+
 ## 4. ERD
 
 ```mermaid

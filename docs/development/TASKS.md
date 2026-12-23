@@ -66,7 +66,7 @@ Sebuah fitur boleh penting bagi produk tetapi tidak wajib untuk lomba (contoh: p
 | T-032a | P0 | P0 | **DONE (23 Des 2026).** Autentikasi dasar: halaman masuk (`signInWithPassword`, kunci anon), token di cookie `httpOnly` `zy_session` (`secure` di produksi, `sameSite=lax`, `maxAge` = `expires_in`, sekitar 1 jam, tanpa refresh token), keluar, verifikasi token di server pada setiap request (DEC-030) | Terbukti: tanpa sesi 401; token palsu 401; `POST /api/runs` dengan Bearer token selesai (`completed`, run `ca471367…`, 23 Des 17:39); login benar/salah di browser; 88 uji lolos, `tsc` bersih. Sesi habis ditangani (401, masuk ulang). Tidak ada token di `localStorage`. | Spike cookie/refresh: refresh token tidak dibuat (batas sadar, sesi ±1 jam) |
 | T-032b | P0 | P0 | **IN PROGRESS.** Kode selesai dan lulus uji dengan DB palsu (handler 404 untuk objek akun lain, `user_id` tidak bocor). **Belum terbukti:** uji lintas akun pada DB nyata dan uji CSRF. Nomor ini belum boleh DONE. Otorisasi dan kepemilikan: identitas petani dari sesi (`farmers.user_id`), cek kepemilikan `agent_runs` dan `approvals` di server | Dua akun tidak bisa saling membaca atau memutus approval (objek milik akun lain mengembalikan 404); identitas tidak pernah dari body atau argumen model (DEC-023); uji lintas akun lulus; CSRF diuji | T-032a (DONE), T-016 |
 | T-017 | P0 | P0 | Route `src/app/api/` yang memasang handler T-016, UI tersambung (kolom tanya, kartu persetujuan, linimasa langkah, tabel peringkat) | Lihat bagian 3.1.1 | T-016, T-032a, T-032b, T-034 |
-| T-034 | P0 | P0 | `sendOffer` transaksional dan cek ulang hash | Gagal kirim tidak meninggalkan state setengah; tidak ada kirim ganda | |
+| T-034 | P0 | P0 | **DONE (23 Des 2026).** `sendOffer` transaksional dan cek ulang hash: fungsi SQL `send_offer_tx` (migrasi 0004) mengubah penawaran dan menulis `outbox` dalam satu transaksi, hanya jika penawaran masih `draft` dan isinya sama dengan yang disetujui; `sendOffer` mencari ulang persetujuan dengan hash isi terkini sebelum menulis | Terbukti: 90 uji lolos; SQL diuji di Postgres 16 (harga beda, kirim ganda, insert gagal ikut membatalkan update, `anon` ditolak); run live `19d605ff…` (23 Des 18:01) dengan Supabase dan Gemini sungguhan berstatus `completed`, penawaran `sent`, `outbox` terisi | |
 | T-018 | P1 | P1 | Deploy Vercel; env produksi; batas waktu fungsi | Alur utama sukses 3 kali berturut-turut | T-017 |
 | T-019 | P1 | P1 | Skenario gagal (cuaca gagal, harga di bawah minimal, ditolak) | Tiap skenario teruji | T-015 |
 | T-020 | P1 | P1 | Verifikasi BAPANAS; impor bila ada (`level='producer'`, tanpa angka 0) | Keputusan tercatat di DATA.md | |
@@ -136,7 +136,7 @@ T-044 (registrasi petani nyata) adalah kebutuhan Product Vision yang dipertahank
 | B-07 | Uji | Klien tiruan tidak menjamin perilaku PostgREST sama persis | Verifikasi dengan `npm run demo` |
 | B-08 | `weather.test.ts` | Bergantung tanggal sistem terhadap fixture 20-22 Des | 1 uji gagal (T-033) |
 | B-09 | API | Tanpa autentikasi dan pemeriksaan kepemilikan | Jangan diekspos publik (T-032) |
-| B-10 | `sendOffer` | Tidak transaksional | State bisa tidak konsisten (T-034) |
+| B-10 | `sendOffer` | Tidak transaksional | **Selesai (T-034, 23 Des 2026):** atomik lewat `send_offer_tx` |
 
 
 ## 5. Technical debt
@@ -158,6 +158,6 @@ T-044 (registrasi petani nyata) adalah kebutuhan Product Vision yang dipertahank
 ## 7. Tugas berikutnya (rekomendasi urutan kerja)
 
 1. T-033 (baseline hijau).
-2. T-032b (sisa: uji lintas akun nyata dan CSRF) dan T-034 (keamanan dasar; syarat sebelum route dibuka). T-032a sudah DONE.
+2. T-032b (sisa: uji lintas akun nyata dan CSRF), syarat sebelum route dibuka. T-032a dan T-034 sudah DONE.
 3. T-017 lalu T-018 (atur batas waktu fungsi; satu run sekitar 15-18 detik).
 4. Dokumen lomba (T-021 s.d. T-024).
