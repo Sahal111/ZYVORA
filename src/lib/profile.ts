@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getSupabase } from "./supabase";
 import { knownCommodities } from "../agent/tools/options";
+import { parseMinVolumeKg } from "./settings";
 
 const ADM4 = /^\d{2}\.\d{2}\.\d{2}\.\d{4}$/;
 const text = (label: string, min: number, max: number) =>
@@ -279,10 +280,18 @@ export async function saveSettings(
   const p = settingsSchema.safeParse(raw);
   if (!p.success)
     return { ok: false, errors: [...new Set(p.error.issues.map((i) => i.message))] };
-  const { data, error } = await getSupabase().rpc("save_farmer_settings", {
-    p_user_id: userId,
-    p_settings: p.data,
-  });
+    const minVol = p.data.pref?.minVol;
+    if (minVol !== undefined && parseMinVolumeKg(minVol) === null)
+      return {
+        ok: false,
+        errors: [
+          "Minimum volume tidak terbaca. Contoh: 100 kg, 1 kuintal, 1,5 ton",
+        ],
+      };
+    const { data, error } = await getSupabase().rpc("save_farmer_settings", {
+      p_user_id: userId,
+      p_settings: p.data,
+    });
   if (error) throw new Error(error.message);
   if (!data)
     return { ok: false, errors: ["Lengkapi Informasi Pribadi dulu sebelum menyimpan Pengaturan"] };

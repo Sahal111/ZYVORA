@@ -31,7 +31,7 @@ export default async function Halaman() {
 
   return (
     <Pengaturan
-      akun={{ email, phone: phone || profil?.phone || "", name }}
+      akun={{ email, phone: profil?.phone || phone || "", name }}
       settings={profil?.settings ?? null}
       profil={
         profil

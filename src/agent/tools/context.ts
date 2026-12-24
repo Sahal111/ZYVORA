@@ -1,6 +1,10 @@
 import { getSupabase } from "../../lib/supabase";
 import { DEFAULT_SETTINGS, type Settings } from "../../lib/pricing";
-import { parseMinVolumeKg, wilayahDiizinkan } from "../../lib/settings";
+import {
+  DEFAULT_PREF,
+  parseMinVolumeKg,
+  wilayahDiizinkan,
+} from "../../lib/settings";
 import { knownRegions } from "./options";
 
 // ---------- TOOL: list_buyers ----------
@@ -47,15 +51,27 @@ export async function getFarmer(id: string) {
 export type PreferensiAgent = {
   regions: string;
   minVolumeKg: number | null;
+  priority: string;
+  buyer: string;
+  handover: string;
+  channel: string;
+  terms: string;
 };
 
 function bacaPreferensi(settings: unknown): PreferensiAgent {
-  const s = settings as
-    | {
-        pref?: { regions?: unknown; minVol?: unknown };
-      }
-    | null;
+  const s = settings as {
+    pref?: Record<string, unknown>;
+  } | null;
+  const teks = (k: string, bawaan = "") => {
+    const v = s?.pref?.[k];
+    return typeof v === "string" ? v.trim() : bawaan;
+  };
   return {
+    priority: teks("priority"),
+    buyer: teks("buyer", DEFAULT_PREF.buyer),
+    handover: teks("handover", DEFAULT_PREF.handover),
+    channel: teks("channel", DEFAULT_PREF.channel),
+    terms: teks("terms", DEFAULT_PREF.terms),
     regions: typeof s?.pref?.regions === "string" ? s.pref.regions.trim() : "",
     minVolumeKg: parseMinVolumeKg(
       typeof s?.pref?.minVol === "string" ? s.pref.minVol : null,

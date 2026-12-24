@@ -32,19 +32,32 @@ export function gabungPengaturan<T extends object>(
   return out as T;
 }
 
+// Nilai yang tampil di UI sebelum petani mengubahnya; agen memakai nilai yang sama.
+export const DEFAULT_PREF = {
+  buyer: "Distributor Terverifikasi & Pasar Induk",
+  handover: "Pengambilan atau pengiriman",
+  channel: "WhatsApp",
+  terms: "DP min. 50% sebelum muat",
+};
+
 // minVol dan regions adalah teks bebas dari UI Pengaturan.
-export function parseMinVolumeKg(text: string | null | undefined): number | null {
+export function parseMinVolumeKg(
+  text: string | null | undefined,
+): number | null {
   if (!text) return null;
   const m = text
     .trim()
     .toLowerCase()
     .replace(/\.(?=\d{3}\b)/g, "")
     .replace(",", ".")
-    .match(/^(\d+(?:\.\d+)?)\s*(kg|ton)?\b/);
+    .match(
+      /^(?:(?:minimal|minimum|min\.?|±)\s*)?(\d+(?:\.\d+)?)\s*(kg|kilo|kilogram|kuintal|kwintal|ton)?(?:\s*(?:\/|per\s).*)?$/,
+    );
   if (!m) return null;
   const n = Number(m[1]);
   if (!Number.isFinite(n) || n <= 0) return null;
-  return m[2] === "ton" ? n * 1000 : n;
+  const kali = m[2] === "ton" ? 1000 : m[2]?.endsWith("intal") ? 100 : 1;
+  return n * kali;
 }
 
 export function normalNamaWilayah(nama: string): string {

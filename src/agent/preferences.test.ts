@@ -75,15 +75,24 @@ describe("pengaturan petani dipakai agen", () => {
     expect(t.offers).toHaveLength(1);
   });
 
-  it("minimum volume menolak draf di bawah batas", async () => {
-    t.farmers[0].settings = { pref: { minVol: "800 kg" } };
-    const kecil = await draft(1, 500);
-    expect(kecil.ok).toBe(false);
-    if (!kecil.ok) expect(kecil.error).toMatch(/minimum volume/);
-    expect(t.offers).toHaveLength(0);
-    expect((await draft(1, 800)).ok).toBe(true);
-    expect(t.offers).toHaveLength(1);
-  });
+    it("preferensi penjualan sampai ke agen", async () => {
+      t.farmers[0].settings = { pref: { terms: "Bayar tunai" } };
+      const profil = await callTool("get_farmer_profile", {}, ctx);
+      expect(profil).toMatchObject({
+        ok: true,
+        result: { preferences: { terms: "Bayar tunai", channel: "WhatsApp" } },
+      });
+    });
+
+    it("minimum volume menolak draf di bawah batas", async () => {
+      t.farmers[0].settings = { pref: { minVol: "800 kg" } };
+      const kecil = await draft(1, 500);
+      expect(kecil.ok).toBe(false);
+      if (!kecil.ok) expect(kecil.error).toMatch(/minimum volume/);
+      expect(t.offers).toHaveLength(0);
+      expect((await draft(1, 800)).ok).toBe(true);
+      expect(t.offers).toHaveLength(1);
+    });
 
   it("wilayah tujuan membatasi tool dan pembeli", async () => {
     t.farmers[0].settings = { pref: { regions: "Bandung" } };
