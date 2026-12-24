@@ -768,7 +768,7 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
                     </div>
                   </div>
                   <p className="text-xs text-[#3F4142] leading-relaxed m-0 text-pretty">
-                    Pengubahan kata sandi, penghapusan akun, dan data identitas pribadi berada di menu Profil Petani agar terpisah dari preferensi sistem.
+                    Pengubahan kata sandi dan data identitas pribadi berada di menu Profil Petani agar terpisah dari preferensi sistem.
                   </p>
                 </div>
                 <Link href="/profil" className="relative z-10 w-fit inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold text-[#121315] transition-colors">

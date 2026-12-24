@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { nomorDariSurel } from "./identitas";
 import { getSupabase } from "./supabase";
 
@@ -56,6 +56,18 @@ export async function signUpHp(email: string, password: string, meta: Record<str
   return { ok: true as const, ...sesi };
 }
 
+// Provider email berarti akun punya sandi; akun Google saja tidak punya sandi lama untuk diverifikasi.
+function punyaSandi(user: {
+  identities?: { provider: string }[];
+  app_metadata?: { providers?: string[]; provider?: string };
+}) {
+  return [
+    ...(user.identities ?? []).map((i) => i.provider),
+    ...(user.app_metadata?.providers ?? []),
+    ...(user.app_metadata?.provider ? [user.app_metadata.provider] : []),
+  ].includes("email");
+}
+
 // Akun yang sah walau belum punya profil petani (dipakai halaman profil). null = token tidak sah.
 export async function userFromToken(token: string | undefined | null) {
   if (!token) return null;
@@ -68,6 +80,7 @@ export async function userFromToken(token: string | undefined | null) {
     email: phone ? "" : surel,
     phone,
     name: String(data.user.user_metadata?.full_name ?? ""),
+    hasPassword: punyaSandi(data.user),
   };
 }
 
@@ -109,6 +122,52 @@ const klienAnon = () =>
   createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+export type HasilGantiSandi =
+  | "ok"
+  | "akun_google"
+  | "sandi_lama_salah"
+  | "sandi_ditolak"
+  | "galat";
+
+// Dipakai server action setelah sesi diverifikasi. Sandi lama dicek lewat signIn (termasuk akun HP yang surelnya internal),
+// lalu sandi baru diubah lewat Supabase Auth admin. Sesi sementara untuk pengecekan selalu dicabut.
+export async function gantiSandiAkun(
+  userId: string,
+  lama: string,
+  baru: string,
+  klien?: SupabaseClient,
+): Promise<HasilGantiSandi> {
+  const db = getSupabase();
+  const { data: got, error } = await db.auth.admin.getUserById(userId);
+  if (error || !got.user) return "galat";
+  const user = got.user;
+  if (!punyaSandi(user)) return "akun_google";
+  if (!user.email) return "galat";
+
+  const auth = (klien ?? klienAnon()).auth;
+  const { data: masuk, error: eMasuk } = await auth.signInWithPassword({
+    email: user.email,
+    password: lama,
+  });
+  if (eMasuk || !masuk.session) return "sandi_lama_salah";
+
+  try {
+    const { error: eUpdate } = await db.auth.admin.updateUserById(userId, {
+      password: baru,
+    });
+    if (!eUpdate) return "ok";
+    if (
+      eUpdate.code === "same_password" ||
+      eUpdate.code === "weak_password" ||
+      /same password|weak password/i.test(eUpdate.message)
+    )
+      return "sandi_ditolak";
+    return "galat";
+  } finally {
+    await auth.signOut({ scope: "local" }).catch(() => undefined);
+  }
+}
 
 // Galat sengaja tidak diteruskan: jawaban harus sama untuk surel terdaftar maupun tidak.
 export async function kirimKodeReset(email: string) {

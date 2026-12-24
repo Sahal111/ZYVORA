@@ -1,14 +1,14 @@
 # DATABASE.md
 
-> Terakhir diperbarui: 20 Desember 2026.
-> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses). Perubahan sesudahnya: supabase/migrations/0002_outbox_unique_offer.sql (index unik outbox.offer_id, dijalankan 21 Des 2026).
+> Terakhir diperbarui: 24 Desember 2026.
+> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses). Perubahan sesudahnya: `0002` sampai `0013` (terakhir `0013_farmer_lands.sql`: tabel `farmer_lands`).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
 ## 1. Engine dan akses
 
 - PostgreSQL (Supabase, paket FREE, proyek "ZYVORA").
 - Akses aplikasi: server/skrip dengan **Secret key** (melewati RLS).
-- **RLS aktif di ke-11 tabel, tanpa satu pun kebijakan.** Akibatnya kunci publik/anon tidak bisa membaca atau menulis apa pun. Disengaja (DEC-012).
+- **RLS aktif di semua tabel, tanpa satu pun kebijakan.** Akibatnya kunci publik/anon tidak bisa membaca atau menulis apa pun. Disengaja (DEC-012).
 - Migrasi dijalankan manual di SQL Editor.
 
 ## 2. Isi data saat ini
@@ -36,7 +36,9 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 ### Data sintetis dan pengaturan
 
-**`farmers`**: `id` (uuid PK), `user_id` (uuid, belum dipakai), `name` (unik), `admin2` (not null), `adm4_code` (kode wilayah BMKG; `32.06.24.2002` pada petani demo), `min_price_idr` (numeric, not null).
+**`farmers`**: `id` (uuid PK), `user_id` (uuid), `name`, `admin1`, `admin2` (not null), `village`, `phone`, `adm4_code` (kode wilayah BMKG; `32.06.24.2002` pada petani demo), `min_price_idr` (numeric), `is_real`, `consent_at`. Informasi Usaha Tani (migrasi `0012`): `farm_name`, `farm_type`, `farm_role`, `farm_since` (smallint 1900–2100), `farm_scale`, `main_commodity`, `farm_desc` (semuanya nullable; disimpan lewat `saveFarmProfile`/`simpanUsaha` dan tidak terhapus oleh `save_farmer_profile`).
+
+**`farmer_lands`** (migrasi `0013`): `id` (uuid PK), `farmer_id` (FK → `farmers.id`, ON DELETE CASCADE), `name`, `location`, `area_ha` (numeric > 0), `commodity`, `ownership`, `coords`, `notes`, `created_at`. Index `(farmer_id, created_at)`; RLS aktif tanpa kebijakan. Disimpan lewat `saveLand`/`simpanLahan` (memeriksa `farmer_id` milik sesi) dan dibaca `getProfile`/`getFarmerProfile`.
 
 **`buyers`**: `id` (bigint identity PK), `name` (unik), `type` (`pasar_induk`|`katering`|`restoran`), `admin2` (not null), `min_volume_kg`, `max_volume_kg`, `transport_cost_per_kg` (ASUMSI).
 
@@ -66,6 +68,7 @@ erDiagram
   agent_runs ||--o{ approvals : "run_id (cascade)"
   buyers ||--o{ offers : "buyer_id"
   offers ||--o{ outbox : "offer_id (cascade)"
+  farmers ||--o{ farmer_lands : "farmer_id (cascade)"
 
   markets {
     bigint id PK
@@ -90,6 +93,13 @@ erDiagram
     text admin2
     text adm4_code
     numeric min_price_idr
+  }
+  farmer_lands {
+    uuid id PK
+    uuid farmer_id FK
+    text name
+    numeric area_ha
+    text commodity
   }
   buyers {
     bigint id PK
@@ -137,7 +147,7 @@ erDiagram
   }
 ```
 
-`farmers`, `app_settings`, dan `weather_cache` tidak memiliki foreign key: hubungan dengan `price_observations`/`buyers` hanya lewat nilai teks `admin2` yang harus **sama persis** (huruf kapital, contoh `KOTA BANDUNG`, `TASIKMALAYA`).
+`farmers`, `app_settings`, dan `weather_cache` tidak memiliki foreign key: hubungan dengan `price_observations`/`buyers` hanya lewat nilai teks `admin2` yang harus **sama persis** (huruf kapital, contoh `KOTA BANDUNG`, `TASIKMALAYA`). Pengecualian: `farmer_crops` dan `farmer_lands` memakai `farmer_id` (FK → `farmers.id`).
 
 ## 5. Izin (catatan penting)
 

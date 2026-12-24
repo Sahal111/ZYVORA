@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { keluar } from "@/app/masuk/actions";
-import { simpanProfil, ubahAktifKomoditas } from "@/app/profil/actions";
+import { simpanLahan, simpanProfil, simpanUsaha, ubahAktifKomoditas, ubahSandi } from "@/app/profil/actions";
 import { MenuDasbor } from "@/components/MenuDasbor";
 
 type ProfilData = {
@@ -15,12 +15,23 @@ type ProfilData = {
   admin2: string;
   village: string;
   adm4Code: string;
+  farm: {
+    name: string;
+    type: string;
+    role: string;
+    since: string;
+    scale: string;
+    mainCommodity: string;
+    desc: string;
+  };
   crops: { commodity: string; estVolumeKg?: number; minPriceIdr: number; active: boolean; variety: string; area: string; cycle: string; grade: string }[];
+  lands: Lahan[];
+  approvedAgreements: number;
 };
 
 type Props = {
-  userId: string;
   akun: { email: string; phone: string; name: string };
+  hasPassword: boolean;
   profil: ProfilData | null;
   lokasi: { admin1: string; admin2: string }[];
   komoditas: string[];
@@ -46,53 +57,6 @@ const DETAIL = [
   ["grade", "Grade biasa", "cth. Grade A"],
 ] as const;
 
-type MetaKomoditas = {
-  variety: string;
-  area: string;
-  cycle: string;
-  grade: string;
-  active: boolean;
-};
-
-type DataDemo = {
-  farm: {
-    name: string;
-    type: string;
-    role: string;
-    since: string;
-    scale: string;
-    mainCommodity: string;
-    desc: string;
-  };
-  lands: Lahan[];
-  meta: Record<string, MetaKomoditas>;
-};
-
-// Mode demo: bagian yang belum punya tabel/endpoint di backend (dummy, disimpan sementara di peramban).
-const META_BAWAAN: Record<string, MetaKomoditas> = {
-  "Cabai Rawit": { variety: "Dewata", area: "1 ha", cycle: "~75 hari · Kemarau–Hujan", grade: "Grade A", active: true },
-  Tomat: { variety: "Servo", area: "0,5 ha", cycle: "~65 hari · Sepanjang Tahun", grade: "Grade A/B", active: true },
-  "Bawang Merah": { variety: "Bima Brebes", area: "0,5 ha", cycle: "~60 hari · Kemarau", grade: "Grade A", active: false },
-};
-
-const DEMO_AWAL: DataDemo = {
-  farm: {
-    name: "Tani Makmur",
-    type: "Individu",
-    role: "Anggota Poktan Harapan",
-    since: "2018",
-    scale: "Hortikultura · 2 hektare",
-    mainCommodity: "Cabai Rawit",
-    desc: "Budidaya hortikultura dataran tinggi Garut dengan sistem sortir grade pasar induk.",
-  },
-  lands: [
-    { id: "L1", name: "Lahan Utama", location: "Garut (Cikajang)", area: 1, commodity: "Cabai Rawit", ownership: "Milik Sendiri", coords: "-7.3621, 107.7894", notes: "Irigasi teknis stabil, kemiringan landai" },
-    { id: "L2", name: "Lahan Kedua", location: "Garut (Cisurupan)", area: 0.5, commodity: "Tomat", ownership: "Milik Sendiri", coords: "Belum diisi (opsional)", notes: "Tanah subur vulkanik, akses mobil pikap" },
-    { id: "L3", name: "Lahan Ketiga", location: "Garut (Bayongbong)", area: 0.5, commodity: "Bawang Merah", ownership: "Sewa Garap", coords: "Belum diisi (opsional)", notes: "Masa istirahat pascapanen" },
-  ],
-  meta: META_BAWAAN,
-};
-
 const IKON: Record<string, ReactNode> = {
   edit: <><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></>,
   gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></>,
@@ -107,7 +71,6 @@ const IKON: Record<string, ReactNode> = {
   pin: <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></>,
   koin: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />,
   lock: <><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>,
-  monitor: <><rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></>,
   plus: <><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>,
   keluar: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></>,
   tutup: <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>,
@@ -183,7 +146,7 @@ function Jam() {
   );
 }
 
-export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }: Props) {
+export function ProfilPetani({ akun, hasPassword, profil, lokasi, komoditas, cuaca }: Props) {
   const router = useRouter();
   const [tab, setTab] = useState("identitas");
   const [bukaMenu, setBukaMenu] = useState(false);
@@ -193,74 +156,32 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
     | { jenis: "lahan"; id?: string }
     | { jenis: "komoditas" }
     | { jenis: "sandi" }
-    | { jenis: "hapus" }
     | null
   >(null);
-
-  const kunciDemo = `zyvora:profil-demo:${userId}`;
-  const [demo, setDemo] = useState<DataDemo>(DEMO_AWAL);
-  const [demoSiap, setDemoSiap] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(kunciDemo);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<DataDemo>;
-        setDemo({
-          farm: { ...DEMO_AWAL.farm, ...parsed.farm },
-          lands: Array.isArray(parsed.lands) ? parsed.lands : DEMO_AWAL.lands,
-          meta: { ...DEMO_AWAL.meta, ...parsed.meta },
-        });
-      }
-    } catch {
-      // localStorage rusak/diblokir: pakai data demo bawaan.
-    }
-    setDemoSiap(true);
-  }, [kunciDemo]);
-
-  useEffect(() => {
-    if (!demoSiap) return;
-    try {
-      localStorage.setItem(kunciDemo, JSON.stringify(demo));
-    } catch {
-      // abaikan: mode demo tetap berjalan tanpa persistensi.
-    }
-  }, [demo, demoSiap, kunciDemo]);
 
   const nama = profil?.name ?? (akun.name || "Pengguna baru");
   const admin1 = profil?.admin1 ?? "";
   const admin2 = profil?.admin2 ?? "";
   const email = akun.email;
   const telepon = profil?.phone || akun.phone;
-  const totalLuas = demo.lands.reduce((acc, l) => acc + Number(l.area || 0), 0);
+  const totalLuas = (profil?.lands ?? []).reduce((acc, l) => acc + Number(l.area || 0), 0);
 
-  const barisKomoditas =
-    profil && profil.crops.length > 0
-      ? profil.crops.map((c) => ({
-          id: c.commodity,
-          name: c.commodity,
-          variety: c.variety || "—",
-          area: c.area || "—",
-          cycle: c.cycle || "—",
-          grade: c.grade || "—",
-          active: c.active,
-        }))
-      : Object.entries(demo.meta).map(([name, m]) => ({ id: name, name, ...m }));
+  const barisKomoditas = (profil?.crops ?? []).map((c) => ({
+    id: c.commodity,
+    name: c.commodity,
+    variety: c.variety || "—",
+    area: c.area || "—",
+    cycle: c.cycle || "—",
+    grade: c.grade || "—",
+    active: c.active,
+  }));
 
   const komoditasTampil = barisKomoditas.length;
-  const komoditasUtama =
-    demo.farm.mainCommodity === DEMO_AWAL.farm.mainCommodity && profil?.crops[0]
-      ? profil.crops[0].commodity
-      : demo.farm.mainCommodity;
+  const komoditasUtama = profil?.farm.mainCommodity || "—";
 
-  const ubahMeta = (namaKomoditas: string, meta: MetaKomoditas) =>
-    setDemo((d) => ({ ...d, meta: { ...d.meta, [namaKomoditas]: meta } }));
-
-  // Tanpa profil, baris masih data contoh dan hanya diubah di browser.
   const [mengubah, setMengubah] = useState("");
   const [galatAktif, setGalatAktif] = useState("");
-  const gantiAktif = async (c: MetaKomoditas & { name: string }) => {
-    if (!profil?.crops.length) return ubahMeta(c.name, { ...c, active: !c.active });
+  const gantiAktif = async (c: { name: string; active: boolean }) => {
     setMengubah(c.name);
     setGalatAktif("");
     try {
@@ -333,7 +254,6 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
               <div className="flex flex-col gap-1 min-w-0">
                 <h1 className="font-rubik text-[26px] leading-[34px] font-bold text-[#121315] m-0 xl:whitespace-nowrap">Profil Petani</h1>
                 <p className="text-[14px] leading-5 text-[#3F4142] m-0 text-balance">Pusat pengelolaan identitas petani, informasi usaha tani, data lahan, komoditas, dan kata sandi akun.</p>
-                <p className="text-[10px] leading-4 text-[#858585] m-0">Mode demo: Informasi Usaha, Data Lahan, Sesi Perangkat, Riwayat Panen, dan Kesepakatan memakai data contoh (dummy) yang tersimpan sementara di peramban.</p>
               </div>
             </div>
 
@@ -381,7 +301,7 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                   </div>
                   <p className="text-xs text-[#3F4142] m-0">
                     {profil ? (
-                      <>Petani · {rapikan(admin2)}, {rapikan(admin1)} · Usaha Tani <strong className="text-[#121315]">{demo.farm.name}</strong></>
+                      <>Petani · {rapikan(admin2)}, {rapikan(admin1)} · Usaha Tani <strong className="text-[#121315]">{profil.farm.name || "—"}</strong></>
                     ) : (
                       <>Profil belum dilengkapi · Isi data lewat <strong className="text-[#121315]">Edit Profil</strong></>
                     )}
@@ -418,7 +338,7 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
               <article className="group relative rounded-2xl bg-gradient-to-b from-white to-[#57A530]/[0.03] border border-[#57A530]/25 px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_12px_rgba(87,165,48,0.06)] hover:-translate-y-0.5 hover:border-[#57A530]/55 hover:shadow-[0_8px_20px_rgba(87,165,48,0.12)] transition-all">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.12),transparent_72%)]" aria-hidden="true" />
                 <div className="relative z-10 flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F7F20]">Total Luas Lahan <span className="normal-case font-medium text-[#858585]">(dummy)</span></span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F7F20]">Total Luas Lahan</span>
                   <span className="w-7 h-7 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.28)]" aria-hidden="true">
                     <I n="pin" size={13} />
                   </span>
@@ -427,7 +347,7 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                   <strong id="sum-land-area" className="font-rubik font-bold text-2xl text-[#121315] tabular-nums leading-none m-0">{String(totalLuas).replace(".", ",")} ha</strong>
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F7F20]">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#57A530]" aria-hidden="true" />
-                    {demo.lands.length} petak
+                    {profil?.lands.length ?? 0} petak
                   </span>
                 </div>
               </article>
@@ -435,14 +355,14 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
               <article className="group relative rounded-2xl bg-gradient-to-b from-white to-[#F7F8F7]/40 border border-[#EFEFEF] px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_10px_rgba(18,19,21,0.03)] hover:-translate-y-0.5 hover:border-[#57A530]/45 hover:shadow-[0_8px_20px_rgba(18,19,21,0.06)] transition-all">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120px_circle_at_92%_8%,rgba(37,44,36,0.06),transparent_72%)]" aria-hidden="true" />
                 <div className="relative z-10 flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">Riwayat Panen <span className="normal-case font-medium text-[#858585]">(dummy)</span></span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">Riwayat Panen</span>
                   <span className="w-7 h-7 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0 group-hover:bg-[#57A530] group-hover:border-[#57A530] group-hover:text-white transition-colors" aria-hidden="true">
                     <I n="calendar" size={13} />
                   </span>
                 </div>
                 <div className="relative z-10 flex items-baseline justify-between gap-1">
-                  <strong className="font-rubik font-bold text-2xl text-[#121315] tabular-nums leading-none m-0">4</strong>
-                  <span className="text-[11px] font-medium text-[#3F4142]">catatan</span>
+                  <strong className="font-rubik font-bold text-2xl text-[#121315] tabular-nums leading-none m-0">—</strong>
+                  <span className="text-[11px] font-medium text-[#3F4142]">belum tersedia</span>
                 </div>
               </article>
 
@@ -451,13 +371,13 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                 <div className="pointer-events-none absolute -bottom-8 -right-8 w-24 h-24 rounded-full border border-white/10" aria-hidden="true" />
                 <div className="pointer-events-none absolute -bottom-4 -right-4 w-14 h-14 rounded-full border border-white/10" aria-hidden="true" />
                 <div className="relative z-10 flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-white/85">Kesepakatan Penjualan <span className="normal-case font-medium text-white/50">(dummy)</span></span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-white/85">Kesepakatan Penjualan</span>
                   <span className="w-7 h-7 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.38)]" aria-hidden="true">
                     <I n="check" size={13} className="stroke-[2.5]" />
                   </span>
                 </div>
                 <div className="relative z-10 flex items-baseline justify-between gap-1">
-                  <strong className="font-rubik font-bold text-2xl text-white tabular-nums leading-none m-0">5</strong>
+                  <strong className="font-rubik font-bold text-2xl text-white tabular-nums leading-none m-0">{profil?.approvedAgreements ?? 0}</strong>
                   <span className="text-[11px] font-medium text-white/75">disetujui</span>
                 </div>
               </article>
@@ -535,27 +455,27 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                           <I n="daun" size={16} />
                         </span>
                         <div className="flex flex-col gap-0.5">
-                          <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">Informasi Usaha Tani <span className="font-medium text-[11px] text-[#858585]">(dummy)</span></h2>
+                          <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">Informasi Usaha Tani</h2>
                           <p className="text-xs text-[#3F4142] m-0">Gambaran usaha pertanian yang dikelola.</p>
                         </div>
                       </div>
-                      <button type="button" onClick={() => setModal({ jenis: "usaha" })} className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-3.5 py-1.5 text-xs font-semibold text-[#121315] transition-colors shrink-0">
+                      <button type="button" onClick={() => setModal(profil ? { jenis: "usaha" } : { jenis: "profil" })} className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-3.5 py-1.5 text-xs font-semibold text-[#121315] transition-colors shrink-0">
                         <I n="edit" size={12} className="stroke-[2.1]" />
                         <span>Edit Usaha</span>
                       </button>
                     </div>
                     <dl id="farm-info-dl" className="grid grid-cols-1 sm:grid-cols-2 gap-2 m-0 text-xs">
-                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Nama usaha</dt><dd className="font-semibold text-[#121315] m-0">{demo.farm.name || "—"}</dd></div>
-                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Pengelolaan</dt><dd className="font-semibold text-[#121315] m-0">{demo.farm.type || "—"}</dd></div>
-                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Jabatan kelompok tani</dt><dd className="font-semibold text-[#121315] m-0">{demo.farm.role || "—"}</dd></div>
-                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Tahun mulai bertani</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{demo.farm.since || "—"}</dd></div>
-                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Bidang &amp; skala usaha</dt><dd className="font-semibold text-[#121315] m-0">{demo.farm.scale || "—"}</dd></div>
+                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Nama usaha</dt><dd className="font-semibold text-[#121315] m-0">{profil?.farm.name || "—"}</dd></div>
+                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Pengelolaan</dt><dd className="font-semibold text-[#121315] m-0">{profil?.farm.type || "—"}</dd></div>
+                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Jabatan kelompok tani</dt><dd className="font-semibold text-[#121315] m-0">{profil?.farm.role || "—"}</dd></div>
+                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Tahun mulai bertani</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{profil?.farm.since || "—"}</dd></div>
+                      <div className={KUTIPAN}><dt className="text-[11px] text-[#3F4142]">Bidang &amp; skala usaha</dt><dd className="font-semibold text-[#121315] m-0">{profil?.farm.scale || "—"}</dd></div>
                       <div className="rounded-2xl bg-[#F7F8F7] border border-[#57A530]/30 px-3 py-2 flex flex-col gap-0.5"><dt className="text-[11px] text-[#3F4142]">Komoditas utama</dt><dd className="font-semibold text-[#3F7F20] m-0">{komoditasUtama}</dd></div>
                     </dl>
                   </div>
                   <div className="relative z-10 rounded-2xl bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex items-start gap-2 text-[11px] text-[#3F4142] leading-relaxed">
                     <I n="info" size={14} className="text-[#3F7F20] shrink-0 mt-0.5" />
-                    <span><strong className="text-[#121315]">Deskripsi:</strong> <span id="farm-desc-text">{demo.farm.desc || "—"}</span></span>
+                    <span><strong className="text-[#121315]">Deskripsi:</strong> <span id="farm-desc-text">{profil?.farm.desc || "—"}</span></span>
                   </div>
                 </section>
               </div>
@@ -589,21 +509,21 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                       <I n="pin" size={16} />
                     </span>
                     <div className="flex flex-col gap-0.5">
-                      <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">Data Lahan <span className="font-medium text-[11px] text-[#858585]">(dummy)</span></h2>
+                      <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">Data Lahan</h2>
                       <p className="text-xs text-[#3F4142] m-0 text-balance">Asal produksi untuk analisis AI Agent. Koordinat lokasi bersifat opsional.</p>
                     </div>
                   </div>
-                  <button type="button" onClick={() => setModal({ jenis: "lahan" })} className="inline-flex items-center gap-1.5 rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-4 py-1.5 text-xs font-semibold transition-colors shrink-0">
+                  <button type="button" onClick={() => setModal(profil ? { jenis: "lahan" } : { jenis: "profil" })} className="inline-flex items-center gap-1.5 rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-4 py-1.5 text-xs font-semibold transition-colors shrink-0">
                     <I n="plus" size={12} className="stroke-[2.4]" />
                     <span>Tambah Lahan</span>
                   </button>
                 </div>
 
                 <div id="land-cards-grid" className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {demo.lands.length === 0 && (
-                    <p className="col-span-full m-0 rounded-2xl border border-dashed border-[#EFEFEF] p-4 text-center text-xs text-[#3F4142]">Belum ada lahan contoh. Tambah Lahan untuk mengisi data demo.</p>
+                  {(profil?.lands ?? []).length === 0 && (
+                    <p className="col-span-full m-0 rounded-2xl border border-dashed border-[#EFEFEF] p-4 text-center text-xs text-[#3F4142]">Belum ada lahan. Tambah Lahan untuk mengisi data lahan.</p>
                   )}
-                  {demo.lands.map((l) => (
+                  {(profil?.lands ?? []).map((l) => (
                     <article key={l.id} className="rounded-2xl bg-white border border-[#EFEFEF] hover:border-[#57A530]/40 transition-colors p-4 flex flex-col justify-between gap-3">
                       <div className="flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-2">
@@ -624,10 +544,10 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                           </div>
                           <div className="col-span-2 rounded-2xl bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-2">
                             <dt className="text-[11px] text-[#3F4142]">Koordinat</dt>
-                            <dd className="text-[11px] font-medium text-[#3F4142] tabular-nums m-0">{l.coords}</dd>
+                            <dd className="text-[11px] font-medium text-[#3F4142] tabular-nums m-0">{l.coords || "Belum diisi (opsional)"}</dd>
                           </div>
                         </dl>
-                        <p className="text-[11px] text-[#3F4142] leading-relaxed m-0 text-balance">{l.notes}</p>
+                        <p className="text-[11px] text-[#3F4142] leading-relaxed m-0 text-balance">{l.notes || "—"}</p>
                       </div>
                       <button type="button" onClick={() => setModal({ jenis: "lahan", id: l.id })} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] py-1.5 text-xs font-semibold text-[#121315] transition-colors">
                         <I n="edit" size={12} className="stroke-[2.1]" />
@@ -639,7 +559,7 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
 
                 <div className="relative z-10 rounded-2xl bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex items-start gap-2 text-[11px] text-[#3F4142] leading-relaxed text-balance">
                   <I n="info" size={14} className="text-[#3F7F20] shrink-0 mt-0.5" />
-                  <span><strong className="text-[#121315]">Konteks Lahan AI:</strong> Data luas dan komoditas tiap petak membantu AI Agent memperkirakan kapasitas suplai dan ongkos angkut dari titik kebun. Data ini contoh (dummy) sampai tabel lahan tersedia di backend.</span>
+                  <span><strong className="text-[#121315]">Konteks Lahan AI:</strong> Data luas dan komoditas tiap petak membantu AI Agent memperkirakan kapasitas suplai dan ongkos angkut dari titik kebun.</span>
                 </div>
               </section>
             </div>
@@ -684,6 +604,11 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                       </tr>
                     </thead>
                     <tbody id="commodity-tbody" className="divide-y divide-[#EFEFEF]">
+                      {barisKomoditas.length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="py-4 text-center text-[#3F4142]">Belum ada komoditas. Tambah Komoditas untuk mengisi daftar.</td>
+                        </tr>
+                      )}
                       {barisKomoditas.map((c) => (
                         <tr key={c.id} className="hover:bg-[#F7F8F7]/55 transition-colors">
                           <td className="py-3 pr-3 font-bold text-[#121315]">{c.name}</td>
@@ -723,7 +648,7 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
           {/* TAB 4: Keamanan */}
           {tab === "keamanan" && (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-              <section id="sec-keamanan" aria-label="Keamanan dan Akun" className={`${KARTU} xl:col-span-7 justify-between`}>
+              <section id="sec-keamanan" aria-label="Keamanan dan Akun" className={`${KARTU} xl:col-span-12 justify-between`}>
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(180px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]" aria-hidden="true" />
                 <div className="relative z-10 flex flex-col gap-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -733,7 +658,7 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                       </span>
                       <div className="flex flex-col gap-0.5">
                         <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">Kata Sandi &amp; Akun</h2>
-                        <p className="text-xs text-[#3F4142] m-0">Kelola email terverifikasi, kata sandi akun, dan sesi masuk.</p>
+                        <p className="text-xs text-[#3F4142] m-0">Kelola email akun dan kata sandi.</p>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] text-[#252C24] border border-[#57A530]/35 px-2.5 py-0.5 text-[11px] font-semibold shrink-0">
@@ -749,15 +674,19 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                     </div>
                     <div className="rounded-2xl bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3">
                       <span className="text-[#3F4142]">Kata sandi</span>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-[#121315] tracking-widest">••••••••••••</span>
-                        <button type="button" onClick={() => setModal({ jenis: "sandi" })} className="inline-flex items-center gap-1 rounded-full bg-white hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-3 py-1 text-[11px] font-semibold text-[#121315] transition-colors">Ubah</button>
-                      </div>
+                      {hasPassword ? (
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-[#121315] tracking-widest">••••••••••••</span>
+                          <button type="button" onClick={() => setModal({ jenis: "sandi" })} className="inline-flex items-center gap-1 rounded-full bg-white hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-3 py-1 text-[11px] font-semibold text-[#121315] transition-colors">Ubah</button>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] font-semibold text-[#3F4142]">Dikelola oleh akun Google</span>
+                      )}
                     </div>
                     <div className="rounded-2xl bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3">
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">Keamanan sistem, OTP &amp; izin data</span>
-                        <span className="text-[11px] text-[#3F4142]">Atur verifikasi OTP dan persetujuan AI di halaman Pengaturan</span>
+                        <span className="font-semibold text-[#121315]">Persetujuan AI &amp; izin data</span>
+                        <span className="text-[11px] text-[#3F4142]">Atur persetujuan AI dan izin data di halaman Pengaturan</span>
                       </div>
                       <Link href="/dasbor/pengaturan" className="inline-flex items-center gap-1 rounded-full bg-white hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-3 py-1 text-[11px] font-semibold text-[#121315] transition-colors shrink-0">Pengaturan</Link>
                     </div>
@@ -771,44 +700,9 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                       <span>Keluar dari Akun</span>
                     </button>
                   </form>
-                  <button type="button" onClick={() => setModal({ jenis: "hapus" })} className="rounded-full bg-white hover:bg-[#C62828]/10 border border-[#C62828]/30 text-[#C62828] px-4 py-1.5 text-xs font-semibold transition-colors">Ajukan Penghapusan Akun</button>
                 </div>
               </section>
 
-              <section aria-label="Riwayat Sesi Perangkat" className={`${KARTU} xl:col-span-5 justify-between`}>
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(180px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]" aria-hidden="true" />
-                <div className="relative z-10 flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="w-9 h-9 rounded-full bg-[#F7F8F7] border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                      <I n="monitor" size={16} />
-                    </span>
-                    <div className="flex flex-col gap-0.5">
-                      <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">Sesi Perangkat <span className="font-medium text-[11px] text-[#858585]">(dummy)</span></h2>
-                      <p className="text-xs text-[#3F4142] m-0">Perangkat yang terhubung ke akun.</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-2 text-xs">
-                    <div className="rounded-2xl bg-[#F7F8F7] border border-[#57A530]/30 px-3 py-2 flex items-center justify-between gap-2">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">Desktop Chrome</span>
-                        <span className="text-[11px] text-[#3F4142]">Garut · Sesi utama</span>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#3F7F20] shrink-0"><span className="w-1.5 h-1.5 rounded-full bg-[#57A530]" />Aktif sekarang</span>
-                    </div>
-                    <div className="rounded-2xl bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-2">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">Android App</span>
-                        <span className="text-[11px] text-[#3F4142]">Garut · Terakhir masuk</span>
-                      </div>
-                      <span className="text-[11px] text-[#3F4142] tabular-nums shrink-0">22 Des 2026 · 18:10</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="relative z-10 rounded-2xl bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex items-start gap-2 text-[11px] text-[#3F4142] leading-relaxed text-balance">
-                  <I n="shield" size={14} className="text-[#3F7F20] shrink-0 mt-0.5" />
-                  <span><strong className="text-[#121315]">Perlindungan Akun:</strong> Masuk dari perangkat tidak dikenal selalu memerlukan verifikasi kode OTP.</span>
-                </div>
-              </section>
             </div>
           )}
         </div>
@@ -841,9 +735,7 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                           : "Tambah Lahan Baru"
                         : modal.jenis === "komoditas"
                           ? "Tambah Komoditas Budidaya"
-                          : modal.jenis === "sandi"
-                            ? "Ubah Kata Sandi"
-                            : "Ajukan Penghapusan Akun"}
+                          : "Ubah Kata Sandi"}
                 </h2>
               </div>
               <button type="button" onClick={tutup} aria-label="Tutup modal" className="w-8 h-8 rounded-full bg-white/90 border border-[#EFEFEF]/90 text-[#121315] inline-flex items-center justify-center hover:bg-[#F7F8F7] transition-colors shrink-0 shadow-sm">
@@ -864,26 +756,25 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                   }}
                 />
               )}
-              {modal.jenis === "usaha" && (
+              {modal.jenis === "usaha" && profil && (
                 <FormUsahaModal
-                  farm={demo.farm}
-                  onSave={(farm) => setDemo((d) => ({ ...d, farm }))}
+                  farm={profil.farm}
+                  onDone={() => {
+                    tutup();
+                    router.refresh();
+                  }}
                   onClose={tutup}
                 />
               )}
-              {modal.jenis === "lahan" && (
+              {modal.jenis === "lahan" && profil && (
                 <FormLahanModal
-                  lahan={modal.id ? demo.lands.find((l) => l.id === modal.id) : undefined}
-                  defaultLokasi={admin2 ? rapikan(admin2) : "Garut"}
-                  defaultKomoditas={profil?.crops[0]?.commodity ?? "Cabai Rawit"}
-                  onSave={(lahan) =>
-                    setDemo((d) => ({
-                      ...d,
-                      lands: d.lands.some((x) => x.id === lahan.id)
-                        ? d.lands.map((x) => (x.id === lahan.id ? lahan : x))
-                        : [...d.lands, lahan],
-                    }))
-                  }
+                  lahan={modal.id ? profil.lands.find((l) => l.id === modal.id) : undefined}
+                  defaultLokasi={profil.admin2 ? rapikan(profil.admin2) : ""}
+                  defaultKomoditas={profil.crops[0]?.commodity ?? ""}
+                  onDone={() => {
+                    tutup();
+                    router.refresh();
+                  }}
                   onClose={tutup}
                 />
               )}
@@ -899,7 +790,6 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                 />
               )}
               {modal.jenis === "sandi" && <FormSandiModal onClose={tutup} />}
-              {modal.jenis === "hapus" && <FormHapusModal onClose={tutup} />}
             </div>
           </div>
         </div>
@@ -1065,43 +955,56 @@ function FormProfilModal({
 
 function FormUsahaModal({
   farm,
-  onSave,
+  onDone,
   onClose,
 }: {
-  farm: DataDemo["farm"];
-  onSave: (farm: DataDemo["farm"]) => void;
+  farm: ProfilData["farm"];
+  onDone: () => void;
   onClose: () => void;
 }) {
-  function kirim(e: FormEvent<HTMLFormElement>) {
+  const [galat, setGalat] = useState<string[]>([]);
+  const [menunggu, setMenunggu] = useState(false);
+  const tahunIni = new Date().getFullYear();
+
+  async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const s = (k: string) => String(fd.get(k) ?? "").trim();
-    onSave({
-      name: s("name"),
-      type: s("type"),
-      role: s("role"),
-      since: s("since"),
-      scale: s("scale"),
-      mainCommodity: s("mainCommodity"),
-      desc: s("desc"),
-    });
-    onClose();
+    setGalat([]);
+    setMenunggu(true);
+    try {
+      const hasil = await simpanUsaha({}, new FormData(e.currentTarget));
+      if (hasil.galat) {
+        setGalat(hasil.galat);
+        return;
+      }
+      onDone();
+    } catch {
+      setGalat(["Gagal menyimpan Informasi Usaha Tani. Coba lagi nanti."]);
+    } finally {
+      setMenunggu(false);
+    }
   }
+
   return (
     <form onSubmit={kirim} className="flex flex-col gap-3">
       <div className="rounded-2xl bg-white/75 border border-white/90 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className={LABEL}>Nama Usaha<input name="name" required defaultValue={farm.name} className={KOLOM} /></label>
-        <label className={LABEL}>Pengelolaan<input name="type" required defaultValue={farm.type} className={KOLOM} /></label>
-        <label className={LABEL}>Jabatan Kelompok Tani<input name="role" defaultValue={farm.role} className={KOLOM} /></label>
-        <label className={LABEL}>Tahun Mulai Bertani<input name="since" inputMode="numeric" defaultValue={farm.since} className={KOLOM} /></label>
-        <label className={LABEL}>Bidang &amp; Skala Usaha<input name="scale" defaultValue={farm.scale} className={KOLOM} /></label>
-        <label className={LABEL}>Komoditas Utama<input name="mainCommodity" defaultValue={farm.mainCommodity} className={KOLOM} /></label>
-        <label className={`${LABEL} sm:col-span-2`}>Deskripsi<textarea name="desc" rows={2} defaultValue={farm.desc} className={KOLOM} /></label>
+        <label className={LABEL}>Nama Usaha<input name="name" required minLength={2} maxLength={80} defaultValue={farm.name} className={KOLOM} /></label>
+        <label className={LABEL}>Pengelolaan<input name="type" required minLength={2} maxLength={60} defaultValue={farm.type} className={KOLOM} /></label>
+        <label className={LABEL}>Jabatan Kelompok Tani<input name="role" maxLength={80} defaultValue={farm.role} className={KOLOM} /></label>
+        <label className={LABEL}>Tahun Mulai Bertani<input name="since" type="number" min="1900" max={tahunIni} step="1" inputMode="numeric" defaultValue={farm.since} className={KOLOM} /></label>
+        <label className={LABEL}>Bidang &amp; Skala Usaha<input name="scale" maxLength={100} defaultValue={farm.scale} className={KOLOM} /></label>
+        <label className={LABEL}>Komoditas Utama<input name="mainCommodity" maxLength={80} defaultValue={farm.mainCommodity} className={KOLOM} /></label>
+        <label className={`${LABEL} sm:col-span-2`}>Deskripsi<textarea name="desc" rows={2} maxLength={500} defaultValue={farm.desc} className={KOLOM} /></label>
       </div>
-      <p className="m-0 text-[11px] text-[#858585]">Mode demo: Informasi Usaha disimpan sementara di peramban (dummy), belum di backend.</p>
+      {galat.length > 0 && (
+        <ul role="alert" className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs">
+          {galat.map((g) => <li key={g}>{g}</li>)}
+        </ul>
+      )}
       <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
         <button type="button" onClick={onClose} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold">Simpan Perubahan</button>
+        <button type="submit" disabled={menunggu} className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60">
+          {menunggu ? "Menyimpan…" : "Simpan Perubahan"}
+        </button>
       </div>
     </form>
   );
@@ -1111,47 +1014,57 @@ function FormLahanModal({
   lahan,
   defaultLokasi,
   defaultKomoditas,
-  onSave,
+  onDone,
   onClose,
 }: {
   lahan?: Lahan;
   defaultLokasi: string;
   defaultKomoditas: string;
-  onSave: (lahan: Lahan) => void;
+  onDone: () => void;
   onClose: () => void;
 }) {
-  function kirim(e: FormEvent<HTMLFormElement>) {
+  const [galat, setGalat] = useState<string[]>([]);
+  const [menunggu, setMenunggu] = useState(false);
+
+  async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const s = (k: string) => String(fd.get(k) ?? "").trim();
-    const area = Number(s("area"));
-    if (!(area > 0)) return;
-    onSave({
-      id: lahan?.id ?? `L${Date.now()}`,
-      name: s("name"),
-      location: s("location"),
-      area,
-      commodity: s("commodity"),
-      ownership: s("ownership"),
-      coords: s("coords") || "Belum diisi (opsional)",
-      notes: s("notes") || "Terdaftar melalui Profil Petani",
-    });
-    onClose();
+    setGalat([]);
+    setMenunggu(true);
+    try {
+      const hasil = await simpanLahan({}, new FormData(e.currentTarget));
+      if (hasil.galat) {
+        setGalat(hasil.galat);
+        return;
+      }
+      onDone();
+    } catch {
+      setGalat(["Gagal menyimpan Data Lahan. Coba lagi nanti."]);
+    } finally {
+      setMenunggu(false);
+    }
   }
   return (
     <form onSubmit={kirim} className="flex flex-col gap-3">
+      <input type="hidden" name="id" defaultValue={lahan?.id ?? ""} />
       <div className="rounded-2xl bg-white/75 border border-white/90 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className={LABEL}>Nama Lahan<input name="name" type="text" defaultValue={lahan?.name ?? ""} placeholder="cth. Lahan Keempat" required className={KOLOM} /></label>
-        <label className={LABEL}>Lokasi Lahan<input name="location" type="text" defaultValue={lahan?.location ?? defaultLokasi} required className={KOLOM} /></label>
-        <label className={LABEL}>Luas Lahan (ha)<input name="area" type="number" step="0.1" min="0.1" defaultValue={lahan?.area ?? 0.5} required className={KOLOM} /></label>
-        <label className={LABEL}>Komoditas Ditanam<input name="commodity" type="text" defaultValue={lahan?.commodity ?? defaultKomoditas} required className={KOLOM} /></label>
-        <label className={LABEL}>Koordinat (Opsional)<input name="coords" type="text" defaultValue={lahan?.coords ?? "Belum diisi (opsional)"} className={KOLOM} /></label>
-        <label className={LABEL}>Status Pengelolaan<input name="ownership" type="text" defaultValue={lahan?.ownership ?? "Milik Sendiri"} required className={KOLOM} /></label>
-        <label className={`${LABEL} sm:col-span-2`}>Catatan<input name="notes" type="text" defaultValue={lahan?.notes ?? ""} placeholder="cth. Irigasi teknis stabil" className={KOLOM} /></label>
+        <label className={LABEL}>Nama Lahan<input name="name" type="text" defaultValue={lahan?.name ?? ""} placeholder="cth. Lahan Keempat" required minLength={2} maxLength={80} className={KOLOM} /></label>
+        <label className={LABEL}>Lokasi Lahan<input name="location" type="text" defaultValue={lahan?.location ?? defaultLokasi} required minLength={2} maxLength={100} className={KOLOM} /></label>
+        <label className={LABEL}>Luas Lahan (ha)<input name="area" type="number" step="0.01" min="0.01" defaultValue={lahan?.area ?? 0.5} required className={KOLOM} /></label>
+        <label className={LABEL}>Komoditas Ditanam<input name="commodity" type="text" defaultValue={lahan?.commodity ?? defaultKomoditas} required maxLength={80} className={KOLOM} /></label>
+        <label className={LABEL}>Koordinat (Opsional)<input name="coords" type="text" defaultValue={lahan?.coords ?? ""} placeholder="cth. -7.36, 107.78" maxLength={80} className={KOLOM} /></label>
+        <label className={LABEL}>Status Pengelolaan<input name="ownership" type="text" defaultValue={lahan?.ownership ?? "Milik Sendiri"} required minLength={2} maxLength={60} className={KOLOM} /></label>
+        <label className={`${LABEL} sm:col-span-2`}>Catatan<input name="notes" type="text" defaultValue={lahan?.notes ?? ""} placeholder="cth. Irigasi teknis stabil" maxLength={300} className={KOLOM} /></label>
       </div>
+      {galat.length > 0 && (
+        <ul role="alert" className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs">
+          {galat.map((g) => <li key={g}>{g}</li>)}
+        </ul>
+      )}
       <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
         <button type="button" onClick={onClose} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold">Simpan Lahan</button>
+        <button type="submit" disabled={menunggu} className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60">
+          {menunggu ? "Menyimpan…" : "Simpan Lahan"}
+        </button>
       </div>
     </form>
   );
@@ -1244,10 +1157,12 @@ function FormKomoditasModal({
 function FormSandiModal({ onClose }: { onClose: () => void }) {
   const [galat, setGalat] = useState("");
   const [info, setInfo] = useState("");
+  const [menunggu, setMenunggu] = useState(false);
 
-  function kirim(e: FormEvent<HTMLFormElement>) {
+  async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const baru = String(fd.get("baru") ?? "");
     const konfirmasi = String(fd.get("konfirmasi") ?? "");
     setInfo("");
@@ -1260,44 +1175,34 @@ function FormSandiModal({ onClose }: { onClose: () => void }) {
       return;
     }
     setGalat("");
-    setInfo('Mode demo: kata sandi belum diubah di server. Gunakan "Lupa kata sandi" di halaman masuk untuk mengganti sandi.');
+    setMenunggu(true);
+    try {
+      const hasil = await ubahSandi({}, fd);
+      if (hasil.galat) {
+        setGalat(hasil.galat);
+        return;
+      }
+      form.reset();
+      setInfo("Kata sandi berhasil diperbarui.");
+    } catch {
+      setGalat("Gagal memperbarui kata sandi. Coba lagi nanti.");
+    } finally {
+      setMenunggu(false);
+    }
   }
 
   return (
     <form onSubmit={kirim} className="flex flex-col gap-3">
       <div className="rounded-2xl bg-white/75 border border-white/90 p-3 flex flex-col gap-3">
-        <label className={LABEL}>Kata Sandi Saat Ini<input name="lama" type="password" required className={KOLOM} /></label>
-        <label className={LABEL}>Kata Sandi Baru<input name="baru" type="password" required minLength={8} className={KOLOM} /></label>
-        <label className={LABEL}>Konfirmasi Kata Sandi Baru<input name="konfirmasi" type="password" required minLength={8} className={KOLOM} /></label>
+        <label className={LABEL}>Kata Sandi Saat Ini<input name="lama" type="password" autoComplete="current-password" required className={KOLOM} /></label>
+        <label className={LABEL}>Kata Sandi Baru<input name="baru" type="password" autoComplete="new-password" required minLength={8} className={KOLOM} /></label>
+        <label className={LABEL}>Konfirmasi Kata Sandi Baru<input name="konfirmasi" type="password" autoComplete="new-password" required minLength={8} className={KOLOM} /></label>
       </div>
       {galat && <p role="alert" className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs">{galat}</p>}
       {info && <p role="status" className="m-0 rounded-2xl bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-3 text-xs">{info}</p>}
       <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
         <button type="button" onClick={onClose} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold">Perbarui Sandi</button>
-      </div>
-    </form>
-  );
-}
-
-function FormHapusModal({ onClose }: { onClose: () => void }) {
-  const [info, setInfo] = useState("");
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setInfo("Mode demo: pengajuan penghapusan akun belum terkirim karena fitur ini belum tersedia di backend.");
-      }}
-      className="flex flex-col gap-3"
-    >
-      <div className="rounded-2xl bg-white/75 border border-white/90 p-3 flex flex-col gap-2">
-        <p className="text-[#3F4142] m-0 leading-relaxed">Penghapusan akun akan menonaktifkan akses AgriTrade Agent setelah seluruh transaksi aktif selesai. Tindakan ini tidak dapat dibatalkan.</p>
-        <label className={LABEL}>Alasan Pengajuan<input name="alasan" type="text" required placeholder="cth. Pindah ke akun kelompok tani" className={KOLOM} /></label>
-      </div>
-      {info && <p role="status" className="m-0 rounded-2xl bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-3 text-xs">{info}</p>}
-      <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-        <button type="button" onClick={onClose} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" className="rounded-full bg-[#C62828] text-white px-5 py-2 text-xs font-semibold">Kirim Pengajuan</button>
+        <button type="submit" disabled={menunggu} className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60">{menunggu ? "Memperbarui…" : "Perbarui Sandi"}</button>
       </div>
     </form>
   );

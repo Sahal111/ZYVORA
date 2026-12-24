@@ -52,7 +52,7 @@ export const TOOLS = [
   defineTool({
     name: "get_farmer_profile",
     description:
-      "Profil petani sesi: nama, lokasi, komoditas yang ditanam beserta volume dan harga minimalnya, dan daftar wilayah tujuan yang sah. " +
+      "Profil petani sesi: nama, lokasi, komoditas yang ditanam beserta volume dan harga minimalnya, daftar petak lahan (luas, komoditas, pengelolaan, catatan), dan daftar wilayah tujuan yang sah. " +
       "Panggil ini lebih dulu bila perlu tahu komoditas atau wilayah yang benar.",
     risk: "low",
     schema: z.object({}),

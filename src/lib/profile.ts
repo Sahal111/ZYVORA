@@ -12,6 +12,18 @@ const text = (label: string, min: number, max: number) =>
 
 const detail = z.string().trim().max(60, "Detail komoditas maksimal 60 huruf").optional();
 
+const opsional = (label: string, max: number) =>
+  z.string(`${label} tidak sah`).trim().max(max, `${label} maksimal ${max} huruf`).optional();
+
+const tahun = z
+  .string()
+  .trim()
+  .refine(
+    (v) => v === "" || (/^\d{4}$/.test(v) && Number(v) >= 1900 && Number(v) <= new Date().getFullYear()),
+    "Tahun mulai harus 4 angka antara 1900 dan tahun ini",
+  )
+  .optional();
+
 const crop = z.object({
   variety: detail,
   area: detail,
@@ -48,6 +60,59 @@ export const profileSchema = z.object({
   consent: z.boolean().optional(),
 });
 export type ProfileInput = z.input<typeof profileSchema>;
+
+export const farmSchema = z.object({
+  name: text("Nama usaha", 2, 80),
+  type: text("Pengelolaan", 2, 60),
+  role: opsional("Jabatan kelompok tani", 80),
+  since: tahun,
+  scale: opsional("Bidang dan skala usaha", 100),
+  mainCommodity: opsional("Komoditas utama", 80),
+  desc: opsional("Deskripsi", 500),
+});
+export type FarmInput = z.input<typeof farmSchema>;
+
+export function farmFromForm(data: FormData): FarmInput {
+  const s = (k: string) => String(data.get(k) ?? "").trim();
+  return {
+    name: s("name"),
+    type: s("type"),
+    role: s("role"),
+    since: s("since"),
+    scale: s("scale"),
+    mainCommodity: s("mainCommodity"),
+    desc: s("desc"),
+  };
+}
+
+export const landSchema = z.object({
+  id: z.string().trim().uuid("Lahan tidak dikenal").optional(),
+  name: text("Nama lahan", 2, 80),
+  location: text("Lokasi lahan", 2, 100),
+  areaHa: z
+    .number("Luas lahan harus angka")
+    .positive("Luas lahan harus lebih dari 0")
+    .max(100_000, "Luas lahan terlalu besar"),
+  commodity: text("Komoditas", 1, 80),
+  ownership: text("Status pengelolaan", 2, 60),
+  coords: opsional("Koordinat", 80),
+  notes: opsional("Catatan", 300),
+});
+export type LandInput = z.input<typeof landSchema>;
+
+export function landFromForm(data: FormData): LandInput {
+  const s = (k: string) => String(data.get(k) ?? "").trim();
+  return {
+    id: s("id") || undefined,
+    name: s("name"),
+    location: s("location"),
+    areaHa: s("area") ? Number(s("area")) : NaN,
+    commodity: s("commodity"),
+    ownership: s("ownership"),
+    coords: s("coords"),
+    notes: s("notes"),
+  };
+}
 
 // Isian formulir /profil menjadi masukan saveProfile; validasinya tetap di profileSchema.
 export function profileFromForm(data: FormData): ProfileInput {
@@ -153,12 +218,85 @@ export async function saveProfile(
   return { ok: true, farmerId: data as string };
 }
 
+// Informasi Usaha Tani menempel pada farmers milik sesi; tidak membuat petani baru.
+export async function saveFarmProfile(userId: string, raw: unknown): Promise<SaveResult> {
+  const p = farmSchema.safeParse(raw);
+  if (!p.success)
+    return { ok: false, errors: [...new Set(p.error.issues.map((i) => i.message))] };
+  const v = p.data;
+  const { data, error } = await getSupabase()
+    .from("farmers")
+    .update({
+      farm_name: v.name,
+      farm_type: v.type,
+      farm_role: v.role || null,
+      farm_since: v.since ? Number(v.since) : null,
+      farm_scale: v.scale || null,
+      main_commodity: v.mainCommodity || null,
+      farm_desc: v.desc || null,
+    })
+    .eq("user_id", userId)
+    .select("id")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return { ok: false, errors: ["Lengkapi Informasi Pribadi dulu sebelum menyimpan Informasi Usaha Tani"] };
+  return { ok: true, farmerId: data.id as string };
+}
+
+export type LandSaveResult =
+  | { ok: true; landId: string }
+  | { ok: false; errors: string[] };
+
+// Kepemilikan diperiksa lewat farmer milik sesi: petani lain tidak bisa mengubah lahan ini.
+export async function saveLand(userId: string, raw: unknown): Promise<LandSaveResult> {
+  const p = landSchema.safeParse(raw);
+  if (!p.success)
+    return { ok: false, errors: [...new Set(p.error.issues.map((i) => i.message))] };
+  const v = p.data;
+  const db = getSupabase();
+  const { data: f, error } = await db
+    .from("farmers")
+    .select("id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!f) return { ok: false, errors: ["Lengkapi Informasi Pribadi dulu sebelum menyimpan Data Lahan"] };
+  const row = {
+    name: v.name,
+    location: v.location,
+    area_ha: v.areaHa,
+    commodity: v.commodity,
+    ownership: v.ownership,
+    coords: v.coords || null,
+    notes: v.notes || null,
+  };
+  if (v.id) {
+    const { data, error: e2 } = await db
+      .from("farmer_lands")
+      .update(row)
+      .eq("id", v.id)
+      .eq("farmer_id", f.id)
+      .select("id")
+      .maybeSingle();
+    if (e2) throw new Error(e2.message);
+    if (!data) return { ok: false, errors: ["Lahan tidak ditemukan atau bukan milik Anda"] };
+    return { ok: true, landId: data.id as string };
+  }
+  const { data, error: e2 } = await db
+    .from("farmer_lands")
+    .insert({ ...row, farmer_id: f.id })
+    .select("id")
+    .single();
+  if (e2) throw new Error(e2.message);
+  return { ok: true, landId: data.id as string };
+}
+
 // Untuk mengisi formulir saat petani mengubah profil. Nomor telepon hanya dikembalikan ke pemiliknya sendiri.
 export async function getProfile(userId: string) {
   const db = getSupabase();
   const { data: f, error } = await db
     .from("farmers")
-    .select("id,name,phone,admin1,admin2,village,adm4_code")
+    .select("id,name,phone,admin1,admin2,village,adm4_code,farm_name,farm_type,farm_role,farm_since,farm_scale,main_commodity,farm_desc")
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -168,6 +306,29 @@ export async function getProfile(userId: string) {
     .select("commodity,est_volume_kg,min_price_idr,active,variety,area,cycle,grade")
     .eq("farmer_id", f.id);
   if (e2) throw new Error(e2.message);
+  const { data: lands, error: e3 } = await db
+    .from("farmer_lands")
+    .select("id,name,location,area_ha,commodity,ownership,coords,notes")
+    .eq("farmer_id", f.id)
+    .order("created_at", { ascending: true });
+  if (e3) throw new Error(e3.message);
+  const { data: runs, error: e4 } = await db
+    .from("agent_runs")
+    .select("id")
+    .eq("user_id", userId);
+  if (e4) throw new Error(e4.message);
+  const runIds = (runs ?? []).map((r) => r.id as string);
+  let approvedAgreements = 0;
+  if (runIds.length) {
+    // ponytail: hitungan membaca baris; pindah ke count/head atau RPC bila >1000 baris per akun.
+    const { data: approvals, error: e5 } = await db
+      .from("approvals")
+      .select("id")
+      .in("run_id", runIds)
+      .in("status", ["approved", "edited"]);
+    if (e5) throw new Error(e5.message);
+    approvedAgreements = approvals?.length ?? 0;
+  }
   return {
     name: f.name as string,
     phone: (f.phone ?? "") as string,
@@ -175,6 +336,16 @@ export async function getProfile(userId: string) {
     admin2: f.admin2 as string,
     village: (f.village ?? "") as string,
     adm4Code: (f.adm4_code ?? "") as string,
+    farm: {
+      name: (f.farm_name ?? "") as string,
+      type: (f.farm_type ?? "") as string,
+      role: (f.farm_role ?? "") as string,
+      since: f.farm_since == null ? "" : String(f.farm_since),
+      scale: (f.farm_scale ?? "") as string,
+      mainCommodity: (f.main_commodity ?? "") as string,
+      desc: (f.farm_desc ?? "") as string,
+    },
+    approvedAgreements,
     crops: (crops ?? []).map((c) => ({
       commodity: c.commodity as string,
       estVolumeKg: c.est_volume_kg == null ? undefined : Number(c.est_volume_kg),
@@ -184,6 +355,16 @@ export async function getProfile(userId: string) {
       area: (c.area ?? "") as string,
       cycle: (c.cycle ?? "") as string,
       grade: (c.grade ?? "") as string,
+    })),
+    lands: (lands ?? []).map((l) => ({
+      id: l.id as string,
+      name: l.name as string,
+      location: (l.location ?? "") as string,
+      area: Number(l.area_ha),
+      commodity: (l.commodity ?? "") as string,
+      ownership: (l.ownership ?? "") as string,
+      coords: (l.coords ?? "") as string,
+      notes: (l.notes ?? "") as string,
     })),
   };
 }

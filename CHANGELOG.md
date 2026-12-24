@@ -4,6 +4,51 @@
 
 ## [Belum dirilis] — 2026-12-24
 
+### Ringkasan kesepakatan memakai data nyata
+
+- Kartu `Kesepakatan Penjualan` di `/profil` menghitung baris `approvals` berstatus `approved`/`edited` yang run-nya milik pengguna (`agent_runs.user_id`); kartu `Riwayat Panen` menampilkan `—` karena tabel panen belum ada.
+- Catatan mode demo `(dummy)` pada ringkasan dan kepala halaman dihapus.
+- 144 uji lolos (17 file), `tsc --noEmit` bersih, `next build` lolos. Hitungan belum diuji dengan data Supabase nyata.
+
+### Fitur Ajukan Penghapusan Akun dihapus
+
+- Tombol, modal, aksi server `ajukanPenghapusanAkun`, fungsi `saveDeletionRequest`, tesnya, dan migrasi `0014_deletion_requests.sql` dihapus; teks di halaman Pengaturan yang menyebut penghapusan akun disesuaikan.
+- 143 uji lolos (17 file), `tsc --noEmit` bersih, `next build` lolos.
+
+### Klaim OTP dan Sesi Perangkat palsu dihapus dari Profil
+
+- Tab `Kata Sandi & Akun` (`src/components/profil/ProfilPetani.tsx`) tidak lagi menampilkan kartu `Sesi Perangkat (dummy)` maupun teks bahwa perangkat baru selalu memerlukan OTP; kode login memang tidak memakai OTP perangkat.
+- Baris “Keamanan sistem, OTP & izin data” diganti menjadi “Persetujuan AI & izin data”; keterangan mode demo di kepala halaman tidak lagi menyebut Sesi Perangkat dan ikon `monitor` yang tidak terpakai dihapus.
+- 143 uji lolos (17 file), `tsc --noEmit` bersih, `next build` lolos. Belum diuji visual di browser.
+
+### Ubah kata sandi lewat Supabase Auth
+
+- `gantiSandiAkun` (`src/lib/auth.ts`) mengambil akun dari `auth.admin.getUserById` (email Auth aktual, termasuk surel internal akun HP), memverifikasi sandi lama dengan `signInWithPassword`, lalu menyimpan sandi baru lewat `auth.admin.updateUserById`; sesi sementara selalu dicabut dengan `signOut({ scope: "local" })`.
+- Akun tanpa provider `email` (Google saja) ditolak terpisah dengan `akun_google`; `userFromToken` mengembalikan `hasPassword` agar UI menyembunyikan tombol Ubah dan menampilkan “Dikelola oleh akun Google”.
+- Server action `ubahSandi` (`src/app/profil/actions.ts`) memakai identitas sesi, memvalidasi isian, dan memetakan hasil; `FormSandiModal` memanggil action tersebut menggantikan pemberitahuan mode demo.
+- 143 uji lolos (17 file), `tsc --noEmit` bersih. Belum diuji dengan akun Supabase Auth asli atau di browser.
+
+### Daftar komoditas kosong untuk pengguna baru
+
+- `ProfilPetani` tidak lagi memakai tiga komoditas contoh atau localStorage `profil-demo`; tabel hanya membaca `profil.crops`, dan menampilkan pesan kosong bila belum ada.
+- Prop `userId` yang tidak terpakai dihapus dari `ProfilPetani` dan halaman `/profil`.
+- 138 uji lolos (17 file), `tsc --noEmit` bersih.
+
+### Data Lahan disimpan di database
+
+- Tabel `farmer_lands` (migrasi `0013`): `farmer_id` (FK ke `farmers`, cascade), `name`, `location`, `area_ha`, `commodity`, `ownership`, `coords`, `notes`, `created_at`, indeks `(farmer_id, created_at)`, RLS aktif.
+- `getProfile` mengembalikan `lands`; `saveLand` menyimpan lahan baru atau mengubah lahan hanya jika `farmer_id` milik sesi; server action `simpanLahan`.
+- `getFarmerProfile` (`get_farmer_profile`) menyertakan petak lahan sebagai konteks agen.
+- Bagian Data Lahan memakai data database; tiga data contoh (`L1`–`L3`) dan label dummy dihapus. Pengguna baru diarahkan melengkapi profil pribadi dulu.
+- 138 uji lolos (17 file), `tsc --noEmit` bersih, `next build` lolos. Migrasi `0012` dan `0013` belum dijalankan di Supabase; belum diuji visual dengan akun nyata.
+
+### Informasi Usaha Tani disimpan di database
+
+- Tujuh kolom baru di `farmers` (migrasi `0012`): `farm_name`, `farm_type`, `farm_role`, `farm_since`, `farm_scale`, `main_commodity`, `farm_desc`.
+- `getProfile` mengembalikan `farm`; server action `simpanUsaha` (`saveFarmProfile`) menyimpan dari form Edit Usaha, hanya untuk petani milik sesi dan setelah profil pribadi ada.
+- Form Edit Usaha memakai data database; label dummy dan data "Tani Makmur" dihapus dari bagian Informasi Usaha Tani. Pengguna baru melihat `—` dan diarahkan melengkapi profil pribadi dulu.
+- 135 uji lolos (17 file), `tsc --noEmit` bersih, `next build` lolos. Migrasi `0012` belum dijalankan di Supabase.
+
 ### Detail komoditas disimpan di database
 
 - Varietas, luas tanam, masa/musim, dan grade disimpan di `farmer_crops` (migrasi `0011`) dan bisa diisi dari kedua form. Migrasi wajib dijalankan sebelum kode ini dipakai.

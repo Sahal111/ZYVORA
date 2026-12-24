@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { profileFromForm, saveProfile, setCropActive } from "@/lib/profile";
+import { gantiSandiAkun } from "@/lib/auth";
+import { farmFromForm, landFromForm, profileFromForm, saveFarmProfile, saveLand, saveProfile, setCropActive } from "@/lib/profile";
 import { requireUser } from "../session";
 
 export type ProfilState = { galat?: string[]; ok?: boolean };
@@ -18,9 +19,64 @@ export async function simpanProfil(
   return { ok: true };
 }
 
+export async function simpanUsaha(
+  _: ProfilState,
+  data: FormData,
+): Promise<ProfilState> {
+  const { userId } = await requireUser();
+  const hasil = await saveFarmProfile(userId, farmFromForm(data));
+  if (!hasil.ok) return { galat: hasil.errors };
+  revalidatePath("/profil");
+  return { ok: true };
+}
+
+export async function simpanLahan(
+  _: ProfilState,
+  data: FormData,
+): Promise<ProfilState> {
+  const { userId } = await requireUser();
+  const hasil = await saveLand(userId, landFromForm(data));
+  if (!hasil.ok) return { galat: hasil.errors };
+  revalidatePath("/profil");
+  return { ok: true };
+}
+
 export async function ubahAktifKomoditas(commodity: string, active: boolean) {
   const { userId } = await requireUser();
   await setCropActive(userId, String(commodity), active === true);
   revalidatePath("/profil");
   revalidatePath("/dasbor", "layout");
+}
+
+export type SandiState = { galat?: string; ok?: boolean };
+
+export async function ubahSandi(
+  _: SandiState,
+  data: FormData,
+): Promise<SandiState> {
+  const { userId } = await requireUser();
+  const teks = (k: string) => String(data.get(k) ?? "");
+  const lama = teks("lama");
+  const baru = teks("baru");
+  if (!lama) return { galat: "Isi kata sandi saat ini." };
+  if (baru.length < 8)
+    return { galat: "Kata sandi baru minimal 8 karakter." };
+  if (baru !== teks("konfirmasi"))
+    return { galat: "Konfirmasi kata sandi baru tidak cocok." };
+
+  const hasil = await gantiSandiAkun(userId, lama, baru);
+  if (hasil === "ok") return { ok: true };
+  if (hasil === "akun_google")
+    return {
+      galat:
+        "Akun ini masuk dengan Google dan tidak memakai kata sandi. Kelola kata sandi di akun Google Anda.",
+    };
+  if (hasil === "sandi_lama_salah")
+    return { galat: "Kata sandi saat ini salah." };
+  if (hasil === "sandi_ditolak")
+    return {
+      galat:
+        "Kata sandi baru terlalu lemah atau sama dengan kata sandi saat ini.",
+    };
+  return { galat: "Gagal memperbarui kata sandi. Coba lagi nanti." };
 }

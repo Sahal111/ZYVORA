@@ -1,6 +1,6 @@
 # API.md
 
-> Terakhir diperbarui: 22 Desember 2026.
+> Terakhir diperbarui: 24 Desember 2026.
 > **API HTTP ada sebagai handler (T-016), tetapi belum ada server produksi.** Handler di \src/api/handlers.ts`dipasang di Next.js pada T-017; hari ini bisa dicoba lewat`npm run api` (127.0.0.1:3001). Dokumen ini memuat: (A) kontrak fungsi tool, (B) endpoint HTTP yang sudah ada, dan (C) endpoint yang masih direncanakan.`
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATABASE.md](DATABASE.md)
 
@@ -38,6 +38,17 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 | Input                    | `{ admin2List: string[]; volumeKg: number }`                                        |
 | Output                   | baris `buyers` + `fitsVolume: boolean` (`min_volume_kg ≤ volumeKg ≤ max_volume_kg`) |
 | Nama untuk LLM (rencana) | `list_buyers`                                                                       |
+
+### `getFarmerProfile` (`get_farmer_profile`) — `src/agent/tools/context.ts`
+
+Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk konteks agen.
+
+|     |     |
+| --- | --- |
+| Input | tidak ada (identitas dari sesi) |
+| Output | `{ name, admin2, crops, lands, legacyMinPriceIdr, destinationRegions }` |
+| `lands` | baris `farmer_lands` milik petani: `{ name, location, areaHa, commodity, ownership, coords, notes }[]` (teks kosong bila null) |
+| Catatan | `crops` hanya komoditas aktif; tidak mengembalikan atribut pribadi lain seperti `user_id`, `phone`, `consent_at` |
 
 ### `getSettings` / `getFarmer` — `src/agent/tools/context.ts`
 

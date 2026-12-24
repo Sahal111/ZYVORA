@@ -66,15 +66,21 @@ export async function getFarmerMinPrice(farmerId: string, commodity: string) {
 }
 
 export async function getFarmerProfile(farmerId: string) {
-  const [farmer, cropsRes, regions] = await Promise.all([
+  const [farmer, cropsRes, landsRes, regions] = await Promise.all([
     getFarmer(farmerId),
     getSupabase()
       .from("farmer_crops")
       .select("commodity,est_volume_kg,min_price_idr,active")
       .eq("farmer_id", farmerId),
+    getSupabase()
+      .from("farmer_lands")
+      .select("name,location,area_ha,commodity,ownership,coords,notes")
+      .eq("farmer_id", farmerId)
+      .order("created_at", { ascending: true }),
     knownRegions(),
   ]);
   if (cropsRes.error) throw new Error(cropsRes.error.message);
+  if (landsRes.error) throw new Error(landsRes.error.message);
   return {
     name: farmer.name,
     admin2: farmer.admin2,
@@ -82,6 +88,15 @@ export async function getFarmerProfile(farmerId: string) {
       commodity: c.commodity,
       estVolumeKg: c.est_volume_kg == null ? null : Number(c.est_volume_kg),
       minPriceIdr: Number(c.min_price_idr),
+    })),
+    lands: (landsRes.data ?? []).map((l) => ({
+      name: l.name,
+      location: l.location,
+      areaHa: Number(l.area_ha),
+      commodity: l.commodity,
+      ownership: l.ownership,
+      coords: l.coords ?? "",
+      notes: l.notes ?? "",
     })),
     legacyMinPriceIdr: farmer.min_price_idr,
     destinationRegions: regions,

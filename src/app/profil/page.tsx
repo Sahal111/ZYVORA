@@ -8,7 +8,7 @@ import { currentFarmer, requireUser } from "../session";
 export const metadata: Metadata = { title: "Profil Petani | AgriTrade Agent" };
 
 export default async function Profil() {
-  const { userId, email, phone, name } = await requireUser();
+  const { userId, email, phone, name, hasPassword } = await requireUser();
   const [profil, lokasi, komoditas] = await Promise.all([
     getProfile(userId),
     listLocations(),
@@ -36,8 +36,8 @@ export default async function Profil() {
 
   return (
     <ProfilPetani
-      userId={userId}
       akun={{ email, phone, name }}
+      hasPassword={hasPassword}
       profil={profil}
       lokasi={lokasi}
       komoditas={komoditas}
