@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, farmerFromToken, userFromToken } from "@/lib/auth";
@@ -6,13 +7,13 @@ import { SESSION_COOKIE, farmerFromToken, userFromToken } from "@/lib/auth";
 // jangan hanya di layout: layout tidak dirender ulang saat berpindah halaman di sisi klien.
 const token = async () => (await cookies()).get(SESSION_COOKIE)?.value;
 
-export async function currentFarmer() {
-  return farmerFromToken(await token());
-}
+// cache(): layout dan halaman berbagi satu pengecekan ke Supabase. Hanya berlaku dalam satu permintaan.
+export const currentFarmer = cache(async () => farmerFromToken(await token()));
+const currentUser = cache(async () => userFromToken(await token()));
 
 // Akun sah walau belum punya profil petani.
 export async function requireUser() {
-  const user = await userFromToken(await token());
+  const user = await currentUser();
   if (!user) redirect("/masuk");
   return user;
 }

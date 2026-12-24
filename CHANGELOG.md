@@ -4,6 +4,12 @@
 
 ## [Belum dirilis] — 2026-12-24
 
+### Analisis Pasar tersambung ke database
+
+- `/dasbor/analisis-pasar` membaca harga, pembeli, profil, dan cuaca. Periode menjadi 3/6/12 bulan karena data bulanan. Tanpa data produsen, grosir diperkirakan dan berlabel ASUMSI.
+- Simpan Analisis dan riwayat memakai tabel baru `market_analyses` (migrasi `0008`, harus dijalankan di Supabase). Rencana migrasi outbox T-049 bergeser ke `0009`.
+- 119 uji lolos, `tsc --noEmit` bersih. Diuji di browser dengan database tiruan dari `data/cabai_2024.csv`. Belum diuji di Supabase asli.
+
 ### Halaman daftar sesuai desain (DEC-041)
 
 - `/masuk?daftar=1`: nama lengkap, email atau nomor HP, kata sandi, konfirmasi, dan persetujuan Ketentuan & Privasi. Halaman masuk menerima email atau nomor HP. Nama dan nomor terisi awal di `/profil`.

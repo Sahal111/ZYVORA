@@ -194,3 +194,7 @@ Kolom rinci: [RENCANA.md](../../RENCANA.md) bagian 27.
 **Aturan:** check constraint untuk volume tidak negatif dan status; index FK/status/tanggal; RLS aktif tanpa kebijakan permisif; kepemilikan diperiksa server. RPC/transaksi untuk konfirmasi demand, `allocate_supply` (mengunci baris panen dan demand), pelepasan alokasi, persetujuan agreement, fulfillment, dan antrean pesan. RPC tidak dibuka untuk `anon`.
 
 **Strategi migrasi `0003+`:** (1) verifikasi skema live sama dengan berkas; (2) lifecycle/prospect/evidence + seed sintetis; (3) panen, demand, matching, alokasi + RPC; (4) negosiasi, agreement, fulfillment; (5) approval umum, komunikasi, invitation/member. Jangan mengedit `0001`/`0002`; jangan drop kolom sebelum dependensinya pindah.
+
+## Tabel `market_analyses` (migrasi 0008)
+
+Riwayat analisis pasar per petani: `farmer_id`, `commodity`, `region`, `retail_price`, `price_date` (keduanya diisi server), `note`, `created_at`. RLS aktif tanpa kebijakan.
