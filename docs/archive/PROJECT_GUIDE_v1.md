@@ -268,7 +268,7 @@ selesai -> run.status = completed (atau failed dengan pesan galat)
 
 ### 8.2 Fakta terverifikasi dari `cabai_2024.csv` (analisis tim, 20 Des 2026)
 
-- 3.451 baris, 219 pasar, 34 provinsi, tanggal terakhir 15 Nov 2026. Semua tipe harga **Retail**, satuan KG, mata uang IDR.
+- Sejak 24 Des 2026 database memuat dataset penuh (345.339 observasi, 27 komoditas, 222 pasar); berkas cabai di atas tinggal subset uji., tanggal terakhir 15 Nov 2026. Semua tipe harga **Retail**, satuan KG, mata uang IDR.
 - Cakupan waktu **bolong**:
 
 | Komoditas | Periode data |

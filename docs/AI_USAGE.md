@@ -28,6 +28,8 @@
 | 2026-12-23 | Claude (Anthropic) | Patch sinkronisasi dokumen: syarat aktivasi live, dua jenis prioritas, pemecahan T-032, DEC-038 (akun demo dan registrasi nyata), halaman UI aktual, temuan ketidaksesuaian RENCANA.md, bukti dokumentasi batas durasi Vercel; verifikasi daftar berkas uji, konfigurasi model Gemini, dan halaman UI pada kode | Dokumentasi dan riset | (isi nama) |
 | 2026-12-23 | Claude (Anthropic) | T-033 (uji cuaca) dan T-032 (sesi login, kepemilikan run, halaman masuk) beserta uji dan pembaruan dokumen | Pembuatan kode, dokumentasi | (isi nama) |
 | 2026-12-23 | Claude (Anthropic) | `supabase/migrations/0004_send_offer_tx.sql`, `src/agent/tools/offers.ts`, `src/agent/registry.ts`, `src/test/fakeSupabase.ts`, `src/agent/gate.test.ts` | `sendOffer` atomik dan cek ulang hash (T-034) | Saya jalankan migrasi dan uji, SQL diuji di Postgres, dan run live di Supabase dan Gemini sungguhan |
+| 2026-12-24 | Claude (Anthropic) | `supabase/migrations/0005` sampai `0007`, `src/lib/profile.ts`, `src/lib/auth.ts`, `src/agent/tools/options.ts`, `src/agent/tools/context.ts`, `src/agent/registry.ts`, `src/api/handlers.ts`, `scripts/serve_api.ts`, `src/test/fakeSupabase.ts`, uji terkait | Pembuatan dan pengujian kode (petani nyata, multi-komoditas, batas run harian). SQL diuji di Postgres 16 | Saya jalankan migrasi dan uji, impor CSV, dan run agen live |
+| 2026-12-24 | Claude (Anthropic) | Tinjauan formulir `/profil` dan pendaftaran; pembaruan `README.md`, `TASKS.md`, `ROADMAP.md`, `DATABASE.md`, `API.md`, `CHANGELOG.md` | Review dan dokumentasi | Saya menulis ulang tampilan dan menyetujui dokumen |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.

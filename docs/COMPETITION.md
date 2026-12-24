@@ -130,7 +130,7 @@ Kalau tertinggal pada 27 Des: pangkas UI dan fitur tambahan, **bukan** alur agen
 
 | Komponen | Kondisi 23 Des | Untuk demo |
 |---|---|---|
-| Agen 7 tool, persetujuan, audit | Berjalan (terminal/API lokal) | Wajib, tampil di dasbor |
+| Agen 8 tool, persetujuan, audit | Berjalan (terminal/API lokal) | Wajib, tampil di dasbor |
 | Login demo, route API, dasbor nyata, deploy | Belum | Wajib diusahakan |
 | Pengiriman penawaran | Simulasi | Tetap simulasi dan disebut jujur |
 | Data | Harga eceran nyata (data terbuka); petani/pembeli dummy | Berlabel |

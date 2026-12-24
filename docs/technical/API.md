@@ -38,7 +38,8 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 
 ### `getSettings` / `getFarmer` — `src/agent/tools/context.ts`
 - `getSettings(): Promise<Settings>` membaca `app_settings`, jatuh ke `DEFAULT_SETTINGS` bila kunci tidak ada.
-- `getFarmer(name): Promise<{id,name,admin2,adm4_code,min_price_idr:number}>` (galat jika nama tidak ditemukan atau ganda).
+- `getFarmer(id): Promise<{id,name,admin2,adm4_code,min_price_idr:number|null}>` (galat jika id tidak ditemukan). `farmerIdByName(name)` hanya untuk skrip. `getFarmerMinPrice(farmerId, commodity)` membaca `farmer_crops`, jatuh ke `farmers.min_price_idr`, dan melempar galat jika harga minimal belum diisi.
+- `getFarmerProfile(farmerId)` dipakai tool `get_farmer_profile` (risiko RENDAH, tanpa parameter): nama, wilayah, daftar komoditas (volume dan harga minimal), tanpa `user_id`.
 - Bukan tool untuk LLM; dipakai tool lain dan skrip.
 
 ### Fungsi murni — `src/lib/pricing.ts`
@@ -62,7 +63,7 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 
 ### Autentikasi / otorisasi / validasi / galat
 - Autentikasi: tidak ada pengguna; kode berjalan sebagai server dengan Secret key.
-- Validasi: zod di callTool (src/agent/registry.ts); nilai admin2dan komoditas dibatasienum { ok: false, error, awaitingApprovalId? }.
+- Validasi: zod di `callTool` (`src/agent/registry.ts`). `commodity` dan `admin2List` bertipe string; nilainya dicek `assertKnownOptions` (`src/agent/tools/options.ts`) terhadap data di database, dan nilai tak dikenal ditolak dengan pesan berisi daftar pilihan yang sah. Hasil: `{ ok: false, error, awaitingApprovalId? }`.
 - Galat: `Error` biasa; belum ada kode galat terstruktur.
 
 ### estimate_net_return
@@ -78,7 +79,8 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 - **Aturan:** hari dihitung server pada zona waktu lokasi, dan hari yang sudah lewat dibuang. Cache yang berumur kurang dari 3 jam dipakai langsung. Bila BMKG gagal dan ada cache lama, hasilnya `stale: true` dengan catatan "DATA CACHE". Bila tidak ada cache, tool melempar galat dan tidak mengarang angka.
 
 ## B. Endpoint HTTP AKTUAL (T-016)
-Handler: `src/api/handlers.ts` (`createApi({ farmer, model })`). `deps.farmer(req)` mengembalikan petani dari sesi (`src/lib/auth.ts`: cookie `zy_session` atau header `Authorization: Bearer <token akses Supabase>`) atau `null`; model diberikan server. Body tidak pernah menentukan petani (DEC-023). Run dan persetujuan hanya bisa dilihat dan diputuskan pemiliknya (`agent_runs.user_id`). Semua balasan JSON. Galat tak terduga dicatat di server dan klien hanya menerima `{"error":"Terjadi galat di server"}` (500).
+Handler: `src/api/handlers.ts` (`createApi({ farmer, model, dailyRunLimit? })`).`deps.farmer(req)` mengembalikan petani dari sesi (`src/lib/auth.ts`: cookie `zy_session` atau header `Authorization: Bearer <token akses Supabase>`) atau `null`; model diberikan server. Body tidak pernah menentukan petani (DEC-023). Run dan persetujuan hanya bisa dilihat dan diputuskan pemiliknya (`agent_runs.user_id`). Semua balasan JSON. Galat tak terduga dicatat di server dan klien hanya menerima `{"error":"Terjadi galat di server"}` (500).
+Sejak 24 Des 2026 handler dipasang di Next.js: `POST /api/runs` (`src/app/api/runs/route.ts`), `GET /api/runs/:id` (`runs/[id]/route.ts`), dan `POST /api/approvals/:id` (`approvals/[id]/route.ts`), lewat `src/api/instance.ts`. Permintaan selain GET yang membawa header `Origin` berbeda dari `Host` dijawab `403` (perlindungan CSRF untuk cookie sesi). Server lokal `npm run api` memakai rakitan yang sama.
 
 | Method | Path | Body | Balasan sukses |
 |---|---|---|---|
@@ -88,7 +90,7 @@ Handler: `src/api/handlers.ts` (`createApi({ farmer, model })`). `deps.farmer(re
 
 `steps` memuat `seq`, `kind`, `latency_ms`. Untuk `message`: `text` dan `toolCalls` (nama tool); isi giliran model (termasuk thought signature) tidak dikirim. Untuk `tool_result` dan `approval`: `tool_name`, `args`, dan `result`. UI harus membaca angka dari `tool_result`, bukan dari teks model (DEC-008).
 
-Kode galat: `400` masukan tidak sah atau id bukan UUID; `401` tanpa sesi yang sah; `404` run atau persetujuan tidak ditemukan atau milik akun lain (sengaja tidak dibedakan agar keberadaannya tidak bocor); `409` persetujuan sudah diputuskan; `500` galat server.
+Kode galat: `400` masukan tidak sah atau id bukan UUID; `401` tanpa sesi yang sah; `404` run atau persetujuan tidak ditemukan atau milik akun lain (sengaja tidak dibedakan agar keberadaannya tidak bocor); `409` persetujuan sudah diputuskan; `429` batas run harian akun tercapai (`POST /api/runs` saja; bawaan 20 per hari WIB, `DAILY_RUN_LIMIT`; diperiksa sebelum run dibuat sehingga tidak memakai kuota Gemini); `500` galat server.
 
 Batas yang diketahui: satu request menunggu agen selesai (sekitar 15 sampai 18 detik); sesi tidak disegarkan (berakhir saat token akses kedaluwarsa, sekitar 1 jam); CSRF belum diuji (NEEDS VERIFICATION); autentikasi dan kepemilikan baru diuji dengan tiruan Supabase, belum diverifikasi live (T-032).
 

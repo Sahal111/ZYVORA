@@ -1,7 +1,7 @@
 # DATABASE.md
 
 > Terakhir diperbarui: 23 Desember 2026.
-> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses). Perubahan sesudahnya: supabase/migrations/0002_outbox_unique_offer.sql (index unik outbox.offer_id, dijalankan 21 Des 2026); supabase/migrations/0003_farmers_user_unique.sql (index unik parsial `farmers(user_id)`, dijalankan 23 Des 2026).
+> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses). Perubahan sesudahnya: supabase/migrations/0002_outbox_unique_offer.sql (index unik outbox.offer_id, dijalankan 21 Des 2026); supabase/migrations/0003_farmers_user_unique.sql (index unik parsial `farmers(user_id)`, dijalankan 23 Des 2026). ; `0004_send_offer_tx.sql` (fungsi `send_offer_tx`, 23 Des 2026); `0005_real_farmers.sql` (petani nyata, tabel `farmer_crops`, kolom kontak dan consent buyer, 23 Des 2026); `0006_list_price_commodities.sql` (fungsi `list_price_commodities`, 24 Des 2026); `0007_save_farmer_profile.sql` (fungsi `save_farmer_profile`, 24 Des 2026).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
 ## 1. Engine dan akses
@@ -15,10 +15,11 @@
 
 | Tabel | Baris | Bukti |
 |---|---|---|
-| `price_observations` | 3.451 | keluaran impor: "3451 observasi" |
-| `markets` | 219 | keluaran impor: "dari 219 pasar" |
-| `buyers` | 8 (seed) | keluaran `npm run demo` memakai pembeli dummy |
-| `farmers` | 1 (seed): "Pak Dedi (dummy)" | idem |
+| `price_observations` | 345.339 (27 komoditas, 2016-07-15 sampai 2026-11-15) | keluaran impor 24 Des 2026 dan `select count(*)`; menggantikan 3.451 baris cabai sebelumnya |
+| `markets` | 222 | keluaran impor 24 Des 2026 |
+| `buyers` | 8 (seed, sintetis) | keluaran `npm run demo` memakai pembeli dummy |
+| `farmers` | 1 (seed): "Pak Dedi (dummy)", ditambah petani nyata yang mendaftar sendiri (`is_real = true`) | seed dan `save_farmer_profile` |
+| `farmer_crops` | satu baris per komoditas per petani | ditulis oleh `save_farmer_profile` |
 | `app_settings` | 4 (seed) | idem |
 | `agent_runs`, `agent_steps`, `offers`, `approvals`, `outbox` | berisi data uji dummy dari `npm run agent` (21 Des 2026) | ditulis oleh `runner.ts`, `approvals.ts`, `tools/offers.ts`. Bersihkan dengan `delete from agent_runs;` (cascade ke tabel lainnya) |
 | `weather_cache` | 1 baris (`32.06.24.2002`, Desa Singaparna) | ditulis oleh `tools/weather.ts` (upsert per `adm4_code`); TTL 3 jam |
@@ -34,9 +35,15 @@
 Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 ### Data sintetis dan pengaturan
-**`farmers`**: `id` (uuid PK), `user_id` (uuid; tautan ke akun Supabase Auth, unik bila terisi sejak migrasi 0003; dipakai login sejak T-032), `name` (unik), `admin2` (not null), `adm4_code` (kode wilayah BMKG; `32.06.24.2002` pada petani demo), `min_price_idr` (numeric, not null).
+**`farmers`**: `id` (uuid PK), `user_id` (uuid; tautan ke akun Supabase Auth, unik bila terisi sejak migrasi 0003), `name` (tidak lagi unik sejak migrasi 0005; identitas adalah `id`), `admin1`, `admin2` (not null), `village` (teks bebas), `phone`, `adm4_code` (kode wilayah BMKG, opsional; `32.06.24.2002` pada petani demo), `min_price_idr` (numeric, kini boleh null; hanya sisa petani demo, harga minimal sebenarnya per komoditas di `farmer_crops`), `is_real` (boolean), `consent_at` (waktu persetujuan penyimpanan data, diisi saat profil pertama dibuat dan tidak diubah oleh pembaruan berikutnya).
 
-**`buyers`**: `id` (bigint identity PK), `name` (unik), `type` (`pasar_induk`|`katering`|`restoran`), `admin2` (not null), `min_volume_kg`, `max_volume_kg`, `transport_cost_per_kg` (ASUMSI).
+**`farmer_crops`** (migrasi 0005): `id`, `farmer_id` (FK → `farmers`, cascade), `commodity`, `est_volume_kg`, `min_price_idr` (> 0), unik `(farmer_id, commodity)`. RLS aktif.
+
+**`buyers`**: `id` (bigint identity PK), `name` (unik), `type` (`pasar_induk`|`katering`|`restoran`), `admin2` (not null), `min_volume_kg`, `max_volume_kg`, `transport_cost_per_kg` (ASUMSI). Sejak migrasi 0005 ditambah `email`, `whatsapp`, `is_real`, `consent_at`, `consent_note` (belum terisi untuk buyer mana pun; lihat T-050).
+
+**Fungsi `list_price_commodities()`** (migrasi 0006): mengembalikan komoditas berbeda dari `price_observations`, dipakai validasi opsi tool dan formulir profil. Hanya `service_role`.
+
+**Fungsi `save_farmer_profile(p_user_id, p_profile, p_crops)`** (migrasi 0007): membuat petani (`is_real = true`, `consent_at = now()`) atau memperbarui profilnya, lalu mengganti seluruh baris `farmer_crops`, semuanya dalam satu transaksi. Hanya `service_role`.
 
 **`app_settings`**: `key` (PK), `value` (jsonb), `note`. Isi seed: `shrinkage_pct` 0.05, `wholesale_factor` 0.8, `spike_threshold` 0.2, `price_round_to` 500 (semuanya ASUMSI kecuali pembulatan).
 
@@ -162,7 +169,8 @@ alter default privileges in schema public grant all on sequences to service_role
 
 | Tabel | Keterbatasan |
 |---|---|
-| `buyers` | Tanpa status, kontak, sumber, evidence; 8 baris dummy, bukan buyer aktif |
+| `buyers` | Kolom kontak dan consent ada (0005) tetapi kosong; tanpa status, sumber, evidence; 8 baris dummy, bukan buyer aktif |
+| `outbox` (tambahan) | Belum ada kolom status provider, `provider_id`, dan galat; ditambahkan di migrasi `0008` pada T-049 |
 | `offers` | Tanpa `harvest_id`/`demand_id`; status `pending_approval` tidak dipakai kode; tanpa negosiasi |
 | `approvals` | `run_id NOT NULL`; tanpa aktor atau idempotency key |
 | `outbox` | Satu baris per offer; `sent_at NOT NULL` tidak mewakili antrean; tanpa status provider/retry |

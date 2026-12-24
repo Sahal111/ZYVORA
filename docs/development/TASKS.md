@@ -1,6 +1,6 @@
 # TASKS.md
 
-> Terakhir diperbarui: 23 Desember 2026. Status mencerminkan **kode dan bukti hari ini**, bukan niat.
+> Terakhir diperbarui: 24 Desember 2026. Status mencerminkan **kode dan bukti hari ini**, bukan niat.
 > Status: `DONE` | `IN PROGRESS` | `TODO` | `BLOCKED` | `NEEDS VERIFICATION`
 > `DONE` setara `IMPLEMENTED`. TODO di sini berstatus PROPOSED. Uji live pada bukti lama tidak diulang pada 23 Des.
 > Aturan: **DONE hanya jika ada bukti** (kolom Bukti). Terkait: [ROADMAP.md](ROADMAP.md) | [PROJECT.md](../../PROJECT.md) | [COMPETITION.md](../COMPETITION.md)
@@ -29,18 +29,33 @@
 | T-016 | Handler HTTP `POST /api/runs`, `GET /api/runs/:id`, `POST /api/approvals/:id` (Request/Response standar, siap dipasang di route handler Next.js), server lokal `npm run api` untuk uji dengan curl | `src/api/handlers.ts`, `handlers.test.ts` (9 uji), `scripts/serve_api.ts`; `npm test`: 77 lolos, `npx tsc --noEmit` bersih (22 Des 2026). Uji sungguhan dengan curl (22 Des 2026): run `273bc17f-b0c8-47c4-8ab3-1a641c355368` berhenti di `awaiting_approval` (13 detik), `GET` menampilkan persetujuan `pending`, `approve` menyelesaikan run, `approve` kedua ditolak. Pemasangan di Next.js ada di T-017 |
 | T-030 | `tsconfig.json` dan `@types/node` | `npx tsc --noEmit` tanpa galat (21 Des 2026) |
 | T-033 | Uji cuaca tidak lagi bergantung pada jam sistem: uji `callTool` membekukan `Date` ke fixture (`vi.useFakeTimers({ toFake: ["Date"] })`); validasi produksi tidak dilonggarkan dan tidak ada `skip` | `src/agent/tools/weather.test.ts`; `npm test` 80 dari 80 lolos dan `npx tsc --noEmit` bersih (keluaran pemilik, 23 Des 2026 12:38) |
-Total uji otomatis: **88** (80 ditambah 5 uji `src/lib/auth.test.ts` dan 3 uji sesi dan kepemilikan di `src/api/handlers.test.ts`). Lolos semua pada 23 Des 2026 (keluaran pemilik, 13:24). `npx tsc --noEmit` bersih.
+| T-047 | Multi-komoditas: harga dan opsi tool tidak lagi dibatasi cabai. Impor dataset WFP penuh (27 komoditas, 222 pasar), fungsi `list_price_commodities()` (migrasi 0006), validasi opsi dinamis `assertKnownOptions` di `callTool`, tool `get_farmer_profile`, harga minimal per komoditas dari `farmer_crops` | `src/agent/tools/options.ts`, `src/agent/registry.ts`, `supabase/migrations/0006_list_price_commodities.sql`. Keluaran pemilik (24 Des 2026): impor 345.339 observasi dari 347.002 baris CSV, rentang 2016-07-15 sampai 2026-11-15; `list_price_commodities()` mengembalikan 27 baris; run agen live mendaftar 27 komoditas dan menanyakan komoditas petani |
+| T-048 | Batas run harian per akun: `POST /api/runs` mengembalikan 429 bila jumlah run hari ini (hari WIB) sudah mencapai batas. Bawaan 20, dapat diubah lewat `DAILY_RUN_LIMIT` | `src/api/handlers.ts` (`countRunsToday`), `scripts/serve_api.ts`, satu uji di `handlers.test.ts`. Melindungi kuota Gemini bersama |
+
+Total uji otomatis: **105** di 11 berkas. Lolos semua pada 24 Des 2026 (`npm test`, sandbox di HEAD `d49a13d`), `npx tsc --noEmit` bersih. Sebelumnya: 88 (23 Des), 90 setelah T-034.
 
 ## 2. Sedang dikerjakan (IN PROGRESS)
 
 | ID | Keadaan |
 |---|---|
-| T-017 | Sebagian. Terpasang: Next.js + Tailwind dan tiga halaman mock (`/`, `/masuk`, `/dasbor`), lihat bagian 2.1. Belum ada: direktori `src/app/api/` (handler HTTP baru dapat dijalankan lewat `npm run api`), pemanggilan API dari UI, sesi login, kartu persetujuan yang aktif |
-| T-032a, T-032b | Sebagian. Ada di kode dan lolos uji dengan tiruan Supabase: `src/lib/auth.ts` (sesi dari cookie `zy_session` atau header `Authorization: Bearer`), 401 tanpa sesi dan 404 untuk run atau persetujuan milik akun lain di `src/api/handlers.ts`, `createRun` menyimpan `user_id`, migrasi `supabase/migrations/0003_farmers_user_unique.sql` (dijalankan di Supabase 23 Des 2026). Halaman `/masuk` memanggil server action dan `/dasbor` memanggil `requireFarmer()`. Belum: verifikasi live (login sungguhan, `curl` bertoken) dan uji di browser; penyegaran token (sesi berakhir saat token kedaluwarsa, sekitar 1 jam); CSRF belum diuji (NEEDS VERIFICATION) |
+| T-017 | Sebagian (24 Des 2026). Ada di kode: route `src/app/api/runs`, `runs/[id]`, `approvals/[id]` memasang handler T-016 lewat `src/api/instance.ts` (cek Origin untuk POST, `maxDuration` 300); halaman `/dasbor/ai-agent` (`AgenLive.tsx`) dengan kolom tanya, langkah agen, tabel peringkat, jawaban, dan kartu persetujuan (setujui, sesuaikan harga, tolak). 109 uji lolos, `tsc` bersih, `next build` lolos di sandbox dengan font Google di-stub. **Belum terbukti:** satu alur penuh di browser dengan Supabase dan Gemini sungguhan, batas durasi fungsi di deployment (O-25). Halaman dasbor lain (`/dasbor`, analisis, panen, jaringan) masih data contoh |
+| T-032b | Sebagian. Kode selesai dan lolos uji dengan tiruan Supabase: 401 tanpa sesi, 404 untuk run atau persetujuan milik akun lain, `createRun` menyimpan `user_id`. Belum: uji lintas akun pada DB nyata, CSRF (NEEDS VERIFICATION), penyegaran token (sesi habis setelah sekitar 1 jam) |
+| T-044 | Sebagian (24 Des 2026, DEC-039). Ada di kode: pendaftaran dan masuk di `/masuk` (`?daftar=1`), konfirmasi surel, formulir profil `/profil` (nama, telepon, provinsi dan kabupaten dari tabel `markets`, desa, komoditas dengan volume dan harga minimal, persetujuan data), migrasi 0005 dan 0007 (`save_farmer_profile`, atomik), identitas berbasis `farmers.id`. **Belum terbukti:** alur penuh di browser (daftar, surel konfirmasi, masuk, isi profil, dasbor), pengaturan SMTP dan "Confirm email" di Supabase (NEEDS VERIFICATION), kebijakan retensi dan opt-out (O-20), sumber daftar desa (O-24) |
 
-### 2.1 Halaman UI yang tersedia hari ini (diverifikasi pada kode, HEAD `35172ef`)
+### 2.1 Halaman UI yang tersedia hari ini (diverifikasi pada kode, HEAD `d49a13d`, 24 Des 2026)
 
-Hanya tiga halaman yang ada di `src/app/`: `page.tsx` (`/`), `masuk/page.tsx` (`/masuk`), dan `dasbor/page.tsx` (`/dasbor`) dengan `dasbor/layout.tsx`. Tidak ada direktori `src/app/api/`, tidak ada route lain.
+Tidak ada direktori `src/app/api/`. Halaman dasbor belum memanggil API apa pun; angka, grafik, dan daftar di dalamnya adalah data contoh tetap di kode.
+
+| Halaman | Berkas | Keadaan nyata |
+|---|---|---|
+| `/` | `src/app/page.tsx` | Landing statis (desain baru). Tidak memanggil API |
+| `/masuk` | `src/app/masuk/` | Masuk sungguhan lewat `signInWithPassword`, cookie `zy_session`. Akun tanpa profil petani diarahkan ke `/profil` |
+| `/masuk?daftar=1` | `src/app/masuk/actions.ts` (`daftar`) | Pendaftaran `signUp` (sandi minimal 8). Bila konfirmasi surel aktif, pengguna diminta mengecek surel; bila tidak, langsung ke `/profil` |
+| `/profil` | `src/app/profil/` | Formulir profil petani nyata; menyimpan lewat `saveProfile` (`save_farmer_profile`). Identitas dari sesi, bukan dari formulir |
+| `/dasbor` | `src/app/dasbor/page.tsx`, `layout.tsx` | Dilindungi `requireFarmer()`. Isi berupa data contoh tetap |
+|| `/dasbor/ai-agent` | `src/app/dasbor/ai-agent/page.tsx`, `src/components/ai-agent/AgenLive.tsx` | Tersambung ke `/api/runs`, `/api/runs/:id`, dan `/api/approvals/:id`. Tidak ada data contoh. `AiAgent.tsx` dan `isi.ts` |
+
+**Halaman target (rancangan, belum ada):** tampilan tanya agen yang tersambung, kartu persetujuan aktif, linimasa langkah dari `agent_steps`, tabel peringkat dari `tool_result`, dan riwayat run.
 
 | Halaman | Berkas | Keadaan nyata |
 |---|---|---|
@@ -112,7 +127,8 @@ Fase ini tidak seluruhnya wajib untuk lomba. Kolom Prio Lomba menunjukkan apa ya
 | T-041 | 3-4 | P2 | Tidak wajib | Negosiasi, agreement, fulfillment | Aktif hanya jika dua pihak setuju; fulfillment tidak melebihi agreement | T-037, T-040 |
 | T-042 | 4 | P2 | Tidak wajib | Email/WhatsApp live, webhook, consent/opt-out, CI, observability, rate limit | Tidak ada pesan live tanpa approval dan mode; webhook tak bertanda tangan ditolak; syarat aktivasi di AGENTS.md terpenuhi | T-039, O-18 |
 | T-043 | 3 | P1 | Tidak wajib | RBAC multi-peran (petani, buyer, operator): model peran, tabel keanggotaan (misalnya `buyer_members`), pembatasan route per peran | Buyer tidak bisa mengakses data petani dan sebaliknya; peran dicek di server pada setiap route; uji lintas peran | T-032a, T-032b, O-13, O-14 |
-| T-044 | 3 | OPEN (O-27) | Tidak wajib | Registrasi petani nyata: petani mendaftar sendiri, mengelola profil dan informasi panennya sendiri | Registrasi terbuka tidak aktif sebelum autentikasi, otorisasi dan kepemilikan, RLS, validasi input, dan perlindungan data siap dan teruji; data panen dan profil hanya bisa diakses pemiliknya; data sintetis dan data nyata terpisah; kebijakan retensi dan opt-out (O-20) ditetapkan | T-032a, T-032b, T-025, T-045, O-20, O-24 |
+| T-049 | 0 | P0 | OPEN (O-18) | Email nyata (DEC-040): modul `sendEmail` dengan `nodemailer` lewat SMTP Gmail, migrasi `0008` untuk kolom status `outbox`, gerbang `OUTBOUND_MODE=live` yang gagal tertutup dan diperiksa per penerima (butuh `buyers.consent_at` dan persetujuan petani per pesan), status tertinggi hanya `accepted` | Tanpa `consent_at` tidak ada email keluar; mode bawaan tetap `simulation`; kegagalan SMTP tercatat dan tidak membuat penawaran `sent`; tidak ada klaim delivered atau read; kata sandi aplikasi hanya di `.env` dan Vercel | T-034, T-044 |
+| T-050 | 1 | P0 | OPEN (O-18) | Buyer nyata lewat skrip admin (tanpa pendaftaran mandiri): isi `email`, `whatsapp`, `consent_at`, `consent_note`; WhatsApp tetap simulasi sampai akun Meta siap | Tidak ada data pribadi nyata di repo atau dokumen; hanya buyer dengan consent yang bisa dihubungi | T-049 |
 | T-045 | 1 | P0 | Opsional (O-19) | Manajemen panen dan supply petani: catat panen, estimasi panen dibedakan dari volume tersedia | Estimasi panen tidak dihitung sebagai volume tersedia; volume tidak negatif (check constraint); petani hanya bisa membaca dan mengubah panennya sendiri (uji lintas akun); data sintetis berlabel dan tidak masuk matching nyata | T-035, T-032a, T-032b |
 | T-046 | 1 | P0 | Opsional (O-19) | Demand dan konfirmasi kebutuhan buyer: catat demand, masa berlaku, dan konfirmasi. Sementara, konfirmasi dilakukan lewat operator atau onboarding terbantu (assisted); jalur konfirmasi final **OPEN** (O-13, O-14) | Demand hanya berlaku setelah dikonfirmasi; punya masa berlaku, dan demand kedaluwarsa tidak ikut dihitung; buyer hanya bisa `active` bila ada demand terkonfirmasi yang masih berlaku; konfirmasi tercatat dengan aktor dan waktu di audit log; demand dari data sintetis tidak masuk matching nyata | T-036, T-035, O-13, O-14 |
 
@@ -157,7 +173,9 @@ T-044 (registrasi petani nyata) adalah kebutuhan Product Vision yang dipertahank
 
 ## 7. Tugas berikutnya (rekomendasi urutan kerja)
 
-1. T-033 (baseline hijau).
-2. T-032b (sisa: uji lintas akun nyata dan CSRF), syarat sebelum route dibuka. T-032a dan T-034 sudah DONE.
-3. T-017 lalu T-018 (atur batas waktu fungsi; satu run sekitar 15-18 detik).
-4. Dokumen lomba (T-021 s.d. T-024).
+1. Verifikasi alur daftar sampai dasbor di browser dan pengaturan SMTP Supabase (sisa T-044).
+2. T-049 (email nyata) lalu T-050 (buyer nyata).
+3. T-032b (sisa: uji lintas akun nyata dan CSRF), syarat sebelum route dibuka.
+4. T-017 lalu T-018 (atur batas waktu fungsi; Gemini pernah 60 detik pada panggilan pertama dan satu run penuh 1 menit 39 detik, jadi O-25 harus diuji nyata).
+5. Dokumen lomba (T-021 s.d. T-024).
+T-033, T-034, T-047, T-048 sudah DONE.

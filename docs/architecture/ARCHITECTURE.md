@@ -35,7 +35,7 @@ flowchart LR
     T --> S["lib/supabase.ts<br/>getSupabase()"]
   end
   S -->|"supabase-js (Secret key)"| DB
-    TEST["vitest: 88 uji<br/>+ test/fakeSupabase.ts"] -.-> T
+    TEST["vitest: 105 uji<br/>+ test/fakeSupabase.ts"] -.-> T
   TEST -.-> P
 ```
 
@@ -54,7 +54,7 @@ flowchart TB
   API --> R["runner.ts (ada)<br/>maks. 12 panggilan"]
   R <--> LLM["Gemini"]
   R --> X["callTool() (ada)"]
-  X --> TOOLS["7 tool (ada)"]
+  X --> TOOLS["8 tool (ada)"]
   X --> GATE{{"Gerbang persetujuan (ada)"}}
   GATE -->|approved/edited| SEND["send_offer simulasi<br/>(dibuat transaksional)"]
   TOOLS --> DB[("Supabase")]

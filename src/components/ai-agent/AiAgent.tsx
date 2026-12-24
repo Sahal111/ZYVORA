@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { jalankan, MARKUP } from "./isi";
+import { sambung, type OpsiSambung } from "./sambung";
 import "./ai-agent.css";
 
 // Tampilan saja. MARKUP adalah teks tetap dari template, bukan masukan pengguna.
-export function AiAgent() {
+export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
   const akar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,11 +29,13 @@ export function AiAgent() {
     const timer = (f: () => void, ms?: number) => jeda[jeda.push(window.setTimeout(f, ms)) - 1];
     const ulang = (f: () => void, ms?: number) => jeda[jeda.push(window.setInterval(f, ms)) - 1];
     jalankan(dok, timer, ulang);
+    const lepas = sambung(el, { kota, saran, stokKg }); // data nyata menggantikan angka contoh template
     return () => {
+      lepas();
       batal.abort();
       jeda.forEach((t) => { clearTimeout(t); clearInterval(t); });
     };
-  }, []);
+  }, [kota, saran, stokKg]);
 
   return <div ref={akar} className="agen flex min-h-dvh flex-col" />;
 }

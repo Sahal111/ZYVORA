@@ -21,7 +21,7 @@ Dari `wfp_food_prices_idn.csv` (±50 MB, **tidak di-commit**): baris header + ba
 
 ## 3. Fakta terverifikasi tentang isi berkas
 
-- **3.451 baris, 219 pasar, 34 provinsi.** Tanggal terakhir 15 November 2026. Semua `pricetype = Retail`, satuan `KG`, mata uang IDR.
+- **Sejak 24 Des 2026 database memuat dataset penuh (345.339 observasi, 27 komoditas, 222 pasar); berkas cabai di atas tinggal subset uji.** Tanggal terakhir 15 November 2026. Semua `pricetype = Retail`, satuan `KG`, mata uang IDR.
 - Tidak ada baris "National Average" pada hasil saringan (importer membuang baris itu jika ada).
 - **Cakupan waktu bolong:**
 

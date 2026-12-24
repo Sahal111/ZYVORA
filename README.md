@@ -2,7 +2,7 @@
 
 Agen AI yang membantu petani cabai memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
 
-> **Status: dalam pengembangan.** Agen, gerbang persetujuan, dan handler HTTP berjalan lewat terminal/server lokal. UI web masih **mock**; belum ada login maupun deployment. Lihat [status per fitur](docs/development/TASKS.md).
+> **Status: dalam pengembangan.** Agen, gerbang persetujuan, dan handler HTTP berjalan lewat terminal/server lokal. Login, pendaftaran petani, dan formulir profil sudah ada di web. Dasbor masih menampilkan **data contoh** dan belum tersambung ke agen; belum ada deployment. Lihat [status per fitur](docs/development/TASKS.md).
 >
 > Karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tema: *Agentic Era: Human-AI Collaboration in the Digital Economy*.
 
@@ -15,8 +15,9 @@ Petani cabai kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar 
 **Cara kerja:** petani bertanya → agen memanggil tool (harga, tren, pembeli, peringkat, cuaca) → menyusun draf → berhenti → petani setuju/ubah/tolak → pengiriman **disimulasikan** → langkah tercatat.
 
 **Sudah diimplementasikan:**
-- Data harga cabai (3.451 observasi, 219 pasar) dan skrip impor.
-- Loop agen buatan sendiri dengan 7 tool dan Gemini.
+- Data harga pangan WFP (345.339 observasi, 27 komoditas, 222 pasar) dan skrip impor.
+- Loop agen buatan sendiri dengan 8 tool dan Gemini; komoditas dan wilayah mengikuti data di database.
+- Pendaftaran petani dengan konfirmasi surel, profil per komoditas, dan batas pertanyaan harian per akun.
 - Peringkat kota (indikatif, memakai ASUMSI) dan cuaca BMKG dengan cache.
 - Gerbang persetujuan di server, audit langkah, handler HTTP.
 
@@ -26,7 +27,7 @@ Petani cabai kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar 
 
 ## 3. Teknologi
 
-TypeScript (Node.js 22), Supabase (PostgreSQL), `@supabase/supabase-js`, `@google/genai` (Gemini), `zod`, Next.js, React, Tailwind CSS, `csv-parse`, `dotenv`, `tsx`, `vitest`. Rencana: Vercel. Rincian dan lisensi: [TECH_STACK.md](docs/technical/TECH_STACK.md).
+TypeScript (Node.js 22), Supabase (PostgreSQL), `@supabase/supabase-js`, `@google/genai` (Gemini), `zod`, Next.js, React, Tailwind CSS, `csv-parse`, `dotenv`, `tsx`, `vitest`. Rencana: Vercel dan nodemailer (email lewat SMTP Gmail, T-049, belum dipasang). Rincian dan lisensi: [TECH_STACK.md](docs/technical/TECH_STACK.md).
 
 ## 4. Prasyarat sistem
 
@@ -48,6 +49,7 @@ Salin `.env.example` menjadi `.env`, lalu isi:
 | `GEMINI_MODEL` | Nama model. Hasil uji: `gemini-3.1-flash-lite` | Ya |
 | `GEMINI_FALLBACK_MODEL` | Opsional: model cadangan bila model utama kelebihan beban. Bawaan di `.env.example`: `gemini-3.5-flash-lite` | Ya (`npm run agent`) |
 | `GEMINI_THINKING` | Opsional: `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`. `MINIMAL` dikenali model lite | Ya |
+| `DAILY_RUN_LIMIT` | Opsional: batas pertanyaan per akun per hari (bawaan 20) | Ya (`npm run api`) |
 
 **Jangan commit `.env`.** Secret key melewati semua pengamanan database dan hanya boleh dipakai di server atau skrip.
 
@@ -61,26 +63,29 @@ npm install
 cp .env.example .env              # lalu isi nilainya
 ```
 
-Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan `supabase/migrations/0001_init.sql`, `0002_outbox_unique_offer.sql`, `0003_farmers_user_unique.sql`, `0004_send_offer_tx.sql`, lalu `supabase/seed.sql` Panduan langkah demi langkah: [STARTER.md](STARTER.md).
+Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan `supabase/migrations/0001_init.sql` sampai `0007_save_farmer_profile.sql` berurutan, lalu `supabase/seed.sql`. Panduan langkah demi langkah: [STARTER.md](STARTER.md).
 
 Impor data harga:
 ```bash
 npm run import -- data/cabai_2024.csv --dry-run                 # uji tanpa menulis
 npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguhan
+npm run import -- data/wfp_food_prices_idn.csv --retrieved=2026-12-24   # dataset penuh dari HDX (±52 MB, tidak di-commit; semua komoditas)
 ```
 
 ## 7. Contoh pemakaian
 
 ```bash
-npm test                 # 90 uji
+npm test                 
 npm run api              # handler HTTP di 127.0.0.1:3001; wajib header Authorization: Bearer <token>, tanpa itu 401
-npm run dev              # UI Next.js; halaman /masuk memakai login sungguhan, /dasbor masih data contoh
+npm run dev              # UI Next.js; /masuk, /masuk?daftar=1, dan /profil memakai Supabase Auth sungguhan; /dasbor masih data contoh
 npx tsc --noEmit         # cek tipe, harus tanpa keluaran
 npm run demo             # menjalankan tool terhadap database Supabase
 npm run agent -- ask "..."                      # agen sungguhan (Gemini + Supabase), menulis data dummy
 npm run agent -- decide <approvalId> approve    # atau reject, atau edit <hargaPerKg>
+
 ```
 Memanggil API lokal dengan token (token tidak dicetak ke layar):
+Konfirmasi surel dan pengiriman surel pendaftaran memakai pengaturan Authentication di dasbor Supabase (SMTP kustom dan 'Confirm email'); Site URL lokal http://localhost:3000.
 
 ```bash
 set -a; source .env; set +a
@@ -115,7 +120,7 @@ Akun demo untuk juri (data sintetis berlabel `(dummy)`, DEC-038):
 - Surel: `test@gmail.com`
 - Kata sandi: diberikan terpisah kepada juri, tidak ditulis di repositori.
 
-Akun ini terhubung ke petani `Pak Dedi (dummy)`. Akun demo adalah solusi Competition MVP; pendaftaran petani nyata ada di T-044 (Product Vision). Setiap run memanggil Gemini dengan kuota terbatas, jadi kata sandi akun demo diganti setelah penjurian.
+Akun ini terhubung ke petani `Pak Dedi (dummy)`. Petani nyata mendaftar sendiri di `/masuk?daftar=1` lalu mengisi profil di `/profil` (T-044, DEC-039). Setiap run memanggil Gemini dengan kuota terbatas, jadi kata sandi akun demo diganti setelah penjurian.
 
 ## 9. Struktur direktori dan dokumentasi
 
@@ -123,7 +128,7 @@ Akun ini terhubung ke petani `Pak Dedi (dummy)`. Akun demo adalah solusi Competi
 src/lib/       hitungan murni, klien database
 src/agent/     runner, registry, approvals, gemini, tools/
 src/api/       handler HTTP
-src/app/       UI Next.js (mock)
+src/app/       UI Next.js (masuk, daftar, profil; dasbor data contoh)
 scripts/       impor, demo, agen, server API
 supabase/      migrations/, seed.sql
 data/  docs/
@@ -141,5 +146,5 @@ Proyek tim dua orang untuk lomba. Aturan kerja (termasuk untuk AI Agent): [AGENT
 - **Atribusi data:**
   - Harga pangan: World Food Programme (WFP) melalui HDX, bersumber dari BPS dan PIHPS Bank Indonesia. Lisensi dataset: **NEEDS VERIFICATION** (cek halaman dataset HDX).
   - Prakiraan cuaca: **BMKG** (wajib dicantumkan di aplikasi).
-  - Data petani, pembeli, dan transaksi: sintetis buatan tim.
+  - Data petani nyata diisi sendiri oleh petani yang mendaftar dan disimpan dengan persetujuan (consent_at); petani demo, pembeli, dan transaksi masih sintetis buatan tim.
 - Lisensi dependensi: [TECH_STACK.md](docs/technical/TECH_STACK.md).

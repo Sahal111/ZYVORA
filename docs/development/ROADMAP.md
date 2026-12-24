@@ -23,7 +23,7 @@ Rincian: [COMPETITION.md](../COMPETITION.md).
 |---|---|---|---|
 | 0. Fondasi | 20 Des | Skema, seed, impor, hitungan murni, tool baca, dokumentasi | **Selesai** (lebih cepat dari usulan awal, yang menjadwalkan 22-23 Des) |
 | 1. Inti agen | 21-27 Des | Registri, cuaca, runner, gerbang, simulasi, audit, handler API | **Sebagian besar selesai**; route Next.js belum |
-| 2. Antarmuka dan keamanan | 23-30 Des | Autentikasi dasar dan otorisasi/kepemilikan (T-032a, T-032b), `sendOffer` transaksional (T-034), route API dan UI tersambung (T-017). Proposal paralel. RBAC multi-peran (T-043) tidak termasuk | Halaman `/`, `/masuk`, `/dasbor` ada tetapi mock; belum ada route API |
+| 2. Antarmuka dan keamanan | 23-30 Des | Autentikasi dasar dan otorisasi/kepemilikan (T-032a, T-032b), `sendOffer` transaksional (T-034), registrasi petani nyata dan profil (T-044), data multi-komoditas (T-047), batas run harian (T-048), route API dan UI tersambung (T-017), email nyata terbatas (T-049). RBAC multi-peran (T-043) tidak termasuk | T-032a, T-034, T-047, T-048 selesai. Registrasi dan profil sudah di kode, menunggu uji browser. Dasbor masih data contoh; belum ada route API; email nyata belum dibuat |
 | 3. Stabilisasi | 31 Des-3 Jan | Deploy, uji berulang, skenario gagal, README, dokumen lomba | Belum |
 | 4. Freeze dan rekam | 4 Jan | Kode dibekukan; video satu take | Belum |
 | 5. Unggah | 5 Jan (cadangan 6 Jan) | Unggah semua berkas | Belum |

@@ -2,6 +2,21 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2026-12-24
+
+### Ditambahkan dan diubah (kode)
+
+- Petani nyata (T-044, DEC-039): migrasi `0005_real_farmers.sql` (kolom profil dan `consent_at` di `farmers`, tabel `farmer_crops`, kolom kontak dan consent di `buyers`); identitas berbasis `farmers.id` (`ToolContext.farmerId`, `getFarmer(id)`); `0007_save_farmer_profile.sql` (simpan profil atomik); `src/lib/profile.ts` (skema validasi, `listLocations`, `saveProfile`, `getProfile`, `profileFromForm`); halaman `/profil`; pendaftaran di `/masuk?daftar=1`; `signUp` dan `userFromToken` di `src/lib/auth.ts`.
+- Multi-komoditas (T-047): `0006_list_price_commodities.sql`, `src/agent/tools/options.ts` (`assertKnownOptions`), tool `get_farmer_profile` (agen kini 8 tool), harga minimal per komoditas lewat `getFarmerMinPrice`. Enum komoditas dan wilayah di registri diganti string yang divalidasi terhadap database.
+- Impor dataset WFP penuh: 345.339 observasi, 27 komoditas, 222 pasar (rentang 2016-07-15 sampai 2026-11-15). `.gitignore` mengabaikan `data/*.csv` kecuali `data/cabai_2024.csv`.
+- Batas run harian per akun (T-048): 429 pada `POST /api/runs`, bawaan 20, env `DAILY_RUN_LIMIT`.
+- Landing, halaman masuk, dan dasbor didesain ulang (dasbor dengan empat subhalaman berisi data contoh tetap).
+- 105 uji lolos, `npx tsc --noEmit` bersih. Terverifikasi live (24 Des): run agen dengan `get_farmer_profile` dan validasi opsi; impor CSV. Belum terverifikasi: alur daftar sampai dasbor di browser, pengaturan SMTP dan Confirm email Supabase, `next build`, uji lintas akun dan CSRF (T-032b).
+
+### Diubah (dokumentasi saja)
+
+- DEC-039 (petani asli, komoditas bebas, identitas `farmers.id`) dan DEC-040 (email nyata terbatas lewat SMTP Gmail, domain dan Resend menyusul); O-18 sebagian diputuskan (email), O-24 dan O-27 diperbarui; `nodemailer` dicatat di `TECH_STACK.md`. Tugas baru T-047 sampai T-050; T-044 menjadi P0 dan dipindah ke bagian sedang dikerjakan.
+
 ## [Belum dirilis] — 2026-12-23
 
 ### Ditambahkan dan diubah (kode)
