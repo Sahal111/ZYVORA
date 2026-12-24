@@ -35,7 +35,7 @@ Arsip (hanya sejarah): [docs/archive/PROJECT_GUIDE_v1.md](docs/archive/PROJECT_G
 ### 3.1 Kejujuran dan data
 1. **Jangan mengarang.** Angka harga, nama kolom, endpoint, hasil uji: semuanya harus bisa ditunjuk ke berkas, database, atau keluaran perintah. Jika tidak tahu, tulis **UNKNOWN** atau **NEEDS VERIFICATION**.
 2. **Jangan menyebut fitur selesai tanpa bukti** (uji lolos atau keluaran perintah yang dilampirkan).
-3. Semua data pribadi **sintetis**. Nama pembeli dan petani dummy diberi label `(dummy)`.
+3. Data pribadi **nyata hanya** untuk petani yang mendaftar sendiri dan buyer yang sudah setuju, dengan persetujuan tercatat (`consent_at`) dan disimpan hanya di Supabase (DEC-039). Data sintetis tetap diberi label `(dummy)` dan tidak dicampur dengan data nyata. Jangan memuat data pribadi nyata ke repositori, dokumen, atau chat.
 4. **Harga di data adalah harga eceran**, bukan harga yang diterima petani. Dilarang menulis klaim "petani untung X%". Tulis "estimasi" atau "harga acuan pasar".
 5. Angka yang berasal dari asumsi (susut, faktor grosir, ongkos angkut, harga minimal petani) harus berlabel **ASUMSI** di UI, proposal, dan README.
 6. Riwayat data pendek: **jangan** menjanjikan prediksi musiman. Fitur yang boleh diklaim: deteksi lonjakan dan perbandingan antar kota. Lihat [DATA.md](docs/technical/DATA.md).
@@ -45,7 +45,7 @@ Arsip (hanya sejarah): [docs/archive/PROJECT_GUIDE_v1.md](docs/archive/PROJECT_G
 2. **LLM tidak pernah menulis SQL.** Semua kueri berparameter, dibuat oleh kode kita.
 3. Argumen tool dari LLM divalidasi skema (zod) sebelum dieksekusi (`callTool` di `src/agent/registry.ts`).
 4. Semua langkah agen masuk `agent_steps` (audit log).
-5. Saat ini pengiriman penawaran **disimulasikan** (tabel `outbox`); `simulation` adalah mode default. Pesan email atau WhatsApp nyata tidak boleh dikirim sampai seluruh syarat aktivasi di bagian "Email/WhatsApp nyata" di bawah terpenuhi dan pemilik proyek memberi izin eksplisit yang tercatat di `DECISIONS.md`; mode `live` gagal tertutup bila satu syarat saja belum terpenuhi. Integrasi nyata adalah arah pengembangan produk (DEC-031), bukan larangan permanen.
+5. Saat ini pengiriman penawaran **disimulasikan** (tabel `outbox`); `simulation` adalah mode default. Pesan email atau WhatsApp nyata tidak boleh dikirim sampai seluruh syarat aktivasi  **Pengecualian (DEC-040):** pengiriman email nyata diizinkan hanya untuk penerima yang punya `consent_at` dan hanya setelah persetujuan petani untuk pesan itu. Selain email, mode default dan aturan di atas tetap berlaku.
 6. Loop agen **ditulis sendiri**, tanpa framework agen (alasan: kontrol dan bisa dijelaskan saat tanya jawab Final). Lihat DEC-004.
 7. **Pertahankan Agent Runtime yang ada** (`runner`, `registry`/`callTool`, `approvals`). Jangan membuat ulang atau menambah framework agen tanpa keputusan pemilik.
 8. Persetujuan manusia wajib untuk kirim pesan, alokasi volume, persetujuan penawaran, kesepakatan, dan aktivasi integrasi live. AI tidak boleh menyetujui atas nama petani atau buyer.
@@ -157,17 +157,17 @@ Status di dokumen harus mencerminkan kode **hari ini**, bukan niat.
 
 ## 10. Batasan lingkup
 
-**Tidak dikerjakan tanpa keputusan baru:** pembayaran sungguhan/escrow, aplikasi mobile, komoditas selain cabai, prediksi harga berbasis machine learning, notifikasi push, multi-bahasa.
+**Tidak dikerjakan tanpa keputusan baru:** pembayaran sungguhan/escrow, aplikasi mobile, prediksi harga berbasis machine learning, notifikasi push, multi-bahasa.
 
 **Di luar Competition MVP, bagian dari Product Vision:** Buyer Portal, login multi-peran sederhana (petani/buyer), negosiasi, agreement, fulfillment, discovery internet. Kerjakan hanya bila pemilik memintanya sebagai tugas. Lihat [PROJECT.md](PROJECT.md) bagian 6.
 
 **Email/WhatsApp nyata:** pemilik memutuskan ini sebagai **arah pengembangan produk** (DEC-031). Mode default tetap `simulation`. Kode integrasi boleh disiapkan di belakang mode `simulation` hanya jika pemilik memintanya sebagai tugas; mode `live` tidak boleh diaktifkan sebelum semua syarat berikut terpenuhi dan terdokumentasi:
 
-1. Konfigurasi provider lengkap: provider email dan provider WhatsApp dipilih (masih OPEN, O-12), domain pengirim, nomor bisnis, template, kredensial di `.env` server (tidak pernah di browser atau repositori), dan webhook.
+1. Konfigurasi provider lengkap: provider email dan provider WhatsApp dipilih (masih OPEN, O-12), domain pengirim, nomor bisnis, template, kredensial di `.env` server (tidak pernah di browser atau repositori), dan webhook. Untuk email via SMTP Gmail (DEC-040): kredensial GMAIL_USERdanGMAIL_APP_PASSWORDdi.env server; syarat domain, nomor bisnis, template, dan webhook berlaku untuk WhatsApp dan untuk penyedia email dengan domain.
 2. Persyaratan keamanan terpenuhi: verifikasi tanda tangan webhook, idempotensi pengiriman, batas laju, penanganan data pribadi, dan redaksi log.
 3. Consent dan opt-out untuk penerima, termasuk pencatatan dan penghormatan opt-out (kebijakan retensi masih OPEN, O-20).
 4. Persetujuan manusia untuk setiap pesan keluar, ditegakkan di kode server dan tercatat di audit log, sesuai aturan 3.2.8. AI tidak boleh menyetujui atas nama petani atau buyer.
-5. Status `sent`, `delivered`, dan `read` hanya berasal dari callback provider; status lokal tanpa callback tidak boleh diberi klaim lebih tinggi.
+5. Status `sent`, `delivered`, dan `read` hanya berasal dari callback provider; status lokal tanpa callback tidak boleh diberi klaim lebih tinggi. Untuk email lewat SMTP tanpa callback, status tertinggi yang boleh dicatat adalah `accepted` (diterima server SMTP, DEC-040).
 6. Izin eksplisit pemilik proyek untuk mengaktifkan mode `live`, dicatat di `DECISIONS.md` (menutup O-18), dan dokumen ini diperbarui pada saat yang sama. Untuk lomba, pengesahan lingkup juga diperlukan: tidak ada pesan nyata dikirim dalam demo atau video kecuali pemilik menyetujuinya.
 
 **Mode `simulation` tetap simulasi.** `simulation` adalah mode default dan satu-satunya mode yang aktif tanpa konfigurasi tambahan. Di mode ini pesan tetap disusun, melewati persetujuan manusia, dan dicatat di `outbox` sebagai simulasi tanpa memanggil provider; syarat konfigurasi `live` tidak diperlukan. Nilai mode yang kosong, tidak dikenal, atau salah ketik diperlakukan sebagai `simulation`.

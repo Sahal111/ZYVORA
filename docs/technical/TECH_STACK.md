@@ -27,6 +27,7 @@
 | `@google/genai` 3.12.0 | runtime | Klien Gemini (function calling) | Apache-2.0* |
 | zod 4.6.7 | runtime | Validasi argumen tool | MIT |
 | `next` 16.5.3 | runtime | UI (route handler API belum dibuat) | MIT* |
+| nodemailer (versi diisi saat dipasang) | runtime | Kirim email lewat SMTP Gmail (DEC-040); diganti Resend saat ada domain | MIT (verifikasi di package.json) |
 | `react`, `react-dom` 19.3.1 | runtime | UI | MIT* |
 | `tailwindcss`, `@tailwindcss/postcss` 4.3.5 | dev | Gaya | MIT* |
 | `@types/react` 19.3.4, `@types/react-dom` 19.3.0 | dev | Tipe | MIT* |

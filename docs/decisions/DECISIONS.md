@@ -191,6 +191,20 @@
 - **Alasan:** kebutuhan registrasi nyata tidak dihapus dari visi produk, tetapi tidak dipaksakan masuk Competition MVP.
 - **Catatan:** aturan AGENTS.md 3.3 butir 4 ("jangan memuat data pribadi nyata") dan aturan data sintetis di COMPETITION.md tetap berlaku sampai pemilik mengubahnya secara eksplisit. Kebijakan retensi dan opt-out masih OPEN (O-20). Keputusan teknis yang belum dibuat: identitas petani berbasis `farmers.id` atau nama, dan sumber daftar desa untuk lokasi (O-24 sisa).
 
+### DEC-039 Petani asli, komoditas bebas, dan identitas berbasis `farmers.id`
+- **Status:** Disepakati (DECIDED, pemilik, 23 Des 2026). Mengubah sebagian DEC-038.
+- **Isi:** petani mendaftar sendiri (surel dan kata sandi), lalu mengisi profil: nama, kontak, lokasi (provinsi, kabupaten atau kota, desa), komoditas yang ditanam, perkiraan volume, dan harga minimal per komoditas. Data petani nyata disimpan dengan persetujuan tercatat (`farmers.consent_at`). Produk tidak lagi terbatas pada cabai atau Tasikmalaya; komoditas dan wilayah yang bisa dipilih adalah yang punya data harga di database. Identitas petani di seluruh kode adalah `farmers.id` (uuid), bukan nama.
+- **Alasan:** waktu sebelum batas pengumpulan mepet dan pemilik ingin demo dengan pengguna nyata, bukan data contoh.
+- **Syarat tetap berlaku (DEC-038):** pendaftaran terbuka hanya aktif dengan autentikasi, kepemilikan per akun, RLS, validasi, dan perlindungan data. Ditambah batas run harian per akun supaya kuota Gemini tidak habis oleh satu orang.
+- **Catatan:** akun demo `Pak Dedi (dummy)` tetap ada sebagai data uji berlabel. Kebijakan retensi dan opt-out tetap OPEN (O-20). Sumber daftar desa (lisensi) tetap OPEN (O-24 sisa); sementara desa diisi petani sebagai teks bebas, dan kode `adm4` untuk cuaca opsional.
+
+### DEC-040 Pengiriman email nyata terbatas lewat SMTP Gmail; domain dan Resend menyusul
+- **Status:** Disepakati (DECIDED, pemilik, 24 Des 2026). Memberi izin eksplisit yang diminta O-18 untuk **email saja**, dengan batas di bawah. WhatsApp tetap `simulation`.
+- **Isi:** mode `live` email boleh diaktifkan untuk penerima yang punya `consent_at` terisi (buyer asli yang sudah setuju, atau alamat tim sebagai buyer uji). Pengiriman memakai `nodemailer` ke SMTP Gmail dengan sandi aplikasi. Setelah ada domain saat hosting, penyedia diganti ke Resend dengan mengganti satu modul (`sendEmail`) dan env, tanpa mengubah agen, gerbang persetujuan, atau `outbox`.
+- **Alasan:** tidak ada email nyata ke alamat mana pun yang gratis dan andal tanpa domain; Gmail adalah jalur nyata tercepat tanpa biaya.
+- **Batas:** `live` tetap gagal tertutup per penerima: tanpa `consent_at` atau tanpa persetujuan petani, kirim ditolak. Status yang dicatat hanya `accepted` (diterima server SMTP); `delivered` dan `read` tidak diklaim. Tidak ada pesan nyata dalam video demo kecuali pemilik menyetujuinya.
+- **Dependensi baru:** `nodemailer` (MIT; alternatif: Resend lewat `fetch`, butuh domain), disetujui pemilik 24 Des 2026.
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |
@@ -212,13 +226,13 @@
 | O-15 | Kebijakan alokasi parsial dan siapa yang menyetujui | OPEN |
 | O-16 | Kebijakan negosiasi: siapa mengubah harga/volume, batas bawah, masa berlaku | OPEN |
 | O-17 | Pencatat fulfillment dan bukti yang diterima | OPEN |
-| O-18 | Izin eksplisit pemilik untuk mengaktifkan mode `live` email/WhatsApp setelah syarat aktivasi di AGENTS.md terpenuhi, dan pengesahan lingkup lomba. Teks syarat sudah ditulis di AGENTS.md (23 Des 2026). Pemilik menegaskan pada 23 Des 2026 bahwa izin belum diberikan; simulasi tetap default | OPEN |
+| O-18 | ~~Izin eksplisit pemilik untuk `live`~~ **Email: diizinkan dengan batas (DEC-040, 24 Des 2026).** **WhatsApp: tetap OPEN**, simulasi default. Pengesahan lingkup lomba untuk pesan nyata di demo: OPEN | Sebagian OPEN |
 | O-19 | Lingkup final Competition MVP dan yang dipangkas bila waktu kurang | OPEN |
 | O-20 | Retensi data pribadi dan opt-out | OPEN |
 | O-21 | ~~Prio Produk T-036, T-037, T-043~~ **Selesai 23 Des 2026:** T-036 dan T-037 P0, T-043 P1 (Prio Lomba: T-036 dan T-037 Opsional, T-043 tidak wajib). Lihat TASKS.md bagian 3 | |
 | O-22 | ~~RENCANA.md bagian 23.1 menyebut enam berkas uji yang tidak ada~~ **Selesai 23 Des 2026:** daftar diganti dengan sembilan berkas aktual (`gate`, `gemini`, `registry`, `runner`, `tools`, `weather`, `handlers`, `importPrices`, `pricing`); diverifikasi dengan `git diff` pada commit `b79e321` (hanya baris itu yang berubah) dan `find src scripts -name "*.test.ts"` | |
 | O-23 | ~~RENCANA.md bagian 24.1 menyebut `GEMINI_MODELS` default `gemini-2.5-flash`, `normalizeArgs`, dan "parsing JSON longgar" yang tidak ada di kode~~ **Selesai 23 Des 2026:** model dibaca dari `GEMINI_MODEL` (wajib) dan `GEMINI_FALLBACK_MODEL` (opsional); timeout 30 detik dijelaskan sebagai timeout satu permintaan ke model Gemini, bukan batas Agent Run; diverifikasi dengan `git diff` pada `RENCANA.md` | |
-| O-24 | ~~Akun demo atau registrasi terbuka~~ **Diputuskan 23 Des 2026 (DEC-038):** Competition MVP akun demo + data sintetis; registrasi petani nyata untuk Product Vision (T-044). **Sisa OPEN:** identitas berbasis `farmers.id` atau nama, dan sumber daftar desa (lisensi dataset kode wilayah) | Sebagian OPEN |
+| O-24 | ~~Akun demo atau registrasi terbuka~~ **Diputuskan (DEC-038, lalu DEC-039 24 Des 2026):** registrasi petani nyata masuk Competition MVP; identitas = `farmers.id` (selesai, migrasi `0005`). **Sisa OPEN:** sumber daftar desa (lisensi dataset kode wilayah) | Sebagian OPEN |
 | O-25 | NEEDS VERIFICATION: batas durasi fungsi Vercel pada deployment nyata. Kondisi repo (23 Des 2026): tidak ada `vercel.json`, `.vercel/`, `next.config.*`, atau `export const maxDuration`; aplikasi belum dideploy dan paket Vercel belum dipilih. Dokumentasi platform (halaman "Configuring Maximum Duration for Vercel Functions", `lastUpdated` 2026-12-16, salinan tersimpan diambil 22 Des 2026): dengan Fluid compute durasi default fungsi Node.js 300 detik pada semua paket; maksimum 300 detik untuk Hobby dan 800 detik untuk Pro dan Enterprise. Ini belum diverifikasi pada deployment nyata. Langkah verifikasi: setelah T-018 jalankan `vercel inspect <url-deployment> --json`, catat nilai `timeout`, dan uji satu run penuh (sekitar 15-18 detik, DEC-028) di URL itu | NEEDS VERIFICATION |
 | O-26 | ~~Label tugas T-036 dan T-037~~ **Selesai 23 Des 2026:** pemetaan empat tanggung jawab. T-036 tetap buyer lifecycle, prospect, dan evidence; T-045 (baru) manajemen panen dan supply petani; T-046 (baru) demand dan konfirmasi kebutuhan buyer; T-037 (ID lama, dipersempit) supply-demand matching dan alokasi. Semua P0 Prio Produk dan Opsional Prio Lomba (O-19); T-046 P0 karena demand terkonfirmasi adalah prasyarat buyer `active` dan matching. Konfirmasi demand lewat operator atau assisted onboarding hanya pendekatan sementara; jalur final tetap OPEN (O-13, O-14). Persetujuan manusia untuk alokasi belum diputuskan (O-9, O-15: OPEN). Lihat TASKS.md bagian 3.2 | |
-| O-27 | Prio Produk T-044 (registrasi petani nyata) belum ditetapkan | OPEN |
+| O-27 | ~~Prio Produk T-044~~ **Diputuskan 24 Des 2026 (DEC-039): P0 untuk Produk dan untuk Lomba** | Selesai |
