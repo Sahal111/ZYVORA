@@ -53,7 +53,7 @@ Tidak ada direktori `src/app/api/`. Halaman dasbor belum memanggil API apa pun; 
 | `/masuk?daftar=1` | `src/app/masuk/actions.ts` (`daftar`) | Pendaftaran `signUp` (sandi minimal 8). Bila konfirmasi surel aktif, pengguna diminta mengecek surel; bila tidak, langsung ke `/profil` |
 | `/profil` | `src/app/profil/` | Formulir profil petani nyata; menyimpan lewat `saveProfile` (`save_farmer_profile`). Identitas dari sesi, bukan dari formulir |
 | `/dasbor` | `src/app/dasbor/page.tsx`, `layout.tsx` | Dilindungi `requireFarmer()`. Isi berupa data contoh tetap |
-|| `/dasbor/ai-agent` | `src/app/dasbor/ai-agent/page.tsx`, `src/components/ai-agent/AgenLive.tsx` | Tersambung ke `/api/runs`, `/api/runs/:id`, dan `/api/approvals/:id`. Tidak ada data contoh. `AiAgent.tsx` dan `isi.ts` |
+|| `/dasbor/ai-agent` | `src/app/dasbor/ai-agent/page.tsx`, `src/components/ai-agent/AgenLive.tsx` | Tersambung ke `/api/runs`, `/api/runs/:id`, dan `/api/approvals/:id`. Tidak ada data contoh. `AiAgent.tsx`, `Peta.tsx`, `PanelAnalitik.tsx` |
 
 **Halaman target (rancangan, belum ada):** tampilan tanya agen yang tersambung, kartu persetujuan aktif, linimasa langkah dari `agent_steps`, tabel peringkat dari `tool_result`, dan riwayat run.
 

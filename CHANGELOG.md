@@ -4,6 +4,11 @@
 
 ## [Belum dirilis] — 2026-12-24
 
+### AI Agent menjadi komponen React
+
+- `isi.ts` (HTML string dan script DOM) diganti `AiAgent.tsx`, `Peta.tsx`, `PanelAnalitik.tsx`; data dan hitungan murni tetap di `sambung.ts`. Tampilan dan alur tidak berubah.
+- 119 uji lolos, `tsc --noEmit` bersih; tampilan dibandingkan pixel dengan versi lama di Chromium (1440 px, API tiruan). Belum diuji di Supabase dan Gemini asli.
+
 ### Halaman Penawaran (tampilan saja)
 
 - `/dasbor/penawaran` dari template Stitch; menu Penawaran diarahkan ke sana. **Data masih contoh**, tidak tersambung database atau agen; perubahan status hilang saat halaman dimuat ulang.

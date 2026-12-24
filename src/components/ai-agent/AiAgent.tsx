@@ -1,41 +1,282 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { jalankan, MARKUP } from "./isi";
-import { sambung, type OpsiSambung } from "./sambung";
+import { useEffect, useRef, useState } from "react";
+import { PanelAnalitik } from "./PanelAnalitik";
+import { Peta } from "./Peta";
+import { bacaPersetujuan, BELUM_ADA_DRAF, bersihkanJawaban, ekstrakPeringkat, NAMA_TOOL, panggil, type OpsiSambung } from "./sambung";
 import "./ai-agent.css";
 
-// Tampilan saja. MARKUP adalah teks tetap dari template, bukan masukan pengguna.
+const SARAN_HARGA = {"label": "Cek Harga Acuan", "teks": "Evaluasi harga acuan produsen, grosir, dan eceran komoditas hortikultura hari ini."};
+// kelas tombol saran sebelum ada yang diklik (per posisi), lalu [tidak dipilih, dipilih]
+const GAYA_AWAL = ["bg-[#121315] text-white text-[11px] font-semibold transition-all", "bg-white/55 hover:bg-white/80 border border-white/75 text-[#121315] text-[11px] font-medium transition-all", "bg-white/55 hover:bg-white/80 border border-white/75 text-[#121315] text-[11px] font-medium transition-all"];
+const GAYA_PRESET = ["bg-white hover:bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] hover:text-[#121315] text-[11px] font-medium transition-all", "bg-[#121315] text-white text-[11px] font-semibold transition-all"];
+
 export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
-  const akar = useRef<HTMLDivElement>(null);
+  const [jam, setJam] = useState<[string, string] | null>(null);
+  const [teks, setTeks] = useState(saran[0]?.teks ?? "");
+  const [dipilih, setDipilih] = useState<number | null>(null);
+  const [tahap, setTahap] = useState<number | null>(null); // null = tampilan awal (tahap 5)
+  const [disematkan, setDisematkan] = useState(false);
+  const [peringkat, setPeringkat] = useState<any>(null);
+  const [persetujuan, setPersetujuan] = useState(BELUM_ADA_DRAF);
+  const [sibuk, setSibuk] = useState(false);
+  const [status, setStatus] = useState<string | null>(null); // null = panel jawaban disembunyikan
+  const [jawaban, setJawaban] = useState("");
+  const [langkah, setLangkah] = useState("");
+  const mati = useRef(false);
+  const jeda = useRef<number[]>([]);
 
   useEffect(() => {
-    const el = akar.current;
-    if (!el) return;
-    el.innerHTML = MARKUP;
-    const batal = new AbortController();
-    const jeda: number[] = [];
-    // listener dan timer script dibersihkan saat pindah halaman
-    const dok = {
-      getElementById: (id: string) => document.getElementById(id),
-      querySelector: (s: string) => el.querySelector(s),
-      querySelectorAll: (s: string) => el.querySelectorAll(s),
-      createElement: (t: string) => document.createElement(t),
-      createElementNS: (n: string, t: string) => document.createElementNS(n, t),
-      body: document.body,
-      addEventListener: (t: string, f: EventListener) =>
-        document.addEventListener(t, f, { signal: batal.signal }),
+    mati.current = false;
+    const tik = () => {
+      const kini = new Date();
+      setJam([
+        kini.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false }),
+        kini.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric" }),
+      ]);
     };
-    const timer = (f: () => void, ms?: number) => jeda[jeda.push(window.setTimeout(f, ms)) - 1];
-    const ulang = (f: () => void, ms?: number) => jeda[jeda.push(window.setInterval(f, ms)) - 1];
-    jalankan(dok, timer, ulang);
-    const lepas = sambung(el, { kota, saran, stokKg }); // data nyata menggantikan angka contoh template
+    tik();
+    const t = window.setInterval(tik, 1000);
     return () => {
-      lepas();
-      batal.abort();
-      jeda.forEach((t) => { clearTimeout(t); clearInterval(t); });
+      mati.current = true;
+      clearInterval(t);
+      jeda.current.forEach(clearTimeout);
     };
-  }, [kota, saran, stokKg]);
+  }, []);
 
-  return <div ref={akar} className="agen flex min-h-dvh flex-col" />;
+  const tombolSaran = [saran[0], saran[1], SARAN_HARGA];
+  const pilihSaran = (i: number, isi: string) => {
+    setTeks(isi);
+    setDipilih(i);
+  };
+
+  async function jalan(kerja: () => Promise<string>) {
+    if (sibuk) return;
+    setSibuk(true);
+    setJawaban("");
+    setLangkah("");
+    let detik = 0;
+    const tulis = () => setStatus(`Agen mengambil data dan berpikir (${detik} detik). Satu pertanyaan bisa memakan 1 sampai 2 menit. Jangan tutup halaman ini.`);
+    tulis();
+    const t = window.setInterval(() => { detik++; tulis(); }, 1000);
+    try {
+      const runId = await kerja();
+      const r = await panggil(`/api/runs/${runId}`);
+      clearInterval(t);
+      if (mati.current) return;
+      const p = ekstrakPeringkat(r.steps);
+      if (p && p.ranking.length) setPeringkat(p);
+      setPersetujuan(bacaPersetujuan(r));
+      const pesan = [...r.steps].reverse().find((s: any) => s.kind === "message" && s.text)?.text;
+      setJawaban(pesan ? bersihkanJawaban(pesan) : "");
+      setStatus(
+        r.run.status === "failed" ? `Run gagal: ${r.run.error ?? "alasan tidak tercatat"}. Coba tanya lagi.` :
+        r.run.status === "awaiting_approval" ? "Agen menunggu persetujuan Anda di kartu Persetujuan Draf." : "Selesai.",
+      );
+      const ok = r.steps.filter((s: any) => s.kind === "tool_result" && !s.result?.response?.error).map((s: any) => NAMA_TOOL[s.tool_name] ?? s.tool_name);
+      setLangkah(ok.length ? "Langkah agen: " + ok.join(" → ") : "");
+    } catch (e) {
+      clearInterval(t);
+      if (!mati.current) setStatus(e instanceof Error ? e.message : "Terjadi galat.");
+    } finally {
+      clearInterval(t);
+      if (!mati.current) setSibuk(false);
+    }
+  }
+
+  const kirim = () => {
+    // animasi tahap peta
+    setTahap(2);
+    jeda.current.push(...[3, 4, 5].map((n, i) => window.setTimeout(() => setTahap(n), 450 * (i + 1))));
+    const isi = teks.trim();
+    if (!isi) return;
+    setPeringkat(null);
+    setPersetujuan(BELUM_ADA_DRAF);
+    void jalan(async () => (await panggil("/api/runs", { inputText: isi })).runId);
+  };
+
+  const { aktif } = persetujuan;
+  const bisaPutus = !sibuk && !!aktif;
+  const putuskan = (isiBody: object) => {
+    if (!aktif) return;
+    void jalan(async () => (await panggil(`/api/approvals/${aktif.id}`, isiBody)).runId);
+  };
+  const sesuaikan = () => {
+    if (!aktif) return;
+    const v = Number((window.prompt("Harga baru (Rp per kg)", String(aktif.harga)) ?? "").replace(/\D/g, ""));
+    if (v > 0) putuskan({ decision: "edit", pricePerKg: v });
+  };
+
+  return (
+    <div className="agen flex min-h-dvh flex-col">
+      <div className="flex-1 min-w-0 bg-white flex flex-col">
+        <div className="flex-1 px-4 sm:px-6 py-5 flex flex-col gap-4 max-w-[1440px] w-full mx-auto">
+          <header id="workspace-header" className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-4 pb-4 border-b border-[#EFEFEF]">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex flex-col gap-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className=" text-[26px] leading-[34px] font-bold text-[#121315] m-0 xl:whitespace-nowrap">
+                    AI Agent Command Center
+                  </h1>
+                </div>
+                <p className="text-[14px] leading-5 text-[#3F4142] m-0">
+                  {"Pemetaan lahan, pencocokan pembeli & rute distribusi."}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#EFEFEF] p-1.5 pr-4 shadow-[0_2px_12px_rgba(18,19,21,0.04)] shrink-0">
+                <span className="w-8 h-8 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <polyline points="12 7 12 12 15 14" />
+                  </svg>
+                </span>
+                <div className="flex flex-col leading-tight">
+                  <span className="font-bold text-[#121315] tabular-nums text-xs">
+                    {jam?.[0]}
+                  </span>
+                  <span className="text-[11px] text-[#3F4142]">
+                    {jam?.[1]}
+                  </span>
+                </div>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#EFEFEF] p-1.5 pr-4 shadow-[0_2px_12px_rgba(18,19,21,0.04)] shrink-0">
+                <span className="w-8 h-8 rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.25)] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                  </svg>
+                </span>
+                <div className="flex flex-col leading-tight">
+                  <span className="font-semibold text-[#121315] text-xs">
+                    {kota}
+                  </span>
+                  <span className="font-semibold text-[#3F7F20] tabular-nums text-[11px]">
+                    Cuaca: tanya agen
+                  </span>
+                </div>
+              </div>
+            </div>
+          </header>
+          <div className="flex flex-col gap-4">
+            <div className="w-full flex flex-col gap-4">
+              <section id="peta-radar-jabar" className="py-1 flex flex-col justify-between gap-3 relative">
+                <div className="flex flex-wrap items-center justify-between gap-3 z-10">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-8 h-8 rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.25)] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                        <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+                        <line x1="9" y1="3" x2="9" y2="18" />
+                        <line x1="15" y1="6" x2="15" y2="21" />
+                      </svg>
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <h2 className=" font-bold text-base text-[#121315] m-0">
+                        {"Peta Distribusi & Jaringan Pembeli"}
+                      </h2>
+                      <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#3F4142] shrink-0">
+                        Jawa Barat
+                      </span>
+                    </div>
+                  </div>
+                  <div className="inline-flex flex-wrap items-center gap-1 text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#3F7F20]/35 px-3 py-1 font-semibold text-[#3F7F20] shadow-[0_2px_8px_rgba(63,127,32,0.08)]">
+                      <span className="w-2 h-2 rounded-full bg-[#57A530] shrink-0" aria-hidden="true" />
+                      <span>
+                        Pembeli Aktif (Top 3)
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#EFEFEF] px-3 py-1 font-semibold text-[#121315] shadow-[0_2px_8px_rgba(18,19,21,0.04)]">
+                      <span className="w-2 h-2 rounded-full bg-[#252C24] shrink-0" aria-hidden="true" />
+                      <span>
+                        Terverifikasi
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#EFEFEF] px-3 py-1 font-semibold text-[#121315] shadow-[0_2px_8px_rgba(18,19,21,0.04)]">
+                      <span className="w-2 h-2 rounded-full bg-[#121315] shrink-0" aria-hidden="true" />
+                      <span>
+                        Lahan Petani
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#EFEFEF] px-3 py-1 font-medium text-[#3F4142] shadow-[0_2px_8px_rgba(18,19,21,0.04)]">
+                      <span className="w-2 h-2 rounded-full border-[1.5px] border-[#121315] bg-white shrink-0" aria-hidden="true" />
+                      <span>
+                        Prospek
+                      </span>
+                    </span>
+                  </div>
+                </div>
+                <Peta tahap={tahap} setTahap={setTahap} bukaPanel={() => setDisematkan(true)} />
+                <section aria-label="Instruksi Cepat Petani" className="relative z-30 w-full max-w-[540px] xl:max-w-[600px] mx-auto md:-mt-24 rounded-[20px] bg-[#252C24]/15 backdrop-blur-md border border-white/60 ring-1 ring-[#252C24]/10 p-4 overflow-hidden shadow-[0_8px_28px_rgba(30,36,34,0.12)] hover:bg-[#252C24]/20 hover:border-white/80 hover:shadow-[0_14px_36px_rgba(30,36,34,0.16)] transition-all flex flex-col gap-3">
+                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(240px_circle_at_96%_6%,rgba(255,255,255,0.35),transparent_70%)]" aria-hidden="true" />
+                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-7 h-7 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.28)]" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4.3 10.7l5.8-1.9z" />
+                        </svg>
+                      </span>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#121315]">
+                        Asisten AI AgriTrade
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-medium text-[#3F4142]">
+                      Tulis target panen atau pilih skenario cepat
+                    </span>
+                  </div>
+                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <div className="flex-1 min-w-0 flex items-center gap-2 rounded-full bg-white/55 border border-white/75 px-4 py-2 focus-within:bg-white/85 focus-within:border-[#57A530]/60 focus-within:ring-2 focus-within:ring-[#57A530]/20 transition-all">
+                      <input id="agent-instruction-input" type="text" aria-label="Instruksi untuk AI Agent" className="w-full min-w-0 bg-transparent border-0 p-0 text-xs text-[#121315] placeholder:text-[#3F4142] focus:outline-hidden focus:ring-0" value={teks} onChange={(e) => setTeks(e.target.value)} />
+                    </div>
+                    <button id="btn-submit-prompt" type="button" className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#121315] hover:bg-[#252C24] text-white pl-4 pr-1.5 py-1.5 text-xs font-semibold shrink-0 shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors" onClick={kirim} disabled={sibuk}>
+                      <span>{sibuk ? "Agen bekerja…" : "Analisis"}</span>
+                      <span className="w-6 h-6 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M5 12h14" />
+                          <path d="M13 6l6 6-6 6" />
+                        </svg>
+                      </span>
+                    </button>
+                  </div>
+                  <div className="relative z-10 flex flex-wrap items-center gap-1 pt-1 border-t border-white/45">
+                    <span className="text-[11px] font-medium text-[#121315] mr-1">
+                      Saran cepat:
+                    </span>
+                    {tombolSaran.map((s, i) => s && (
+                      <button
+                        key={i}
+                        type="button"
+                        data-prompt-preset={s.teks}
+                        onClick={() => pilihSaran(i, s.teks)}
+                        className={`prompt-preset-btn px-3 py-1 rounded-full ${dipilih === null ? GAYA_AWAL[i] : GAYA_PRESET[+(dipilih === i)]}`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                  {status !== null && (
+                    <div role="status" aria-live="polite" className="relative z-10 flex flex-col gap-1 border-t border-white/45 pt-2">
+                      <p className="m-0 text-[11px] font-medium text-[#3F4142]">{status}</p>
+                      <p className="m-0 max-h-56 overflow-y-auto whitespace-pre-line text-xs leading-5 text-[#121315]">{jawaban}</p>
+                      <p className="m-0 text-[10px] text-[#3F4142]">{langkah}</p>
+                    </div>
+                  )}
+                </section>
+              </section>
+            </div>
+            <PanelAnalitik
+              peringkat={peringkat}
+              stokKg={stokKg}
+              persetujuan={persetujuan}
+              bisaPutus={bisaPutus}
+              putuskan={putuskan}
+              sesuaikan={sesuaikan}
+              disematkan={disematkan}
+              setDisematkan={setDisematkan}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
