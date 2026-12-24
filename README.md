@@ -63,7 +63,7 @@ npm install
 cp .env.example .env              # lalu isi nilainya
 ```
 
-Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan `supabase/migrations/0001_init.sql` sampai `0007_save_farmer_profile.sql` berurutan, lalu `supabase/seed.sql`. Panduan langkah demi langkah: [STARTER.md](STARTER.md).
+Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan semua berkas di `supabase/migrations/` berurutan, lalu `supabase/seed.sql`. Panduan langkah demi langkah: [STARTER.md](STARTER.md).
 
 Impor data harga:
 ```bash

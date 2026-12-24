@@ -2,6 +2,24 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2026-12-25
+
+### Hapus pengaturan mode kerja AI
+
+- Tab dan ringkasan mode AI di `Pengaturan.tsx` dihapus; halaman AI Agent dan gerbang persetujuan tetap ada.
+- Backend tidak membaca `ai.mode` lama dan mengabaikan field `ai` pada penyimpanan/profil. Pengiriman tetap mensyaratkan persetujuan server yang cocok.
+- Tes regresi diperbarui untuk memastikan nilai `Analisis` lama tidak menghalangi draf dan tidak melewati gerbang pengiriman. Belum dijalankan.
+
+### Hentikan loop autosave Pengaturan
+
+- `simpanPengaturan` tidak lagi memanggil `revalidatePath` setelah setiap autosave. Refresh props memicu ulang effect autosave dan menghasilkan POST berulang.
+- Nilai tetap tersimpan di database; pemuatan ulang halaman mengambil nilai terbaru.
+
+### Cegah perubahan Pengaturan saling menimpa
+
+- `saveSettings` kini memanggil `save_farmer_settings`; migrasi `0015` mengunci baris petani dan menggabungkan patch tiap bagian `settings` dengan nilai terbaru.
+- Uji regresi menutup kasus dua patch sebagian yang sebelumnya bisa menghapus bagian pengaturan lain. Uji belum dijalankan; migrasi belum diterapkan atau diverifikasi di Supabase.
+
 ## [Belum dirilis] — 2026-12-24
 
 ### Nomor telepon Pengaturan memakai cadangan profil
@@ -30,7 +48,7 @@
 
 ### Pengaturan disimpan di database
 
-- Kolom `farmers.settings` (jsonb, migrasi `0014`) menyimpan preferensi `notif`, `ai`, `pref`, dan `privasi`; `integrasi` tetap lokal dan tidak dipersist.
+- Kolom `farmers.settings` (jsonb, migrasi `0014`) menyimpan preferensi `notif`, `pref`, dan `privasi`; kunci `ai` lama diabaikan oleh aplikasi; `integrasi` tetap lokal dan tidak dipersist.
 - Hanya field yang diubah petani yang disimpan (`hanyaPerubahan` di `src/lib/settings.ts`); nilai lain selalu mengikuti profil terbaru, dan status BMKG selalu dari server (`cuaca.aktif`). `simpanProfil` juga me-revalidate `/dasbor/pengaturan`.
 - `settingsSchema` menerima perubahan sebagian dan memvalidasi tiap field; `saveSettings` dan server action `simpanPengaturan` memakai `user_id` dari sesi. `getProfile` mengembalikan `settings` parsial yang sudah tervalidasi.
 - `Pengaturan.tsx` tidak lagi memakai `localStorage`; perubahan tersimpan otomatis (debounce 500 ms) dengan indikator `Menyimpan…`/`Tersimpan`/`Gagal menyimpan`. Label `(dummy)`/`(mode demo)` pada bagian yang kini tersimpan dihapus.

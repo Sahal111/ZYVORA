@@ -8,7 +8,6 @@ import {
 
 const awal = {
   notif: { push: true, email: true, wa: true, quiet: "q", alerts: [true, true, true, false] },
-  ai: { mode: "Asistif", prioritas: "p", radius: "r", update: "u", alasan: true },
   pref: {
     regions: "Garut, Jawa Barat",
     priority: "Onions (shallot)",

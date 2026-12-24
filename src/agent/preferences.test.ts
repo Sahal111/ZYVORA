@@ -68,12 +68,11 @@ const draft = (buyerId = 1, volumeKg = 1000) =>
   );
 
 describe("pengaturan petani dipakai agen", () => {
-  it("mode Analisis menolak pembuatan draf", async () => {
+  it("mengabaikan mode AI lama dan tetap membuat draf", async () => {
     t.farmers[0].settings = { ai: { mode: "Analisis" } };
     const r = await draft();
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/Analisis Pasar Saja/);
-    expect(t.offers).toHaveLength(0);
+    expect(r.ok).toBe(true);
+    expect(t.offers).toHaveLength(1);
   });
 
   it("minimum volume menolak draf di bawah batas", async () => {
@@ -112,14 +111,13 @@ describe("pengaturan petani dipakai agen", () => {
       expect(profil.result).toMatchObject({
         destinationRegions: ["KOTA BANDUNG"],
         preferences: {
-          mode: "Asistif",
           regions: "Bandung",
           minVolumeKg: null,
         },
       });
   });
 
-  it("mode Analisis juga menolak pengiriman penawaran", async () => {
+  it("mode AI lama tidak melewati gerbang persetujuan pengiriman", async () => {
     t.farmers[0].settings = { ai: { mode: "Analisis" } };
     t.offers.push({
       id: OFFER,
@@ -132,8 +130,9 @@ describe("pengaturan petani dipakai agen", () => {
     });
     const r = await callTool("send_offer", { offerId: OFFER }, ctx);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/Analisis Pasar Saja/);
-    expect(t.approvals).toHaveLength(0);
+    if (!r.ok) expect(r.error).toMatch(/Menunggu persetujuan petani/);
+    expect(t.approvals).toHaveLength(1);
+    expect(t.approvals[0].status).toBe("pending");
     expect(t.offers[0].status).toBe("draft");
   });
 });

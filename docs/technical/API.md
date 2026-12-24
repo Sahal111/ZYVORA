@@ -48,14 +48,14 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk 
 | Input | tidak ada (identitas dari sesi) |
 | Output | `{ name, admin2, crops, lands, legacyMinPriceIdr, destinationRegions, preferences }` |
 | `lands` | baris `farmer_lands` milik petani: `{ name, location, areaHa, commodity, ownership, coords, notes }[]` (teks kosong bila null) |
-| `preferences` | `{ mode: "Asistif" \| "Analisis", regions: string, minVolumeKg: number \| null }` dari `farmers.settings`; `destinationRegions` dipersempit ke wilayah yang cocok dengan `pref.regions` (nama provinsi diabaikan; bila tidak ada yang cocok, daftar penuh) |
+| `preferences` | `{ regions: string, minVolumeKg: number \| null }` dari `farmers.settings`; `destinationRegions` dipersempit ke wilayah yang cocok dengan `pref.regions` (nama provinsi diabaikan; bila tidak ada yang cocok, daftar penuh) |
 | Catatan | `crops` hanya komoditas aktif; tidak mengembalikan atribut pribadi lain seperti `user_id`, `phone`, `consent_at` |
 
 ### `getSettings` / `getFarmer` — `src/agent/tools/context.ts`
 
 - `getSettings(): Promise<Settings>` membaca `app_settings`, jatuh ke `DEFAULT_SETTINGS` bila kunci tidak ada.
 - `getFarmer(id): Promise<{id,name,admin2,adm4_code,min_price_idr:number|null,settings}>` (galat jika tidak ditemukan).
-- `getAgentPreferences(farmerId): Promise<{ mode, regions, minVolumeKg }>` membaca `farmers.settings`; `callTool` memakai `assertWilayahTujuan` untuk membatasi `admin2List` sesuai `pref.regions` (nama kota/kabupaten; nama provinsi diabaikan).
+- `getAgentPreferences(farmerId): Promise<{ regions, minVolumeKg }>` membaca `farmers.settings`; `callTool` memakai `assertWilayahTujuan` untuk membatasi `admin2List` sesuai `pref.regions` (nama kota/kabupaten; nama provinsi diabaikan).
 - Bukan tool untuk LLM; dipakai runner/skrip.
 
 ### Fungsi murni — `src/lib/pricing.ts`
@@ -70,7 +70,7 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk 
 - **Fungsi:** `createOfferDraft(input, runId, farmerName)` di `src/agent/tools/offers.ts`.
 - **Input dari model:** `buyerId`, `commodity`, `volumeKg`, `pricePerKg`. `runId` dan `farmerId` datang dari sesi.
 - **Output:** `offerId`, `buyer`, `status: "draft"`, `belowFarmerMin` (true bila harga di bawah harga minimal petani).
-- **Aturan pengaturan:** ditolak bila `ai.mode` = `Analisis`, `volumeKg` < `pref.minVol` (kg/ton), atau wilayah pembeli di luar `pref.regions`.
+- **Aturan pengaturan:** ditolak bila `volumeKg` < `pref.minVol` (kg/ton) atau wilayah pembeli di luar `pref.regions`.
 - **Efek:** menulis satu baris `offers` berstatus `draft`. Tidak ada yang keluar.
 
 ### send_offer (risiko TINGGI, lewat gerbang persetujuan)
@@ -80,7 +80,7 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk 
 - **Tanpa persetujuan:** hasil `{ ok: false, awaitingApprovalId }`. Runner harus berhenti; run menjadi `awaiting_approval`.
 - **Persetujuan:** `decideApproval(id, { decision: "approve" | "reject" | "edit", pricePerKg? })` di `src/agent/approvals.ts`, dipanggil route handler `/api/approvals/:id` (T-016).
 - **Efek setelah disetujui:** tulis `outbox` (channel `whatsapp_simulasi`), penawaran menjadi `sent`.
-- **Aturan pengaturan:** persetujuan dan pengiriman ditolak bila `ai.mode` = `Analisis`, volume di bawah `pref.minVol`, atau wilayah pembeli di luar `pref.regions`.
+- **Aturan pengaturan:** persetujuan dan pengiriman ditolak bila volume di bawah `pref.minVol` atau wilayah pembeli di luar `pref.regions`; gerbang persetujuan tetap wajib untuk pengiriman.
 
 ### Autentikasi / otorisasi / validasi / galat
 

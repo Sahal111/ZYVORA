@@ -18,7 +18,6 @@ type Props = {
 
 type Demo = {
   notif: { push: boolean; email: boolean; wa: boolean; quiet: string; alerts: boolean[] };
-  ai: { mode: string; prioritas: string; radius: string; update: string; alasan: boolean };
   pref: {
     regions: string;
     priority: string;
@@ -38,7 +37,6 @@ type Tersimpan = { [K in keyof Pengaturan]?: Partial<Pengaturan[K]> };
 const IKON: Record<string, React.ReactNode> = {
   bell: <><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></>,
   pulse: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />,
-  ai: <><circle cx="12" cy="12" r="4" /><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" /></>,
   link: <><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></>,
   check: <polyline points="20 6 9 17 4 12" />,
   clock: <><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></>,
@@ -100,13 +98,6 @@ function buatAwal(
       wa: true,
       quiet: "21:00 – 05:30 WIB",
       alerts: [true, true, true, false],
-    },
-    ai: {
-      mode: "Asistif",
-      prioritas: "Margin bersih tertinggi",
-      radius: "Maks. 120 km (Jawa Barat)",
-      update: "Setiap pagi (06:00 WIB)",
-      alasan: true,
     },
     pref: {
       regions: "",
@@ -189,7 +180,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
   const [demo, setDemo] = useState<Pengaturan>(() => {
     const awal = buatAwal(profil, cuaca);
     return gabungPengaturan(
-      { notif: awal.notif, ai: awal.ai, pref: awal.pref, privasi: awal.privasi },
+      { notif: awal.notif, pref: awal.pref, privasi: awal.privasi },
       settings,
     );
   });
@@ -206,7 +197,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
     const awal = buatAwal(profil, cuaca);
     const perubahan = hanyaPerubahan(demo, {
       notif: awal.notif,
-      ai: awal.ai,
       pref: awal.pref,
       privasi: awal.privasi,
     });
@@ -274,7 +264,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
             <div className="flex flex-col gap-1 min-w-0">
               <h1 className="font-rubik text-[26px] leading-[34px] font-bold text-[#121315] m-0 xl:whitespace-nowrap">Pengaturan</h1>
               <p className="text-[14px] leading-5 text-[#3F4142] m-0 text-balance">
-                Kelola preferensi aplikasi, perilaku AI Agent, notifikasi, privasi sistem, dan integrasi.
+                Kelola notifikasi, preferensi penjualan, privasi sistem, dan integrasi.
               </p>
             </div>
           </div>
@@ -321,7 +311,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
         )}
 
         {/* Ringkasan Status Sistem */}
-        <section aria-label="Ringkasan Pengaturan Sistem" className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <section aria-label="Ringkasan Pengaturan Sistem" className="grid grid-cols-2 lg:grid-cols-3 gap-2">
           <article className="group relative rounded-[16px] bg-gradient-to-b from-white to-[#F7F8F7]/40 border border-[#EFEFEF] px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_10px_rgba(18,19,21,0.03)] hover:-translate-y-0.5 hover:border-[#57A530]/45 transition-all">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.08),transparent_72%)]" aria-hidden="true" />
             <div className="relative z-10 flex items-center justify-between gap-1">
@@ -333,23 +323,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
             <div className="relative z-10 flex items-baseline justify-between gap-1">
               <strong className="font-rubik font-bold text-2xl text-[#121315] tabular-nums leading-none m-0">{notifAktif}</strong>
               <span className="text-[11px] font-medium text-[#3F4142]">kanal aktif</span>
-            </div>
-          </article>
-
-          <article className="group relative rounded-[16px] bg-gradient-to-b from-white to-[#57A530]/[0.03] border border-[#57A530]/25 px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_12px_rgba(87,165,48,0.06)] hover:-translate-y-0.5 hover:border-[#57A530]/55 transition-all">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.12),transparent_72%)]" aria-hidden="true" />
-            <div className="relative z-10 flex items-center justify-between gap-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F7F20]">Mode AI Agent</span>
-              <span className="w-7 h-7 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.28)]" aria-hidden="true">
-                <I n="ai" size={13} />
-              </span>
-            </div>
-            <div className="relative z-10 flex items-baseline justify-between gap-1">
-              <strong className="font-rubik font-bold text-lg text-[#121315] leading-none m-0">{demo.ai.mode}</strong>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F7F20]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#57A530]" aria-hidden="true" />
-                Persetujuan manual
-              </span>
             </div>
           </article>
 
@@ -388,7 +361,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
         <div role="tablist" aria-label="Submenu Pengaturan" className="rounded-[20px] xl:rounded-full bg-[#F7F8F7]/90 border border-[#EFEFEF] p-1 shadow-[0_8px_24px_-10px_rgba(37,44,36,0.10)] flex flex-wrap items-center gap-1 w-fit">
           {[
             ["notifikasi", "Notifikasi"],
-            ["ai-agent", "Pengaturan AI Agent"],
             ["preferensi", "Preferensi Penjualan"],
             ["privasi", "Privasi dan Keamanan"],
             ["integrasi", "Integrasi"],
@@ -524,112 +496,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
                   <I n="info" size={14} className="text-[#3F7F20] shrink-0 mt-0.5" />
                   <span>Perubahan saluran notifikasi tersimpan otomatis di akun Anda.</span>
                 </div>
-              </section>
-            </div>
-          </div>
-        )}
-
-        {/* SUBMENU 2: AI Agent */}
-        {tab === "ai-agent" && (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-              <section aria-label="Preferensi Analisis dan Rekomendasi AI" className={`${KARTU} xl:col-span-7`}>
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(180px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]" aria-hidden="true" />
-                <div className="relative z-10 flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className={KEPALA_KARTU} aria-hidden="true">
-                      <I n="ai" size={16} />
-                    </span>
-                    <div className="flex flex-col gap-0.5">
-                      <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                        Pengaturan AI Agent
-                      </h2>
-                      <p className="text-xs text-[#3F4142] m-0 text-balance">Mengatur preferensi analisis, pencarian pembeli, dan rekomendasi AI.</p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <label className="rounded-[16px] bg-[#F7F8F7] border border-[#57A530]/30 px-3 py-2 flex flex-col gap-1">
-                      <span className="text-[11px] text-[#3F4142]">Mode kerja AI Agent</span>
-                      <select
-                        value={demo.ai.mode}
-                        onChange={(e) => setDemo((d) => ({ ...d, ai: { ...d.ai, mode: e.target.value } }))}
-                        className={`${KOLOM} font-semibold focus:ring-[#57A530] focus:border-[#57A530]`}
-                      >
-                        <option value="Asistif">Asistif (Rekomendasi &amp; Draf)</option>
-                        <option value="Analisis">Analisis Pasar Saja</option>
-                      </select>
-                    </label>
-                    <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex flex-col gap-1">
-                      <span className="text-[11px] text-[#3F4142]">Prioritas pencarian pembeli</span>
-                      <select
-                        value={demo.ai.prioritas}
-                        onChange={(e) => setDemo((d) => ({ ...d, ai: { ...d.ai, prioritas: e.target.value } }))}
-                        className={`${KOLOM} font-semibold focus:ring-[#57A530] focus:border-[#57A530]`}
-                      >
-                        <option>Margin bersih tertinggi</option>
-                        <option>Jarak kirim terdekat</option>
-                        <option>Pembeli terverifikasi</option>
-                      </select>
-                    </label>
-                    <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex flex-col gap-1">
-                      <span className="text-[11px] text-[#3F4142]">Radius pencarian armada</span>
-                      <select
-                        value={demo.ai.radius}
-                        onChange={(e) => setDemo((d) => ({ ...d, ai: { ...d.ai, radius: e.target.value } }))}
-                        className={`${KOLOM} font-semibold focus:ring-[#57A530] focus:border-[#57A530]`}
-                      >
-                        <option>Maks. 120 km (Jawa Barat)</option>
-                        <option>Maks. 250 km (Jabodetabek)</option>
-                        <option>Seluruh Pulau Jawa</option>
-                      </select>
-                    </label>
-                    <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex flex-col gap-1">
-                      <span className="text-[11px] text-[#3F4142]">Pembaruan analisis harga</span>
-                      <select
-                        value={demo.ai.update}
-                        onChange={(e) => setDemo((d) => ({ ...d, ai: { ...d.ai, update: e.target.value } }))}
-                        className={`${KOLOM} font-semibold focus:ring-[#57A530] focus:border-[#57A530]`}
-                      >
-                        <option>Setiap pagi (06:00 WIB)</option>
-                        <option>Real-time saat buka menu</option>
-                      </select>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="relative z-10 rounded-[16px] bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[#3F4142]">Tampilkan alasan kalkulasi margin pada setiap saran</span>
-                  <input
-                    type="checkbox"
-                    checked={demo.ai.alasan}
-                    onChange={(e) => setDemo((d) => ({ ...d, ai: { ...d.ai, alasan: e.target.checked } }))}
-                    className={CENTANG}
-                  />
-                </div>
-              </section>
-
-              <section aria-label="Batas Kewenangan AI" className="relative xl:col-span-5 rounded-[20px] bg-gradient-to-br from-[#252C24] via-[#252C24] to-[#374631] text-white p-5 overflow-hidden shadow-[0_10px_28px_rgba(37,44,36,0.16)] flex flex-col justify-between gap-3">
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(240px_circle_at_94%_10%,rgba(87,165,48,0.22),transparent_68%)]" aria-hidden="true" />
-                <div className="relative z-10 flex flex-col gap-3">
-                  <div className="flex flex-col gap-0.5">
-                    <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-white m-0">Batas Kewenangan AI</h2>
-                    <p className="text-xs text-white/80 m-0 text-balance">AI Agent membantu analisis, namun keputusan transaksi tetap di tangan petani.</p>
-                  </div>
-                  <div className="flex flex-col gap-2 text-xs">
-                    <div className="rounded-[16px] bg-white/10 border border-white/15 p-3">
-                      <strong className="text-white">Draf penawaran</strong>
-                      <p className="text-white/75 m-0 mt-1">AI hanya menyiapkan draf harga dan tidak pernah mengirim tanpa konfirmasi.</p>
-                    </div>
-                    <div className="rounded-[16px] bg-white/10 border border-white/15 p-3">
-                      <strong className="text-white">Transparansi ongkos</strong>
-                      <p className="text-white/75 m-0 mt-1">Estimasi biaya angkut dan susut dihitung sebelum rekomendasi tampil.</p>
-                    </div>
-                  </div>
-                </div>
-                <Link href="/dasbor/ai-agent" className="relative z-10 w-fit rounded-full bg-white text-[#252C24] hover:bg-[#F7F8F7] px-4 py-2 text-xs font-semibold transition-colors shadow-sm">
-                  Buka AI Agent
-                </Link>
               </section>
             </div>
           </div>

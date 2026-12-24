@@ -45,7 +45,6 @@ export async function getFarmer(id: string) {
 }
 
 export type PreferensiAgent = {
-  mode: "Asistif" | "Analisis";
   regions: string;
   minVolumeKg: number | null;
 };
@@ -53,12 +52,10 @@ export type PreferensiAgent = {
 function bacaPreferensi(settings: unknown): PreferensiAgent {
   const s = settings as
     | {
-        ai?: { mode?: unknown };
         pref?: { regions?: unknown; minVol?: unknown };
       }
     | null;
   return {
-    mode: s?.ai?.mode === "Analisis" ? "Analisis" : "Asistif",
     regions: typeof s?.pref?.regions === "string" ? s.pref.regions.trim() : "",
     minVolumeKg: parseMinVolumeKg(
       typeof s?.pref?.minVol === "string" ? s.pref.minVol : null,

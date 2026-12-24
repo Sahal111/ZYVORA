@@ -134,13 +134,6 @@ describe("pengaturan", () => {
         quiet: "22:00 – 05:00 WIB",
         alerts: [true, false, true, false],
       },
-      ai: {
-        mode: "Analisis",
-        prioritas: "Jarak kirim terdekat",
-        radius: "Maks. 250 km (Jabodetabek)",
-        update: "Real-time saat buka menu",
-        alasan: false,
-      },
       pref: {
         regions: "Garut, Bandung",
         priority: "Onions (shallot)",
@@ -161,17 +154,20 @@ describe("pengaturan", () => {
     expect(t.farmers[0].settings).toEqual(settings);
     expect((await getProfile(U1))?.settings).toEqual(settings);
     expect((await saveSettings(U1, { ...settings, notif: { ...settings.notif, alerts: [true] } })).ok).toBe(false);
-    expect((await saveSettings(U1, { ...settings, ai: { ...settings.ai, mode: "Otomatis" } })).ok).toBe(false);
+    expect((await saveSettings(U1, { ai: { mode: "Analisis" } })).ok).toBe(true);
     expect(t.farmers[0].settings).toEqual(settings);
   });
 
-  it("hanya menyimpan field yang dikirim (perubahan sebagian)", async () => {
+  it("menggabungkan perubahan sebagian tanpa menghapus pengaturan lain", async () => {
     await saveProfile(U1, ok);
+    const farmer = t.farmers[0];
+    farmer.settings = { notif: { push: true, email: true }, ai: { mode: "Asistif" } };
     expect(await saveSettings(U1, { notif: { push: false }, pref: { regions: "Bandung" } })).toEqual({ ok: true });
-    expect(t.farmers[0].settings).toEqual({ notif: { push: false }, pref: { regions: "Bandung" } });
-    expect((await getProfile(U1))?.settings).toEqual({ notif: { push: false }, pref: { regions: "Bandung" } });
+    expect(t.farmers[0].settings).toEqual({ notif: { push: false, email: true }, ai: { mode: "Asistif" }, pref: { regions: "Bandung" } });
+    expect(await saveSettings(U1, { ai: { mode: "Analisis" } })).toEqual({ ok: true });
+    expect((await getProfile(U1))?.settings).toEqual({ notif: { push: false, email: true }, pref: { regions: "Bandung" } });
     expect((await saveSettings(U1, { integrasi: [{ id: "bmkg", connected: true }] })).ok).toBe(true);
-    expect(t.farmers[0].settings).toEqual({});
+    expect(t.farmers[0].settings).toEqual({ notif: { push: false, email: true }, ai: { mode: "Asistif" }, pref: { regions: "Bandung" } });
   });
 });
 

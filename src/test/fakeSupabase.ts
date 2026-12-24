@@ -184,6 +184,17 @@ export function fakeSupabase(
         tables.farmer_crops = crops;
         return { data: f.id, error: null };
       }
+      if (name === "save_farmer_settings") {
+        const farmer = (tables.farmers ?? []).find((x) => x.user_id === a.p_user_id);
+        if (!farmer) return { data: null, error: null };
+        const settings = { ...(farmer.settings ?? {}) };
+        for (const key of ["notif", "ai", "pref", "privasi"]) {
+          const patch = a.p_settings[key];
+          if (patch) settings[key] = { ...(settings[key] ?? {}), ...patch };
+        }
+        farmer.settings = settings;
+        return { data: farmer.id, error: null };
+      }
       if (name !== "send_offer_tx")
         return { data: null, error: { message: `rpc tak dikenal: ${name}` } };
       const offer = (tables.offers ??= []).find(

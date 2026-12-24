@@ -112,26 +112,6 @@ export const settingsSchema = z.object({
     ),
     alerts: z.array(z.boolean()).length(4, "Jenis peringatan harus 4 pilihan"),
   }).partial().optional(),
-  ai: z.object({
-    mode: z.enum(["Asistif", "Analisis"], "Mode AI Agent tidak sah"),
-    prioritas: z.enum(
-      ["Margin bersih tertinggi", "Jarak kirim terdekat", "Pembeli terverifikasi"],
-      "Prioritas pencarian pembeli tidak sah",
-    ),
-    radius: z.enum(
-      [
-        "Maks. 120 km (Jawa Barat)",
-        "Maks. 250 km (Jabodetabek)",
-        "Seluruh Pulau Jawa",
-      ],
-      "Radius pencarian tidak sah",
-    ),
-    update: z.enum(
-      ["Setiap pagi (06:00 WIB)", "Real-time saat buka menu"],
-      "Pembaruan analisis tidak sah",
-    ),
-    alasan: z.boolean("Pilihan alasan kalkulasi tidak sah"),
-  }).partial().optional(),
   pref: z.object({
     regions: text("Wilayah tujuan", 1, 160),
     priority: text("Komoditas prioritas", 1, 80),
@@ -299,12 +279,10 @@ export async function saveSettings(
   const p = settingsSchema.safeParse(raw);
   if (!p.success)
     return { ok: false, errors: [...new Set(p.error.issues.map((i) => i.message))] };
-  const { data, error } = await getSupabase()
-    .from("farmers")
-    .update({ settings: p.data })
-    .eq("user_id", userId)
-    .select("id")
-    .maybeSingle();
+  const { data, error } = await getSupabase().rpc("save_farmer_settings", {
+    p_user_id: userId,
+    p_settings: p.data,
+  });
   if (error) throw new Error(error.message);
   if (!data)
     return { ok: false, errors: ["Lengkapi Informasi Pribadi dulu sebelum menyimpan Pengaturan"] };

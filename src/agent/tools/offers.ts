@@ -16,10 +16,6 @@ async function pastikanSesuaiPreferensi(
   buyerAdmin2: string,
 ) {
   const pref = await getAgentPreferences(farmerId);
-  if (pref.mode === "Analisis")
-    throw new Error(
-      "Mode AI Agent 'Analisis Pasar Saja' tidak mengizinkan penawaran; ubah ke Asistif di Pengaturan",
-    );
   if (pref.minVolumeKg != null && volumeKg < pref.minVolumeKg)
     throw new Error(
       `Volume penawaran ${volumeKg} kg di bawah minimum volume petani ${pref.minVolumeKg} kg`,

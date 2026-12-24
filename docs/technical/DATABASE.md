@@ -1,7 +1,7 @@
 # DATABASE.md
 
-> Terakhir diperbarui: 24 Desember 2026.
-> **Sumber kebenaran skema:** `supabase/migrations/0001_init.sql` (11 tabel, sudah dijalankan di Supabase pemilik proyek; terbukti dari kueri yang mengembalikan data dan impor sukses). Perubahan sesudahnya: `0002` sampai `0013` (terakhir `0013_farmer_lands.sql`: tabel `farmer_lands`).
+> Terakhir diperbarui: 25 Desember 2026.
+> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0015`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
 ## 1. Engine dan akses
@@ -36,7 +36,7 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 ### Data sintetis dan pengaturan
 
-**`farmers`**: `id` (uuid PK), `user_id` (uuid), `name`, `admin1`, `admin2` (not null), `village`, `phone`, `adm4_code` (kode wilayah BMKG; `32.06.24.2002` pada petani demo), `min_price_idr` (numeric), `is_real`, `consent_at`. Informasi Usaha Tani (migrasi `0012`): `farm_name`, `farm_type`, `farm_role`, `farm_since` (smallint 1900–2100), `farm_scale`, `main_commodity`, `farm_desc` (semuanya nullable; disimpan lewat `saveFarmProfile`/`simpanUsaha` dan tidak terhapus oleh `save_farmer_profile`). Preferensi halaman Pengaturan (migrasi `0014`): `settings` (jsonb nullable berisi field `notif`, `ai`, `pref`, `privasi` (`konfirmasi`, `kontak`, `lokasi`; OTP belum tersedia dan tidak disimpan) yang diubah petani saja; field lain mengikuti profil/server; disimpan lewat `saveSettings`/`simpanPengaturan` dan dibaca `getProfile`).
+**`farmers`**: `id` (uuid PK), `user_id` (uuid), `name`, `admin1`, `admin2` (not null), `village`, `phone`, `adm4_code` (kode wilayah BMKG; `32.06.24.2002` pada petani demo), `min_price_idr` (numeric), `is_real`, `consent_at`. Informasi Usaha Tani (migrasi `0012`): `farm_name`, `farm_type`, `farm_role`, `farm_since` (smallint 1900–2100), `farm_scale`, `main_commodity`, `farm_desc` (semuanya nullable; disimpan lewat `saveFarmProfile`/`simpanUsaha` dan tidak terhapus oleh `save_farmer_profile`). Preferensi halaman Pengaturan (migrasi `0014`): `settings` (jsonb nullable berisi field `notif`, `pref`, `privasi`; OTP tidak disimpan. Kunci `ai` yang mungkin tersisa dari data lama diabaikan aplikasi). `save_farmer_settings` (migrasi `0015`) menggabungkan patch tiap bagian dengan nilai terbaru di bawah row lock, agar dua request bersamaan tidak saling menimpa; dipanggil oleh `saveSettings`/`simpanPengaturan` dan dibaca `getProfile`.
 
 **`farmer_lands`** (migrasi `0013`): `id` (uuid PK), `farmer_id` (FK → `farmers.id`, ON DELETE CASCADE), `name`, `location`, `area_ha` (numeric > 0), `commodity`, `ownership`, `coords`, `notes`, `created_at`. Index `(farmer_id, created_at)`; RLS aktif tanpa kebijakan. Disimpan lewat `saveLand`/`simpanLahan` (memeriksa `farmer_id` milik sesi) dan dibaca `getProfile`/`getFarmerProfile`.
 
