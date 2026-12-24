@@ -14,6 +14,7 @@ let t: Tables;
 beforeEach(() => {
   t = {
     buyers: [{ id: 1, name: "Pasar Induk A" }],
+    price_observations: [{ id: 1, commodity: "Chili (red, curly)" }],
     farmers: [
       {
         id: FID,

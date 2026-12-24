@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getPriceSnapshot, getPriceTrend } from "./tools/prices";
-import { getSettings, listBuyers } from "./tools/context";
+import { getFarmerProfile, getSettings, listBuyers } from "./tools/context";
+import { assertKnownOptions } from "./tools/options";
 import { estimateNetReturn } from "./tools/ranking";
 import { getWeatherForecast } from "./tools/weather";
 import {
@@ -16,27 +17,18 @@ import {
   type Params,
 } from "./approvals";
 
-// Lingkup dikunci (PROJECT.md bagian 6). Nilai di luar daftar ini ditolak di kode,
-// karena model terbukti mengarang nama seperti "KABUPATEN BANDUNG" (DEC-021).
-export const COMMODITIES = [
-  "Chili (red, curly)",
-  "Chili (red, large)",
-] as const;
-export const REGIONS = [
-  "KOTA BANDUNG",
-  "KOTA JAKARTA TIMUR",
-  "KOTA BOGOR",
-  "KOTA TASIKMALAYA",
-  "TASIKMALAYA",
-] as const;
-
+// Komoditas dan wilayah tidak lagi dikunci di kode (DEC-039): nilainya diperiksa terhadap isi database
+// di assertKnownOptions (tools/options.ts), karena model terbukti mengarang nama (DEC-021).
 const commodity = z
-  .enum(COMMODITIES)
-  .describe("Nama komoditas, persis seperti di daftar");
-const regions = z
-  .array(z.enum(REGIONS))
+  .string()
   .min(1)
-  .describe("Kota/kabupaten, hanya nilai dari daftar");
+  .max(80)
+  .describe("Nama komoditas persis seperti hasil tool profil petani");
+const regions = z
+  .array(z.string().min(1).max(80))
+  .min(1)
+  .max(20)
+  .describe("Kota/kabupaten persis seperti hasil tool profil petani");
 
 // "risk" dibaca oleh callTool() dan gerbang persetujuan, bukan dari keluaran model.
 export type Risk = "low" | "medium" | "high";
@@ -57,6 +49,15 @@ function defineTool<S extends z.ZodType>(t: {
 }
 
 export const TOOLS = [
+  defineTool({
+    name: "get_farmer_profile",
+    description:
+      "Profil petani sesi: nama, lokasi, komoditas yang ditanam beserta volume dan harga minimalnya, dan daftar wilayah tujuan yang sah. " +
+      "Panggil ini lebih dulu bila perlu tahu komoditas atau wilayah yang benar.",
+    risk: "low",
+    schema: z.object({}),
+    run: (_a, ctx) => getFarmerProfile(ctx.farmerId),
+  }),
   defineTool({
     name: "get_price_snapshot",
     description:
@@ -197,6 +198,7 @@ export async function callTool(
   try {
     // Pemetaan nama ke tipe argumen tidak bisa dibuktikan TypeScript; zod di atas yang menjaminnya.
     const run = tool.run as (a: unknown, c: ToolContext) => Promise<unknown>;
+    await assertKnownOptions(parsed.data);
     if (tool.risk === "high") {
       const snapshot = tool.approvalParams as
         ((a: unknown, c: ToolContext) => Promise<Params>) | undefined;

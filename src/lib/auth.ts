@@ -23,6 +23,28 @@ export async function signIn(email: string, password: string) {
   };
 }
 
+// Pendaftaran akun. Dengan verifikasi email aktif di Supabase, akun baru belum punya sesi sampai tautan di surel diklik.
+// Pesan galat Supabase tidak diteruskan apa adanya; kegagalan umum (sandi lemah, surel sudah ada) diberi pesan yang aman.
+export async function signUp(email: string, password: string) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_ANON_KEY;
+  if (!url || !key)
+    throw new Error("SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi di .env");
+  const { data, error } = await createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  }).auth.signUp({ email, password });
+  if (error) return { ok: false as const, weak: /password/i.test(error.message) };
+  // Surel yang sudah terdaftar tidak membocorkan keberadaan akun: hasilnya sama dengan pendaftaran baru.
+  return { ok: true as const, accessToken: data.session?.access_token ?? null, expiresIn: data.session?.expires_in ?? 0 };
+}
+
+// Akun yang sah walau belum punya profil petani (dipakai halaman profil). null = token tidak sah.
+export async function userFromToken(token: string | undefined | null) {
+  if (!token) return null;
+  const { data, error } = await getSupabase().auth.getUser(token);
+  return error || !data.user ? null : { userId: data.user.id, email: data.user.email ?? "" };
+}
+
 // null = token tidak sah, kedaluwarsa, atau akun belum tertaut ke petani.
 export async function farmerFromToken(
   token: string | undefined | null,

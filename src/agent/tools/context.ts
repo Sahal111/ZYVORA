@@ -1,5 +1,6 @@
 import { getSupabase } from "../../lib/supabase";
 import { DEFAULT_SETTINGS, type Settings } from "../../lib/pricing";
+import { knownRegions } from "./options";
 
 // ---------- TOOL: list_buyers ----------
 export async function listBuyers(input: { admin2List: string[]; volumeKg: number }) {
@@ -36,7 +37,53 @@ export async function getFarmer(id: string) {
     .eq("id", id)
     .single();
   if (error) throw new Error(error.message);
-  return { ...data, min_price_idr: Number(data.min_price_idr) };
+  return {
+    ...data,
+    min_price_idr: data.min_price_idr == null ? null : Number(data.min_price_idr),
+  };
+}
+
+// Harga minimal petani untuk satu komoditas: dari farmer_crops; jatuh ke farmers.min_price_idr (data lama).
+// Tanpa keduanya, galat: angka uang tidak boleh ditebak.
+export async function getFarmerMinPrice(farmerId: string, commodity: string) {
+  const db = getSupabase();
+  const { data: crop, error } = await db
+    .from("farmer_crops")
+    .select("min_price_idr")
+    .eq("farmer_id", farmerId)
+    .eq("commodity", commodity)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (crop) return Number(crop.min_price_idr);
+  const farmer = await getFarmer(farmerId);
+  if (farmer.min_price_idr == null)
+    throw new Error(
+      `Harga minimal petani untuk ${commodity} belum diisi di profil`,
+    );
+  return farmer.min_price_idr;
+}
+
+export async function getFarmerProfile(farmerId: string) {
+  const [farmer, cropsRes, regions] = await Promise.all([
+    getFarmer(farmerId),
+    getSupabase()
+      .from("farmer_crops")
+      .select("commodity,est_volume_kg,min_price_idr")
+      .eq("farmer_id", farmerId),
+    knownRegions(),
+  ]);
+  if (cropsRes.error) throw new Error(cropsRes.error.message);
+  return {
+    name: farmer.name,
+    admin2: farmer.admin2,
+    crops: (cropsRes.data ?? []).map((c) => ({
+      commodity: c.commodity,
+      estVolumeKg: c.est_volume_kg == null ? null : Number(c.est_volume_kg),
+      minPriceIdr: Number(c.min_price_idr),
+    })),
+    legacyMinPriceIdr: farmer.min_price_idr,
+    destinationRegions: regions,
+  };
 }
 
 // Hanya untuk skrip CLI; nama tidak unik, jadi galat bila lebih dari satu petani bernama sama.

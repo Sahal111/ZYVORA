@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { fakeSupabase } from "../test/fakeSupabase";
 import { setSupabaseForTests } from "../lib/supabase";
 import {
-  REGIONS,
   TOOLS,
   callTool as call,
   geminiDeclarations,
@@ -10,6 +9,7 @@ import {
 } from "./registry";
 
 const FID = "00000000-0000-4000-8000-0000000000f1";
+const FID3 = "00000000-0000-4000-8000-0000000000f3";
 const FID2 = "00000000-0000-4000-8000-0000000000f2";
 const ctx: ToolContext = { farmerId: FID };
 const callTool = (name: string, args: unknown, c: ToolContext = ctx) =>
@@ -44,6 +44,15 @@ beforeAll(() => {
       price_observations: [
         obs("KOTA BANDUNG", 94000),
         obs("KOTA BOGOR", 72000),
+        { ...obs("KOTA BANDUNG", 30000), commodity: "Shallot" },
+      ],
+      farmer_crops: [
+        {
+          farmer_id: FID3,
+          commodity: "Chili (red, curly)",
+          est_volume_kg: 1500,
+          min_price_idr: 60000,
+        },
       ],
       buyers: [
         buyer(1, "A", "KOTA BANDUNG", 200, 5000, 800),
@@ -64,6 +73,13 @@ beforeAll(() => {
           admin2: "TASIKMALAYA",
           adm4_code: null,
           min_price_idr: 80000,
+        },
+        {
+          id: FID3,
+          name: "Petani Baru",
+          admin2: "KOTA BOGOR",
+          adm4_code: null,
+          min_price_idr: null,
         },
       ],
     }),
@@ -188,20 +204,68 @@ describe("estimate_net_return", () => {
   });
 });
 
+describe("komoditas dan profil dinamis (DEC-039)", () => {
+  const args = {
+    commodity: "Chili (red, curly)",
+    admin2List: ["KOTA BANDUNG", "KOTA BOGOR"],
+    volumeKg: 2000,
+  };
+  it("komoditas yang tidak punya data harga ditolak dengan daftar pilihan", async () => {
+    const r = await callTool("get_price_snapshot", {
+      commodity: "Durian",
+      admin2List: ["KOTA BANDUNG"],
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatch(/tidak dikenal.*Chili \(red, curly\)/);
+  });
+  it("komoditas lain yang punya data harga diterima", async () => {
+    const r = await callTool("get_price_snapshot", {
+      commodity: "Shallot",
+      admin2List: ["KOTA BANDUNG"],
+    });
+    expect(r.ok).toBe(true);
+  });
+  it("harga minimal diambil per komoditas dari farmer_crops, tanpa harga lama", async () => {
+    const r = await callTool("estimate_net_return", args, { farmerId: FID3 });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect((r.result as { farmerMinPrice: number }).farmerMinPrice).toBe(60000);
+  });
+  it("komoditas yang belum diisi harga minimalnya: galat, bukan tebakan", async () => {
+    const r = await callTool(
+      "estimate_net_return",
+      { ...args, commodity: "Shallot" },
+      { farmerId: FID3 },
+    );
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatch(/belum diisi/);
+  });
+  it("get_farmer_profile: komoditas petani dan wilayah sah, tanpa user_id", async () => {
+    const r = await callTool("get_farmer_profile", {}, { farmerId: FID3 });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const p = r.result as { crops: { commodity: string; minPriceIdr: number }[]; destinationRegions: string[] };
+    expect(p.crops).toEqual([
+      { commodity: "Chili (red, curly)", estVolumeKg: 1500, minPriceIdr: 60000 },
+    ]);
+    expect(p.destinationRegions).toContain("KOTA BANDUNG");
+    expect(JSON.stringify(r.result)).not.toContain("user_id");
+  });
+});
+
 describe("deklarasi Gemini", () => {
   const decls = geminiDeclarations();
   it("satu deklarasi per tool, nama snake_case", () => {
     expect(decls.map((d) => d.name)).toEqual(TOOLS.map((t) => t.name));
     for (const d of decls) expect(d.name).toMatch(/^[a-z]+(_[a-z]+)*$/);
   });
-  it("daftar wilayah dari skema zod sampai ke deklarasi, tanpa $schema", () => {
+  it("skema wilayah sampai ke deklarasi sebagai daftar string, tanpa $schema", () => {
     const snap = decls.find((d) => d.name === "get_price_snapshot")!;
     const p = snap.parametersJsonSchema as {
       $schema?: string;
-      properties: { admin2List: { items: { enum: string[] } } };
+      properties: { admin2List: { items: { type: string } } };
     };
     expect(p.$schema).toBeUndefined();
-    expect(p.properties.admin2List.items.enum).toEqual([...REGIONS]);
+    expect(p.properties.admin2List.items.type).toBe("string");
   });
   it("identitas petani dan runId tidak muncul di parameter yang bisa diisi model", () => {
     for (const d of decls) {

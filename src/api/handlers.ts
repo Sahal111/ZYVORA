@@ -14,6 +14,7 @@ import { getSupabase } from "../lib/supabase";
 // Run dan persetujuan hanya bisa dilihat dan diputuskan oleh pemiliknya; milik orang lain dijawab 404, bukan 403, supaya keberadaannya tidak bocor.
 export type ApiDeps = {
   farmer: (req: Request) => Promise<AuthFarmer | null>;
+  dailyRunLimit?: number;
   model: () => Model;
 };
 
@@ -40,6 +41,20 @@ function serverError(e: unknown) {
   return fail(500, "Terjadi galat di server");
 }
 
+// Melindungi kuota Gemini dari satu akun; hari dihitung menurut WIB.
+const DEFAULT_DAILY_RUN_LIMIT = 20;
+async function countRunsToday(userId: string) {
+  const wib = 7 * 3600e3;
+  const start = new Date(Math.floor((Date.now() + wib) / 86400e3) * 86400e3 - wib);
+  const { data, error } = await getSupabase()
+    .from("agent_runs")
+    .select("id")
+    .eq("user_id", userId)
+    .gte("created_at", start.toISOString());
+  if (error) throw new Error(error.message);
+  return data?.length ?? 0;
+}
+
 export function createApi(deps: ApiDeps) {
   // POST /api/runs  { inputText }
   async function postRun(req: Request) {
@@ -49,6 +64,10 @@ export function createApi(deps: ApiDeps) {
       const b = await body(req, RunBody);
       if (!b)
         return fail(400, "inputText wajib diisi (1 sampai 1000 karakter)");
+      const limit = deps.dailyRunLimit ?? DEFAULT_DAILY_RUN_LIMIT;
+      const today = await countRunsToday(farmer.userId);
+      if (today >= limit)
+        return fail(429, `Batas ${limit} pertanyaan per hari sudah tercapai. Coba lagi besok.`);
       const runId = await createRun(b.inputText, farmer.userId);
       const out = await runAgent(runId, farmer.id, deps.model());
       return json({ runId, ...out });

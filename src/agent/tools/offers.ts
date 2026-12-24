@@ -1,6 +1,6 @@
 import { getSupabase } from "../../lib/supabase";
 import { findApproval, hashParams } from "../approvals";
-import { getFarmer } from "./context";
+import { getFarmerMinPrice } from "./context";
 
 export function requireRun(runId?: string) {
   if (!runId)
@@ -39,13 +39,13 @@ export async function createOfferDraft(
     .select("id")
     .single();
   if (error) throw new Error(error.message);
-  const farmer = await getFarmer(farmerId);
+  const minPrice = await getFarmerMinPrice(farmerId, input.commodity);
   return {
     offerId: data.id as string,
     buyer: buyer.data.name as string,
     ...input,
     status: "draft",
-    belowFarmerMin: input.pricePerKg < farmer.min_price_idr,
+    belowFarmerMin: input.pricePerKg < minPrice,
   };
 }
 
@@ -87,8 +87,8 @@ export async function offerApprovalParams(
   farmerId: string,
 ) {
   const offer = await loadOffer(offerId, runId);
-  const farmer = await getFarmer(farmerId);
-  return { ...offer, farmerMinPrice: farmer.min_price_idr };
+  const farmerMinPrice = await getFarmerMinPrice(farmerId, offer.commodity);
+  return { ...offer, farmerMinPrice };
 }
 
 // ---------- TOOL: send_offer (risiko TINGGI: hanya dipanggil setelah gerbang meloloskan) ----------
@@ -100,11 +100,11 @@ export async function sendOffer(
   farmerId: string,
 ) {
   const offer = await loadOffer(offerId, runId);
-  const farmer = await getFarmer(farmerId);
+  const farmerMinPrice = await getFarmerMinPrice(farmerId, offer.commodity);
   const approval = await findApproval(
     runId,
     "send_offer",
-    hashParams({ ...offer, farmerMinPrice: farmer.min_price_idr }),
+    hashParams({ ...offer, farmerMinPrice }),
   );
   if (approval?.status !== "approved" && approval?.status !== "edited")
     throw new Error("Persetujuan tidak cocok dengan isi penawaran saat ini");

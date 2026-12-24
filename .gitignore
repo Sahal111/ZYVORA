@@ -8,3 +8,5 @@ coverage/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+data/*.csv
+!data/cabai_2024.csv

@@ -27,6 +27,7 @@ let t: Tables;
 beforeEach(() => {
   t = {
     buyers: [{ id: 1, name: "Pasar Induk A" }],
+    price_observations: [{ id: 1, commodity: "Chili (red, curly)" }],
     farmers: [
       {
         id: FID,
@@ -56,7 +57,7 @@ const offerIdFrom = (h: Content[]) =>
     .offerId as string;
 
 // Model tiruan: satu skrip untuk seluruh uji; hitungan giliran dibagi antar panggilan model().
-function api(turns: ((h: Content[]) => Content)[]) {
+function api(turns: ((h: Content[]) => Content)[], dailyRunLimit?: number) {
   let n = 0;
   const model: Model = async (h) => {
     const turn = turns[n++];
@@ -66,7 +67,7 @@ function api(turns: ((h: Content[]) => Content)[]) {
   let current: AuthFarmer | null = ME;
   const farmer = vi.fn(async () => current);
   return {
-    ...createApi({ farmer, model: () => model }),
+    ...createApi({ farmer, model: () => model, dailyRunLimit }),
     farmer,
     as: (f: AuthFarmer | null) => (current = f),
   };
@@ -101,6 +102,22 @@ describe("POST /api/runs", () => {
     });
     expect(a.farmer).toHaveBeenCalledTimes(1);
     expect(t.agent_runs[0].user_id).toBe("user-1");
+  });
+
+  it("batas harian per akun: run ke-3 ditolak 429; run kemarin dan milik akun lain tidak dihitung", async () => {
+    const now = new Date().toISOString();
+    t.agent_runs = [
+      { id: "r1", user_id: "user-1", created_at: now },
+      { id: "r2", user_id: "user-1", created_at: now },
+      { id: "r0", user_id: "user-1", created_at: "2020-01-01T00:00:00.000Z" },
+      { id: "rx", user_id: "user-2", created_at: now },
+    ];
+    const a = api([() => say("ok")], 2);
+    const res = await a.postRun(post({ inputText: "halo" }));
+    expect(res.status).toBe(429);
+    expect(t.agent_runs).toHaveLength(4);
+    a.as(OTHER);
+    expect((await a.postRun(post({ inputText: "halo" }))).status).toBe(200);
   });
 
   it("body tidak sah: 400 dan tidak ada run dibuat", async () => {

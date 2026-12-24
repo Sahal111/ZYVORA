@@ -24,6 +24,7 @@ if (!apiKey || !primary)
 const fallback = process.env.GEMINI_FALLBACK_MODEL;
 
 const api = createApi({
+  dailyRunLimit: Number(process.env.DAILY_RUN_LIMIT) || undefined,
   farmer: farmerFromRequest, // butuh header Authorization: Bearer <token akses Supabase> (lihat README)
   model: () =>
     geminiModel({

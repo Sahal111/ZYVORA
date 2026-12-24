@@ -6,6 +6,7 @@ import {
   farmerFromRequest,
   farmerFromToken,
   tokenFromCookieHeader,
+  userFromToken,
 } from "./auth";
 
 const FID = "00000000-0000-4000-8000-0000000000f1";
@@ -39,6 +40,16 @@ beforeEach(() => {
             : { data: { user: null }, error: { message: "jwt tidak sah" } },
     },
   } as any);
+});
+
+describe("userFromToken", () => {
+  it("akun sah tanpa profil petani tetap dikenali; token tidak sah null", async () => {
+    expect((await userFromToken("ok-9"))?.userId).toBe(
+      "99999999-9999-4999-8999-999999999999",
+    );
+    expect(await userFromToken("palsu")).toBeNull();
+    expect(await userFromToken(undefined)).toBeNull();
+  });
 });
 
 describe("farmerFromToken", () => {

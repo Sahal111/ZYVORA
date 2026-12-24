@@ -1,5 +1,5 @@
 import { rankDestinations } from "../../lib/pricing";
-import { getFarmer, getSettings, listBuyers } from "./context";
+import { getFarmerMinPrice, getSettings, listBuyers } from "./context";
 import { getPriceSnapshot } from "./prices";
 
 // ---------- TOOL: estimate_net_return ----------
@@ -10,9 +10,9 @@ export async function estimateNetReturn(
   input: { commodity: string; admin2List: string[]; volumeKg: number },
   farmerId: string,
 ) {
-  const [settings, farmer, snap, buyers] = await Promise.all([
+  const [settings, minPrice, snap, buyers] = await Promise.all([
     getSettings(),
-    getFarmer(farmerId),
+    getFarmerMinPrice(farmerId, input.commodity),
     getPriceSnapshot({
       commodity: input.commodity,
       admin2List: input.admin2List,
@@ -32,8 +32,8 @@ export async function estimateNetReturn(
   return {
     priceDate: snap.date,
     volumeKg: input.volumeKg,
-    farmerMinPrice: farmer.min_price_idr,
-    ranking: rankDestinations(destinations, farmer.min_price_idr, settings),
+    farmerMinPrice: minPrice,
+    ranking: rankDestinations(destinations, minPrice, settings),
     noBuyerFitsVolume: snap.prices
       .map((p) => p.admin2)
       .filter((a) => !destinations.some((d) => d.admin2 === a)),

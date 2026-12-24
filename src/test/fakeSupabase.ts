@@ -155,6 +155,31 @@ export function fakeSupabase(
       new Query((tables[t] ??= []), unique[t] ? [unique[t]] : []),
     // Tiruan fungsi SQL send_offer_tx (migrasi 0004): semua-atau-tidak-sama-sekali.
     rpc: async (name: string, a: Row) => {
+      if (name === "list_price_commodities") {
+        const all = (tables.price_observations ?? []).map((r) => r.commodity);
+        return { data: [...new Set(all)].sort(), error: null };
+      }
+      if (name === "save_farmer_profile") {
+        const farmers = (tables.farmers ??= []);
+        let f = farmers.find((x) => x.user_id === a.p_user_id);
+        const p = a.p_profile;
+        const fields = {
+          name: p.name,
+          admin1: p.admin1,
+          admin2: p.admin2,
+          village: p.village,
+          phone: p.phone,
+          adm4_code: p.adm4_code || null,
+        };
+        if (!f) {
+          f = { id: randomUUID(), user_id: a.p_user_id, is_real: true, consent_at: "now", ...fields };
+          farmers.push(f);
+        } else Object.assign(f, fields);
+        const crops = (tables.farmer_crops ??= []).filter((c) => c.farmer_id !== f!.id);
+        for (const c of a.p_crops) crops.push({ farmer_id: f.id, ...c });
+        tables.farmer_crops = crops;
+        return { data: f.id, error: null };
+      }
       if (name !== "send_offer_tx")
         return { data: null, error: { message: `rpc tak dikenal: ${name}` } };
       const offer = (tables.offers ??= []).find(
