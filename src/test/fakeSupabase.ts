@@ -175,8 +175,12 @@ export function fakeSupabase(
           f = { id: randomUUID(), user_id: a.p_user_id, is_real: true, consent_at: "now", ...fields };
           farmers.push(f);
         } else Object.assign(f, fields);
-        const crops = (tables.farmer_crops ??= []).filter((c) => c.farmer_id !== f!.id);
-        for (const c of a.p_crops) crops.push({ farmer_id: f.id, ...c });
+        const lama = (tables.farmer_crops ??= []);
+        const crops = lama.filter((c) => c.farmer_id !== f!.id);
+        for (const c of a.p_crops) {
+          const ada = lama.find((x) => x.farmer_id === f!.id && x.commodity === c.commodity);
+          crops.push({ active: true, ...ada, farmer_id: f.id, ...c });
+        }
         tables.farmer_crops = crops;
         return { data: f.id, error: null };
       }

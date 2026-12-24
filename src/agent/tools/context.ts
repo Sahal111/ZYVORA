@@ -49,11 +49,13 @@ export async function getFarmerMinPrice(farmerId: string, commodity: string) {
   const db = getSupabase();
   const { data: crop, error } = await db
     .from("farmer_crops")
-    .select("min_price_idr")
+    .select("min_price_idr,active")
     .eq("farmer_id", farmerId)
     .eq("commodity", commodity)
     .maybeSingle();
   if (error) throw new Error(error.message);
+  if (crop?.active === false)
+    throw new Error(`Komoditas ${commodity} sedang dinonaktifkan di profil`);
   if (crop) return Number(crop.min_price_idr);
   const farmer = await getFarmer(farmerId);
   if (farmer.min_price_idr == null)
@@ -68,7 +70,7 @@ export async function getFarmerProfile(farmerId: string) {
     getFarmer(farmerId),
     getSupabase()
       .from("farmer_crops")
-      .select("commodity,est_volume_kg,min_price_idr")
+      .select("commodity,est_volume_kg,min_price_idr,active")
       .eq("farmer_id", farmerId),
     knownRegions(),
   ]);
@@ -76,7 +78,7 @@ export async function getFarmerProfile(farmerId: string) {
   return {
     name: farmer.name,
     admin2: farmer.admin2,
-    crops: (cropsRes.data ?? []).map((c) => ({
+    crops: (cropsRes.data ?? []).filter((c) => c.active !== false).map((c) => ({
       commodity: c.commodity,
       estVolumeKg: c.est_volume_kg == null ? null : Number(c.est_volume_kg),
       minPriceIdr: Number(c.min_price_idr),

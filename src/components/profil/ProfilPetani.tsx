@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { keluar } from "@/app/masuk/actions";
-import { simpanProfil } from "@/app/profil/actions";
+import { simpanProfil, ubahAktifKomoditas } from "@/app/profil/actions";
 import { MenuDasbor } from "@/components/MenuDasbor";
 
 type ProfilData = {
@@ -15,7 +15,7 @@ type ProfilData = {
   admin2: string;
   village: string;
   adm4Code: string;
-  crops: { commodity: string; estVolumeKg?: number; minPriceIdr: number }[];
+  crops: { commodity: string; estVolumeKg?: number; minPriceIdr: number; active: boolean; variety: string; area: string; cycle: string; grade: string }[];
 };
 
 type Props = {
@@ -37,6 +37,14 @@ type Lahan = {
   coords: string;
   notes: string;
 };
+
+// Detail per komoditas yang disimpan di farmer_crops; dipakai kedua form.
+const DETAIL = [
+  ["variety", "Varietas", "cth. Dewata"],
+  ["area", "Luas area tanam", "cth. 0,5 ha"],
+  ["cycle", "Masa/musim", "cth. 75 hari, kemarau"],
+  ["grade", "Grade biasa", "cth. Grade A"],
+] as const;
 
 type MetaKomoditas = {
   variety: string;
@@ -231,13 +239,11 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
       ? profil.crops.map((c) => ({
           id: c.commodity,
           name: c.commodity,
-          ...(demo.meta[c.commodity] ?? {
-            variety: "—",
-            area: "—",
-            cycle: "—",
-            grade: "—",
-            active: true,
-          }),
+          variety: c.variety || "—",
+          area: c.area || "—",
+          cycle: c.cycle || "—",
+          grade: c.grade || "—",
+          active: c.active,
         }))
       : Object.entries(demo.meta).map(([name, m]) => ({ id: name, name, ...m }));
 
@@ -249,6 +255,23 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
 
   const ubahMeta = (namaKomoditas: string, meta: MetaKomoditas) =>
     setDemo((d) => ({ ...d, meta: { ...d.meta, [namaKomoditas]: meta } }));
+
+  // Tanpa profil, baris masih data contoh dan hanya diubah di browser.
+  const [mengubah, setMengubah] = useState("");
+  const [galatAktif, setGalatAktif] = useState("");
+  const gantiAktif = async (c: MetaKomoditas & { name: string }) => {
+    if (!profil?.crops.length) return ubahMeta(c.name, { ...c, active: !c.active });
+    setMengubah(c.name);
+    setGalatAktif("");
+    try {
+      await ubahAktifKomoditas(c.name, !c.active);
+      router.refresh();
+    } catch {
+      setGalatAktif(`Status ${c.name} gagal diubah. Coba lagi.`);
+    } finally {
+      setMengubah("");
+    }
+  };
 
   const bukaProfil = () => setModal({ jenis: "profil" });
 
@@ -676,7 +699,8 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                           <td className="py-3 text-right whitespace-nowrap">
                             <button
                               type="button"
-                              onClick={() => ubahMeta(c.name, { ...c, active: !c.active })}
+                              onClick={() => gantiAktif(c)}
+                              disabled={mengubah === c.name}
                               className="rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-3 py-1 text-[11px] font-semibold text-[#121315] transition-colors"
                             >
                               {c.active ? "Nonaktifkan" : "Aktifkan"}
@@ -687,6 +711,7 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                     </tbody>
                   </table>
                 </div>
+                {galatAktif && <p role="alert" className="relative z-10 text-xs text-red-700 m-0">{galatAktif}</p>}
                 <div className="relative z-10 rounded-2xl bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3F4142] leading-relaxed">
                   <span><strong className="text-[#121315]">Preferensi Penjualan:</strong> Ketentuan wilayah tujuan, minimum volume, dan kebiasaan jual kini dikelola di halaman Pengaturan.</span>
                   <Link href="/dasbor/pengaturan" className="font-semibold text-[#3F7F20] hover:underline shrink-0">Buka Pengaturan →</Link>
@@ -866,7 +891,6 @@ export function ProfilPetani({ userId, akun, profil, lokasi, komoditas, cuaca }:
                 <FormKomoditasModal
                   profil={profil}
                   komoditas={komoditas}
-                  onSimpanMeta={ubahMeta}
                   onDone={() => {
                     tutup();
                     router.refresh();
@@ -993,6 +1017,14 @@ function FormProfilModal({
                 Harga minimal (Rp/kg)
                 <input name="min" type="number" required min="1" step="1" defaultValue={c?.minPriceIdr} className={KOLOM} />
               </label>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {DETAIL.map(([nama, label, contoh]) => (
+                <label key={nama} className={LABEL}>
+                  {label} (opsional)
+                  <input name={nama} maxLength={60} placeholder={contoh} defaultValue={c?.[nama]} className={KOLOM} />
+                </label>
+              ))}
             </div>
             {baris.length > 1 && (
               <button type="button" onClick={() => setBaris(baris.filter((b) => b.id !== id))} className="self-end text-[11px] font-semibold underline">
@@ -1128,13 +1160,11 @@ function FormLahanModal({
 function FormKomoditasModal({
   profil,
   komoditas,
-  onSimpanMeta,
   onDone,
   onClose,
 }: {
   profil: ProfilData;
   komoditas: string[];
-  onSimpanMeta: (nama: string, meta: MetaKomoditas) => void;
   onDone: () => void;
   onClose: () => void;
 }) {
@@ -1160,23 +1190,18 @@ function FormKomoditasModal({
       fd.append("commodity", c.commodity);
       fd.append("volume", c.estVolumeKg == null ? "" : String(c.estVolumeKg));
       fd.append("min", String(c.minPriceIdr));
+      for (const [nama] of DETAIL) fd.append(nama, c[nama]);
     }
     fd.append("commodity", baru);
     fd.append("volume", volume);
     fd.append("min", min);
+    for (const [nama] of DETAIL) fd.append(nama, s(nama));
     try {
       const hasil = await simpanProfil({}, fd);
       if (hasil.galat) {
         setGalat(hasil.galat);
         return;
       }
-      onSimpanMeta(baru, {
-        variety: s("variety") || "—",
-        area: s("area") || "—",
-        cycle: "—",
-        grade: s("grade") || "—",
-        active: true,
-      });
       onDone();
     } catch {
       setGalat(["Gagal menyimpan komoditas. Coba lagi nanti."]);
@@ -1195,9 +1220,9 @@ function FormKomoditasModal({
             {komoditas.map((k) => <option key={k}>{k}</option>)}
           </select>
         </label>
-        <label className={LABEL}>Varietas (demo)<input name="variety" type="text" placeholder="cth. Granola Lembang" className={KOLOM} /></label>
-        <label className={LABEL}>Luas Area Tanam (demo)<input name="area" type="text" defaultValue="0,5 ha" className={KOLOM} /></label>
-        <label className={LABEL}>Grade Biasa (demo)<input name="grade" type="text" defaultValue="Grade A" className={KOLOM} /></label>
+        {DETAIL.map(([nama, label, contoh]) => (
+          <label key={nama} className={LABEL}>{label} (opsional)<input name={nama} maxLength={60} placeholder={contoh} className={KOLOM} /></label>
+        ))}
         <label className={LABEL}>Perkiraan volume (kg, opsional)<input name="volume" type="number" min="0.1" step="any" className={KOLOM} /></label>
         <label className={`${LABEL} sm:col-span-2`}>Harga minimal (Rp/kg)<input name="min" type="number" required min="1" step="1" placeholder="cth. 25000" className={KOLOM} /></label>
       </div>

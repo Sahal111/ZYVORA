@@ -4,6 +4,14 @@
 
 ## [Belum dirilis] — 2026-12-24
 
+### Detail komoditas disimpan di database
+
+- Varietas, luas tanam, masa/musim, dan grade disimpan di `farmer_crops` (migrasi `0011`) dan bisa diisi dari kedua form. Migrasi wajib dijalankan sebelum kode ini dipakai.
+
+### Nonaktifkan komoditas berlaku untuk agen
+
+- Status aktif disimpan di `farmer_crops.active` (migrasi `0010`); agen hanya membaca komoditas aktif, dan menyimpan profil tidak mengembalikan statusnya. Migrasi wajib dijalankan sebelum kode ini dipakai.
+
 ### Halaman Laporan sesuai template Stitch
 
 - `/dasbor/laporan` (`src/components/Laporan.tsx`, `src/lib/laporan.ts`) dibangun 1:1 dari `stitch_stitch_design_project-14.zip`: header dengan jam dan cuaca BMKG, 4 KPI, grafik interaktif 7/30/90 hari, rincian komoditas, tabel transaksi, modal detail transaksi, modal ringkasan dengan tombol Cetak (`window.print()`), dan panel evaluasi AI.

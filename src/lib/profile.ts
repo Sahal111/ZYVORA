@@ -10,7 +10,13 @@ const text = (label: string, min: number, max: number) =>
     .min(min, `${label} wajib diisi`)
     .max(max, `${label} terlalu panjang`);
 
+const detail = z.string().trim().max(60, "Detail komoditas maksimal 60 huruf").optional();
+
 const crop = z.object({
+  variety: detail,
+  area: detail,
+  cycle: detail,
+  grade: detail,
   commodity: text("Komoditas", 1, 80),
   estVolumeKg: z
     .number("Volume harus angka")
@@ -49,6 +55,7 @@ export function profileFromForm(data: FormData): ProfileInput {
   const [admin1 = "", admin2 = ""] = s("lokasi").split("|");
   const volume = data.getAll("volume").map(String);
   const min = data.getAll("min").map(String);
+  const [variety, area, cycle, grade] = ["variety", "area", "cycle", "grade"].map((k) => data.getAll(k).map(String));
   return {
     name: s("name"),
     phone: s("phone").replace(/[\s-]/g, ""),
@@ -60,6 +67,10 @@ export function profileFromForm(data: FormData): ProfileInput {
       commodity: String(c),
       estVolumeKg: volume[i] ? Number(volume[i]) : undefined,
       minPriceIdr: min[i] ? Number(min[i]) : NaN,
+      variety: variety[i],
+      area: area[i],
+      cycle: cycle[i],
+      grade: grade[i],
     })),
     consent: data.get("consent") === "on",
   };
@@ -132,6 +143,10 @@ export async function saveProfile(
       commodity: c.commodity,
       est_volume_kg: c.estVolumeKg ?? null,
       min_price_idr: c.minPriceIdr,
+      variety: c.variety ?? "",
+      area: c.area ?? "",
+      cycle: c.cycle ?? "",
+      grade: c.grade ?? "",
     })),
   });
   if (error) throw new Error(error.message);
@@ -150,7 +165,7 @@ export async function getProfile(userId: string) {
   if (!f) return null;
   const { data: crops, error: e2 } = await db
     .from("farmer_crops")
-    .select("commodity,est_volume_kg,min_price_idr")
+    .select("commodity,est_volume_kg,min_price_idr,active,variety,area,cycle,grade")
     .eq("farmer_id", f.id);
   if (e2) throw new Error(e2.message);
   return {
@@ -164,6 +179,25 @@ export async function getProfile(userId: string) {
       commodity: c.commodity as string,
       estVolumeKg: c.est_volume_kg == null ? undefined : Number(c.est_volume_kg),
       minPriceIdr: Number(c.min_price_idr),
+      active: c.active !== false,
+      variety: (c.variety ?? "") as string,
+      area: (c.area ?? "") as string,
+      cycle: (c.cycle ?? "") as string,
+      grade: (c.grade ?? "") as string,
     })),
   };
+}
+
+// userId dari sesi: petani hanya bisa mengubah komoditas miliknya.
+export async function setCropActive(userId: string, commodity: string, active: boolean) {
+  const db = getSupabase();
+  const { data: f, error } = await db.from("farmers").select("id").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!f) throw new Error("Profil petani belum ada");
+  const { error: e2 } = await db
+    .from("farmer_crops")
+    .update({ active })
+    .eq("farmer_id", f.id)
+    .eq("commodity", commodity);
+  if (e2) throw new Error(e2.message);
 }

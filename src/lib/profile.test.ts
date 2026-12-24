@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { setSupabaseForTests } from "./supabase";
 import { fakeSupabase } from "../test/fakeSupabase";
-import { getProfile, saveProfile, profileFromForm, profileSchema } from "./profile";
+import { getFarmerMinPrice, getFarmerProfile } from "../agent/tools/context";
+import { getProfile, saveProfile, profileFromForm, profileSchema, setCropActive } from "./profile";
 
 const U1 = "11111111-1111-4111-8111-111111111111";
 type Tables = Record<string, Record<string, any>[]>;
@@ -111,5 +112,28 @@ describe("profileFromForm", () => {
     expect(p).toMatchObject({ phone: "081234567890", admin1: "JAWA BARAT", admin2: "GARUT", consent: false });
     expect(p.crops[0].estVolumeKg).toBeUndefined();
     expect(profileSchema.safeParse(p).success).toBe(false);
+  });
+});
+
+describe("komoditas nonaktif", () => {
+  it("tidak dibaca agen, tetap nonaktif setelah profil disimpan ulang, dan hanya pemilik yang bisa mengubah", async () => {
+    await saveProfile(U1, ok);
+    const id = t.farmers[0].id;
+    await expect(setCropActive("22222222-2222-4222-8222-222222222222", "Onions (shallot)", false)).rejects.toThrow();
+    await setCropActive(U1, "Onions (shallot)", false);
+    await saveProfile(U1, ok);
+    expect((await getProfile(U1))?.crops[0].active).toBe(false);
+    expect((await getFarmerProfile(id)).crops).toEqual([]);
+    await expect(getFarmerMinPrice(id, "Onions (shallot)")).rejects.toThrow(/dinonaktifkan/);
+  });
+});
+
+describe("detail komoditas", () => {
+  it("varietas, luas, musim, dan grade tersimpan dari formulir dan terbaca lagi", async () => {
+    const d = new FormData();
+    for (const [k, v] of [["name", "Budi"], ["phone", "081234567890"], ["lokasi", "JAWA BARAT|TASIKMALAYA"], ["village", "Sukamaju"], ["consent", "on"],
+      ["commodity", "Onions (shallot)"], ["volume", ""], ["min", "25000"], ["variety", "Bima"], ["area", "0,5 ha"], ["cycle", "Kemarau"], ["grade", ""]]) d.append(k, v);
+    expect((await saveProfile(U1, profileFromForm(d))).ok).toBe(true);
+    expect((await getProfile(U1))?.crops[0]).toMatchObject({ variety: "Bima", area: "0,5 ha", cycle: "Kemarau", grade: "" });
   });
 });
