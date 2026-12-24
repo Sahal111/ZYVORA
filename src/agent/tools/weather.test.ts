@@ -169,6 +169,13 @@ describe("get_weather_forecast", () => {
     expect((await run(okFetch(), T0, 2)).days).toHaveLength(2);
   });
 
+  it("izin lokasi dimatikan: galat dan BMKG tidak dipanggil", async () => {
+    t.farmers[0].settings = { privasi: { lokasi: false } };
+    const f = okFetch();
+    await expect(run(f)).rejects.toThrow(/Izin lokasi wilayah dinonaktifkan/);
+    expect(f).not.toHaveBeenCalled();
+  });
+
   it("petani tanpa adm4_code: galat dan BMKG tidak dipanggil", async () => {
     t.farmers[0].adm4_code = null;
     const f = okFetch();

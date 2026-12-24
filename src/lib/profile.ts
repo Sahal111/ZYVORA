@@ -100,6 +100,55 @@ export const landSchema = z.object({
 });
 export type LandInput = z.input<typeof landSchema>;
 
+// Hanya field yang diubah petani yang disimpan; sisanya mengikuti profil/server.
+export const settingsSchema = z.object({
+  notif: z.object({
+    push: z.boolean("Notifikasi aplikasi tidak sah"),
+    email: z.boolean("Pemberitahuan email tidak sah"),
+    wa: z.boolean("Pesan WhatsApp tidak sah"),
+    quiet: z.enum(
+      ["21:00 – 05:30 WIB", "22:00 – 05:00 WIB", "Nonaktif (24 jam)"],
+      "Jam hening tidak sah",
+    ),
+    alerts: z.array(z.boolean()).length(4, "Jenis peringatan harus 4 pilihan"),
+  }).partial().optional(),
+  ai: z.object({
+    mode: z.enum(["Asistif", "Analisis"], "Mode AI Agent tidak sah"),
+    prioritas: z.enum(
+      ["Margin bersih tertinggi", "Jarak kirim terdekat", "Pembeli terverifikasi"],
+      "Prioritas pencarian pembeli tidak sah",
+    ),
+    radius: z.enum(
+      [
+        "Maks. 120 km (Jawa Barat)",
+        "Maks. 250 km (Jabodetabek)",
+        "Seluruh Pulau Jawa",
+      ],
+      "Radius pencarian tidak sah",
+    ),
+    update: z.enum(
+      ["Setiap pagi (06:00 WIB)", "Real-time saat buka menu"],
+      "Pembaruan analisis tidak sah",
+    ),
+    alasan: z.boolean("Pilihan alasan kalkulasi tidak sah"),
+  }).partial().optional(),
+  pref: z.object({
+    regions: text("Wilayah tujuan", 1, 160),
+    priority: text("Komoditas prioritas", 1, 80),
+    minVol: text("Minimum volume", 1, 40),
+    buyer: text("Preferensi pembeli", 1, 120),
+    handover: text("Metode penyerahan", 1, 80),
+    channel: text("Komunikasi", 1, 40),
+    terms: text("Batasan penjualan", 1, 120),
+  }).partial().optional(),
+  privasi: z.object({
+    konfirmasi: z.boolean("Persetujuan konfirmasi tidak sah"),
+    kontak: z.boolean("Pengaturan kontak tidak sah"),
+    lokasi: z.boolean("Izin lokasi tidak sah"),
+  }).partial().optional(),
+});
+export type SettingsInput = z.input<typeof settingsSchema>;
+
 export function landFromForm(data: FormData): LandInput {
   const s = (k: string) => String(data.get(k) ?? "").trim();
   return {
@@ -243,6 +292,25 @@ export async function saveFarmProfile(userId: string, raw: unknown): Promise<Sav
   return { ok: true, farmerId: data.id as string };
 }
 
+export async function saveSettings(
+  userId: string,
+  raw: unknown,
+): Promise<{ ok: true } | { ok: false; errors: string[] }> {
+  const p = settingsSchema.safeParse(raw);
+  if (!p.success)
+    return { ok: false, errors: [...new Set(p.error.issues.map((i) => i.message))] };
+  const { data, error } = await getSupabase()
+    .from("farmers")
+    .update({ settings: p.data })
+    .eq("user_id", userId)
+    .select("id")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data)
+    return { ok: false, errors: ["Lengkapi Informasi Pribadi dulu sebelum menyimpan Pengaturan"] };
+  return { ok: true };
+}
+
 export type LandSaveResult =
   | { ok: true; landId: string }
   | { ok: false; errors: string[] };
@@ -296,7 +364,7 @@ export async function getProfile(userId: string) {
   const db = getSupabase();
   const { data: f, error } = await db
     .from("farmers")
-    .select("id,name,phone,admin1,admin2,village,adm4_code,farm_name,farm_type,farm_role,farm_since,farm_scale,main_commodity,farm_desc")
+    .select("id,name,phone,admin1,admin2,village,adm4_code,farm_name,farm_type,farm_role,farm_since,farm_scale,main_commodity,farm_desc,settings")
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -329,6 +397,7 @@ export async function getProfile(userId: string) {
     if (e5) throw new Error(e5.message);
     approvedAgreements = approvals?.length ?? 0;
   }
+  const settings = settingsSchema.safeParse(f.settings);
   return {
     name: f.name as string,
     phone: (f.phone ?? "") as string,
@@ -346,6 +415,7 @@ export async function getProfile(userId: string) {
       desc: (f.farm_desc ?? "") as string,
     },
     approvedAgreements,
+    settings: settings.success ? settings.data : null,
     crops: (crops ?? []).map((c) => ({
       commodity: c.commodity as string,
       estVolumeKg: c.est_volume_kg == null ? undefined : Number(c.est_volume_kg),

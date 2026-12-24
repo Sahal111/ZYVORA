@@ -1,11 +1,34 @@
 import { getSupabase } from "../../lib/supabase";
+import { wilayahDiizinkan } from "../../lib/settings";
 import { findApproval, hashParams } from "../approvals";
-import { getFarmerMinPrice } from "./context";
+import { getAgentPreferences, getFarmerMinPrice } from "./context";
+import { knownRegions } from "./options";
 
 export function requireRun(runId?: string) {
   if (!runId)
     throw new Error("Tool ini hanya bisa dijalankan di dalam sebuah run");
   return runId;
+}
+
+async function pastikanSesuaiPreferensi(
+  farmerId: string,
+  volumeKg: number,
+  buyerAdmin2: string,
+) {
+  const pref = await getAgentPreferences(farmerId);
+  if (pref.mode === "Analisis")
+    throw new Error(
+      "Mode AI Agent 'Analisis Pasar Saja' tidak mengizinkan penawaran; ubah ke Asistif di Pengaturan",
+    );
+  if (pref.minVolumeKg != null && volumeKg < pref.minVolumeKg)
+    throw new Error(
+      `Volume penawaran ${volumeKg} kg di bawah minimum volume petani ${pref.minVolumeKg} kg`,
+    );
+  const boleh = wilayahDiizinkan(pref.regions, await knownRegions());
+  if (boleh && !boleh.includes(buyerAdmin2))
+    throw new Error(
+      `Pembeli di ${buyerAdmin2} di luar wilayah tujuan petani (${pref.regions})`,
+    );
 }
 
 // ---------- TOOL: create_offer_draft (risiko SEDANG: tulis DB, belum keluar) ----------
@@ -22,10 +45,15 @@ export async function createOfferDraft(
   const db = getSupabase();
   const buyer = await db
     .from("buyers")
-    .select("id,name")
+    .select("id,name,admin2")
     .eq("id", input.buyerId)
     .single();
   if (buyer.error) throw new Error(`Pembeli ${input.buyerId} tidak ada`);
+  await pastikanSesuaiPreferensi(
+    farmerId,
+    input.volumeKg,
+    buyer.data.admin2 as string,
+  );
   const { data, error } = await db
     .from("offers")
     .insert({
@@ -61,7 +89,7 @@ async function loadOffer(offerId: string, runId: string) {
   if (o.error) throw new Error("Penawaran tidak ditemukan di run ini");
   const b = await db
     .from("buyers")
-    .select("name")
+    .select("name,admin2")
     .eq("id", o.data.buyer_id)
     .single();
   if (b.error) throw new Error(b.error.message);
@@ -74,6 +102,7 @@ async function loadOffer(offerId: string, runId: string) {
     offerId,
     buyerId: Number(o.data.buyer_id),
     buyerName: b.data.name as string,
+    buyerAdmin2: b.data.admin2 as string,
     commodity: o.data.commodity as string,
     volumeKg: Number(o.data.volume_kg),
     pricePerKg: Number(o.data.price_per_kg),
@@ -86,7 +115,8 @@ export async function offerApprovalParams(
   runId: string,
   farmerId: string,
 ) {
-  const offer = await loadOffer(offerId, runId);
+  const { buyerAdmin2, ...offer } = await loadOffer(offerId, runId);
+  await pastikanSesuaiPreferensi(farmerId, offer.volumeKg, buyerAdmin2);
   const farmerMinPrice = await getFarmerMinPrice(farmerId, offer.commodity);
   return { ...offer, farmerMinPrice };
 }
@@ -99,7 +129,8 @@ export async function sendOffer(
   runId: string,
   farmerId: string,
 ) {
-  const offer = await loadOffer(offerId, runId);
+  const { buyerAdmin2, ...offer } = await loadOffer(offerId, runId);
+  await pastikanSesuaiPreferensi(farmerId, offer.volumeKg, buyerAdmin2);
   const farmerMinPrice = await getFarmerMinPrice(farmerId, offer.commodity);
   const approval = await findApproval(
     runId,

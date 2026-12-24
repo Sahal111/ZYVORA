@@ -16,6 +16,7 @@ export async function simpanProfil(
   if (!hasil.ok) return { galat: hasil.errors };
   revalidatePath("/profil");
   revalidatePath("/dasbor");
+  revalidatePath("/dasbor/pengaturan");
   return { ok: true };
 }
 

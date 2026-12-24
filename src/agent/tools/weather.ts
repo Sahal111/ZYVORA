@@ -52,6 +52,11 @@ export async function getWeatherForecast(
   const f = deps.fetch ?? fetch;
   const now = deps.now ?? Date.now;
   const farmer = await getFarmer(farmerId);
+  const settings = farmer.settings as { privasi?: { lokasi?: boolean } } | null;
+  if (settings?.privasi?.lokasi === false)
+    throw new Error(
+      "Izin lokasi wilayah dinonaktifkan di Pengaturan; prakiraan cuaca tidak diambil",
+    );
   const adm4 = farmer.adm4_code as string | null;
   if (!adm4 || !ADM4.test(adm4))
     throw new Error(

@@ -129,6 +129,7 @@ Hari ini: data persetujuan memuat `farmerMinPrice` dan `pricePerKg`; tampilan pe
 2. `callTool()` memeriksa risiko dari **tabel registri di kode**, bukan dari keluaran model.
 3. Harga penawaran di bawah harga minimal petani tampil sebagai peringatan merah dan tidak bisa disetujui otomatis.
 4. Semua langkah masuk `agent_steps`.
+5. `callTool` membaca `farmers.settings`: `ai.mode` = `Analisis` menolak `create_offer_draft`/`send_offer`; `pref.minVol` dan `pref.regions` membatasi draf, persetujuan, pengiriman, serta `admin2List` tool. Radius dan prioritas pembeli belum ditegakkan (radius butuh data jarak pembeli).
 
 ## 4. Komponen dan hubungan (AKTUAL)
 

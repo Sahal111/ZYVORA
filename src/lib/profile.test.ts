@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { setSupabaseForTests } from "./supabase";
 import { fakeSupabase } from "../test/fakeSupabase";
 import { getFarmerMinPrice, getFarmerProfile } from "../agent/tools/context";
-import { farmFromForm, farmSchema, getProfile, landFromForm, landSchema, saveFarmProfile, saveLand, saveProfile, profileFromForm, profileSchema, setCropActive } from "./profile";
+import { farmFromForm, farmSchema, getProfile, landFromForm, landSchema, saveFarmProfile, saveLand, saveProfile, saveSettings, profileFromForm, profileSchema, setCropActive } from "./profile";
 
 const U1 = "11111111-1111-4111-8111-111111111111";
 type Tables = Record<string, Record<string, any>[]>;
@@ -121,6 +121,57 @@ describe("getProfile", () => {
     ];
     expect((await getProfile(U1))?.approvedAgreements).toBe(3);
     expect((await getProfile(U2))?.approvedAgreements).toBe(1);
+  });
+});
+
+describe("pengaturan", () => {
+  it("tersimpan di farmers.settings, terbaca getProfile, dan masukan tidak sah ditolak", async () => {
+    const settings = {
+      notif: {
+        push: false,
+        email: true,
+        wa: false,
+        quiet: "22:00 – 05:00 WIB",
+        alerts: [true, false, true, false],
+      },
+      ai: {
+        mode: "Analisis",
+        prioritas: "Jarak kirim terdekat",
+        radius: "Maks. 250 km (Jabodetabek)",
+        update: "Real-time saat buka menu",
+        alasan: false,
+      },
+      pref: {
+        regions: "Garut, Bandung",
+        priority: "Onions (shallot)",
+        minVol: "250 kg",
+        buyer: "Distributor Terverifikasi & Pasar Induk",
+        handover: "Pengambilan atau pengiriman",
+        channel: "WhatsApp",
+        terms: "DP min. 50% sebelum muat",
+      },
+      privasi: { konfirmasi: true, kontak: false, lokasi: true },
+    };
+    expect(await saveSettings("22222222-2222-4222-8222-222222222222", settings)).toEqual({
+      ok: false,
+      errors: [expect.stringMatching(/Lengkapi Informasi Pribadi/)],
+    });
+    await saveProfile(U1, ok);
+    expect(await saveSettings(U1, { ...settings, integrasi: [{ id: "wa", connected: true }] })).toEqual({ ok: true });
+    expect(t.farmers[0].settings).toEqual(settings);
+    expect((await getProfile(U1))?.settings).toEqual(settings);
+    expect((await saveSettings(U1, { ...settings, notif: { ...settings.notif, alerts: [true] } })).ok).toBe(false);
+    expect((await saveSettings(U1, { ...settings, ai: { ...settings.ai, mode: "Otomatis" } })).ok).toBe(false);
+    expect(t.farmers[0].settings).toEqual(settings);
+  });
+
+  it("hanya menyimpan field yang dikirim (perubahan sebagian)", async () => {
+    await saveProfile(U1, ok);
+    expect(await saveSettings(U1, { notif: { push: false }, pref: { regions: "Bandung" } })).toEqual({ ok: true });
+    expect(t.farmers[0].settings).toEqual({ notif: { push: false }, pref: { regions: "Bandung" } });
+    expect((await getProfile(U1))?.settings).toEqual({ notif: { push: false }, pref: { regions: "Bandung" } });
+    expect((await saveSettings(U1, { integrasi: [{ id: "bmkg", connected: true }] })).ok).toBe(true);
+    expect(t.farmers[0].settings).toEqual({});
   });
 });
 

@@ -31,8 +31,8 @@ export default async function Halaman() {
 
   return (
     <Pengaturan
-      userId={userId}
-      akun={{ email, phone, name }}
+      akun={{ email, phone: phone || profil?.phone || "", name }}
+      settings={profil?.settings ?? null}
       profil={
         profil
           ? {
@@ -40,7 +40,7 @@ export default async function Halaman() {
               admin2: profil.admin2,
               crops: profil.crops.map((c) => ({
                 commodity: c.commodity,
-                estVolumeKg: c.estVolumeKg,
+                active: c.active,
               })),
             }
           : null

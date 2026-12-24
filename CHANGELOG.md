@@ -4,6 +4,38 @@
 
 ## [Belum dirilis] — 2026-12-24
 
+### Nomor telepon Pengaturan memakai cadangan profil
+
+- `page.tsx` mengirim `phone: phone || profil?.phone || ""` ke `Pengaturan`, sehingga akun email yang nomornya tersimpan di profil tidak lagi melihat `—` pada teks notifikasi WhatsApp.
+- 154 uji lolos (19 file), `tsc --noEmit` bersih. Belum diuji di browser atau Supabase nyata.
+
+### Nilai awal preferensi Pengaturan tidak lagi mengarang
+
+- `Pengaturan.tsx` memakai `regions: ""` dan `minVol: ""` sampai petani mengisinya; komoditas prioritas diambil hanya dari `crops` aktif (`active !== false`) dan kosong bila tidak ada, bukan fallback `Cabai Rawit`.
+- Halaman `/dasbor/pengaturan` mengirim status `active` komoditas ke komponen; `estVolumeKg` tidak lagi dipakai untuk mengisi minimum volume.
+- 154 uji lolos (19 file), `tsc --noEmit` bersih. Belum diuji di browser atau Supabase nyata.
+
+### Agen membaca pengaturan petani (mode, wilayah tujuan, minimum volume)
+
+- `getAgentPreferences` membaca `farmers.settings`; `get_farmer_profile` mengembalikan `preferences` dan `destinationRegions` dibatasi ke wilayah tujuan yang cocok.
+- Mode `Analisis` menolak `create_offer_draft` dan `send_offer`; `pref.minVol` (kg/ton) menolak draf di bawah batas; `pref.regions` (nama kota/kabupaten, nama provinsi diabaikan) membatasi `admin2List` tool serta pembeli pada draf, persetujuan, dan pengiriman.
+- Belum ditegakkan: radius, prioritas pembeli, notifikasi; nama provinsi belum dipetakan ke kabupaten.
+- 154 uji lolos (19 file), `tsc --noEmit` bersih. Belum diuji di browser atau Supabase nyata.
+
+### Privasi Pengaturan: OTP jujur dan izin lokasi dicek server
+
+- Checkbox OTP di `Pengaturan.tsx` kini berlabel “belum tersedia”, tidak tercentang, dan `disabled`; field `privasi.otp` dihapus dari tipe, `settingsSchema`, dan data contoh.
+- `getWeatherForecast` membaca `farmers.settings`; bila `privasi.lokasi === false`, server menolak mengambil prakiraan BMKG (termasuk lewat tool agen) sehingga halaman menampilkan “Cuaca belum tersedia”.
+- 148 uji lolos (18 file), `tsc --noEmit` bersih. Belum diuji di browser atau dengan Supabase nyata.
+
+### Pengaturan disimpan di database
+
+- Kolom `farmers.settings` (jsonb, migrasi `0014`) menyimpan preferensi `notif`, `ai`, `pref`, dan `privasi`; `integrasi` tetap lokal dan tidak dipersist.
+- Hanya field yang diubah petani yang disimpan (`hanyaPerubahan` di `src/lib/settings.ts`); nilai lain selalu mengikuti profil terbaru, dan status BMKG selalu dari server (`cuaca.aktif`). `simpanProfil` juga me-revalidate `/dasbor/pengaturan`.
+- `settingsSchema` menerima perubahan sebagian dan memvalidasi tiap field; `saveSettings` dan server action `simpanPengaturan` memakai `user_id` dari sesi. `getProfile` mengembalikan `settings` parsial yang sudah tervalidasi.
+- `Pengaturan.tsx` tidak lagi memakai `localStorage`; perubahan tersimpan otomatis (debounce 500 ms) dengan indikator `Menyimpan…`/`Tersimpan`/`Gagal menyimpan`. Label `(dummy)`/`(mode demo)` pada bagian yang kini tersimpan dihapus.
+- 147 uji lolos (18 file), `tsc --noEmit` bersih, `next build` lolos. Migrasi `0014` belum dijalankan di Supabase dan alur belum diuji di browser.
+
 ### Ringkasan kesepakatan memakai data nyata
 
 - Kartu `Kesepakatan Penjualan` di `/profil` menghitung baris `approvals` berstatus `approved`/`edited` yang run-nya milik pengguna (`agent_runs.user_id`); kartu `Riwayat Panen` menampilkan `—` karena tabel panen belum ada.

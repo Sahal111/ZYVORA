@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { getPriceSnapshot, getPriceTrend } from "./tools/prices";
-import { getFarmerProfile, getSettings, listBuyers } from "./tools/context";
+import {
+  assertWilayahTujuan,
+  getFarmerProfile,
+  getSettings,
+  listBuyers,
+} from "./tools/context";
 import { assertKnownOptions } from "./tools/options";
 import { estimateNetReturn } from "./tools/ranking";
 import { getWeatherForecast } from "./tools/weather";
@@ -199,6 +204,9 @@ export async function callTool(
     // Pemetaan nama ke tipe argumen tidak bisa dibuktikan TypeScript; zod di atas yang menjaminnya.
     const run = tool.run as (a: unknown, c: ToolContext) => Promise<unknown>;
     await assertKnownOptions(parsed.data);
+    const admin2List = (parsed.data as { admin2List?: unknown }).admin2List;
+    if (Array.isArray(admin2List))
+      await assertWilayahTujuan(ctx.farmerId, admin2List as string[]);
     if (tool.risk === "high") {
       const snapshot = tool.approvalParams as
         ((a: unknown, c: ToolContext) => Promise<Params>) | undefined;

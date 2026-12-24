@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { simpanPengaturan } from "@/app/dasbor/pengaturan/actions";
+import { gabungPengaturan, hanyaPerubahan } from "@/lib/settings";
 
 type Props = {
-  userId: string;
   akun: { email: string; phone: string; name: string };
   profil: {
     admin1: string;
     admin2: string;
-    crops: { commodity: string; estVolumeKg?: number }[];
+    crops: { commodity: string; active?: boolean }[];
   } | null;
   cuaca: { kota: string; suhu: string; desc: string; aktif: boolean };
+  settings: Tersimpan | null;
 };
 
 type Demo = {
@@ -27,8 +29,11 @@ type Demo = {
     terms: string;
   };
   integrasi: { id: string; name: string; desc: string; connected: boolean }[];
-  privasi: { konfirmasi: boolean; kontak: boolean; lokasi: boolean; otp: boolean };
+  privasi: { konfirmasi: boolean; kontak: boolean; lokasi: boolean };
 };
+
+type Pengaturan = Omit<Demo, "integrasi">;
+type Tersimpan = { [K in keyof Pengaturan]?: Partial<Pengaturan[K]> };
 
 const IKON: Record<string, React.ReactNode> = {
   bell: <><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></>,
@@ -87,7 +92,7 @@ function buatAwal(
   cuaca: Props["cuaca"],
 ): Demo {
   const lokasi = profil?.admin2 ? rapikan(profil.admin2) : "Garut";
-  const crop = profil?.crops[0];
+  const crop = profil?.crops.find((c) => c.active !== false);
   return {
     notif: {
       push: true,
@@ -104,9 +109,9 @@ function buatAwal(
       alasan: true,
     },
     pref: {
-      regions: profil ? `${rapikan(profil.admin2)}, ${rapikan(profil.admin1)}` : "Garut, Bandung, Tasikmalaya",
-      priority: crop?.commodity ?? "Cabai Rawit",
-      minVol: crop?.estVolumeKg ? `${crop.estVolumeKg} kg` : "100 kg",
+      regions: "",
+      priority: crop?.commodity ?? "",
+      minVol: "",
       buyer: "Distributor Terverifikasi & Pasar Induk",
       handover: "Pengambilan atau pengiriman",
       channel: "WhatsApp",
@@ -132,7 +137,7 @@ function buatAwal(
         connected: false,
       },
     ],
-    privasi: { konfirmasi: true, kontak: true, lokasi: true, otp: true },
+    privasi: { konfirmasi: true, kontak: true, lokasi: true },
   };
 }
 
@@ -175,54 +180,56 @@ function Jam() {
   );
 }
 
-export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
+export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
   const [tab, setTab] = useState("notifikasi");
   const [bukaMenu, setBukaMenu] = useState(false);
   const [modal, setModal] = useState<"pref" | "dukungan" | null>(null);
   const [dukunganTerkirim, setDukunganTerkirim] = useState(false);
 
-  const awal = buatAwal(profil, cuaca);
-  const kunciDemo = `zyvora:pengaturan-demo:${userId}`;
-  const [demo, setDemo] = useState<Demo>(awal);
-  const [demoSiap, setDemoSiap] = useState(false);
+  const [demo, setDemo] = useState<Pengaturan>(() => {
+    const awal = buatAwal(profil, cuaca);
+    return gabungPengaturan(
+      { notif: awal.notif, ai: awal.ai, pref: awal.pref, privasi: awal.privasi },
+      settings,
+    );
+  });
+  const [integrasi, setIntegrasi] = useState(() => buatAwal(profil, cuaca).integrasi);
+  const [simpan, setSimpan] = useState<"idle" | "menyimpan" | "tersimpan" | "gagal">("idle");
+  const lewatiSimpanAwal = useRef(true);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(kunciDemo);
-      if (raw) {
-        const p = JSON.parse(raw) as Partial<Demo> & { integrasi?: { id?: string; connected?: boolean }[] };
-        setDemo({
-          notif: { ...awal.notif, ...p.notif },
-          ai: { ...awal.ai, ...p.ai },
-          pref: { ...awal.pref, ...p.pref },
-          integrasi: awal.integrasi.map((item) => {
-            const s = p.integrasi?.find((x) => x.id === item.id);
-            return { ...item, connected: typeof s?.connected === "boolean" ? s.connected : item.connected };
-          }),
-          privasi: { ...awal.privasi, ...p.privasi },
-        });
+    if (lewatiSimpanAwal.current) {
+      lewatiSimpanAwal.current = false;
+      return;
+    }
+    setSimpan("menyimpan");
+    const awal = buatAwal(profil, cuaca);
+    const perubahan = hanyaPerubahan(demo, {
+      notif: awal.notif,
+      ai: awal.ai,
+      pref: awal.pref,
+      privasi: awal.privasi,
+    });
+    // ponytail: debounce 500 ms; ganti antrean bila perlu jaminan urutan tulis.
+    const t = setTimeout(async () => {
+      try {
+        const r = await simpanPengaturan(perubahan);
+        setSimpan(r.ok ? "tersimpan" : "gagal");
+      } catch {
+        setSimpan("gagal");
       }
-    } catch {
-      // localStorage rusak/diblokir: pakai data demo bawaan.
-    }
-    setDemoSiap(true);
-    // ponytail: seed awal hanya saat mount; perubahan profil disinkronkan lewat muat ulang.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kunciDemo]);
-
-  useEffect(() => {
-    if (!demoSiap) return;
-    try {
-      localStorage.setItem(kunciDemo, JSON.stringify(demo));
-    } catch {
-      // abaikan: mode demo tetap berjalan tanpa persistensi.
-    }
-  }, [demo, demoSiap, kunciDemo]);
+    }, 500);
+    return () => clearTimeout(t);
+  }, [demo, profil, cuaca]);
 
   const email = akun.email || "—";
   const telepon = akun.phone || "—";
   const notifAktif = [demo.notif.push, demo.notif.email, demo.notif.wa].filter(Boolean).length;
-  const intAktif = demo.integrasi.filter((i) => i.connected).length;
+  // ponytail: status BMKG selalu dari server, bukan dari state lokal.
+  const integrasiTampil = integrasi.map((i) =>
+    i.id === "bmkg" ? { ...i, connected: cuaca.aktif } : i,
+  );
+  const intAktif = integrasiTampil.filter((i) => i.connected).length;
   const lokasi = cuaca.kota ? rapikan(cuaca.kota) : profil?.admin2 ? rapikan(profil.admin2) : "Lokasi";
 
   const tutup = () => setModal(null);
@@ -273,6 +280,14 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
           </div>
 
           <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
+            {simpan !== "idle" && (
+              <span
+                role="status"
+                className={`text-[11px] font-semibold ${simpan === "gagal" ? "text-red-600" : "text-[#3F7F20]"}`}
+              >
+                {simpan === "menyimpan" ? "Menyimpan…" : simpan === "tersimpan" ? "Tersimpan" : "Gagal menyimpan"}
+              </span>
+            )}
             <Jam />
             <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#EFEFEF] p-1.5 pr-4 shadow-[0_2px_12px_rgba(18,19,21,0.04)] shrink-0">
               <span className="w-8 h-8 rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.25)] inline-flex items-center justify-center shrink-0" aria-hidden="true">
@@ -409,7 +424,7 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
                     </span>
                     <div className="flex flex-col gap-0.5">
                       <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                        Saluran Pemberitahuan <span className="font-medium text-[11px] text-[#858585]">(dummy)</span>
+                        Saluran Pemberitahuan
                       </h2>
                       <p className="text-xs text-[#3F4142] m-0 text-balance">Mengatur pemberitahuan aplikasi, email, dan WhatsApp.</p>
                     </div>
@@ -479,7 +494,7 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
                     </span>
                     <div className="flex flex-col gap-0.5">
                       <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                        Jenis Peringatan <span className="font-medium text-[11px] text-[#858585]">(dummy)</span>
+                        Jenis Peringatan
                       </h2>
                       <p className="text-xs text-[#3F4142] m-0">Pilih momen penting yang dikirim.</p>
                     </div>
@@ -507,7 +522,7 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
 
                 <div className="relative z-10 rounded-[16px] bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex items-start gap-2 text-[11px] text-[#3F4142] leading-relaxed text-balance">
                   <I n="info" size={14} className="text-[#3F7F20] shrink-0 mt-0.5" />
-                  <span>Perubahan saluran notifikasi tersimpan otomatis untuk akun Anda (mode demo, tersimpan di peramban).</span>
+                  <span>Perubahan saluran notifikasi tersimpan otomatis di akun Anda.</span>
                 </div>
               </section>
             </div>
@@ -527,7 +542,7 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
                     </span>
                     <div className="flex flex-col gap-0.5">
                       <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                        Pengaturan AI Agent <span className="font-medium text-[11px] text-[#858585]">(dummy)</span>
+                        Pengaturan AI Agent
                       </h2>
                       <p className="text-xs text-[#3F4142] m-0 text-balance">Mengatur preferensi analisis, pencarian pembeli, dan rekomendasi AI.</p>
                     </div>
@@ -632,7 +647,7 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
                   </span>
                   <div className="flex flex-col gap-0.5">
                     <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                      Preferensi Penjualan <span className="font-medium text-[11px] text-[#858585]">(mode demo)</span>
+                      Preferensi Penjualan
                     </h2>
                     <p className="text-xs text-[#3F4142] m-0 text-balance">Mengatur ketentuan dan kebiasaan penjualan hasil panen sebagai acuan AI Agent.</p>
                   </div>
@@ -681,7 +696,7 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
               <div className="relative z-10 rounded-[16px] bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex items-start gap-2 text-[11px] text-[#3F4142] leading-relaxed text-balance">
                 <I n="shield" size={14} className="text-[#3F7F20] shrink-0 mt-0.5" />
                 <span>
-                  <strong className="text-[#121315]">Kontrol Petani:</strong> Preferensi ini bukan instruksi jual otomatis; semua kesepakatan tetap membutuhkan persetujuan petani. Data wilayah &amp; komoditas awal berasal dari <Link href="/profil" className="font-semibold text-[#3F7F20] hover:underline">Profil Petani</Link>; perubahan di sini adalah mode demo (dummy) yang tersimpan di peramban.
+                  <strong className="text-[#121315]">Kontrol Petani:</strong> Preferensi ini bukan instruksi jual otomatis; semua kesepakatan tetap membutuhkan persetujuan petani. Data wilayah &amp; komoditas awal berasal dari <Link href="/profil" className="font-semibold text-[#3F7F20] hover:underline">Profil Petani</Link>; perubahan di sini tersimpan di akun Anda.
                 </span>
               </div>
             </section>
@@ -701,7 +716,7 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
                     </span>
                     <div className="flex flex-col gap-0.5">
                       <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                        Privasi dan Keamanan <span className="font-medium text-[11px] text-[#858585]">(dummy)</span>
+                        Privasi dan Keamanan
                       </h2>
                       <p className="text-xs text-[#3F4142] m-0 text-balance">Mengatur izin penggunaan data, lokasi kebun, dan persetujuan tindakan AI.</p>
                     </div>
@@ -739,16 +754,17 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
                         className={CENTANG}
                       />
                     </label>
-                    <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3 cursor-pointer">
+                    <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3 cursor-not-allowed">
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">Autentikasi dua langkah (OTP) sistem</span>
-                        <span className="text-[11px] text-[#3F4142]">Verifikasi kode saat masuk dari perangkat baru</span>
+                        <span className="font-semibold text-[#121315]">Autentikasi dua langkah (OTP) belum tersedia</span>
+                        <span className="text-[11px] text-[#3F4142]">Verifikasi kode saat masuk dari perangkat baru belum didukung</span>
                       </div>
                       <input
                         type="checkbox"
-                        checked={demo.privasi.otp}
-                        onChange={(e) => setDemo((d) => ({ ...d, privasi: { ...d.privasi, otp: e.target.checked } }))}
-                        className={CENTANG}
+                        checked={false}
+                        disabled
+                        aria-label="Autentikasi dua langkah (OTP) belum tersedia"
+                        className={`${CENTANG} cursor-not-allowed`}
                       />
                     </label>
                   </div>
@@ -797,7 +813,7 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
               </div>
 
               <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-3">
-                {demo.integrasi.map((item) => (
+                {integrasiTampil.map((item) => (
                   <article key={item.id} className="rounded-[16px] bg-white border border-[#EFEFEF] hover:border-[#57A530]/40 transition-colors p-4 flex flex-col justify-between gap-3">
                     <div className="flex flex-col gap-2">
                       <div className="flex items-start justify-between gap-2">
@@ -818,10 +834,9 @@ export function Pengaturan({ userId, akun, profil, cuaca }: Props) {
                     <button
                       type="button"
                       onClick={() =>
-                        setDemo((d) => ({
-                          ...d,
-                          integrasi: d.integrasi.map((x) => (x.id === item.id ? { ...x, connected: !x.connected } : x)),
-                        }))
+                        setIntegrasi((xs) =>
+                          xs.map((x) => (x.id === item.id ? { ...x, connected: !x.connected } : x)),
+                        )
                       }
                       className="w-full rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] py-1.5 text-xs font-semibold text-[#121315] transition-colors"
                     >

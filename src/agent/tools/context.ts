@@ -1,5 +1,6 @@
 import { getSupabase } from "../../lib/supabase";
 import { DEFAULT_SETTINGS, type Settings } from "../../lib/pricing";
+import { parseMinVolumeKg, wilayahDiizinkan } from "../../lib/settings";
 import { knownRegions } from "./options";
 
 // ---------- TOOL: list_buyers ----------
@@ -33,7 +34,7 @@ export async function getSettings(): Promise<Settings> {
 export async function getFarmer(id: string) {
   const { data, error } = await getSupabase()
     .from("farmers")
-    .select("id,name,admin2,adm4_code,min_price_idr")
+    .select("id,name,admin2,adm4_code,min_price_idr,settings")
     .eq("id", id)
     .single();
   if (error) throw new Error(error.message);
@@ -41,6 +42,49 @@ export async function getFarmer(id: string) {
     ...data,
     min_price_idr: data.min_price_idr == null ? null : Number(data.min_price_idr),
   };
+}
+
+export type PreferensiAgent = {
+  mode: "Asistif" | "Analisis";
+  regions: string;
+  minVolumeKg: number | null;
+};
+
+function bacaPreferensi(settings: unknown): PreferensiAgent {
+  const s = settings as
+    | {
+        ai?: { mode?: unknown };
+        pref?: { regions?: unknown; minVol?: unknown };
+      }
+    | null;
+  return {
+    mode: s?.ai?.mode === "Analisis" ? "Analisis" : "Asistif",
+    regions: typeof s?.pref?.regions === "string" ? s.pref.regions.trim() : "",
+    minVolumeKg: parseMinVolumeKg(
+      typeof s?.pref?.minVol === "string" ? s.pref.minVol : null,
+    ),
+  };
+}
+
+export async function getAgentPreferences(
+  farmerId: string,
+): Promise<PreferensiAgent> {
+  return bacaPreferensi((await getFarmer(farmerId)).settings);
+}
+
+export async function assertWilayahTujuan(
+  farmerId: string,
+  admin2List: string[],
+) {
+  const pref = await getAgentPreferences(farmerId);
+  if (!pref.regions) return;
+  const boleh = wilayahDiizinkan(pref.regions, await knownRegions());
+  if (!boleh) return;
+  const bad = admin2List.filter((x) => !boleh.includes(x));
+  if (bad.length)
+    throw new Error(
+      `Wilayah di luar preferensi tujuan petani (${pref.regions}): ${bad.join(", ")}. Pilihan: ${boleh.join(" | ")}`,
+    );
 }
 
 // Harga minimal petani untuk satu komoditas: dari farmer_crops; jatuh ke farmers.min_price_idr (data lama).
@@ -81,6 +125,8 @@ export async function getFarmerProfile(farmerId: string) {
   ]);
   if (cropsRes.error) throw new Error(cropsRes.error.message);
   if (landsRes.error) throw new Error(landsRes.error.message);
+  const preferences = bacaPreferensi(farmer.settings);
+  const regionsTujuan = wilayahDiizinkan(preferences.regions, regions);
   return {
     name: farmer.name,
     admin2: farmer.admin2,
@@ -99,7 +145,8 @@ export async function getFarmerProfile(farmerId: string) {
       notes: l.notes ?? "",
     })),
     legacyMinPriceIdr: farmer.min_price_idr,
-    destinationRegions: regions,
+    destinationRegions: regionsTujuan ?? regions,
+    preferences,
   };
 }
 
