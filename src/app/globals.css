@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* Halaman Penawaran membawa CSS sendiri (penawaran.css); jangan dibuatkan utilitas v4. */
+@source not "../components/penawaran";
+/* Halaman Penawaran membawa CSS sendiri (penawaran.css); jangan dibuatkan utilitas v4. */
+@source not "../components/penawaran";
 
 /* Palet: warna dari pasar cabai. Daun (tinta dan blok gelap), timbang (alas), cabai (satu-satunya aksen: harga unggul dan stempel),
    rawit (peringatan). Cabai dipakai hemat: hanya untuk yang harus dilihat petani. */

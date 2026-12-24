@@ -21,7 +21,7 @@ const MENU = [
     "/dasbor/ai-agent",
     "M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v4M12 18v4M5 5l3 3M16 16l3 3M2 12h4M18 12h4",
   ],
-  ["Penawaran", "", "M3 3h8l10 10-8 8L3 11zM7.500 7.500h.01"],
+  ["Penawaran", "/dasbor/penawaran", "M3 3h8l10 10-8 8L3 11zM7.500 7.500h.01"],
   [
     "Jadwal & Pengiriman",
     "",
@@ -62,8 +62,20 @@ export function MenuDasbor() {
                   : "text-[#D4D8D4] hover:bg-white/10 hover:text-white"
               }`}
             >
-              <span className={`flex size-[34px] shrink-0 items-center justify-center rounded-full ${aktif ? "bg-[#57A530] text-white shadow-[0_4px_12px_rgba(87,165,48,0.35)]" : ""}`}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <span
+                className={`flex size-[34px] shrink-0 items-center justify-center rounded-full ${aktif ? "bg-[#57A530] text-white shadow-[0_4px_12px_rgba(87,165,48,0.35)]" : ""}`}
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d={ikon} />
                 </svg>
               </span>

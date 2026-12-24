@@ -4,6 +4,11 @@
 
 ## [Belum dirilis] — 2026-12-24
 
+### Halaman Penawaran (tampilan saja)
+
+- `/dasbor/penawaran` dari template Stitch; menu Penawaran diarahkan ke sana. **Data masih contoh**, tidak tersambung database atau agen; perubahan status hilang saat halaman dimuat ulang.
+- Ditulis ulang sebagai komponen React (tanpa `innerHTML`); tampilan dibandingkan dengan template.
+
 ### Analisis Pasar tersambung ke database
 
 - `/dasbor/analisis-pasar` membaca harga, pembeli, profil, dan cuaca. Periode menjadi 3/6/12 bulan karena data bulanan. Tanpa data produsen, grosir diperkirakan dan berlabel ASUMSI.
