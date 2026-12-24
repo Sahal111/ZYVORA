@@ -89,3 +89,16 @@
 .alur { animation: alur 18s linear infinite; }
 @keyframes alur { to { stroke-dashoffset: -120; } }
 @media (prefers-reduced-motion: reduce) { .alur { animation: none; } }
+
+.ayun { transform-origin: bottom left; animation: ayun 8s ease-in-out infinite; }
+.ayun-kanan { transform-origin: top right; animation: ayun 9.5s ease-in-out infinite reverse; }
+.layang { animation: layang 12s ease-in-out infinite; }
+.pendar { animation: pendar 10s ease-in-out infinite; }
+@keyframes ayun { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg) translateY(-4px); } }
+@keyframes layang { 0%, 100% { transform: none; opacity: .45; } 33% { transform: translate(12px,-14px) rotate(12deg); opacity: .75; } 66% { transform: translate(-8px,-24px) rotate(-8deg); opacity: .55; } }
+@keyframes pendar { 0%, 100% { opacity: .55; } 50% { transform: scale(1.08) translate(10px,-8px); opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .ayun, .ayun-kanan, .layang, .pendar { animation: none; } }
+
+.napas { animation: napas 18s ease-in-out infinite; }
+@keyframes napas { 0%, 100% { transform: scale(1.01); } 50% { transform: scale(1.04) translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .napas { animation: none; } }
