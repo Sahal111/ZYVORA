@@ -43,6 +43,28 @@ export const profileSchema = z.object({
 });
 export type ProfileInput = z.input<typeof profileSchema>;
 
+// Isian formulir /profil menjadi masukan saveProfile; validasinya tetap di profileSchema.
+export function profileFromForm(data: FormData): ProfileInput {
+  const s = (k: string) => String(data.get(k) ?? "").trim();
+  const [admin1 = "", admin2 = ""] = s("lokasi").split("|");
+  const volume = data.getAll("volume").map(String);
+  const min = data.getAll("min").map(String);
+  return {
+    name: s("name"),
+    phone: s("phone").replace(/[\s-]/g, ""),
+    admin1,
+    admin2,
+    village: s("village"),
+    adm4Code: s("adm4Code") || undefined,
+    crops: data.getAll("commodity").map((c, i) => ({
+      commodity: String(c),
+      estVolumeKg: volume[i] ? Number(volume[i]) : undefined,
+      minPriceIdr: min[i] ? Number(min[i]) : NaN,
+    })),
+    consent: data.get("consent") === "on",
+  };
+}
+
 // Pasangan provinsi dan kabupaten/kota yang punya pasar di data harga.
 export async function listLocations() {
   const { data, error } = await getSupabase()

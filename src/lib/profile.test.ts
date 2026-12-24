@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { setSupabaseForTests } from "./supabase";
 import { fakeSupabase } from "../test/fakeSupabase";
-import { getProfile, saveProfile } from "./profile";
+import { getProfile, saveProfile, profileFromForm, profileSchema } from "./profile";
 
 const U1 = "11111111-1111-4111-8111-111111111111";
 type Tables = Record<string, Record<string, any>[]>;
@@ -99,5 +99,17 @@ describe("getProfile", () => {
     await saveProfile(U1, ok);
     expect((await getProfile(U1))?.crops[0].commodity).toBe("Onions (shallot)");
     expect(await getProfile("22222222-2222-4222-8222-222222222222")).toBeNull();
+  });
+});
+
+describe("profileFromForm", () => {
+  it("memetakan formulir: lokasi dipecah, spasi telepon dibuang, harga kosong ditolak skema", () => {
+    const d = new FormData();
+    for (const [k, v] of [["name", "Budi"], ["phone", "0812-3456 7890"], ["lokasi", "JAWA BARAT|GARUT"], ["village", "Sukamaju"],
+      ["commodity", "Rice"], ["volume", ""], ["min", ""]]) d.append(k, v);
+    const p = profileFromForm(d);
+    expect(p).toMatchObject({ phone: "081234567890", admin1: "JAWA BARAT", admin2: "GARUT", consent: false });
+    expect(p.crops[0].estVolumeKg).toBeUndefined();
+    expect(profileSchema.safeParse(p).success).toBe(false);
   });
 });

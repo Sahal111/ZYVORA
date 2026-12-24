@@ -60,7 +60,7 @@ export default async function DasborLayout({
         <div className="min-w-0">
           <p className="m-0 truncate text-sm font-semibold">{nama}</p>
           <p className="m-0 truncate text-xs text-white/70">
-            {daerah}, Jawa Barat
+            {daerah}
           </p>
         </div>
       </div>

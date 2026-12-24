@@ -1,16 +1,16 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { masuk, type MasukState } from "./actions";
+import { daftar, masuk, type MasukState } from "./actions";
 
 const PIL =
   "relative flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 transition-colors focus-within:border-white focus-within:bg-white/15";
 const KOLOM =
   "w-full border-0 bg-transparent py-3 text-sm text-white outline-none placeholder:text-white/80 autofill:[-webkit-text-fill-color:#fff] autofill:[transition:background-color_9999s]";
 
-export function FormMasuk() {
+export function FormMasuk({ baru }: { baru: boolean }) {
   const [state, aksi, menunggu] = useActionState<MasukState, FormData>(
-    masuk,
+    baru ? daftar : masuk,
     {},
   );
   const [lihat, setLihat] = useState(false);
@@ -57,7 +57,8 @@ export function FormMasuk() {
           name="sandi"
           type={lihat ? "text" : "password"}
           aria-label="Kata sandi"
-          autoComplete="current-password"
+          autoComplete={baru ? "new-password" : "current-password"}
+          minLength={baru ? 8 : undefined}
           required
           placeholder="Kata sandi"
           className={KOLOM}
@@ -95,6 +96,12 @@ export function FormMasuk() {
         <span title="Belum tersedia">Lupa kata sandi?</span>
       </div>
 
+      {state.info && (
+        <p role="status" className="m-0 rounded-xl border border-white/30 bg-[#2E4A36]/80 px-3 py-2 text-center text-xs">
+          {state.info}
+        </p>
+      )}
+
       {state.galat && (
         <p
           role="alert"
@@ -109,59 +116,8 @@ export function FormMasuk() {
         disabled={menunggu}
         className="mt-1 w-full rounded-full bg-white py-3 text-sm font-semibold text-[#1E2422] hover:bg-[#F4F6F5] disabled:opacity-60"
       >
-        {menunggu ? "Memeriksa…" : "Masuk"}
+        {menunggu ? "Memeriksa…" : baru ? "Daftar" : "Masuk"}
       </button>
     </form>
   );
 }
-
-// const KOLOM =
-//   "mt-2 block min-h-12 w-full rounded-xl border-2 border-garis bg-kertas px-4 text-base outline-none transition-colors focus:border-daun";
-
-// export function FormMasuk() {
-//   const [state, aksi, menunggu] = useActionState<MasukState, FormData>(
-//     masuk,
-//     {},
-//   );
-//   return (
-//     <form action={aksi} className="mt-9">
-//       <label className="block text-sm font-semibold" htmlFor="surel">
-//         Surel
-//         <input
-//           id="surel"
-//           name="surel"
-//           type="email"
-//           autoComplete="email"
-//           required
-//           className={KOLOM}
-//         />
-//       </label>
-//       <label className="mt-5 block text-sm font-semibold" htmlFor="sandi">
-//         Kata sandi
-//         <input
-//           id="sandi"
-//           name="sandi"
-//           type="password"
-//           autoComplete="current-password"
-//           required
-//           className={KOLOM}
-//         />
-//       </label>
-//       {state.galat && (
-//         <p
-//           role="alert"
-//           className="mb-0 mt-5 rounded-xl bg-rawit-muda px-4 py-3 text-sm font-medium"
-//         >
-//           {state.galat}
-//         </p>
-//       )}
-//       <button
-//         type="submit"
-//         disabled={menunggu}
-//         className="mt-8 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-cabai px-6 text-base font-semibold text-white transition-colors hover:bg-cabai-tua disabled:opacity-60"
-//       >
-//         {menunggu ? "Memeriksa…" : "Masuk"}
-//       </button>
-//     </form>
-//   );
-// }

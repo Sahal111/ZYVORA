@@ -40,8 +40,13 @@ import { FormMasuk } from "./FormMasuk";
 
 export const metadata: Metadata = { title: "Masuk | AgriTrade Agent" };
 
-export default async function Masuk() {
+export default async function Masuk({
+  searchParams,
+}: {
+  searchParams: Promise<{ daftar?: string }>;
+}) {
   if (await currentFarmer()) redirect("/dasbor");
+  const baru = (await searchParams).daftar !== undefined;
     return (
       <div
         className={`${inter.className} relative flex min-h-dvh items-center justify-center overflow-hidden p-3 text-white`}
@@ -79,20 +84,20 @@ export default async function Masuk() {
                 AgriTrade
               </span>
               <h1 className="m-0 [font-family:inherit] text-3xl font-bold leading-tight tracking-tight">
-                Masuk
+                {baru ? "Daftar" : "Masuk"}
               </h1>
             </div>
 
-            <FormMasuk />
+            <FormMasuk key={String(baru)} baru={baru} />
 
             <p className="m-0 text-center text-xs">
-              Belum punya akun?{" "}
-              <span
-                title="Pendaftaran belum tersedia"
+              {baru ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
+              <Link
+                href={baru ? "/masuk" : "/masuk?daftar=1"}
                 className="font-semibold underline underline-offset-2"
               >
-                Daftar di sini
-              </span>
+                {baru ? "Masuk di sini" : "Daftar di sini"}
+              </Link>
             </p>
             {/* <p className="m-0 text-center text-[11px] text-white/85">
               Akun demo tercantum di README. Semua data di sini adalah contoh.
