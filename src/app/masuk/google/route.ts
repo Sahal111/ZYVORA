@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE, farmerFromToken } from "@/lib/auth";
+import { SESSION_COOKIE } from "@/lib/auth";
 import { klienGoogleCookie } from "../google";
 
 export async function GET(req: Request) {
@@ -18,5 +18,5 @@ export async function GET(req: Request) {
     path: "/",
     maxAge: expires_in,
   });
-  redirect((await farmerFromToken(access_token)) ? "/dasbor" : "/profil");
+  redirect("/dasbor");
 }

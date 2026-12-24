@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { requireFarmer } from "../session";
+import { currentFarmer, requireUser } from "../session";
 
 const KARTU = [
   ["Hasil Panen", "1.450 kg", "5 komoditas", "3 blok aktif", "◔"],
@@ -85,13 +85,17 @@ const PASAR = [
 ];
 
 export default async function Dasbor() {
-  const petani = await requireFarmer();
+  await requireUser();
+  const petani = await currentFarmer();
   return (
     <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFEFEF] pb-4">
         <div>
           <h1 className="m-0 font-rubik text-[26px] font-bold leading-tight">
-            Selamat pagi, {petani.name.replace(/\s*\(.*\)$/, "").split(" ")[0]}!
+            Selamat pagi
+            {petani &&
+              `, ${petani.name.replace(/\s*\(.*\)$/, "").split(" ")[0]}`}
+            !
           </h1>
           <p className="m-0 mt-1 text-sm text-[#3F4142]">
             Ringkasan kondisi usaha tani, kesiapan panen, dan aktivitas
@@ -117,6 +121,15 @@ export default async function Dasbor() {
         </div>
       </header>
 
+      {!petani && (
+        <Link
+          href="/profil"
+          className="rounded-[20px] border border-[#57A530]/50 bg-[#57A530]/10 px-5 py-4 text-sm font-semibold"
+        >
+          Lengkapi identitas dan hasil panen Anda agar AI Agent bisa membantu →
+        </Link>
+      )}
+      
       <section
         aria-label="Ringkasan Metrik"
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5"

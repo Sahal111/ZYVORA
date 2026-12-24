@@ -3,6 +3,7 @@ import Link from "next/link";
 import { keluar } from "../masuk/actions";
 import { requireFarmer } from "../session";
 import { MenuDasbor } from "@/components/MenuDasbor";
+import { currentFarmer, requireUser } from "../session";
 
 export const metadata = { title: "Dasbor | AgriTrade Agent" };
 
@@ -39,11 +40,12 @@ export default async function DasborLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const petani = await requireFarmer();
-  const nama = petani.name.replace(/\s*\(.*\)$/, "");
-  const daerah = petani.admin2
-    .toLowerCase()
-    .replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+    await requireUser();
+    const petani = await currentFarmer();
+    const nama = petani?.name.replace(/\s*\(.*\)$/, "") ?? "Pengguna baru";
+    const daerah = (petani?.admin2 ?? "Profil belum diisi")
+      .toLowerCase()
+      .replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 
   const menu = <MenuDasbor />;
 

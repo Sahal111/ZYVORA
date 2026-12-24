@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
   SESSION_COOKIE,
-  farmerFromToken,
   signIn,
   signUp,
   gantiSandi,
@@ -37,8 +36,7 @@ export async function masuk(
   if (!sesi)
     return { galat: "Surel atau kata sandi salah.", surel: f.data.surel };
   await simpanSesi(sesi.accessToken, sesi.expiresIn);
-  // Akun tanpa profil petani diarahkan mengisi profil dulu.
-  redirect((await farmerFromToken(sesi.accessToken)) ? "/dasbor" : "/profil");
+  redirect("/dasbor");
 }
 
 async function simpanSesi(token: string, maxAge: number) {
@@ -73,7 +71,7 @@ export async function daftar(
       info: "Cek surel Anda dan klik tautan konfirmasi, lalu masuk. Jika sudah pernah mendaftar, langsung masuk saja.",
     };
   await simpanSesi(hasil.accessToken, hasil.expiresIn);
-  redirect("/profil");
+  redirect("/dasbor");
 }
 
 export async function keluar() {
