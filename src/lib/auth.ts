@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { nomorDariSurel } from "./identitas";
 import { getSupabase } from "./supabase";
 
 // Sesi T-032 (DEC-030): login lewat Supabase Auth, token akses disimpan di cookie httpOnly, dan SETIAP permintaan
@@ -27,24 +28,47 @@ export async function signIn(email: string, password: string) {
 
 // Pendaftaran akun. Dengan verifikasi email aktif di Supabase, akun baru belum punya sesi sampai tautan di surel diklik.
 // Pesan galat Supabase tidak diteruskan apa adanya; kegagalan umum (sandi lemah, surel sudah ada) diberi pesan yang aman.
-export async function signUp(email: string, password: string) {
+export async function signUp(email: string, password: string, meta?: Record<string, string>) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
   if (!url || !key)
     throw new Error("SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi di .env");
   const { data, error } = await createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
-  }).auth.signUp({ email, password });
+  }).auth.signUp({ email, password, options: { data: meta } });
   if (error) return { ok: false as const, weak: /password/i.test(error.message) };
   // Surel yang sudah terdaftar tidak membocorkan keberadaan akun: hasilnya sama dengan pendaftaran baru.
   return { ok: true as const, accessToken: data.session?.access_token ?? null, expiresIn: data.session?.expires_in ?? 0 };
+}
+
+// Akun nomor HP: tidak ada surel untuk dikonfirmasi, jadi dibuat lewat API admin lalu langsung masuk.
+// shortcut: kepemilikan nomor TIDAK diverifikasi. Upgrade ke OTP SMS bila penyedia SMS sudah ada.
+export async function signUpHp(email: string, password: string, meta: Record<string, string>) {
+  const { error } = await getSupabase().auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: meta,
+  });
+  if (error) return { ok: false as const, weak: error.code === "weak_password" };
+  const sesi = await signIn(email, password);
+  if (!sesi || sesi === "belum_konfirmasi") return { ok: false as const, weak: false };
+  return { ok: true as const, ...sesi };
 }
 
 // Akun yang sah walau belum punya profil petani (dipakai halaman profil). null = token tidak sah.
 export async function userFromToken(token: string | undefined | null) {
   if (!token) return null;
   const { data, error } = await getSupabase().auth.getUser(token);
-  return error || !data.user ? null : { userId: data.user.id, email: data.user.email ?? "" };
+  if (error || !data.user) return null;
+  const surel = data.user.email ?? "";
+  const phone = nomorDariSurel(surel);
+  return {
+    userId: data.user.id,
+    email: phone ? "" : surel,
+    phone,
+    name: String(data.user.user_metadata?.full_name ?? ""),
+  };
 }
 
 // null = token tidak sah, kedaluwarsa, atau akun belum tertaut ke petani.

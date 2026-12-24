@@ -7,14 +7,22 @@ import {
   SESSION_COOKIE,
   signIn,
   signUp,
+  signUpHp,
   gantiSandi,
   kirimKodeReset,
 } from "@/lib/auth";
+import { bacaIdentitas } from "@/lib/identitas";
 import { APP_URL, klienGoogleCookie } from "./google";
 
-export type MasukState = { galat?: string; info?: string; surel?: string };
+export type MasukState = {
+  galat?: string;
+  info?: string;
+  surel?: string;
+  nama?: string;
+  setuju?: boolean;
+};
 
-const Form = z.object({ surel: z.email(), sandi: z.string().min(1) });
+const Form = z.object({ surel: z.string().min(1), sandi: z.string().min(1) });
 
 export async function masuk(
   _: MasukState,
@@ -24,9 +32,15 @@ export async function masuk(
     surel: data.get("surel"),
     sandi: data.get("sandi"),
   });
-  if (!f.success) return { galat: "Isi surel yang sah dan kata sandi." };
+  const id = f.success ? bacaIdentitas(f.data.surel) : null;
+  if (!f.success || !id)
+    return {
+      galat:
+        "Email belum dikonfirmasi. Buka email Anda dan klik tautan konfirmasi (cek juga folder spam).",
+      surel: String(data.get("surel") ?? ""),
+    };
 
-  const sesi = await signIn(f.data.surel, f.data.sandi);
+  const sesi = await signIn(id.surel, f.data.sandi);
   // Pesan sama untuk surel salah dan sandi salah, supaya tidak membocorkan akun mana yang ada.
   if (sesi === "belum_konfirmasi")
     return {
@@ -34,7 +48,7 @@ export async function masuk(
       surel: f.data.surel,
     };
   if (!sesi)
-    return { galat: "Surel atau kata sandi salah.", surel: f.data.surel };
+    return { galat: "Email/nomor HP atau kata sandi salah.", surel: f.data.surel };
   await simpanSesi(sesi.accessToken, sesi.expiresIn);
   redirect("/dasbor");
 }
@@ -53,22 +67,41 @@ export async function daftar(
   _: MasukState,
   data: FormData,
 ): Promise<MasukState> {
-  const f = Form.extend({ sandi: z.string().min(8) }).safeParse({
-    surel: data.get("surel"),
-    sandi: data.get("sandi"),
-  });
-  if (!f.success)
-    return { galat: "Isi surel yang sah dan kata sandi minimal 8 karakter." };
-  const hasil = await signUp(f.data.surel, f.data.sandi);
+  const teks = (k: string) => String(data.get(k) ?? "");
+  const nama = teks("nama").trim();
+  const isian = { nama, surel: teks("surel"), setuju: data.get("setuju") === "on" };
+  const sandi = teks("sandi");
+  const id = bacaIdentitas(isian.surel);
+  const galat =
+    nama.length < 2 || nama.length > 80
+      ? "Isi nama lengkap (2–80 karakter)."
+      : !id
+        ? "Isi email atau nomor HP yang sah."
+        : sandi.length < 8
+          ? "Kata sandi minimal 8 karakter."
+          : sandi !== teks("konfirmasi")
+            ? "Konfirmasi kata sandi tidak cocok."
+            : !isian.setuju
+              ? "Mohon setujui Ketentuan & Privasi terlebih dahulu."
+              : "";
+  if (galat || !id) return { ...isian, galat };
+
+  const meta = { full_name: nama, terms_accepted_at: new Date().toISOString() };
+  const hasil = id.hp
+    ? await signUpHp(id.surel, sandi, meta)
+    : await signUp(id.surel, sandi, meta);
   if (!hasil.ok)
     return {
+      ...isian,
       galat: hasil.weak
         ? "Kata sandi terlalu lemah."
-        : "Pendaftaran gagal. Coba lagi nanti.",
+        : id.hp
+          ? "Pendaftaran gagal. Jika nomor ini sudah terdaftar, silakan masuk."
+          : "Pendaftaran gagal. Coba lagi nanti.",
     };
   if (!hasil.accessToken)
     return {
-      info: "Cek surel Anda dan klik tautan konfirmasi, lalu masuk. Jika sudah pernah mendaftar, langsung masuk saja.",
+      info: `Cek email ${id.surel}, lalu klik tautan konfirmasi sebelum masuk. Tidak ada? Lihat folder spam. Sudah pernah daftar? Langsung masuk saja.`,
     };
   await simpanSesi(hasil.accessToken, hasil.expiresIn);
   redirect("/dasbor");

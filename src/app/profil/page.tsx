@@ -8,7 +8,7 @@ import { FormProfil } from "./FormProfil";
 export const metadata: Metadata = { title: "Profil Petani | AgriTrade Agent" };
 
 export default async function Profil() {
-  const { userId, email } = await requireUser();
+  const { userId, email, phone, name } = await requireUser();
   const [profil, lokasi, komoditas] = await Promise.all([
     getProfile(userId),
     listLocations(),
@@ -19,7 +19,7 @@ export default async function Profil() {
       <header className="flex items-start justify-between gap-3">
         <div>
           <h1 className="m-0 text-2xl">Profil Petani</h1>
-          <p className="m-0 text-sm text-tanah">{email}</p>
+          <p className="m-0 text-sm text-tanah">{email || phone}</p>
         </div>
         <form action={keluar}>
           <button type="submit" className="rounded-full border border-garis px-4 py-1.5 text-sm">
@@ -27,7 +27,7 @@ export default async function Profil() {
           </button>
         </form>
       </header>
-      <FormProfil profil={profil} lokasi={lokasi} komoditas={komoditas} />
+      <FormProfil profil={profil} awal={{ name, phone }} lokasi={lokasi} komoditas={komoditas} />
     </main>
   );
 }

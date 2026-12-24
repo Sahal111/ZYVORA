@@ -205,6 +205,12 @@
 - **Batas:** `live` tetap gagal tertutup per penerima: tanpa `consent_at` atau tanpa persetujuan petani, kirim ditolak. Status yang dicatat hanya `accepted` (diterima server SMTP); `delivered` dan `read` tidak diklaim. Tidak ada pesan nyata dalam video demo kecuali pemilik menyetujuinya.
 - **Dependensi baru:** `nodemailer` (MIT; alternatif: Resend lewat `fetch`, butuh domain), disetujui pemilik 24 Des 2026.
 
+### DEC-041 Daftar dengan nomor HP tanpa OTP (24 Des 2026, menunggu persetujuan pemilik)
+
+- **Keputusan:** akun nomor HP disimpan di Supabase Auth sebagai `62…@hp.zyvora.invalid`, dibuat lewat API admin dan langsung terkonfirmasi.
+- **Alasan:** desain meminta "Email atau nomor HP"; belum ada penyedia SMS.
+- **Konsekuensi:** kepemilikan nomor tidak diverifikasi (orang lain bisa mendaftarkan nomor lebih dulu); akun HP tidak bisa reset sandi; jalur ini tidak lewat batas pendaftaran publik Supabase. Ganti ke OTP SMS sebelum dipakai petani sungguhan.
+
 ## Keputusan yang masih Terbuka
 
 | # | Pertanyaan | Catatan |

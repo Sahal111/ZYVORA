@@ -8,11 +8,12 @@ const KOLOM = "mt-1 block w-full rounded-xl border border-garis bg-white px-3 py
 
 type Props = {
   profil: Awaited<ReturnType<typeof getProfile>>;
+  awal: { name: string; phone: string };
   lokasi: { admin1: string; admin2: string }[];
   komoditas: string[];
 };
 
-export function FormProfil({ profil, lokasi, komoditas }: Props) {
+export function FormProfil({ profil, awal, lokasi, komoditas }: Props) {
   const [state, aksi, menunggu] = useActionState<ProfilState, FormData>(simpanProfil, {});
   const [baris, setBaris] = useState(() =>
     (profil?.crops ?? [undefined]).map((c, id) => ({ id, c })),
@@ -32,11 +33,11 @@ export function FormProfil({ profil, lokasi, komoditas }: Props) {
     <form onSubmit={kirim} className="flex flex-col gap-4">
       <label className="text-sm font-semibold">
         Nama
-        <input name="name" required minLength={2} maxLength={80} autoComplete="name" defaultValue={profil?.name} className={KOLOM} />
+        <input name="name" required minLength={2} maxLength={80} autoComplete="name" defaultValue={profil?.name ?? awal.name} className={KOLOM} />
       </label>
       <label className="text-sm font-semibold">
         Nomor telepon
-        <input name="phone" type="tel" required autoComplete="tel" placeholder="08xxxxxxxxxx" defaultValue={profil?.phone} className={KOLOM} />
+        <input name="phone" type="tel" required autoComplete="tel" placeholder="08xxxxxxxxxx" defaultValue={profil?.phone ?? awal.phone} className={KOLOM} />
       </label>
       <label className="text-sm font-semibold">
         Kabupaten atau kota

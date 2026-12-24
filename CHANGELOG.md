@@ -4,6 +4,11 @@
 
 ## [Belum dirilis] — 2026-12-24
 
+### Halaman daftar sesuai desain (DEC-041)
+
+- `/masuk?daftar=1`: nama lengkap, email atau nomor HP, kata sandi, konfirmasi, dan persetujuan Ketentuan & Privasi. Halaman masuk menerima email atau nomor HP. Nama dan nomor terisi awal di `/profil`.
+- 115 uji lolos, `tsc --noEmit` bersih. Diuji di browser dengan Supabase tiruan. Belum diuji: Supabase asli dan `next build` (Google Fonts tidak bisa diunduh di lingkungan uji).
+
 ### Ditambahkan dan diubah (kode)
 
 - Petani nyata (T-044, DEC-039): migrasi `0005_real_farmers.sql` (kolom profil dan `consent_at` di `farmers`, tabel `farmer_crops`, kolom kontak dan consent di `buyers`); identitas berbasis `farmers.id` (`ToolContext.farmerId`, `getFarmer(id)`); `0007_save_farmer_profile.sql` (simpan profil atomik); `src/lib/profile.ts` (skema validasi, `listLocations`, `saveProfile`, `getProfile`, `profileFromForm`); halaman `/profil`; pendaftaran di `/masuk?daftar=1`; `signUp` dan `userFromToken` di `src/lib/auth.ts`.
