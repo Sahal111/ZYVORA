@@ -1,6 +1,40 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Logo } from "@/components/Logo";
+
+const inter = Inter({ subsets: ["latin"] });
+
+function Ikon({ ukuran }: { ukuran: number }) {
+  return (
+    <svg
+      width={ukuran}
+      height={ukuran}
+      viewBox="0 0 28 28"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="14" cy="14" r="13" fill="#2E4A36" />
+      <path
+        d="M7.5 16.5C10.5 14 14 13.5 20.5 15.5"
+        stroke="#fff"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M8.5 19.8C11.5 17.8 14.8 17.5 19.5 19"
+        stroke="#B8C3C8"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M14 8.5c-2.5 2-3.5 3.7-3.5 5.3 2-.6 3.7-2 4.5-4 .8 1.8 2 3 3.5 3.6-.3-2.2-2-4-4.500-4.900z"
+        fill="#fff"
+      />
+    </svg>
+  );
+}
 import { currentFarmer } from "../session";
 import { FormMasuk } from "./FormMasuk";
 
@@ -8,45 +42,63 @@ export const metadata: Metadata = { title: "Masuk | AgriTrade Agent" };
 
 export default async function Masuk() {
   if (await currentFarmer()) redirect("/dasbor");
-  return (
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-daun p-12 text-timbang lg:flex">
-        <Logo terang />
-        <div>
-          <span
-            className="stempel stempel-tempel bg-transparent text-3xl text-cabai"
-            style={{ animationDelay: "500ms", color: "#ff5a4d" }}
+    return (
+      <div
+        className={`${inter.className} relative flex min-h-dvh items-center justify-center overflow-hidden p-3 text-white`}
+      >
+        <div aria-hidden="true" className="fixed inset-0">
+          <Image
+            src="/landing/masuk.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover brightness-95"
+          />
+          <div className="absolute inset-0 bg-[#B8C3C8]/15" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/80 via-white/45 to-transparent" />
+        </div>
+
+        <header className="fixed inset-x-0 top-0 z-20 px-4 py-4 sm:px-6">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-[#2E4A36] hover:opacity-80"
           >
-            Disetujui petani
-          </span>
-          <p className="mt-10 max-w-md font-display text-4xl font-bold leading-tight">
-            Tidak ada penawaran yang terkirim tanpa stempel Anda.
-          </p>
-        </div>
-        <p className="m-0 max-w-sm text-sm text-timbang/70">
-          Data harga, petani, dan pembeli di sini adalah contoh. Tidak ada pesan
-          nyata yang dikirim ke pembeli.
-        </p>
-      </aside>
+            <Ikon ukuran={24} />
+            <span className="text-sm font-semibold tracking-tight">
+              AgriTrade Agent
+            </span>
+          </Link>
+        </header>
 
-      <main className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-20">
-        <div className="mx-auto w-full max-w-md">
-          <div className="mb-10 lg:hidden">
-            <Logo />
-          </div>
-          <h1 className="text-4xl font-bold">Masuk</h1>
-          <p className="mt-3 text-tanah">
-            Masuk untuk bertanya ke agen dan memutuskan penawaran.
-          </p>
+        <main className="relative z-10 flex w-full justify-center py-16">
+          <section className="flex w-full max-w-[400px] flex-col gap-4 rounded-[20px] border border-white/40 bg-[#64706B]/25 px-5 py-6 shadow-[0_8px_28px_rgba(30,36,34,0.12)] backdrop-blur-[4px] sm:px-6 sm:py-7">
+            <div className="flex flex-col items-center gap-1 text-center">
+              <span className="inline-flex items-center gap-1 text-sm font-medium">
+                <Ikon ukuran={22} />
+                AgriTrade
+              </span>
+              <h1 className="m-0 [font-family:inherit] text-3xl font-bold leading-tight tracking-tight">
+                Masuk
+              </h1>
+            </div>
 
-          <FormMasuk />
+            <FormMasuk />
 
-          <p className="mt-6 text-sm leading-relaxed text-tanah">
-            Akun demo dan kata sandinya tercantum di README proyek. Aplikasi ini
-            hanya berisi data contoh.
-          </p>
-        </div>
-      </main>
-    </div>
-  );
+            <p className="m-0 text-center text-xs">
+              Belum punya akun?{" "}
+              <span
+                title="Pendaftaran belum tersedia"
+                className="font-semibold underline underline-offset-2"
+              >
+                Daftar di sini
+              </span>
+            </p>
+            {/* <p className="m-0 text-center text-[11px] text-white/85">
+              Akun demo tercantum di README. Semua data di sini adalah contoh.
+            </p> */}
+          </section>
+        </main>
+      </div>
+    );
 }
