@@ -16,6 +16,8 @@ export async function signIn(email: string, password: string) {
   const { data, error } = await createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   }).auth.signInWithPassword({ email, password });
+    if (error?.code === "email_not_confirmed")
+      return "belum_konfirmasi" as const;
   if (error || !data.session) return null; // pesan Supabase tidak diteruskan: tidak membedakan surel salah dan sandi salah
   return {
     accessToken: data.session.access_token,
@@ -78,3 +80,47 @@ export function farmerFromRequest(req: Request) {
     bearer ?? tokenFromCookieHeader(req.headers.get("cookie")),
   );
 }
+
+const klienAnon = () =>
+  createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+// Galat sengaja tidak diteruskan: jawaban harus sama untuk surel terdaftar maupun tidak.
+export async function kirimKodeReset(email: string) {
+  const { error } = await klienAnon().auth.resetPasswordForEmail(email);
+  if (error) console.error("reset:", error.code);
+}
+
+export async function gantiSandi(email: string, kode: string, sandi: string) {
+  const { auth } = klienAnon();
+  const { error } = await auth.verifyOtp({
+    email,
+    token: kode,
+    type: "recovery",
+  });
+  if (error) return "kode_salah" as const;
+  if ((await auth.updateUser({ password: sandi })).error)
+    return "sandi_ditolak" as const;
+  await auth.signOut(); // cabut semua sesi (refresh token) akun ini
+  return "ok" as const;
+}
+
+type Simpanan = {
+  getItem(k: string): string | null;
+  setItem(k: string, v: string): void;
+  removeItem(k: string): void;
+};
+
+// Alur PKCE: kunci sementara disimpan di cookie antara tombol Google dan alamat balik.
+export const klienGoogle = (storage: Simpanan) =>
+  createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
+    auth: {
+      flowType: "pkce",
+      storageKey: "zy",
+      storage,
+      persistSession: true,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });

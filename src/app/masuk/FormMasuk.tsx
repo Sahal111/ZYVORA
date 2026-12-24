@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { daftar, masuk, type MasukState } from "./actions";
 
-const PIL =
+export const PIL =
   "relative flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 transition-colors focus-within:border-white focus-within:bg-white/15";
-const KOLOM =
+export const KOLOM =
   "w-full border-0 bg-transparent py-3 text-sm text-white outline-none placeholder:text-white/80 autofill:[-webkit-text-fill-color:#fff] autofill:[transition:background-color_9999s]";
 
 export function FormMasuk({ baru }: { baru: boolean }) {
@@ -35,6 +36,7 @@ export function FormMasuk({ baru }: { baru: boolean }) {
           type="email"
           autoComplete="email"
           required
+          defaultValue={state.surel}
           placeholder="Email"
           className={KOLOM}
         />
@@ -85,19 +87,20 @@ export function FormMasuk({ baru }: { baru: boolean }) {
         </button>
       </div>
 
-      <div className="flex items-center justify-between px-1 text-xs">
-        <label
-          className="inline-flex items-center gap-2"
-          title="Belum tersedia"
+      {!baru && (
+        <Link
+          href="/masuk?lupa=1"
+          className="self-end px-1 text-xs underline-offset-2 hover:underline"
         >
-          <input type="checkbox" disabled className="size-4" />
-          Ingat saya
-        </label>
-        <span title="Belum tersedia">Lupa kata sandi?</span>
-      </div>
+          Lupa kata sandi?
+        </Link>
+      )}
 
       {state.info && (
-        <p role="status" className="m-0 rounded-xl border border-white/30 bg-[#2E4A36]/80 px-3 py-2 text-center text-xs">
+        <p
+          role="status"
+          className="m-0 rounded-xl border border-white/30 bg-[#2E4A36]/80 px-3 py-2 text-center text-xs"
+        >
           {state.info}
         </p>
       )}
