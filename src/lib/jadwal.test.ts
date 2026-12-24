@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import {
+  buatDataJadwalAwal,
+  buatDetail,
+  hitungKpi,
+  perbaruiTahapanPersiapan,
+  statusPersiapan,
+  tambahJadwalPanen,
+  ubahBuktiPengiriman,
+} from "./jadwal";
+
+describe("jadwal pengiriman", () => {
+  it("menghitung 6 KPI dari data awal", () => {
+    expect(hitungKpi(buatDataJadwalAwal())).toEqual({
+      panenMendatang: 4,
+      mendekatiPanen: 2,
+      dalamPersiapan: 2,
+      sedangBerjalan: 1,
+      tungguKonfirmasi: 1,
+      bermasalah: 1,
+    });
+  });
+
+  it("menentukan status persiapan dari jumlah tahapan selesai", () => {
+    expect(statusPersiapan(0)).toBe("Belum dimulai");
+    expect(statusPersiapan(2)).toBe("Sebagian siap");
+    expect(statusPersiapan(3)).toBe("Dalam persiapan");
+    expect(statusPersiapan(5)).toBe("Siap dikirim");
+  });
+
+  it("memperbarui tahapan persiapan dan statusnya", () => {
+    const hasil = perbaruiTahapanPersiapan(buatDataJadwalAwal(), "ORD-0012", 3, true);
+    const order = hasil.prepOrders.find((o) => o.id === "ORD-0012");
+    expect(order?.steps[3].done).toBe(true);
+    expect(order?.status).toBe("Dalam persiapan");
+    expect(hitungKpi(hasil).dalamPersiapan).toBe(2);
+  });
+
+  it("status pengiriman menjadi diterima setelah dua bukti terakhir lengkap", () => {
+    let data = buatDataJadwalAwal();
+    data = ubahBuktiPengiriman(data, "SHP-0011", "buyerConfirm", true);
+    expect(data.activeShipments.find((s) => s.id === "SHP-0011")?.status).toBe("Diterima pembeli");
+    expect(hitungKpi(data).tungguKonfirmasi).toBe(0);
+  });
+
+  it("menambah jadwal panen dan acara kalender", () => {
+    const hasil = tambahJadwalPanen(buatDataJadwalAwal(), {
+      komoditas: "Cabai Merah",
+      lokasi: "Sukamaju — Blok B",
+      tanggal: "2026-12-29",
+      volume: 350,
+    });
+    expect(hasil.day).toBe(29);
+    expect(hasil.data.harvestSchedules[0]).toMatchObject({
+      id: "HVT-006",
+      commodity: "Cabai Merah",
+      estDate: "29 Des 2026",
+      estVol: "350 kg",
+      status: "Direncanakan",
+    });
+    expect(hasil.data.harvestSchedules).toHaveLength(6);
+    expect(hasil.data.calendarEvents.at(-1)).toMatchObject({
+      id: "CAL-13",
+      day: 29,
+      refId: "HVT-006",
+    });
+    expect(hitungKpi(hasil.data).panenMendatang).toBe(5);
+  });
+
+  it("menyusun detail pengiriman lengkap dengan bukti dan riwayat status", () => {
+    const detail = buatDetail(buatDataJadwalAwal(), "pengiriman:SHP-0012");
+    expect(detail?.title).toBe("Pengiriman #SHP-0012");
+    expect(detail?.shipmentId).toBe("SHP-0012");
+    expect(detail?.timeline).toHaveLength(3);
+    expect(detail?.docs.buyerConfirm).toBe(false);
+    expect(buatDetail(buatDataJadwalAwal(), "panen:HVT-004")?.docs.prePhoto).toBe(true);
+    const arsip = buatDetail(buatDataJadwalAwal(), "riwayat:SHP-0005");
+    expect(arsip?.distribusi.biaya).toBe("Rp180.000");
+    expect(arsip?.docs.buyerConfirm).toBe(false);
+    expect(arsip?.eyebrow).toBe("Status Akhir: Dibatalkan");
+  });
+});

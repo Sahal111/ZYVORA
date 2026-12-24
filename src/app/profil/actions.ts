@@ -1,10 +1,10 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { profileFromForm, saveProfile } from "@/lib/profile";
 import { requireUser } from "../session";
 
-export type ProfilState = { galat?: string[] };
+export type ProfilState = { galat?: string[]; ok?: boolean };
 
 export async function simpanProfil(
   _: ProfilState,
@@ -13,5 +13,7 @@ export async function simpanProfil(
   const { userId } = await requireUser(); // identitas dari sesi, bukan formulir
   const hasil = await saveProfile(userId, profileFromForm(data));
   if (!hasil.ok) return { galat: hasil.errors };
-  redirect("/dasbor");
+  revalidatePath("/profil");
+  revalidatePath("/dasbor");
+  return { ok: true };
 }

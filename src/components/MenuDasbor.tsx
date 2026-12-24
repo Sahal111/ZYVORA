@@ -24,13 +24,13 @@ const MENU = [
   ["Penawaran", "/dasbor/penawaran", "M3 3h8l10 10-8 8L3 11zM7.500 7.500h.01"],
   [
     "Jadwal & Pengiriman",
-    "",
+    "/dasbor/jadwal-pengiriman",
     "M1 3h15v13H1zM16 8h4l3 3v5h-7M3 18.500a2.500 2.500 0 1 0 5 0M16 18.500a2.500 2.500 0 1 0 5 0",
   ],
-  ["Laporan", "", "M6 2h8l6 6v14H4V4zM14 2v6h6"],
+  ["Laporan", "/dasbor/laporan", "M6 2h8l6 6v14H4V4zM14 2v6h6"],
   [
     "Pengaturan",
-    "",
+    "/dasbor/pengaturan",
     "M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
   ],
   [

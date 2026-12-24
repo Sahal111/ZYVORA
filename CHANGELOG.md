@@ -4,6 +4,36 @@
 
 ## [Belum dirilis] — 2026-12-24
 
+### Halaman Laporan sesuai template Stitch
+
+- `/dasbor/laporan` (`src/components/Laporan.tsx`, `src/lib/laporan.ts`) dibangun 1:1 dari `stitch_stitch_design_project-14.zip`: header dengan jam dan cuaca BMKG, 4 KPI, grafik interaktif 7/30/90 hari, rincian komoditas, tabel transaksi, modal detail transaksi, modal ringkasan dengan tombol Cetak (`window.print()`), dan panel evaluasi AI.
+- Data nyata: nama/lokasi/komoditas dari profil, cuaca BMKG, dan sesi login. Transaksi, pembayaran, grafik, dan ringkasan belum punya tabel/endpoint, jadi memakai data contoh berlabel `Data demo (dummy)`.
+- Tautan Laporan di `MenuDasbor`, `Pengaturan`, `ProfilPetani`, dan `JadwalPengiriman` diarahkan ke `/dasbor/laporan`; CSS cetak modal ringkasan ditambahkan di `globals.css`.
+- 130 uji lolos (17 file), `tsc --noEmit` bersih, `next build` lolos. Belum diuji visual di browser dengan akun Supabase asli.
+
+### Halaman Jadwal & Pengiriman sesuai template Stitch
+
+- `/dasbor/jadwal-pengiriman` (`src/components/JadwalPengiriman.tsx`, `src/lib/jadwal.ts`) dibangun 1:1 dari `stitch_stitch_design_project-13.zip`: 6 KPI reaktif, 5 tab (Kalender, Jadwal Panen, Persiapan Hasil Panen, Pengiriman, Riwayat Pengiriman), modal detail, modal jadwal panen, dan pencatatan bukti.
+- Data backend yang tersedia dipakai untuk lokasi/cuaca header serta default komoditas/lokasi pada form. Jadwal, pengiriman, armada, kurir, dan bukti belum punya tabel/endpoint, jadi dijalankan sebagai **mode demo** berlabel `Data demo (dummy)` di `localStorage`.
+- Menu `MenuDasbor`, `Pengaturan`, `ProfilPetani`, dan tombol Jadwal & Pengiriman di halaman Penawaran diarahkan ke rute ini.
+- 125 uji lolos (16 file), `tsc --noEmit` bersih, `next build` lolos. Belum diuji visual di browser dengan akun Supabase asli.
+
+### Halaman Pengaturan sesuai template Stitch
+
+- `/dasbor/pengaturan` (`src/components/Pengaturan.tsx`) dibangun 1:1 dari `stitch_stitch_design_project-12.zip`: 4 kartu KPI reaktif, 6 tab (Notifikasi, AI Agent, Preferensi Penjualan, Privasi & Keamanan, Integrasi, Bantuan), dan modal glass.
+- Data nyata: email/telepon di target notifikasi, wilayah/komoditas/estimasi volume awal dari profil, cuaca BMKG (status integrasi BMKG mengikuti ketersediaan data), tautan ke Profil Petani dan AI Agent, serta tombol Keluar di sidebar (`MenuDasbor`).
+- Preferensi yang belum punya backend (notifikasi, mode AI, preferensi penjualan, privasi, integrasi, kirim pesan dukungan) berjalan dalam **mode demo** berlabel dummy di `localStorage`; persetujuan AI tetap ditampilkan sebagai aturan server yang tidak dapat dimatikan.
+- Menu Pengaturan di `MenuDasbor` dan tautan dari `/profil` diarahkan ke `/dasbor/pengaturan`.
+- 119 uji lolos, `tsc --noEmit` bersih, `next build` lolos. Belum diuji visual di browser dengan akun Supabase asli.
+
+### Halaman Profil Petani sesuai template Stitch
+
+- `/profil` (`src/components/profil/ProfilPetani.tsx`) dibangun ulang 1:1 dari `stitch_stitch_design_project-11.zip`: sidebar, jam berjalan, cuaca BMKG (bila `adm4_code` ada), 4 KPI, 4 tab, dan modal glass.
+- Data nyata dari backend: nama, email/nomor HP, telepon, provinsi/kabupaten, desa, kode BMKG, dan komoditas (`farmer_crops`) lewat `saveProfile`; tombol Keluar memakai aksi `keluar`. Edit Profil menyimpan ke `save_farmer_profile`; Tambah Komoditas menambah komoditas nyata.
+- Bagian yang belum ada di backend (Informasi Usaha, Data Lahan, varietas/luas/siklus/grade/status komoditas, sesi perangkat, ubah sandi, hapus akun, metrik riwayat & kesepakatan) berjalan dalam **mode demo** (data contoh berlabel dummy, disimpan sementara di `localStorage`; aksi sandi/hapus akun hanya menampilkan pemberitahuan mode demo).
+- `FormProfil.tsx` dihapus; `simpanProfil` sekarang mengembalikan `ok` dan memanggil `revalidatePath` alih-alih redirect.
+- 119 uji lolos, `tsc --noEmit` bersih, `next build` lolos. Belum diuji visual di browser dengan akun Supabase asli.
+
 ### AI Agent menjadi komponen React
 
 - `isi.ts` (HTML string dan script DOM) diganti `AiAgent.tsx`, `Peta.tsx`, `PanelAnalitik.tsx`; data dan hitungan murni tetap di `sambung.ts`. Tampilan dan alur tidak berubah.

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatRp, type Offer, type Status } from "./data";
 import {
@@ -226,11 +227,10 @@ export function KartuKesepakatan({ o, onDetail }: { o: Offer } & Aksi) {
       </div>
       <div className={KAKI_LIPAT}>
         <TombolDetail teks="Detail & Bukti" onClick={() => onDetail(o.id)} />
-        {/* Halaman Jadwal & Pengiriman belum ada. */}
-        <a href="#" onClick={(e) => e.preventDefault()} className={UTAMA_IKON}>
+        <Link href="/dasbor/jadwal-pengiriman" className={UTAMA_IKON}>
           <span>Jadwal &amp; Pengiriman</span>
           <IkonPanah />
-        </a>
+        </Link>
       </div>
     </article>
   );

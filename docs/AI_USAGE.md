@@ -34,6 +34,10 @@
 | 2026-12-24 | Claude (Anthropic), Claude Sonnet 5.6 | Analisis Pasar: `src/lib/analisis.ts`, `src/components/AnalisisPasar.tsx`, `src/app/dasbor/analisis-pasar/`, migrasi `0008`, uji | Pembuatan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-24 | Claude (Anthropic), Claude Sonnet 5.6 | Halaman Penawaran (tampilan): `src/components/penawaran/`, `src/app/dasbor/penawaran/`, `MenuDasbor.tsx`, `globals.css`; `CHANGELOG.md` | Pembuatan kode, refactoring, pengujian, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-24 | Claude (Anthropic), Claude Sonnet 5.6 | Halaman AI Agent: `src/components/ai-agent/` diubah dari HTML string (`innerHTML`) menjadi komponen React; `CHANGELOG.md`, `TASKS.md` | Refactoring, pengujian, dokumentasi | (isi nama dan verifikasi) |
+| 2026-12-24 | opencode (deepseek-v4.1-flash-free) | Halaman Profil Petani 1:1 template Stitch: `src/components/profil/ProfilPetani.tsx`, `src/app/profil/page.tsx`, `src/app/profil/actions.ts`; hapus `FormProfil.tsx`; `CHANGELOG.md` | Pembuatan kode, pengujian, dokumentasi | (isi nama) |
+| 2026-12-24 | opencode (deepseek-v4.1-flash-free) | Halaman Pengaturan 1:1 template Stitch: `src/components/Pengaturan.tsx`, `src/app/dasbor/pengaturan/page.tsx`, `MenuDasbor.tsx`, tautan `/profil`, `CHANGELOG.md` | Pembuatan kode, pengujian, dokumentasi | (isi nama) |
+| 2026-12-24 | opencode (deepseek-v4.1-flash-free) | Halaman Jadwal & Pengiriman 1:1 template Stitch: `src/components/JadwalPengiriman.tsx`, `src/lib/jadwal.ts`, `src/lib/jadwal.test.ts`, `src/app/dasbor/jadwal-pengiriman/page.tsx`, navigasi terkait, `CHANGELOG.md` | Pembuatan kode, pengujian, dokumentasi | (isi nama) |
+| 2026-12-24 | opencode (deepseek-v4.1-flash-free) | Halaman Laporan 1:1 template Stitch: `src/components/Laporan.tsx`, `src/lib/laporan.ts`, `src/lib/laporan.test.ts`, `src/app/dasbor/laporan/page.tsx`, navigasi terkait, `globals.css`, `CHANGELOG.md` | Pembuatan kode, pengujian, dokumentasi | (isi nama) |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.

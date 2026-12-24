@@ -106,3 +106,27 @@
 .napas { animation: napas 18s ease-in-out infinite; }
 @keyframes napas { 0%, 100% { transform: scale(1.01); } 50% { transform: scale(1.04) translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .napas { animation: none; } }
+@media print {
+  body:has(#export-preview-modal) * { visibility: hidden !important; }
+  body:has(#export-preview-modal) #export-preview-modal,
+  body:has(#export-preview-modal) #export-preview-modal * { visibility: visible !important; }
+  body:has(#export-preview-modal) #export-preview-modal {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    padding: 0 !important;
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  body:has(#export-preview-modal) #export-preview-modal > div {
+    max-width: 100% !important;
+    max-height: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  body:has(#export-preview-modal) #export-preview-modal .no-print {
+    display: none !important;
+  }
+}

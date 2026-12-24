@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { getWeatherForecast } from "@/agent/tools/weather";
 import { knownCommodities } from "@/agent/tools/options";
+import { ProfilPetani } from "@/components/profil/ProfilPetani";
 import { getProfile, listLocations } from "@/lib/profile";
-import { keluar } from "../masuk/actions";
-import { requireUser } from "../session";
-import { FormProfil } from "./FormProfil";
+import { currentFarmer, requireUser } from "../session";
 
 export const metadata: Metadata = { title: "Profil Petani | AgriTrade Agent" };
 
@@ -14,20 +14,34 @@ export default async function Profil() {
     listLocations(),
     knownCommodities(),
   ]);
+
+  let cuaca = { kota: profil?.admin2 ?? "", suhu: "", desc: "Cuaca belum tersedia" };
+  if (profil?.adm4Code) {
+    try {
+      const petani = await currentFarmer();
+      if (petani) {
+        const f = await getWeatherForecast({ days: 1 }, petani.id);
+        const s = f.days[0]?.slots[0];
+        if (s)
+          cuaca = {
+            kota: profil.admin2,
+            suhu: `${Math.round(s.tempC)}°C`,
+            desc: s.desc,
+          };
+      }
+    } catch {
+      // BMKG/cache tidak tersedia: widget tetap tampil tanpa angka karangan.
+    }
+  }
+
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-8 font-rubik">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="m-0 text-2xl">Profil Petani</h1>
-          <p className="m-0 text-sm text-tanah">{email || phone}</p>
-        </div>
-        <form action={keluar}>
-          <button type="submit" className="rounded-full border border-garis px-4 py-1.5 text-sm">
-            Keluar
-          </button>
-        </form>
-      </header>
-      <FormProfil profil={profil} awal={{ name, phone }} lokasi={lokasi} komoditas={komoditas} />
-    </main>
+    <ProfilPetani
+      userId={userId}
+      akun={{ email, phone, name }}
+      profil={profil}
+      lokasi={lokasi}
+      komoditas={komoditas}
+      cuaca={cuaca}
+    />
   );
 }
