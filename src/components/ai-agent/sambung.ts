@@ -1,5 +1,6 @@
 // Data dan hitungan murni untuk tampilan AI Agent.
 import { tautanEmail, tautanWa } from "../../lib/kontak";
+import { namaKomoditas } from "../../lib/komoditas";
 
 export type Saran = { label: string; teks: string };
 export type OpsiSambung = { kota: string; saran: Saran[]; stokKg: number | null };
@@ -65,7 +66,7 @@ export function bacaPersetujuan(r: any): Persetujuan {
   const p = a.params;
   const baris: Persetujuan["baris"] = [
     [p.buyerName, kg(p.volumeKg)],
-    [p.commodity, rp(p.pricePerKg) + "/kg"],
+    [namaKomoditas(p.commodity), rp(p.pricePerKg) + "/kg"],
     ["Harga minimal Anda", rp(p.farmerMinPrice) + "/kg"],
   ];
   if (a.status === "pending") {

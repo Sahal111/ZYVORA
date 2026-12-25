@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { getSupabase } from "./supabase";
+import { namaKomoditas } from "./komoditas";
 
 const Prospek = z.object({
   name: z.string().trim().min(1).max(120),
@@ -73,7 +74,7 @@ export async function konfirmasiKebutuhanProspek(farmerId: string | number, id: 
 
 export function pesanPenawaran(o: { buyerName: string; farmerName: string; commodity: string; volumeKg: number; pricePerKg: number; needDate: string }) {
   return (
-    `Halo ${o.buyerName}, saya ${o.farmerName}. Saya menawarkan ${o.commodity} ${o.volumeKg} kg ` +
+    `Halo ${o.buyerName}, saya ${o.farmerName}. Saya menawarkan ${namaKomoditas(o.commodity)} ${o.volumeKg} kg ` +
     `dengan harga Rp ${o.pricePerKg.toLocaleString("id-ID")}/kg untuk kebutuhan tanggal ${new Date(o.needDate).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "UTC" })}. ` +
     `Apakah bisa kita lanjutkan?`
   );
@@ -110,6 +111,34 @@ export async function drafPenawaranProspek(farmerId: string | number, id: number
   }
 }
 
+// Draf agen yang diputuskan di luar chat: tutup persetujuannya supaya agen tidak menggantung.
+// Penawaran sudah tersimpan, jadi gagal di sini hanya dicatat.
+async function tutupPersetujuan(offers: { id: number; run_id?: string | null }[], status: "approved" | "rejected") {
+  const db = getSupabase();
+  for (const o of offers) {
+    if (!o.run_id) continue;
+    const { data, error } = await db
+      .from("approvals")
+      .update({ status, decided_at: new Date().toISOString() })
+      .eq("run_id", o.run_id)
+      .eq("action", "send_offer")
+      .eq("params->>offerId", String(o.id))
+      .eq("status", "pending")
+      .select("id");
+    if (error) console.error("tutup persetujuan:", error.message);
+    if (!data?.length) continue;
+    // Run yang masih punya persetujuan lain tetap menunggu.
+    const sisa = await db.from("approvals").select("id").eq("run_id", o.run_id).eq("status", "pending");
+    if (sisa.error || sisa.data?.length) continue;
+    const r = await db
+      .from("agent_runs")
+      .update({ status: status === "approved" ? "completed" : "rejected", updated_at: new Date().toISOString() })
+      .eq("id", o.run_id)
+      .eq("status", "awaiting_approval");
+    if (r.error) console.error("tutup persetujuan:", r.error.message);
+  }
+}
+
 // Mengisi draf yang masih berlaku, atau membuat penawaran baru dengan salinan kebutuhan saat ini.
 async function tulisPenawaran(farmerId: string | number, id: number, raw: string, status: "persetujuan" | "terkirim") {
   const pesan = z.string().trim().min(1).max(1000).safeParse(raw);
@@ -133,9 +162,12 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
     .eq("farmer_id", farmerId)
     .eq("is_current", true)
     .eq("status", "persetujuan")
-    .select("id");
+    .select("id,run_id");
   if (error) return gagal;
-  if (data?.length) return { ok: true as const };
+  if (data?.length) {
+    if (status === "terkirim") await tutupPersetujuan(data, "approved");
+    return { ok: true as const };
+  }
   // Sudah terkirim atau sepakat: indeks unik menolak baris kedua.
   const baru = await db.from("prospect_offers").insert({ ...p, ...isi, farmer_id: farmerId, prospect_id: id });
   return baru.error ? gagal : { ok: true as const };
@@ -171,8 +203,10 @@ export async function ubahPenawaranProspek(farmerId: string | number, id: number
     .eq("id", id)
     .eq("farmer_id", farmerId)
     .in("status", ASAL[ke])
-    .select("id");
-  return { ok: !error && !!data?.length };
+    .select("id,run_id");
+  if (error || !data?.length) return { ok: false };
+  if (ke === "ditolak") await tutupPersetujuan(data, "rejected");
+  return { ok: true };
 }
 
 const Kontak = z.object({
@@ -201,7 +235,7 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       // maxCrawledPlacesPerSearch membatasi biaya: Apify menagih per tempat.
       body: JSON.stringify({
-        searchStringsArray: [`grosir ${komoditas}`],
+        searchStringsArray: [`grosir ${namaKomoditas(komoditas)}`],
         locationQuery: `${wilayah}, Indonesia`,
         maxCrawledPlacesPerSearch: 5,
         language: "id",

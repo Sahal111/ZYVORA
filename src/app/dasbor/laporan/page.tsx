@@ -2,6 +2,7 @@ import { getWeatherForecast } from "@/agent/tools/weather";
 import { Laporan } from "@/components/Laporan";
 import { getProfile } from "@/lib/profile";
 import { currentFarmer, requireUser } from "../../session";
+import { namaKomoditas } from "@/lib/komoditas";
 
 export const metadata = { title: "Laporan | AgriTrade Agent" };
 
@@ -39,7 +40,7 @@ export default async function Halaman() {
               admin2: profil.admin2,
               village: profil.village,
               crops: profil.crops.map((c) => ({
-                commodity: c.commodity,
+                commodity: namaKomoditas(c.commodity),
                 estVolumeKg: c.estVolumeKg,
               })),
             }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { siapkanTabWa } from "@/lib/kontak";
 import { PanelAnalitik } from "./PanelAnalitik";
 import { Peta } from "./Peta";
 import { bacaPersetujuan, BELUM_ADA_DRAF, bersihkanJawaban, ekstrakPeringkat, NAMA_TOOL, panggil, type OpsiSambung } from "./sambung";
@@ -50,8 +51,9 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
     setDipilih(i);
   };
 
-  async function jalan(kerja: () => Promise<string>) {
+  async function jalan(kerja: () => Promise<string>, bukaWa?: ReturnType<typeof siapkanTabWa>) {
     if (sibuk) return;
+    let wa: string | null | undefined;
     setSibuk(true);
     setJawaban("");
     setLangkah("");
@@ -66,7 +68,9 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
       if (mati.current) return;
       const p = ekstrakPeringkat(r.steps);
       if (p && p.ranking.length) setPeringkat(p);
-      setPersetujuan(bacaPersetujuan(r));
+      const kartu = bacaPersetujuan(r);
+      wa = kartu.kirim?.wa;
+      setPersetujuan(kartu);
       const pesan = [...r.steps].reverse().find((s: any) => s.kind === "message" && s.text)?.text;
       setJawaban(pesan ? bersihkanJawaban(pesan) : "");
       setStatus(
@@ -79,6 +83,7 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
       clearInterval(t);
       if (!mati.current) setStatus(e instanceof Error ? e.message : "Terjadi galat.");
     } finally {
+      bukaWa?.(wa); // tanpa tautan (gagal atau nomor kosong), tab ditutup
       clearInterval(t);
       if (!mati.current) setSibuk(false);
     }
@@ -97,9 +102,10 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
 
   const { aktif } = persetujuan;
   const bisaPutus = !sibuk && !!aktif;
-  const putuskan = (isiBody: object) => {
-    if (!aktif) return;
-    void jalan(async () => (await panggil(`/api/approvals/${aktif.id}`, isiBody)).runId);
+  const putuskan = (isiBody: { decision: string; pricePerKg?: number }) => {
+    if (!aktif || sibuk) return;
+    const bukaWa = isiBody.decision === "reject" ? undefined : siapkanTabWa();
+    void jalan(async () => (await panggil(`/api/approvals/${aktif.id}`, isiBody)).runId, bukaWa);
   };
   const sesuaikan = () => {
     if (!aktif) return;
@@ -258,7 +264,7 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
                     <div role="status" aria-live="polite" className="relative z-10 flex flex-col gap-1 border-t border-white/45 pt-2">
                       <p className="m-0 text-[11px] font-medium text-[#3F4142]">{status}</p>
                       <p className="m-0 max-h-56 overflow-y-auto whitespace-pre-line text-xs leading-5 text-[#121315]">{jawaban}</p>
-                      {/* Tautan, bukan window.open otomatis: browser memblokir jendela yang dibuka setelah menunggu server. */}
+                      {/* Cadangan bila tab WhatsApp diblokir atau tertutup. */}
                       {persetujuan.kirim && (
                         <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
                           <span className="text-[#121315]">Belum terkirim.</span>

@@ -80,3 +80,24 @@ it("negosiasi menyimpan balasan dan harga tawar, dan menolak tanpa balasan", asy
   expect((await ubahPenawaranProspek(1, 3, "negosiasi", { reply_message: "Bisa 30rb?", counter_price: "30000" })).ok).toBe(true);
   expect(ubah).toHaveBeenCalledWith({ status: "negosiasi", reply_message: "Bisa 30rb?", counter_price: 30000 });
 });
+
+it("menolak dari halaman Penawaran ikut menutup persetujuan agen dan run-nya", async () => {
+  const tulis: [string, unknown][] = [];
+  const tabel = (nama: string, hasil: unknown[]) => {
+    const q: any = {
+      update: (v: any) => (tulis.push([nama, v.status]), q),
+      select: () => q,
+      eq: () => q,
+      in: () => q,
+      then: (ok: (v: unknown) => unknown) => ok({ data: hasil, error: null }),
+    };
+    return q;
+  };
+  from
+    .mockReturnValueOnce(tabel("prospect_offers", [{ id: 3, run_id: "r1" }]))
+    .mockReturnValueOnce(tabel("approvals", [{ id: "a1" }]))
+    .mockReturnValueOnce(tabel("approvals", []))
+    .mockReturnValueOnce(tabel("agent_runs", []));
+  expect(await ubahPenawaranProspek(1, 3, "ditolak")).toEqual({ ok: true });
+  expect(tulis).toEqual([["prospect_offers", "ditolak"], ["approvals", "rejected"], ["agent_runs", "rejected"]]);
+});

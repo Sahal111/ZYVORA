@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { keluar } from "@/app/masuk/actions";
 import { simpanLahan, simpanProfil, simpanUsaha, ubahAktifKomoditas, ubahSandi } from "@/app/profil/actions";
 import { MenuDasbor } from "@/components/MenuDasbor";
+import { namaKomoditas } from "@/lib/komoditas";
 
 type ProfilData = {
   name: string;
@@ -188,7 +189,7 @@ export function ProfilPetani({ akun, hasPassword, profil, lokasi, komoditas, cua
       await ubahAktifKomoditas(c.name, !c.active);
       router.refresh();
     } catch {
-      setGalatAktif(`Status ${c.name} gagal diubah. Coba lagi.`);
+      setGalatAktif(`Status ${namaKomoditas(c.name)} gagal diubah. Coba lagi.`);
     } finally {
       setMengubah("");
     }
@@ -611,7 +612,7 @@ export function ProfilPetani({ akun, hasPassword, profil, lokasi, komoditas, cua
                       )}
                       {barisKomoditas.map((c) => (
                         <tr key={c.id} className="hover:bg-[#F7F8F7]/55 transition-colors">
-                          <td className="py-3 pr-3 font-bold text-[#121315]">{c.name}</td>
+                          <td className="py-3 pr-3 font-bold text-[#121315]">{namaKomoditas(c.name)}</td>
                           <td className="py-3 pr-3 text-[#121315]">{c.variety}</td>
                           <td className="py-3 pr-3 tabular-nums text-[#121315]">{c.area}</td>
                           <td className="py-3 pr-3 text-[#3F4142]">{c.cycle}</td>
@@ -770,7 +771,7 @@ export function ProfilPetani({ akun, hasPassword, profil, lokasi, komoditas, cua
                 <FormLahanModal
                   lahan={modal.id ? profil.lands.find((l) => l.id === modal.id) : undefined}
                   defaultLokasi={profil.admin2 ? rapikan(profil.admin2) : ""}
-                  defaultKomoditas={profil.crops[0]?.commodity ?? ""}
+                  defaultKomoditas={namaKomoditas(profil.crops[0]?.commodity ?? "")}
                   onDone={() => {
                     tutup();
                     router.refresh();
@@ -895,7 +896,7 @@ function FormProfilModal({
               Komoditas
               <select name="commodity" required defaultValue={c?.commodity ?? ""} className={KOLOM}>
                 <option value="" disabled>Pilih komoditas</option>
-                {komoditas.map((k) => <option key={k}>{k}</option>)}
+                {komoditas.map((k) => <option key={k} value={k}>{namaKomoditas(k)}</option>)}
               </select>
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -1130,7 +1131,7 @@ function FormKomoditasModal({
           Nama Komoditas
           <select name="commodity" required defaultValue="" className={KOLOM}>
             <option value="" disabled>Pilih komoditas</option>
-            {komoditas.map((k) => <option key={k}>{k}</option>)}
+            {komoditas.map((k) => <option key={k} value={k}>{namaKomoditas(k)}</option>)}
           </select>
         </label>
         {DETAIL.map(([nama, label, contoh]) => (

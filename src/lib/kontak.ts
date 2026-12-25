@@ -9,5 +9,15 @@ export const tautanWa = (phone: string | null, pesan: string) => {
   return n ? `https://wa.me/${n}?text=${encodeURIComponent(pesan)}` : null;
 };
 
+// Panggil saat tombol diklik: tab yang dibuka setelah menunggu server diblokir browser.
+export function siapkanTabWa() {
+  const tab = window.open("", "_blank");
+  if (tab) {
+    tab.opener = null;
+    tab.document.body.textContent = "Menyiapkan pesan WhatsApp…";
+  }
+  return (url: string | null | undefined) => (url ? tab?.location.replace(url) : tab?.close());
+}
+
 export const tautanEmail = (email: string | null, pesan: string) =>
   email ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Penawaran hasil panen")}&body=${encodeURIComponent(pesan)}` : null;

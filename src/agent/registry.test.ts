@@ -189,7 +189,7 @@ describe("komoditas dan profil dinamis (DEC-039)", () => {
       admin2List: ["KOTA BANDUNG"],
     });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/tidak dikenal.*Chili \(red, curly\)/);
+    if (!r.ok) expect(r.error).toMatch(/tidak dikenal.*Cabai Merah Keriting/);
   });
   it("komoditas lain yang punya data harga diterima", async () => {
     const r = await callTool("get_price_snapshot", {

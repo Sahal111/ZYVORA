@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode, useTransition } from "react";
 import { kirimPenawaran, ubahPenawaran } from "@/app/dasbor/jaringan-pembeli/actions";
+import { siapkanTabWa, tautanWa } from "@/lib/kontak";
 import { type Offer, type Status, type Tab } from "./data";
 import { DetailPenawaran } from "./DetailPenawaran";
 import { KartuKesepakatan, KartuNegosiasi, KartuPersetujuan, KartuTerkirim, type Aksi } from "./KartuPenawaran";
@@ -100,7 +101,10 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
 
   async function pindah(o: Offer, status: Status) {
     if (status === "negosiasi") return setDibalas(o);
+    const wa = status === "terkirim" ? tautanWa(o.phone, o.pesan) : null;
+    const bukaWa = wa ? siapkanTabWa() : null;
     const r = status === "terkirim" ? await kirimPenawaran(o.prospek, o.pesan) : await ubahPenawaran(o.nomor, status);
+    bukaWa?.(r.ok ? wa : null);
     setGalat(r.ok ? "" : ("galat" in r && typeof r.galat === "string" ? r.galat : "Gagal menyimpan perubahan."));
   }
 

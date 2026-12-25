@@ -47,7 +47,7 @@ type Props = {
   stokKg: number | null;
   persetujuan: Persetujuan;
   bisaPutus: boolean;
-  putuskan: (isiBody: object) => void;
+  putuskan: (isiBody: { decision: string; pricePerKg?: number }) => void;
   sesuaikan: () => void;
   disematkan: boolean;
   setDisematkan: (v: boolean) => void;

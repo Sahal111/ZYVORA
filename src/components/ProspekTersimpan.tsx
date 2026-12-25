@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { tautanEmail, tautanWa } from "@/lib/kontak";
+import { siapkanTabWa, tautanEmail, tautanWa } from "@/lib/kontak";
 import { cariDiInternet, drafPenawaran, kirimPenawaran, simpanDrafPenawaran, simpanKontak, konfirmasiKebutuhan, ubahStatus } from "@/app/dasbor/jaringan-pembeli/actions";
+import { namaKomoditas } from "@/lib/komoditas";
 
 export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_message: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; phone: string | null; email: string | null };
 
@@ -45,7 +46,7 @@ const tombolPutih = "rounded-full bg-white border border-[#EFEFEF] px-3 py-1 tex
 const tombolGelap = "rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3 py-1 text-[11px] font-semibold disabled:opacity-50 transition-colors";
 const info = (status: string) => STATUS[status] ?? STATUS.perlu_ditinjau;
 export const tabProspek = (status: string) => info(status)[0];
-export const teksProspek = (p: ItemProspek) => `${p.name} ${p.type} ${p.location} ${p.commodity}`.toLowerCase();
+export const teksProspek = (p: ItemProspek) => `${p.name} ${p.type} ${p.location} ${namaKomoditas(p.commodity)}`.toLowerCase();
 
 export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string, teks: string) => boolean }) {
   const [sibuk, mulai] = useTransition();
@@ -82,7 +83,7 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
       </td>
       <td className="py-4 px-2.5 tabular-nums">
         <p className="font-semibold text-[13px] text-[#121315] m-0">
-          {p.commodity}{p.volume_kg ? ` · ${p.volume_kg} kg` : ""}
+          {namaKomoditas(p.commodity)}{p.volume_kg ? ` · ${p.volume_kg} kg` : ""}
         </p>
         <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
           {p.price_per_kg ? `Rp ${p.price_per_kg.toLocaleString("id-ID")}/kg` : "Harga belum dikonfirmasi"}
@@ -170,7 +171,7 @@ function FormKebutuhan({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
         }}>
         <div className="pb-2 border-b border-[#EFEFEF]">
           <h2 className="m-0 text-[16px] font-bold text-[#121315]">Konfirmasi Kebutuhan</h2>
-          <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · {p.commodity}</p>
+          <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · {namaKomoditas(p.commodity)}</p>
         </div>
         <label className="flex flex-col gap-1.5 font-semibold text-[#121315]">Volume (kg)
           <input name="volume_kg" type="number" min="1" step="any" required defaultValue={p.volume_kg ?? ""} className={isian} />
@@ -203,15 +204,18 @@ function FormPenawaran({ p, awal, tutup }: { p: ItemProspek; awal: string; tutup
       <form className="flex flex-col gap-3 text-xs"
         onSubmit={(e) => {
           e.preventDefault();
+          const wa = tautanWa(p.phone, pesan.trim());
+          const bukaWa = wa ? siapkanTabWa() : null;
           mulai(async () => {
             const r = await kirimPenawaran(p.id, pesan);
+            bukaWa?.(r.ok ? wa : null);
             if (r.ok) tutup();
             else setGalat(r.galat);
           });
         }}>
         <div className="pb-2 border-b border-[#EFEFEF]">
           <h2 className="m-0 text-[16px] font-bold text-[#121315]">Draf Penawaran</h2>
-          <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · setelah disetujui, kirim sendiri lewat tombol WhatsApp atau Email.</p>
+          <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · setelah disetujui, WhatsApp terbuka dan Anda yang menekan kirim.</p>
         </div>
         <textarea value={pesan} onChange={(e) => setPesan(e.target.value)} aria-label="Isi penawaran" required maxLength={1000} rows={8}
           className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs leading-relaxed" />

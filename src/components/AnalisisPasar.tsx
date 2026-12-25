@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { simpan, type SimpanState } from "@/app/dasbor/analisis-pasar/actions";
 import type { Analisis, Titik } from "@/lib/analisis";
+import { namaKomoditas } from "@/lib/komoditas";
 
 const rp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
 const perKg = (n: number) => rp(n) + "/kg";
@@ -120,10 +121,10 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl sm:rounded-full bg-[#F7F8F7] border border-[#EFEFEF]" role="tablist" aria-label="Pilih komoditas acuan">
             {data.komoditas.map((k) => (
-              <button key={k.nama} type="button" aria-pressed={d.nama === k.nama} onClick={() => setKomoditas(k.nama)} className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${d.nama === k.nama ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}>{k.nama}</button>
+              <button key={k.nama} type="button" aria-pressed={d.nama === k.nama} onClick={() => setKomoditas(k.nama)} className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${d.nama === k.nama ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}>{namaKomoditas(k.nama)}</button>
             ))}
           </div>
-          <span className="text-xs text-[#3F4142]">Acuan aktif: <strong id="active-commodity-label" className="text-[#121315] font-semibold">{d.nama} · {kota(d.wilayah)}</strong></span>
+          <span className="text-xs text-[#3F4142]">Acuan aktif: <strong id="active-commodity-label" className="text-[#121315] font-semibold">{namaKomoditas(d.nama)} · {kota(d.wilayah)}</strong></span>
         </div>
 
         {/* Row 1: 4 Market Price & Source KPI Cards */}
@@ -310,7 +311,7 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="[font-family:inherit]  font-bold text-[16px] leading-[23px] text-[#121315] m-0">Perbandingan Antarwilayah</h2>
-                <p className="text-xs text-[#3F4142] m-0 mt-1">Harga eceran {d.nama} (Rp/kg)</p>
+                <p className="text-xs text-[#3F4142] m-0 mt-1">Harga eceran {namaKomoditas(d.nama)} (Rp/kg)</p>
               </div>
               <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#3F4142] shrink-0">{d.banding.length} Wilayah</span>
             </div>
@@ -365,7 +366,7 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
                         <div className="flex items-center gap-3">
                           <span className="w-9 h-9 rounded-full bg-[#57A530]/10 border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0 font-bold text-xs" aria-hidden="true">{inisial(k.nama)}</span>
                           <div>
-                            <p className="font-semibold text-[13px] text-[#121315] m-0">{k.nama}</p>
+                            <p className="font-semibold text-[13px] text-[#121315] m-0">{namaKomoditas(k.nama)}</p>
                             <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">{kota(k.wilayah)}</p>
                           </div>
                         </div>
@@ -409,7 +410,7 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
                   <tr key={r.id}>
                     <td className="py-4 pl-4 pr-2.5 whitespace-nowrap font-semibold text-[#121315]">{tgl(r.dibuat)}</td>
                     <td className="py-4 px-2.5">
-                      <p className="font-semibold text-[#121315] m-0">{r.komoditas}</p>
+                      <p className="font-semibold text-[#121315] m-0">{namaKomoditas(r.komoditas)}</p>
                       <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">{kota(r.wilayah)}</p>
                     </td>
                     <td className="py-4 px-2.5 tabular-nums">
@@ -453,7 +454,7 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
         <div>
           <label className="block font-semibold text-[#121315] mb-1">Komoditas</label>
           <select name="commodity" defaultValue={d.nama} className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs">
-            {data.komoditas.map((k) => <option key={k.nama}>{k.nama}</option>)}
+            {data.komoditas.map((k) => <option key={k.nama} value={k.nama}>{namaKomoditas(k.nama)}</option>)}
           </select>
         </div>
         <div>

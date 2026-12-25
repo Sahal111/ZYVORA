@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { gabungKesepakatan, type DataJadwal } from "./jadwal";
 import { getSupabase } from "./supabase";
+import { namaKomoditas } from "./komoditas";
 
 // shortcut: satu JSON per petani, simpan terakhir menang; pecah jadi tabel bila ada dua pengguna per data atau butuh laporan SQL.
 const daftar = z.array(z.looseObject({ id: z.string() })).max(500);
@@ -17,7 +18,7 @@ export async function muatJadwal(farmerId: string | number): Promise<DataJadwal>
   if (galat) throw new Error(galat.message);
   const data = (simpanan.data?.data as DataJadwal) ?? { calendarEvents: [], harvestSchedules: [], prepOrders: [], activeShipments: [], historyShipments: [] };
   return gabungKesepakatan(data, (sepakat.data ?? []).map((o: any) => ({
-    id: o.id, commodity: o.commodity, volume: Number(o.volume_kg), needDate: o.need_date, buyer: o.buyer_prospects?.name ?? "-",
+    id: o.id, commodity: namaKomoditas(o.commodity), volume: Number(o.volume_kg), needDate: o.need_date, buyer: o.buyer_prospects?.name ?? "-",
   })));
 }
 

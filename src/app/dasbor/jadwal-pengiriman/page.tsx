@@ -4,6 +4,7 @@ import { muatJadwal } from "@/lib/jadwalDb";
 import { getProfile } from "@/lib/profile";
 import { redirect } from "next/navigation";
 import { currentFarmer, requireUser } from "../../session";
+import { namaKomoditas } from "@/lib/komoditas";
 
 export const metadata = { title: "Jadwal & Pengiriman | AgriTrade Agent" };
 
@@ -43,7 +44,7 @@ export default async function Halaman() {
               admin2: profil.admin2,
               village: profil.village,
               crops: profil.crops.map((c) => ({
-                commodity: c.commodity,
+                commodity: namaKomoditas(c.commodity),
                 estVolumeKg: c.estVolumeKg,
               })),
             }

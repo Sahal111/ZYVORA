@@ -2,6 +2,7 @@ import { Penawaran } from "@/components/penawaran/Penawaran";
 import type { Offer, Status } from "@/components/penawaran/data";
 import { daftarProspek } from "@/lib/prospek";
 import { requireFarmer } from "../../session";
+import { namaKomoditas } from "@/lib/komoditas";
 
 export const metadata = { title: "Penawaran | AgriTrade Agent" };
 
@@ -18,7 +19,7 @@ export default async function Halaman() {
       phone: p.phone,
       email: p.email,
       lokasiPembeli: p.location,
-      komoditas: o.commodity,
+      komoditas: namaKomoditas(o.commodity),
       volume: Number(o.volume_kg),
       // Setelah sepakat, harga yang berlaku adalah harga tawar pembeli (bila ada).
       harga: Number((o.status === "kesepakatan" && o.counter_price) || o.price_per_kg),

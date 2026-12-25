@@ -15,6 +15,7 @@ import {
   requireRun,
   sendOffer,
 } from "./tools/offers";
+import { kunciKomoditas } from "../lib/komoditas";
 import {
   findApproval,
   hashParams,
@@ -197,6 +198,8 @@ export async function callTool(
   try {
     // Pemetaan nama ke tipe argumen tidak bisa dibuktikan TypeScript; zod di atas yang menjaminnya.
     const run = tool.run as (a: unknown, c: ToolContext) => Promise<unknown>;
+    const args = parsed.data as { commodity?: unknown };
+    if (typeof args.commodity === "string") args.commodity = kunciKomoditas(args.commodity);
     await assertKnownOptions(parsed.data);
     const admin2List = (parsed.data as { admin2List?: unknown }).admin2List;
     if (Array.isArray(admin2List))

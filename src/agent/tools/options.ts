@@ -1,4 +1,5 @@
 import { getSupabase } from "../../lib/supabase";
+import { namaKomoditas } from "../../lib/komoditas";
 
 // Komoditas yang punya data harga (fungsi SQL list_price_commodities, migrasi 0006).
 export async function knownCommodities(): Promise<string[]> {
@@ -30,7 +31,7 @@ export async function assertKnownOptions(args: unknown) {
     const ok = await knownCommodities();
     if (!ok.includes(a.commodity))
       throw new Error(
-        `Komoditas "${a.commodity}" tidak dikenal. Pilihan: ${show(ok)}`,
+        `Komoditas "${a.commodity}" tidak dikenal. Pilihan: ${show(ok.map(namaKomoditas))}`,
       );
   }
   if (Array.isArray(a.admin2List)) {
