@@ -1075,41 +1075,117 @@ export default function Beranda() {
             </div>
           </div>
         </section>
-        <section id="cta" className="relative flex min-h-[78dvh] flex-col justify-center overflow-hidden border-t border-[#EFEFEF] bg-white py-12 font-rubik text-[#252C24] lg:py-20">
-          <Image src="/landing/cta.png" alt="" fill sizes="100vw" className="object-cover object-[center_60%] opacity-90" />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/75 to-white/20" />
+        <section
+          id="cta"
+          className="relative flex min-h-[78dvh] flex-col justify-center overflow-hidden border-t border-[#EFEFEF] bg-white py-12 font-rubik text-[#252C24] lg:py-20"
+        >
+          <Image
+            src="/landing/cta.png"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-[center_60%] opacity-90"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/75 to-white/20"
+          />
           <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px]">
-            <Judul judul="Mulai Kenali Cara Kerja AgriTrade Agent" isi="Jelajahi simulasi perencanaan penjualan hasil panen dan pelajari bagaimana analisis harga pasar, informasi calon pembeli, serta estimasi biaya dapat digunakan sebagai bahan pertimbangan sebelum menjual hasil panen." />
+            <Judul
+              judul="Mulai Kenali Cara Kerja AgriTrade Agent"
+              isi="Jelajahi simulasi perencanaan penjualan hasil panen dan pelajari bagaimana analisis harga pasar, informasi calon pembeli, serta estimasi biaya dapat digunakan sebagai bahan pertimbangan sebelum menjual hasil panen."
+            />
             <div className="mx-auto flex w-full max-w-sm flex-col gap-2 rounded-[20px] border border-white/75 bg-white/55 p-3 text-center text-sm font-semibold shadow-md backdrop-blur-md sm:w-fit sm:max-w-none sm:flex-row sm:rounded-full sm:p-2">
-              <a href="#ai-agent-showcase" className="rounded-full bg-[#3F7F20] px-6 py-3 text-white hover:bg-[#4A9128]">Coba Simulasi →</a>
-              <a href="#cara-kerja" className="rounded-full bg-white/75 px-6 py-3 hover:bg-white">↗ Pelajari Cara Kerja</a>
+              <a
+                href="#ai-agent-showcase"
+                className="rounded-full bg-[#3F7F20] px-6 py-3 text-white hover:bg-[#4A9128]"
+              >
+                Coba Simulasi →
+              </a>
+              <a
+                href="#cara-kerja"
+                className="rounded-full bg-white/75 px-6 py-3 hover:bg-white"
+              >
+                ↗ Pelajari Cara Kerja
+              </a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer id="footer" className="relative overflow-hidden bg-[#252C24] pb-6 pt-10 font-rubik text-white">
-        <Image src="/landing/fitur.png" alt="" fill sizes="100vw" className="object-cover opacity-20" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#252C24]/85 via-[#252C24]/95 to-[#252C24]" />
+      <footer
+        id="footer"
+        className="relative overflow-hidden bg-[#252C24] pb-6 pt-10 font-rubik text-white"
+      >
+        <Image
+          src="/landing/fitur.png"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover opacity-20"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#252C24]/85 via-[#252C24]/95 to-[#252C24]"
+        />
         <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px] md:w-[calc(100%-48px)]">
           <div className="flex flex-col justify-between gap-5 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
             <a href="#beranda" className="flex w-fit items-center gap-2">
-              <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full bg-[#3F7F20]">⚘</span>
-              <span className="flex flex-col leading-tight"><b>AgriTrade Agent</b><span className="text-[11px] text-white/75">by ZYVORA</span></span>
+              <span
+                aria-hidden="true"
+                className="flex size-10 items-center justify-center rounded-full bg-[#3F7F20]"
+              >
+                ⚘
+              </span>
+              <span className="flex flex-col leading-tight">
+                <b>AgriTrade Agent</b>
+                <span className="text-[11px] text-white/75">by ZYVORA</span>
+              </span>
             </a>
-            <nav aria-label="Navigasi Footer" className="flex flex-wrap justify-center gap-1 rounded-[20px] border border-white/15 bg-white/10 p-1.5 text-sm sm:rounded-full">
-              {[["beranda", "Beranda"], ["tentang", "Tentang"], ["cara-kerja", "Cara Kerja"], ["fitur", "Fitur"], ["harga-pasar", "Harga Pasar"]].map(([id, nama]) => (
-                <a key={id} href={`#${id}`} className="rounded-full px-3 py-1.5 hover:bg-white/15">{nama}</a>
+            <nav
+              aria-label="Navigasi Footer"
+              className="flex flex-wrap justify-center gap-1 rounded-[20px] border border-white/15 bg-white/10 p-1.5 text-sm sm:rounded-full"
+            >
+              {[
+                ["beranda", "Beranda"],
+                ["tentang", "Tentang"],
+                ["cara-kerja", "Cara Kerja"],
+                ["fitur", "Fitur"],
+                ["harga-pasar", "Harga Pasar"],
+              ].map(([id, nama]) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  className="rounded-full px-3 py-1.5 hover:bg-white/15"
+                >
+                  {nama}
+                </a>
               ))}
             </nav>
             <div className="flex items-center gap-2">
-              <Link href="/masuk" className="rounded-full bg-[#3F7F20] px-5 py-2.5 text-sm font-semibold hover:bg-[#4A9128]">Mulai Sekarang →</Link>
-              <a href="#beranda" aria-label="Kembali ke atas" className="flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/10">↑</a>
+              <Link
+                href="/masuk"
+                className="rounded-full bg-[#3F7F20] px-5 py-2.5 text-sm font-semibold hover:bg-[#4A9128]"
+              >
+                Mulai Sekarang →
+              </Link>
+              <a
+                href="#beranda"
+                aria-label="Kembali ke atas"
+                className="flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/10"
+              >
+                ↑
+              </a>
             </div>
           </div>
 
           <div className="flex flex-col justify-between gap-4 border-b border-white/10 py-6 text-sm text-white/80 md:flex-row md:items-center">
-            <p className="m-0 max-w-lg leading-relaxed">AgriTrade Agent merupakan platform berbasis AI Agent dari ZYVORA yang membantu petani menganalisis peluang pasar, menemukan calon pembeli, dan merencanakan penjualan hasil panen berdasarkan informasi yang tersedia.</p>
+            <p className="m-0 max-w-lg leading-relaxed">
+              AgriTrade Agent merupakan platform berbasis AI Agent dari ZYVORA
+              yang membantu petani menganalisis peluang pasar, menemukan calon
+              pembeli, dan merencanakan penjualan hasil panen berdasarkan
+              informasi yang tersedia.
+            </p>
             <div className="flex flex-wrap gap-4 font-medium">
               <a href="#ai-agent-showcase">Simulasi AI Agent</a>
               <a href="#faq">FAQ</a>
@@ -1119,8 +1195,13 @@ export default function Beranda() {
           </div>
 
           <div className="flex flex-col gap-2 pt-6 text-xs text-white/75 sm:flex-row sm:justify-between">
-            <p className="m-0">© 2026 ZYVORA · AgriTrade Agent. Tech League 2026, GDGoC IPB.</p>
-            <p className="m-0">Prakiraan cuaca: BMKG. Harga: WFP, BPS, PIHPS Bank Indonesia.</p>
+            <p className="m-0">
+              © 2026 ZYVORA · AgriTrade Agent. Tech League 2026, GDGoC IPB.
+            </p>
+            <p className="m-0">
+              Prakiraan cuaca: BMKG.Harga: WFP, BPS, PIHPS Bank Indonesia, Badan
+              Pangan Nasional.
+            </p>
           </div>
         </div>
       </footer>

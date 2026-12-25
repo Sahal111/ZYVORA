@@ -68,19 +68,26 @@ export function normalNamaWilayah(nama: string): string {
     .trim();
 }
 
-// ponytail: cocokkan nama kota/kabupaten saja; nama provinsi diabaikan dan bila tak ada yang cocok, batas wilayah tidak diterapkan.
+const jenisWilayah = (s: string) =>
+  /\bkota\b/i.test(s) ? "kota" : /\b(kab|kabupaten)\b/i.test(s) ? "kab" : "";
+
+// ponytail: cocokkan nama kota/kabupaten saja, nama provinsi diabaikan. Kandidat tanpa "KOTA" dianggap kabupaten.
+// [] = petani menyebut kab/kota yang tidak ada datanya (semua ditolak); null = teks tidak dikenali (tanpa batas).
 export function wilayahDiizinkan(
   teks: string,
   kandidat: string[],
 ): string[] | null {
   const token = teks
     .split(/[,;\n]+/)
-    .map(normalNamaWilayah)
-    .filter(Boolean);
-  if (!token.length) return null;
+    .map((t) => ({ nama: normalNamaWilayah(t), jenis: jenisWilayah(t) }))
+    .filter((t) => t.nama);
   const cocok = kandidat.filter((k) => {
-    const n = normalNamaWilayah(k);
-    return n !== "" && token.includes(n);
+    const nama = normalNamaWilayah(k);
+    const jenis = jenisWilayah(k) || "kab";
+    return token.some(
+      (t) => t.nama === nama && (!t.jenis || t.jenis === jenis),
+    );
   });
-  return cocok.length ? cocok : null;
+  if (cocok.length) return cocok;
+  return token.some((t) => t.jenis) ? [] : null;
 }

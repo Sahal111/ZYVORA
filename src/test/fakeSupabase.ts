@@ -39,6 +39,10 @@ class Query implements PromiseLike<{ data: any; error: any }> {
     this.filters.push((r) => r[c] === v);
     return this;
   }
+  neq(c: string, v: any) {
+    this.filters.push((r) => r[c] !== v);
+    return this;
+  }
   in(c: string, vs: any[]) {
     this.filters.push((r) => vs.includes(r[c]));
     return this;

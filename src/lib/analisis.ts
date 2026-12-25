@@ -29,6 +29,7 @@ async function sumberTerbaru(commodity: string) {
     .select("source")
     .eq("commodity", commodity)
     .eq("level", "retail")
+    .neq("source", "bapanas")
     .order("obs_date", { ascending: false })
     .limit(1);
   if (error) throw new Error(error.message);

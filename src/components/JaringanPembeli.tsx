@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { simpanProspek } from "@/app/dasbor/jaringan-pembeli/actions";
+import { ProspekTersimpan, type ItemProspek } from "./ProspekTersimpan";
 
 // Dikonversi dari template Stitch. Tampilan saja: tidak ada data yang disimpan.
-export function JaringanPembeli() {
+export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
   const [status, setStatus] = useState("all");
   const [cari, setCari] = useState("");
   const [buka, setBuka] = useState(false);
   const tampil = (s: string, teks: string) =>
-    (status === "all" || s === status) && teks.includes(cari.trim().toLowerCase());
+    (status === "all" || s === status) &&
+    teks.includes(cari.trim().toLowerCase());
 
   return (
     <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -382,6 +385,8 @@ export function JaringanPembeli() {
           </div>
         </div>
       </section>
+
+      <ProspekTersimpan data={prospek} />
 
       {/* Row 3: Modern Buyer Network Table Panel */}
       <section
@@ -1174,9 +1179,10 @@ export function JaringanPembeli() {
             </div>
 
             <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setBuka(false);
+              action={async (f) => {
+                const r = await simpanProspek(f);
+                if (r.ok) setBuka(false);
+                else alert(r.galat);
               }}
               className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
             >
@@ -1185,6 +1191,7 @@ export function JaringanPembeli() {
                   Nama Usaha
                 </label>
                 <input
+                name="name"
                   type="text"
                   required
                   placeholder="Contoh: Koperasi Tani Makmur"
@@ -1195,7 +1202,7 @@ export function JaringanPembeli() {
                 <label className="block font-semibold text-[#121315] mb-1">
                   Jenis Usaha
                 </label>
-                <select className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs">
+                <select name="type" className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs">
                   <option>Koperasi</option>
                   <option>Grosir</option>
                   <option>Pasar Induk</option>
@@ -1208,6 +1215,7 @@ export function JaringanPembeli() {
                   Lokasi
                 </label>
                 <input
+                name="location"
                   type="text"
                   required
                   placeholder="Contoh: Bandung, Jawa Barat"
@@ -1219,6 +1227,7 @@ export function JaringanPembeli() {
                   Komoditas Dibutuhkan
                 </label>
                 <input
+                  name="commodity"
                   type="text"
                   required
                   placeholder="Contoh: Cabai Rawit Merah"
@@ -1230,6 +1239,7 @@ export function JaringanPembeli() {
                   Volume Kebutuhan (kg)
                 </label>
                 <input
+                  name="volume_kg"
                   type="number"
                   min="1"
                   required
@@ -1241,7 +1251,7 @@ export function JaringanPembeli() {
                 <label className="block font-semibold text-[#121315] mb-1">
                   Sumber Informasi
                 </label>
-                <select className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs">
+                <select  name="source" className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs">
                   <option>Temuan Internet (Maps / Web)</option>
                   <option>Direktori Kementan</option>
                   <option>Portal B2B</option>
