@@ -5,7 +5,8 @@ const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: n
 const eq = vi.fn();
 const update = vi.fn(() => ({ eq: (...a: unknown[]) => (eq(...a), { eq: async (...b: unknown[]) => (eq(...b), { error: null }) }) }));
 const from = vi.fn((_t: string) => ({ upsert, update }));
-vi.mock("./supabase", () => ({ getSupabase: () => ({ from }) }));
+const rpc = vi.fn(async (): Promise<{ data: boolean | null; error: { message: string } | null }> => ({ data: true, error: null }));
+vi.mock("./supabase", () => ({ getSupabase: () => ({ from, rpc }) }));
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -18,6 +19,30 @@ it("menyimpan hasil Google Maps dan melewati yang tanpa nama", async () => {
   expect(await cariProspek(1, "Kota Bogor", "Cabai")).toEqual({ ok: true });
   expect(upsert).toHaveBeenCalledTimes(1);
   expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ name: "Grosir A", type: "Usaha" }), expect.anything());
+});
+
+it("tidak memanggil Apify bila jatah habis atau pengecekan jatah gagal", async () => {
+  vi.stubEnv("APIFY_TOKEN", "x");
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  vi.spyOn(console, "error").mockImplementationOnce(() => {});
+  rpc.mockResolvedValueOnce({ data: false, error: null }).mockResolvedValueOnce({ data: null, error: { message: "x" } });
+  expect((await cariProspek(1, "Kota Bogor", "Cabai")).ok).toBe(false);
+  expect((await cariProspek(1, "Kota Bogor", "Cabai")).ok).toBe(false);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("membatasi ukuran respons Apify, sukses maupun galat", async () => {
+  vi.stubEnv("APIFY_TOKEN", "x");
+  upsert.mockClear();
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.stubGlobal("fetch", async () => Response.json([{ title: "A".repeat(1_000_001) }]));
+  expect((await cariProspek(1, "Kota Bogor", "Cabai")).ok).toBe(false);
+  vi.stubGlobal("fetch", async () => new Response("e".repeat(10_000), { status: 500 }));
+  expect((await cariProspek(1, "Kota Bogor", "Cabai")).ok).toBe(false);
+  expect(String(log.mock.calls.at(-1)?.[1]).length).toBeLessThan(600);
+  expect(upsert).not.toHaveBeenCalled();
+  log.mockRestore();
 });
 
 it("mengubah status hanya milik petani itu dan menolak status lain", async () => {

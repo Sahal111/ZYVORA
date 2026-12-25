@@ -4,6 +4,14 @@
 
 ## [Belum dirilis] — 2026-12-25
 
+### Batasi pencarian prospek Apify
+
+- Maksimal 5 pencarian per akun per hari WIB lewat RPC atomik `claim_prospect_search` (migrasi `0028`). Jalankan migrasi sebelum deploy; tanpa itu pencarian ditolak.
+- Respons Apify dibaca paling banyak 1 MB (500 byte untuk isi galat) dan hanya meminta kolom yang dipakai.
+- Diuji lokal: 173 uji lulus, `npx tsc --noEmit` bersih, 20 klaim bersamaan di Postgres 16 meloloskan tepat 5. Belum diuji di Supabase dan Apify nyata.
+
+## [Belum dirilis] — 2026-12-25
+
 ### Batas run harian atomik
 
 - `POST /api/runs` tidak lagi menghitung run lalu membuat run dalam dua operasi terpisah; RPC `create_run_daily_limit` (migrasi `0027`) mengunci per akun + hari WIB, menghitung, dan membuat run dalam satu transaksi. Permintaan bersamaan tidak dapat melewati batas.

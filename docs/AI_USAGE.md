@@ -6,6 +6,7 @@
 
 | Tanggal | Alat | Bagian yang dibantu | Jenis bantuan | Ditinjau oleh |
 |---|---|---|---|---|
+| 2026-12-25 | Claude Code (Claude Sonnet 5.6) | Batas harian dan batas ukuran respons pencarian Apify: migrasi `0028_claim_prospect_search.sql`, `src/lib/prospek.ts`, tes, `CHANGELOG.md`, `DATABASE.md` | Perbaikan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-25 | opencode (deepseek-v4.1-flash-free) | Batas run harian atomik: migrasi `0027_create_run_daily_limit.sql`, `src/api/handlers.ts`, `src/test/fakeSupabase.ts`, `handlers.test.ts`, dokumentasi | Perbaikan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-25 | opencode (deepseek-v4.1-flash-free) | Pemisahan persetujuan dan pengiriman penawaran: migrasi `0026_offer_approved_status.sql`, `src/lib/prospek.ts`, UI/aksi Jaringan Pembeli dan Penawaran, agen, tes, dokumentasi | Perbaikan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-25 | OpenAI Codex (ChatGPT) | Status prospek dan demand buyer: `src/lib/prospek.ts`, tes, UI Jaringan Pembeli, `PROJECT.md`, `TASKS.md`, `CHANGELOG.md` | Perbaikan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |

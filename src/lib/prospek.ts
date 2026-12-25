@@ -227,12 +227,32 @@ export async function simpanKontakProspek(farmerId: string | number, id: number,
   return error ? { ok: false as const, galat: "Gagal menyimpan." } : { ok: true as const };
 }
 
+// Melindungi kredit Apify dari satu akun; pencarian gagal tetap dihitung karena bisa sudah ditagih.
+const BATAS_CARI_HARIAN = 5;
+const MAKS_BYTE_APIFY = 1_000_000;
+
+// Berhenti membaca begitu melewati batas; keluar dari loop membatalkan stream.
+async function bacaTerbatas(res: Response, maks: number) {
+  const potongan: Uint8Array[] = [];
+  let n = 0;
+  for await (const c of res.body ?? []) {
+    potongan.push(c);
+    n += c.length;
+    if (n > maks) break;
+  }
+  return { teks: Buffer.concat(potongan).subarray(0, maks).toString(), lewat: n > maks };
+}
+
 // Cari calon pembeli di Google Maps lewat Apify. Hasil selalu "perlu ditinjau": belum tentu membeli dalam jumlah besar.
 export async function cariProspek(farmerId: string | number, wilayah: string, komoditas: string) {
   const token = process.env.APIFY_TOKEN;
   if (!token) return { ok: false as const, galat: "APIFY_TOKEN belum diisi." };
   try {
-    const res = await fetch("https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items", {
+    const jatah = await getSupabase().rpc("claim_prospect_search", { p_farmer_id: farmerId, p_limit: BATAS_CARI_HARIAN });
+    if (jatah.error) throw new Error(jatah.error.message);
+    if (!jatah.data) return { ok: false as const, galat: `Batas ${BATAS_CARI_HARIAN} pencarian per hari sudah tercapai. Coba lagi besok.` };
+    // fields: hanya kolom yang dipakai, supaya respons tetap kecil.
+    const res = await fetch("https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?fields=title,address,city,categoryName,phone", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       // maxCrawledPlacesPerSearch membatasi biaya: Apify menagih per tempat.
@@ -245,8 +265,10 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
       }),
       signal: AbortSignal.timeout(120_000),
     });
-    if (!res.ok) throw new Error(`Apify ${res.status}: ${await res.text()}`);
-    const hasil: unknown = await res.json();
+    if (!res.ok) throw new Error(`Apify ${res.status}: ${(await bacaTerbatas(res, 500)).teks}`);
+    const badan = await bacaTerbatas(res, MAKS_BYTE_APIFY);
+    if (badan.lewat) throw new Error("Respons Apify melewati batas ukuran.");
+    const hasil: unknown = JSON.parse(badan.teks);
     let n = 0;
     for (const x of Array.isArray(hasil) ? hasil.slice(0, 5) : []) {
       const lokasi = String(x.address || x.city || wilayah).slice(0, 120).trim();
