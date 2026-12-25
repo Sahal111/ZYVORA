@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cariProspek, daftarProspek, tambahProspek, kirimPenawaranProspek, konfirmasiKebutuhanProspek, simpanKontakProspek, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
+import { drafPenawaranProspek, pesanPenawaran, cariProspek, daftarProspek, tambahProspek, kirimPenawaranProspek, konfirmasiKebutuhanProspek, simpanKontakProspek, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
 
 const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: null }) }));
 const eq = vi.fn();
@@ -79,4 +79,15 @@ it("negosiasi menyimpan balasan dan harga tawar, dan menolak tanpa balasan", asy
   from.mockReturnValueOnce(q);
   expect((await ubahPenawaranProspek(1, 3, "negosiasi", { reply_message: "Bisa 30rb?", counter_price: "30000" })).ok).toBe(true);
   expect(ubah).toHaveBeenCalledWith({ status: "negosiasi", reply_message: "Bisa 30rb?", counter_price: 30000 });
+});
+
+it("penawaran wajib punya volume dan harga positif, dan pesan tanpa tanggal tetap wajar", async () => {
+  from.mockClear();
+  for (const n of [{}, { volume_kg: "0", price_per_kg: "1" }, { volume_kg: "1", price_per_kg: "-1" }]) {
+    expect((await drafPenawaranProspek(1, 7, "Budi", n)).ok).toBe(false);
+    expect((await kirimPenawaranProspek(1, 7, "halo", n)).ok).toBe(false);
+  }
+  expect(from).not.toHaveBeenCalled();
+  const pesan = pesanPenawaran({ buyerName: "A", farmerName: "B", commodity: "Beras", volumeKg: 10, pricePerKg: 12000, needDate: null });
+  expect(pesan).toContain("/kg. Apakah");
 });

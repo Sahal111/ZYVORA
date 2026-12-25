@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { getSupabase } from "./supabase";
 import { knownCommodities } from "../agent/tools/options";
-import { parseMinVolumeKg } from "./settings";
 
 const ADM4 = /^\d{2}\.\d{2}\.\d{2}\.\d{4}$/;
 const text = (label: string, min: number, max: number) =>
@@ -103,28 +102,7 @@ export type LandInput = z.input<typeof landSchema>;
 
 // Hanya field yang diubah petani yang disimpan; sisanya mengikuti profil/server.
 export const settingsSchema = z.object({
-  notif: z.object({
-    push: z.boolean("Notifikasi aplikasi tidak sah"),
-    email: z.boolean("Pemberitahuan email tidak sah"),
-    wa: z.boolean("Pesan WhatsApp tidak sah"),
-    quiet: z.enum(
-      ["21:00 – 05:30 WIB", "22:00 – 05:00 WIB", "Nonaktif (24 jam)"],
-      "Jam hening tidak sah",
-    ),
-    alerts: z.array(z.boolean()).length(4, "Jenis peringatan harus 4 pilihan"),
-  }).partial().optional(),
-  pref: z.object({
-    regions: text("Wilayah tujuan", 1, 160),
-    priority: text("Komoditas prioritas", 1, 80),
-    minVol: text("Minimum volume", 1, 40),
-    buyer: text("Preferensi pembeli", 1, 120),
-    handover: text("Metode penyerahan", 1, 80),
-    channel: text("Komunikasi", 1, 40),
-    terms: text("Batasan penjualan", 1, 120),
-  }).partial().optional(),
   privasi: z.object({
-    konfirmasi: z.boolean("Persetujuan konfirmasi tidak sah"),
-    kontak: z.boolean("Pengaturan kontak tidak sah"),
     lokasi: z.boolean("Izin lokasi tidak sah"),
   }).partial().optional(),
 });
@@ -280,15 +258,7 @@ export async function saveSettings(
   const p = settingsSchema.safeParse(raw);
   if (!p.success)
     return { ok: false, errors: [...new Set(p.error.issues.map((i) => i.message))] };
-    const minVol = p.data.pref?.minVol;
-    if (minVol !== undefined && parseMinVolumeKg(minVol) === null)
-      return {
-        ok: false,
-        errors: [
-          "Minimum volume tidak terbaca. Contoh: 100 kg, 1 kuintal, 1,5 ton",
-        ],
-      };
-    const { data, error } = await getSupabase().rpc("save_farmer_settings", {
+  const { data, error } = await getSupabase().rpc("save_farmer_settings", {
       p_user_id: userId,
       p_settings: p.data,
     });

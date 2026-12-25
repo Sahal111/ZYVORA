@@ -1,7 +1,7 @@
 import { getSupabase } from "../../lib/supabase";
-import { hariIni, pesanPenawaran } from "../../lib/prospek";
+import { hariIni, pesanPenawaran, tanggalButuh } from "../../lib/prospek";
 import { findApproval, hashParams } from "../approvals";
-import { getAgentPreferences, getFarmer, getFarmerMinPrice } from "./context";
+import { getFarmer, getFarmerMinPrice } from "./context";
 
 export function requireRun(runId?: string) {
   if (!runId)
@@ -9,50 +9,45 @@ export function requireRun(runId?: string) {
   return runId;
 }
 
-// Lokasi pembeli milik petani berupa teks bebas, jadi hanya minimum volume yang diperiksa.
-async function pastikanVolume(farmerId: string, volumeKg: number) {
-  const { minVolumeKg } = await getAgentPreferences(farmerId);
-  if (minVolumeKg != null && volumeKg < minVolumeKg)
-    throw new Error(
-      `Volume penawaran ${volumeKg} kg di bawah minimum volume petani ${minVolumeKg} kg`,
-    );
-}
+const KOLOM = "id,name,type,location,commodity,volume_kg,price_per_kg,need_date,status,phone,email";
 
-// Pembeli dari halaman Jaringan Pembeli yang kebutuhannya sudah dikonfirmasi dan jadwalnya belum lewat.
-async function pembeliAktif(farmerId: string, prospectId: number) {
+async function pembeliMilik(farmerId: string, prospectId: number) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .select("id,name,need_date")
+    .select(KOLOM)
     .eq("id", prospectId)
     .eq("farmer_id", farmerId)
-    .eq("status", "aktif")
-    .gte("need_date", hariIni())
+    .neq("status", "tidak_berminat")
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!data) throw new Error(`Pembeli ${prospectId} bukan pembeli aktif`);
-  return data as { id: number; name: string; need_date: string };
+  if (!data || !(data.phone || data.email))
+    throw new Error(`Pembeli ${prospectId} tidak bisa ditawari (tidak berminat atau belum ada kontak)`);
+  return { id: data.id as number, name: data.name as string, need_date: tanggalButuh(data) };
 }
 
 // ---------- TOOL: list_buyers ----------
-export async function listActiveBuyers(farmerId: string) {
+export async function listOfferableBuyers(farmerId: string) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .select("id,name,type,location,commodity,volume_kg,price_per_kg,need_date")
+    .select(KOLOM)
     .eq("farmer_id", farmerId)
-    .eq("status", "aktif")
-    .gte("need_date", hariIni());
+    .neq("status", "tidak_berminat");
   if (error) throw new Error(error.message);
   return {
-    buyers: (data ?? []).map((p) => ({
-      prospectId: p.id,
-      name: p.name,
-      type: p.type,
-      location: p.location,
-      commodity: p.commodity,
-      volumeKg: Number(p.volume_kg),
-      pricePerKg: Number(p.price_per_kg),
-      needDate: p.need_date,
-    })),
+    buyers: (data ?? []).filter((p) => p.phone || p.email).map((p) => {
+      const needDate = tanggalButuh(p);
+      return {
+        prospectId: p.id,
+        name: p.name,
+        type: p.type,
+        location: p.location,
+        commodity: p.commodity,
+        // null = belum diketahui; jangan ditebak sebagai kebutuhan pembeli.
+        volumeKg: needDate ? Number(p.volume_kg) : null,
+        pricePerKg: needDate ? Number(p.price_per_kg) : null,
+        needDate,
+      };
+    }),
   };
 }
 
@@ -67,8 +62,7 @@ export async function createOfferDraft(
   runId: string,
   farmerId: string,
 ) {
-  const buyer = await pembeliAktif(farmerId, input.prospectId);
-  await pastikanVolume(farmerId, input.volumeKg);
+  const buyer = await pembeliMilik(farmerId, input.prospectId);
   const minPrice = await getFarmerMinPrice(farmerId, input.commodity);
   const farmer = await getFarmer(farmerId);
   const { data, error } = await getSupabase()
@@ -119,7 +113,9 @@ async function loadOffer(offerId: number, runId: string, farmerId: string) {
     throw new Error(
       `Penawaran berstatus ${o.status}; hanya yang menunggu persetujuan bisa disetujui`,
     );
-  const buyer = await pembeliAktif(farmerId, Number(o.prospect_id));
+  if (o.need_date && o.need_date < hariIni())
+    throw new Error("Tanggal kebutuhan penawaran sudah lewat; buat penawaran baru");
+  const buyer = await pembeliMilik(farmerId, Number(o.prospect_id));
   const farmer = await getFarmer(farmerId);
   const offer = {
     offerId,
@@ -128,10 +124,9 @@ async function loadOffer(offerId: number, runId: string, farmerId: string) {
     commodity: o.commodity as string,
     volumeKg: Number(o.volume_kg),
     pricePerKg: Number(o.price_per_kg),
-    needDate: o.need_date as string,
+    needDate: o.need_date as string | null,
     message: o.message as string,
   };
-  await pastikanVolume(farmerId, offer.volumeKg);
   const farmerMinPrice = await getFarmerMinPrice(farmerId, offer.commodity);
   return { ...offer, farmerMinPrice };
 }

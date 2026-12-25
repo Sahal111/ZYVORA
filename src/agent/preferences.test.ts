@@ -13,7 +13,7 @@ let t: Tables;
 
 beforeEach(() => {
   t = {
-    buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar Induk A", status: "aktif", need_date: "2999-01-01" }],
+    buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar Induk A", status: "aktif", phone: "081234567890", need_date: "2999-01-01" }],
     agent_runs: [{ id: RUN, status: "running" }],
     farmers: [
       {
@@ -65,7 +65,7 @@ const draft = (prospectId = 1, volumeKg = 1000) =>
     ctx,
   );
 
-describe("pengaturan petani dipakai agen", () => {
+describe("penawaran agen", () => {
   it("mengabaikan mode AI lama dan tetap membuat draf", async () => {
     t.farmers[0].settings = { ai: { mode: "Analisis" } };
     const r = await draft();
@@ -73,30 +73,28 @@ describe("pengaturan petani dipakai agen", () => {
     expect(t.prospect_offers).toHaveLength(1);
   });
 
-    it("preferensi penjualan sampai ke agen", async () => {
-      t.farmers[0].settings = { pref: { terms: "Bayar tunai" } };
-      const profil = await callTool("get_farmer_profile", {}, ctx);
-      expect(profil).toMatchObject({
-        ok: true,
-        result: { preferences: { terms: "Bayar tunai", channel: "WhatsApp" } },
-      });
-    });
-
-    it("minimum volume menolak draf di bawah batas", async () => {
-      t.farmers[0].settings = { pref: { minVol: "800 kg" } };
-      const kecil = await draft(1, 500);
-      expect(kecil.ok).toBe(false);
-      if (!kecil.ok) expect(kecil.error).toMatch(/minimum volume/);
-      expect(t.prospect_offers ?? []).toHaveLength(0);
-      expect((await draft(1, 800)).ok).toBe(true);
-      expect(t.prospect_offers).toHaveLength(1);
-    });
-
-  it("wilayah tujuan membatasi tool harga", async () => {
-    t.farmers[0].settings = { pref: { regions: "Bandung" } };
+  it("pengaturan lama tidak lagi membatasi agen", async () => {
+    t.farmers[0].settings = { pref: { minVol: "800 kg", regions: "Bandung" } };
+    expect((await draft(1, 100)).ok).toBe(true);
     const luar = await callTool("get_price_snapshot", { commodity: COMMODITY, admin2List: ["KOTA BOGOR"] }, ctx);
-    expect(luar.ok).toBe(false);
-    if (!luar.ok) expect(luar.error).toMatch(/preferensi tujuan/);
+    expect(luar.ok).toBe(true);
+  });
+
+  it("prospek berkontak bisa ditawari tanpa konfirmasi kebutuhan", async () => {
+    Object.assign(t.buyer_prospects[0], { status: "perlu_ditinjau", need_date: null });
+    const list = await callTool("list_buyers", {}, ctx);
+    expect(list).toMatchObject({ ok: true, result: { buyers: [{ prospectId: 1, volumeKg: null, needDate: null }] } });
+    expect((await draft()).ok).toBe(true);
+    expect(t.prospect_offers[0].need_date).toBeNull();
+    expect(t.prospect_offers[0].message).not.toMatch(/tanggal/);
+  });
+
+  it("tidak berminat atau tanpa kontak tidak bisa ditawari", async () => {
+    for (const ubah of [{ status: "tidak_berminat" }, { status: "aktif", phone: null }]) {
+      Object.assign(t.buyer_prospects[0], ubah);
+      expect(await callTool("list_buyers", {}, ctx)).toMatchObject({ result: { buyers: [] } });
+      expect((await draft()).ok).toBe(false);
+    }
   });
 
   it("mode AI lama tidak melewati gerbang persetujuan pengiriman", async () => {

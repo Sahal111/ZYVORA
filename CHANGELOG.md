@@ -4,6 +4,15 @@
 
 ## [Belum dirilis] — 2026-12-25
 
+### Penawaran tanpa konfirmasi kebutuhan, pengaturan disederhanakan
+
+- Chat WA, Email, dan Buat Penawaran tersedia untuk semua prospek kecuali "Tidak Berminat". Volume dan harga diisi saat membuat penawaran.
+- Agen memakai semua prospek berkontak. Status `Active` tetap hanya untuk kebutuhan yang dicatat petani.
+- Pengaturan notifikasi, preferensi penjualan (termasuk wilayah tujuan dan minimum volume), konfirmasi, dan kontak dihapus. Nilai lama di database diabaikan.
+- Persetujuan petani di server tidak berubah. 163 uji lolos; belum diuji di browser atau Supabase nyata.
+
+## [Belum dirilis] — 2026-12-25
+
 ### Hapus pengaturan mode kerja AI
 
 - Tab dan ringkasan mode AI di `Pengaturan.tsx` dihapus; halaman AI Agent dan gerbang persetujuan tetap ada.

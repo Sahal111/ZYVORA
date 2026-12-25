@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { simpanPengaturan } from "@/app/dasbor/pengaturan/actions";
 import {
-  DEFAULT_PREF,
   gabungPengaturan,
   hanyaPerubahan,
-  parseMinVolumeKg,
 } from "@/lib/settings";
 
 type Props = {
@@ -22,25 +20,14 @@ type Props = {
 };
 
 type Demo = {
-  notif: { push: boolean; email: boolean; wa: boolean; quiet: string; alerts: boolean[] };
-  pref: {
-    regions: string;
-    priority: string;
-    minVol: string;
-    buyer: string;
-    handover: string;
-    channel: string;
-    terms: string;
-  };
   integrasi: { id: string; name: string; desc: string; connected: boolean }[];
-  privasi: { konfirmasi: boolean; kontak: boolean; lokasi: boolean };
+  privasi: { lokasi: boolean };
 };
 
 type Pengaturan = Omit<Demo, "integrasi">;
 type Tersimpan = { [K in keyof Pengaturan]?: Partial<Pengaturan[K]> };
 
 const IKON: Record<string, React.ReactNode> = {
-  bell: <><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></>,
   pulse: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />,
   link: <><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></>,
   check: <polyline points="20 6 9 17 4 12" />,
@@ -48,12 +35,10 @@ const IKON: Record<string, React.ReactNode> = {
   cloud: <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />,
   menu: <><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></>,
   x: <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>,
-  edit: <><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></>,
   shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
   lock: <><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>,
   info: <><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="8" /></>,
   help: <><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></>,
-  tag: <><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" /><line x1="7" y1="7" x2="7.01" y2="7" /></>,
 };
 
 function I({ n, size = 14, className = "" }: { n: string; size?: number; className?: string }) {
@@ -95,21 +80,7 @@ function buatAwal(
   cuaca: Props["cuaca"],
 ): Demo {
   const lokasi = profil?.admin2 ? rapikan(profil.admin2) : "Garut";
-  const crop = profil?.crops.find((c) => c.active !== false);
   return {
-    notif: {
-      push: true,
-      email: true,
-      wa: true,
-      quiet: "21:00 – 05:30 WIB",
-      alerts: [true, true, true, false],
-    },
-    pref: {
-      regions: "",
-      priority: crop?.commodity ?? "",
-      minVol: "",
-      ...DEFAULT_PREF,
-    },
     integrasi: [
       {
         id: "wa",
@@ -130,7 +101,7 @@ function buatAwal(
         connected: false,
       },
     ],
-    privasi: { konfirmasi: true, kontak: true, lokasi: true },
+    privasi: { lokasi: true },
   };
 }
 
@@ -174,15 +145,15 @@ function Jam() {
 }
 
 export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
-  const [tab, setTab] = useState("notifikasi");
+  const [tab, setTab] = useState("privasi");
   const [bukaMenu, setBukaMenu] = useState(false);
-  const [modal, setModal] = useState<"pref" | "dukungan" | null>(null);
+  const [modal, setModal] = useState<"dukungan" | null>(null);
   const [dukunganTerkirim, setDukunganTerkirim] = useState(false);
 
   const [demo, setDemo] = useState<Pengaturan>(() => {
     const awal = buatAwal(profil, cuaca);
     return gabungPengaturan(
-      { notif: awal.notif, pref: awal.pref, privasi: awal.privasi },
+      { privasi: awal.privasi },
       settings,
     );
   });
@@ -218,7 +189,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
 
   const email = akun.email || "—";
   const telepon = akun.phone || "—";
-  const notifAktif = [demo.notif.push, demo.notif.email, demo.notif.wa].filter(Boolean).length;
   // ponytail: status BMKG selalu dari server, bukan dari state lokal.
   const integrasiTampil = integrasi.map((i) =>
     i.id === "bmkg" ? { ...i, connected: cuaca.aktif } : i,
@@ -227,36 +197,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
   const lokasi = cuaca.kota ? rapikan(cuaca.kota) : profil?.admin2 ? rapikan(profil.admin2) : "Lokasi";
 
   const tutup = () => setModal(null);
-
-  const simpanPref = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-        const ambil = (k: string) => String(f.get(k) ?? "").trim();
-        const kolomVol = e.currentTarget.elements.namedItem(
-          "minVol",
-        ) as HTMLInputElement;
-        if (parseMinVolumeKg(kolomVol.value) === null) {
-          kolomVol.setCustomValidity(
-            "Contoh yang bisa dibaca: 100 kg, 1 kuintal, 1,5 ton",
-          );
-          kolomVol.reportValidity();
-          return;
-        }
-    setDemo((d) => ({
-      ...d,
-      pref: {
-        ...d.pref,
-        regions: ambil("regions"),
-        priority: ambil("priority"),
-        minVol: ambil("minVol"),
-        buyer: ambil("buyer"),
-        handover: ambil("handover"),
-        terms: ambil("terms"),
-        channel: ambil("channel"),
-      },
-    }));
-    tutup();
-  };
 
   const kirimDukungan = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -285,8 +225,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
                 Pengaturan
               </h1>
               <p className="text-[14px] leading-5 text-[#3F4142] m-0 text-balance">
-                Kelola notifikasi, preferensi penjualan, privasi sistem, dan
-                integrasi.
+                Kelola privasi sistem dan integrasi.
               </p>
             </div>
           </div>
@@ -347,34 +286,8 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
         {/* Ringkasan Status Sistem */}
         <section
           aria-label="Ringkasan Pengaturan Sistem"
-          className="grid grid-cols-2 lg:grid-cols-3 gap-2"
+          className="grid grid-cols-2 gap-2"
         >
-          <article className="group relative rounded-[16px] bg-gradient-to-b from-white to-[#F7F8F7]/40 border border-[#EFEFEF] px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_10px_rgba(18,19,21,0.03)] hover:-translate-y-0.5 hover:border-[#57A530]/45 transition-all">
-            <div
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.08),transparent_72%)]"
-              aria-hidden="true"
-            />
-            <div className="relative z-10 flex items-center justify-between gap-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                Kanal Notifikasi
-              </span>
-              <span
-                className="w-7 h-7 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <I n="bell" size={13} />
-              </span>
-            </div>
-            <div className="relative z-10 flex items-baseline justify-between gap-1">
-              <strong className="font-rubik font-bold text-2xl text-[#121315] tabular-nums leading-none m-0">
-                {notifAktif}
-              </strong>
-              <span className="text-[11px] font-medium text-[#3F4142]">
-                kanal aktif
-              </span>
-            </div>
-          </article>
-
           <article className="group relative rounded-[16px] bg-gradient-to-b from-white to-[#F7F8F7]/40 border border-[#EFEFEF] px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_10px_rgba(18,19,21,0.03)] hover:-translate-y-0.5 hover:border-[#57A530]/45 transition-all">
             <div
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(120px_circle_at_92%_8%,rgba(37,44,36,0.06),transparent_72%)]"
@@ -443,8 +356,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
           className="rounded-[20px] xl:rounded-full bg-[#F7F8F7]/90 border border-[#EFEFEF] p-1 shadow-[0_8px_24px_-10px_rgba(37,44,36,0.10)] flex flex-wrap items-center gap-1 w-fit"
         >
           {[
-            ["notifikasi", "Notifikasi"],
-            ["preferensi", "Preferensi Penjualan"],
             ["privasi", "Privasi dan Keamanan"],
             ["integrasi", "Integrasi"],
             ["bantuan", "Bantuan dan Informasi"],
@@ -466,308 +377,12 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
           ))}
         </div>
 
-        {/* SUBMENU 1: Notifikasi */}
-        {tab === "notifikasi" && (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-              <section
-                aria-label="Saluran Pemberitahuan"
-                className={`${KARTU} xl:col-span-7`}
-              >
-                <div
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(180px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]"
-                  aria-hidden="true"
-                />
-                <div className="relative z-10 flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className={KEPALA_KARTU} aria-hidden="true">
-                      <I n="bell" size={16} />
-                    </span>
-                    <div className="flex flex-col gap-0.5">
-                      <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                        Saluran Pemberitahuan
-                      </h2>
-                      <p className="text-xs text-[#3F4142] m-0 text-balance">
-                        Mengatur pemberitahuan aplikasi, email, dan WhatsApp.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2 text-xs">
-                    <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3 cursor-pointer">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">
-                          Notifikasi Aplikasi (Push)
-                        </span>
-                        <span className="text-[11px] text-[#3F4142]">
-                          Peringatan langsung di dasbor AgriTrade Agent
-                        </span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={demo.notif.push}
-                        onChange={(e) =>
-                          setDemo((d) => ({
-                            ...d,
-                            notif: { ...d.notif, push: e.target.checked },
-                          }))
-                        }
-                        className={CENTANG}
-                      />
-                    </label>
-                    <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3 cursor-pointer">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">
-                          Pemberitahuan Email
-                        </span>
-                        <span className="text-[11px] text-[#3F4142]">
-                          Ringkasan penawaran &amp; laporan ke {email}
-                        </span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={demo.notif.email}
-                        onChange={(e) =>
-                          setDemo((d) => ({
-                            ...d,
-                            notif: { ...d.notif, email: e.target.checked },
-                          }))
-                        }
-                        className={CENTANG}
-                      />
-                    </label>
-                    <label className="rounded-[16px] bg-[#F7F8F7] border border-[#57A530]/30 px-3 py-2 flex items-center justify-between gap-3 cursor-pointer">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">
-                          Pesan WhatsApp
-                        </span>
-                        <span className="text-[11px] text-[#3F4142]">
-                          Notifikasi cepat balasan pembeli ke {telepon}
-                        </span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={demo.notif.wa}
-                        onChange={(e) =>
-                          setDemo((d) => ({
-                            ...d,
-                            notif: { ...d.notif, wa: e.target.checked },
-                          }))
-                        }
-                        className={CENTANG}
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                <div className="relative z-10 rounded-[16px] bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[#3F4142]">
-                    Jam hening pemberitahuan
-                  </span>
-                  <select
-                    aria-label="Jam hening pemberitahuan"
-                    value={demo.notif.quiet}
-                    onChange={(e) =>
-                      setDemo((d) => ({
-                        ...d,
-                        notif: { ...d.notif, quiet: e.target.value },
-                      }))
-                    }
-                    className="rounded-full bg-white border border-[#EFEFEF] px-3 py-1 text-xs font-semibold text-[#121315] focus:ring-[#57A530] focus:border-[#57A530]"
-                  >
-                    <option>21:00 – 05:30 WIB</option>
-                    <option>22:00 – 05:00 WIB</option>
-                    <option>Nonaktif (24 jam)</option>
-                  </select>
-                </div>
-              </section>
-
-              <section
-                aria-label="Jenis Peringatan"
-                className={`${KARTU} xl:col-span-5`}
-              >
-                <div
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(180px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]"
-                  aria-hidden="true"
-                />
-                <div className="relative z-10 flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className={KEPALA_KARTU} aria-hidden="true">
-                      <I n="pulse" size={16} />
-                    </span>
-                    <div className="flex flex-col gap-0.5">
-                      <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                        Jenis Peringatan
-                      </h2>
-                      <p className="text-xs text-[#3F4142] m-0">
-                        Pilih momen penting yang dikirim.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2 text-xs">
-                    {[
-                      "Penawaran & balasan pembeli",
-                      "Lonjakan atau penurunan harga pasar",
-                      "Pengingat jadwal panen & kirim",
-                      "Ringkasan performa mingguan",
-                    ].map((label, i) => (
-                      <label
-                        key={label}
-                        className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-2 cursor-pointer"
-                      >
-                        <span className="font-semibold text-[#121315]">
-                          {label}
-                        </span>
-                        <input
-                          type="checkbox"
-                          checked={demo.notif.alerts[i]}
-                          onChange={(e) =>
-                            setDemo((d) => ({
-                              ...d,
-                              notif: {
-                                ...d.notif,
-                                alerts: d.notif.alerts.map((v, j) =>
-                                  j === i ? e.target.checked : v,
-                                ),
-                              },
-                            }))
-                          }
-                          className={CENTANG}
-                        />
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="relative z-10 rounded-[16px] bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex items-start gap-2 text-[11px] text-[#3F4142] leading-relaxed text-balance">
-                  <I
-                    n="info"
-                    size={14}
-                    className="text-[#3F7F20] shrink-0 mt-0.5"
-                  />
-                  <span>
-                    Perubahan saluran notifikasi tersimpan otomatis di akun
-                    Anda.
-                  </span>
-                </div>
-              </section>
-            </div>
-          </div>
-        )}
-
-        {/* SUBMENU 3: Preferensi Penjualan */}
-        {tab === "preferensi" && (
-          <div className="flex flex-col gap-4">
-            <section
-              id="sec-preferensi"
-              aria-label="Preferensi Penjualan"
-              className={KARTU}
-            >
-              <div
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(220px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]"
-                aria-hidden="true"
-              />
-              <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className={KEPALA_KARTU} aria-hidden="true">
-                    <I n="tag" size={16} />
-                  </span>
-                  <div className="flex flex-col gap-0.5">
-                    <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                      Preferensi Penjualan
-                    </h2>
-                    <p className="text-xs text-[#3F4142] m-0 text-balance">
-                      Mengatur ketentuan dan kebiasaan penjualan hasil panen
-                      sebagai acuan AI Agent.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setModal("pref")}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-3.5 py-1.5 text-xs font-semibold text-[#121315] transition-colors shrink-0"
-                >
-                  <I n="edit" size={12} className="stroke-[2.1]" />
-                  <span>Ubah Preferensi</span>
-                </button>
-              </div>
-
-              <dl className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-2 m-0 text-xs">
-                <div className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-baseline justify-between gap-3">
-                  <dt className="text-[#3F4142]">Wilayah tujuan</dt>
-                  <dd className="font-semibold text-[#121315] text-right m-0">
-                    {demo.pref.regions || "—"}
-                  </dd>
-                </div>
-                <div className="rounded-[16px] bg-[#F7F8F7] border border-[#57A530]/30 px-3 py-2 flex items-baseline justify-between gap-3">
-                  <dt className="text-[#3F4142]">Komoditas prioritas</dt>
-                  <dd className="font-semibold text-[#3F7F20] text-right m-0">
-                    {demo.pref.priority || "—"}
-                  </dd>
-                </div>
-                <div className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-baseline justify-between gap-3">
-                  <dt className="text-[#3F4142]">Minimum volume</dt>
-                  <dd className="font-semibold text-[#121315] text-right tabular-nums m-0">
-                    {demo.pref.minVol || "—"}
-                  </dd>
-                </div>
-                <div className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-baseline justify-between gap-3">
-                  <dt className="text-[#3F4142]">Preferensi pembeli</dt>
-                  <dd className="font-semibold text-[#121315] text-right m-0">
-                    {demo.pref.buyer}
-                  </dd>
-                </div>
-                <div className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-baseline justify-between gap-3">
-                  <dt className="text-[#3F4142]">Metode penyerahan</dt>
-                  <dd className="font-semibold text-[#121315] text-right m-0">
-                    {demo.pref.handover || "—"}
-                  </dd>
-                </div>
-                <div className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-baseline justify-between gap-3">
-                  <dt className="text-[#3F4142]">Komunikasi</dt>
-                  <dd className="font-semibold text-[#121315] text-right m-0">
-                    {demo.pref.channel || "—"}
-                  </dd>
-                </div>
-                <div className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 md:col-span-2 flex items-baseline justify-between gap-3">
-                  <dt className="text-[#3F4142]">Batasan penjualan</dt>
-                  <dd className="font-semibold text-[#121315] text-right m-0">
-                    {demo.pref.terms}
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="relative z-10 rounded-[16px] bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex items-start gap-2 text-[11px] text-[#3F4142] leading-relaxed text-balance">
-                <I
-                  n="shield"
-                  size={14}
-                  className="text-[#3F7F20] shrink-0 mt-0.5"
-                />
-                <span>
-                  <strong className="text-[#121315]">Kontrol Petani:</strong>{" "}
-                  Preferensi ini bukan instruksi jual otomatis; semua
-                  kesepakatan tetap membutuhkan persetujuan petani. Data wilayah
-                  &amp; komoditas awal berasal dari{" "}
-                  <Link
-                    href="/profil"
-                    className="font-semibold text-[#3F7F20] hover:underline"
-                  >
-                    Profil Petani
-                  </Link>
-                  ; perubahan di sini tersimpan di akun Anda.
-                </span>
-              </div>
-            </section>
-          </div>
-        )}
-
         {/* SUBMENU 4: Privasi dan Keamanan */}
         {tab === "privasi" && (
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
               <section
-                aria-label="Izin Data, Lokasi dan Persetujuan AI"
+                aria-label="Izin Data dan Lokasi"
                 className={`${KARTU} xl:col-span-7`}
               >
                 <div
@@ -784,53 +399,12 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
                         Privasi dan Keamanan
                       </h2>
                       <p className="text-xs text-[#3F4142] m-0 text-balance">
-                        Mengatur izin penggunaan data, lokasi kebun, dan
-                        persetujuan tindakan AI.
+                        Mengatur izin penggunaan data dan lokasi kebun.
                       </p>
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-2 text-xs">
-                    <label className="rounded-[16px] bg-[#F7F8F7] border border-[#57A530]/30 px-3 py-2 flex items-center justify-between gap-3 cursor-pointer">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">
-                          Wajib konfirmasi sebelum tindakan AI
-                        </span>
-                        <span className="text-[11px] text-[#3F4142]">
-                          Setiap penawaran atau pesan ke pembeli menunggu
-                          persetujuan manual — ditegakkan di server.
-                        </span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked
-                        readOnly
-                        aria-label="Wajib konfirmasi sebelum tindakan AI (ditegakkan server)"
-                        className={`${CENTANG} cursor-not-allowed`}
-                      />
-                    </label>
-                    <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3 cursor-pointer">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">
-                          Sembunyikan kontak &amp; alamat persis
-                        </span>
-                        <span className="text-[11px] text-[#3F4142]">
-                          Hanya dibagikan ke pembeli setelah kesepakatan
-                          disetujui
-                        </span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={demo.privasi.kontak}
-                        onChange={(e) =>
-                          setDemo((d) => ({
-                            ...d,
-                            privasi: { ...d.privasi, kontak: e.target.checked },
-                          }))
-                        }
-                        className={CENTANG}
-                      />
-                    </label>
                     <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3 cursor-pointer">
                       <div className="flex flex-col gap-0.5">
                         <span className="font-semibold text-[#121315]">
@@ -1124,19 +698,10 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
             <div className="relative z-10 px-4 sm:px-5 py-3 border-b border-[#EFEFEF]/80 bg-white/75 backdrop-blur-md flex items-start justify-between gap-3 shrink-0">
               <div className="flex flex-col gap-1 min-w-0">
                 <span className="inline-flex items-center gap-1.5 w-fit rounded-full bg-[#252C24] text-white px-2.5 py-0.5 text-[11px] font-semibold">
-                  {modal === "pref" ? (
-                    <>
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#57A530]" />
-                      Preferensi Penjualan
-                    </>
-                  ) : (
-                    "Bantuan & Informasi"
-                  )}
+                  Bantuan &amp; Informasi
                 </span>
                 <h2 className="font-rubik font-bold text-base sm:text-lg text-[#121315] m-0">
-                  {modal === "pref"
-                    ? "Ubah Preferensi Penjualan"
-                    : "Kirim Pesan ke Tim Dukungan"}
+                  Kirim Pesan ke Tim Dukungan
                 </h2>
               </div>
               <button
@@ -1148,101 +713,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
                 <I n="x" size={16} className="stroke-[2.2]" />
               </button>
             </div>
-
-            {modal === "pref" && (
-              <form
-                onSubmit={simpanPref}
-                className="relative z-10 p-4 sm:p-5 flex flex-col gap-3 text-xs overflow-y-auto"
-              >
-                <div className="rounded-[16px] bg-white/75 border border-white/90 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label className="flex flex-col gap-1 font-semibold sm:col-span-2">
-                    Wilayah Tujuan Pemasaran
-                    <input
-                      name="regions"
-                      type="text"
-                      defaultValue={demo.pref.regions}
-                      required
-                      className={KOLOM}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 font-semibold">
-                    Komoditas Prioritas
-                    <input
-                      name="priority"
-                      type="text"
-                      defaultValue={demo.pref.priority}
-                      required
-                      className={KOLOM}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 font-semibold">
-                    Minimum Volume
-                    <input
-                      name="minVol"
-                      type="text"
-                      defaultValue={demo.pref.minVol}
-                      required
-                      onInput={(e) => e.currentTarget.setCustomValidity("")}
-                      className={KOLOM}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 font-semibold">
-                    Metode Penyerahan
-                    <input
-                      name="handover"
-                      type="text"
-                      defaultValue={demo.pref.handover}
-                      required
-                      className={KOLOM}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 font-semibold">
-                    Komunikasi
-                    <input
-                      name="channel"
-                      type="text"
-                      defaultValue={demo.pref.channel}
-                      required
-                      className={KOLOM}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 font-semibold sm:col-span-2">
-                    Preferensi Pembeli
-                    <input
-                      name="buyer"
-                      type="text"
-                      defaultValue={demo.pref.buyer}
-                      required
-                      maxLength={120}
-                      className={KOLOM}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 font-semibold sm:col-span-2">
-                    Batasan Penjualan
-                    <input
-                      name="terms"
-                      type="text"
-                      defaultValue={demo.pref.terms}
-                      required
-                      maxLength={120}
-                      className={KOLOM}
-                    />
-                  </label>
-                </div>
-                <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-                  <button
-                    type="button"
-                    onClick={tutup}
-                    className={TOMBOL_BAWAH}
-                  >
-                    Batal
-                  </button>
-                  <button type="submit" className={TOMBOL_UTAMA}>
-                    Simpan Preferensi
-                  </button>
-                </div>
-              </form>
-            )}
 
             {modal === "dukungan" && !dukunganTerkirim && (
               <form

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { tautanEmail, tautanWa } from "@/lib/kontak";
 import { cariDiInternet, drafPenawaran, kirimPenawaran, simpanDrafPenawaran, simpanKontak, konfirmasiKebutuhan, ubahStatus } from "@/app/dasbor/jaringan-pembeli/actions";
 
-export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_message: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; phone: string | null; email: string | null };
+export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_message: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; offer_volume_kg: number | null; offer_price_per_kg: number | null; phone: string | null; email: string | null };
 
 export function CariProspek() {
   const [komoditas, setKomoditas] = useState("");
@@ -51,10 +51,13 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
   const [sibuk, mulai] = useTransition();
   const [galat, setGalat] = useState("");
   const [buka, setBuka] = useState(false);
-  const [draf, setDraf] = useState<string | null>(null);
+  const [tawar, setTawar] = useState(false);
   const [kontak, setKontak] = useState(false);
-  const wa = p.offer_sent_at ? tautanWa(p.phone, p.offer_message ?? "") : null;
-  const surel = p.offer_sent_at ? tautanEmail(p.email, p.offer_message ?? "") : null;
+  // Sebelum penawaran disetujui, tautan hanya membawa pertanyaan pembuka, bukan draf.
+  const pesanWa = p.offer_sent_at ? p.offer_message ?? "" : `Halo ${p.name}, apakah Anda menerima pasokan ${p.commodity}?`;
+  const boleh = p.status !== "tidak_berminat";
+  const wa = boleh ? tautanWa(p.phone, pesanWa) : null;
+  const surel = boleh ? tautanEmail(p.email, pesanWa) : null;
   const [tab, label, warna, titik] = info(p.status);
   const tombol = (status: string, teks: string) => (
     <button type="button" disabled={sibuk || p.status === status}
@@ -85,14 +88,14 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
           {p.commodity}{p.volume_kg ? ` · ${p.volume_kg} kg` : ""}
         </p>
         <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-          {p.price_per_kg ? `Rp ${p.price_per_kg.toLocaleString("id-ID")}/kg` : "Harga belum dikonfirmasi"}
+          {p.price_per_kg ? `Rp ${p.price_per_kg.toLocaleString("id-ID")}/kg` : "Harga belum dicatat"}
         </p>
       </td>
       <td className="py-4 px-2.5 whitespace-nowrap">
         <p className="text-[11px] text-[#3F4142] m-0">
           {p.need_date
             ? new Date(p.need_date).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "UTC" })
-            : "Belum dikonfirmasi"}
+            : "Belum dicatat"}
         </p>
       </td>
       <td className="py-4 px-2.5">
@@ -112,7 +115,7 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
           <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${titik}`}></span>
           {label}
         </span>
-        {p.kedaluwarsa && <p className="text-[10px] text-red-700 m-0 mt-1">Jadwal lewat, konfirmasi ulang</p>}
+        {p.kedaluwarsa && <p className="text-[10px] text-red-700 m-0 mt-1">Jadwal lewat, catat ulang</p>}
         {p.offer_sent_at && (
           <p className="text-[10px] text-[#3F4142] m-0 mt-1" title={p.offer_message ?? ""}>Penawaran disetujui</p>
         )}
@@ -123,27 +126,19 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
           {tombol("tidak_berminat", "Tidak")}
           {(p.status === "berminat" || p.status === "aktif") && (
             <button type="button" onClick={() => setBuka(true)}
-              className={p.status === "aktif" ? tombolPutih : tombolGelap}>
-              {p.status === "aktif" ? "Ubah" : "Konfirmasi Kebutuhan"}
+              className={tombolPutih}>
+              {p.status === "aktif" ? "Ubah" : "Catat Kebutuhan"}
             </button>
           )}
-          {p.status === "aktif" && wa && <a className={tombolGelap} href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
-          {p.status === "aktif" && surel && <a className={tombolPutih} href={surel}>Email</a>}
-          {p.status === "aktif" && !p.offer_sent_at && (
-            <button type="button" disabled={sibuk} className={tombolGelap}
-              onClick={() => mulai(async () => {
-                // Draf yang sudah disimpan dipakai lagi, tidak disusun ulang.
-                const r = p.offer_message ? { ok: true as const, draf: p.offer_message } : await drafPenawaran(p.id);
-                if (r.ok) setDraf(r.draf);
-                setGalat(r.ok ? "" : r.galat);
-              })}>
-              {sibuk ? "Menyusun…" : "Buat Penawaran"}
-            </button>
+          {wa && <a className={tombolGelap} href={wa} target="_blank" rel="noreferrer">{p.offer_sent_at ? "WhatsApp" : "Chat WA"}</a>}
+          {surel && <a className={tombolPutih} href={surel}>Email</a>}
+          {boleh && !p.offer_sent_at && (
+            <button type="button" className={tombolGelap} onClick={() => setTawar(true)}>Buat Penawaran</button>
           )}
         </div>
         {galat && <p role="alert" className="m-0 mt-1 text-[11px] text-red-700">{galat}</p>}
         {buka && <FormKebutuhan p={p} tutup={() => setBuka(false)} />}
-        {draf !== null && <FormPenawaran p={p} awal={draf} tutup={() => setDraf(null)} />}
+        {tawar && <FormPenawaran p={p} tutup={() => setTawar(false)} />}
       </td>
     </tr>
   );
@@ -156,7 +151,7 @@ function FormKebutuhan({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
   const hariIni = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }); // YYYY-MM-DD
   const isian = "w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs";
   return (
-    <dialog ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={tutup} aria-label="Konfirmasi Kebutuhan"
+    <dialog ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={tutup} aria-label="Catat Kebutuhan"
       className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-[20px] border border-[#EFEFEF] p-5 text-left whitespace-normal shadow-[0_20px_50px_rgba(18,19,21,0.22)] backdrop:bg-[#121315]/50">
       <form className="flex flex-col gap-3 text-xs"
         onSubmit={(e) => {
@@ -169,7 +164,7 @@ function FormKebutuhan({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
           });
         }}>
         <div className="pb-2 border-b border-[#EFEFEF]">
-          <h2 className="m-0 text-[16px] font-bold text-[#121315]">Konfirmasi Kebutuhan</h2>
+          <h2 className="m-0 text-[16px] font-bold text-[#121315]">Catat Kebutuhan</h2>
           <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · {p.commodity}</p>
         </div>
         <label className="flex flex-col gap-1.5 font-semibold text-[#121315]">Volume (kg)
@@ -193,8 +188,13 @@ function FormKebutuhan({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
   );
 }
 
-function FormPenawaran({ p, awal, tutup }: { p: ItemProspek; awal: string; tutup: () => void }) {
-  const [pesan, setPesan] = useState(awal);
+function FormPenawaran({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
+  // Draf yang sudah disimpan dipakai lagi, tidak disusun ulang.
+  const [pesan, setPesan] = useState(p.offer_message ?? "");
+  const [nilai, setNilai] = useState({
+    volume_kg: String(p.offer_volume_kg ?? p.volume_kg ?? ""),
+    price_per_kg: String(p.offer_price_per_kg ?? p.price_per_kg ?? ""),
+  });
   const [galat, setGalat] = useState("");
   const [sibuk, mulai] = useTransition();
   return (
@@ -204,7 +204,7 @@ function FormPenawaran({ p, awal, tutup }: { p: ItemProspek; awal: string; tutup
         onSubmit={(e) => {
           e.preventDefault();
           mulai(async () => {
-            const r = await kirimPenawaran(p.id, pesan);
+            const r = await kirimPenawaran(p.id, pesan, nilai);
             if (r.ok) tutup();
             else setGalat(r.galat);
           });
@@ -213,6 +213,21 @@ function FormPenawaran({ p, awal, tutup }: { p: ItemProspek; awal: string; tutup
           <h2 className="m-0 text-[16px] font-bold text-[#121315]">Draf Penawaran</h2>
           <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · setelah disetujui, kirim sendiri lewat tombol WhatsApp atau Email.</p>
         </div>
+        <div className="grid grid-cols-2 gap-2">
+          {([["volume_kg", "Volume (kg)"], ["price_per_kg", "Harga per kg (Rp)"]] as const).map(([k, label]) => (
+            <label key={k} className="flex flex-col gap-1.5 font-semibold text-[#121315]">{label}
+              <input type="number" min="1" step="any" required value={nilai[k]} className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
+                // Angka berubah: pesan lama tidak cocok lagi, harus disusun ulang.
+                onChange={(e) => { setNilai({ ...nilai, [k]: e.target.value }); setPesan(""); }} />
+            </label>
+          ))}
+        </div>
+        <button type="button" disabled={sibuk || !nilai.volume_kg || !nilai.price_per_kg} className={`${tombolPutih} self-start`}
+          onClick={() => mulai(async () => {
+            const r = await drafPenawaran(p.id, nilai);
+            if (r.ok) setPesan(r.draf);
+            setGalat(r.ok ? "" : r.galat);
+          })}>{sibuk ? "Memproses…" : "Susun Pesan"}</button>
         <textarea value={pesan} onChange={(e) => setPesan(e.target.value)} aria-label="Isi penawaran" required maxLength={1000} rows={8}
           className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs leading-relaxed" />
         {galat && <p role="alert" className="m-0 text-red-700">{galat}</p>}
@@ -221,7 +236,7 @@ function FormPenawaran({ p, awal, tutup }: { p: ItemProspek; awal: string; tutup
             className="rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-2 font-semibold text-[#121315]">Batal</button>
           <button type="button" disabled={sibuk} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 font-semibold text-[#121315] disabled:opacity-50"
             onClick={() => mulai(async () => {
-              const r = await simpanDrafPenawaran(p.id, pesan);
+              const r = await simpanDrafPenawaran(p.id, pesan, nilai);
               if (r.ok) tutup();
               else setGalat(r.galat);
             })}>Simpan Draf</button>

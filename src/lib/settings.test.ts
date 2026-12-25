@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   gabungPengaturan,
   hanyaPerubahan,
-  parseMinVolumeKg,
-  wilayahDiizinkan,
 } from "./settings";
 
 const awal = {
@@ -42,28 +40,5 @@ describe("pengaturan sebagian", () => {
       notif: { ...profilBaru.notif, push: false, alerts: [true, true, true, true] },
       pref: { ...profilBaru.pref, regions: "Bandung" },
     });
-  });
-});
-
-describe("preferensi agen", () => {
-  it("membaca minimum volume dari teks bebas", () => {
-    expect(parseMinVolumeKg("800 kg")).toBe(800);
-    expect(parseMinVolumeKg("1.500 kg")).toBe(1500);
-    expect(parseMinVolumeKg("1,5 ton")).toBe(1500);
-    expect(parseMinVolumeKg("bebas")).toBeNull();
-    expect(parseMinVolumeKg("")).toBeNull();
-  });
-
-  it("mencocokkan wilayah tujuan dan mengabaikan nama provinsi", () => {
-    const semua = ["KOTA BANDUNG", "KOTA BOGOR", "TASIKMALAYA"];
-    expect(wilayahDiizinkan("Bandung, Jawa Barat", semua)).toEqual([
-      "KOTA BANDUNG",
-    ]);
-    expect(wilayahDiizinkan("Kota Bogor; Tasikmalaya", semua)).toEqual([
-      "KOTA BOGOR",
-      "TASIKMALAYA",
-    ]);
-    expect(wilayahDiizinkan("Jawa Barat", semua)).toBeNull();
-    expect(wilayahDiizinkan("", semua)).toBeNull();
   });
 });

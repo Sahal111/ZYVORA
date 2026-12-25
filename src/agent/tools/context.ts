@@ -1,10 +1,5 @@
 import { getSupabase } from "../../lib/supabase";
 import { DEFAULT_SETTINGS, type Settings } from "../../lib/pricing";
-import {
-  DEFAULT_PREF,
-  parseMinVolumeKg,
-  wilayahDiizinkan,
-} from "../../lib/settings";
 import { knownRegions } from "./options";
 
 // ---------- TOOL: list_buyers ----------
@@ -48,58 +43,6 @@ export async function getFarmer(id: string) {
   };
 }
 
-export type PreferensiAgent = {
-  regions: string;
-  minVolumeKg: number | null;
-  priority: string;
-  buyer: string;
-  handover: string;
-  channel: string;
-  terms: string;
-};
-
-function bacaPreferensi(settings: unknown): PreferensiAgent {
-  const s = settings as {
-    pref?: Record<string, unknown>;
-  } | null;
-  const teks = (k: string, bawaan = "") => {
-    const v = s?.pref?.[k];
-    return typeof v === "string" ? v.trim() : bawaan;
-  };
-  return {
-    priority: teks("priority"),
-    buyer: teks("buyer", DEFAULT_PREF.buyer),
-    handover: teks("handover", DEFAULT_PREF.handover),
-    channel: teks("channel", DEFAULT_PREF.channel),
-    terms: teks("terms", DEFAULT_PREF.terms),
-    regions: typeof s?.pref?.regions === "string" ? s.pref.regions.trim() : "",
-    minVolumeKg: parseMinVolumeKg(
-      typeof s?.pref?.minVol === "string" ? s.pref.minVol : null,
-    ),
-  };
-}
-
-export async function getAgentPreferences(
-  farmerId: string,
-): Promise<PreferensiAgent> {
-  return bacaPreferensi((await getFarmer(farmerId)).settings);
-}
-
-export async function assertWilayahTujuan(
-  farmerId: string,
-  admin2List: string[],
-) {
-  const pref = await getAgentPreferences(farmerId);
-  if (!pref.regions) return;
-  const boleh = wilayahDiizinkan(pref.regions, await knownRegions());
-  if (!boleh) return;
-  const bad = admin2List.filter((x) => !boleh.includes(x));
-  if (bad.length)
-    throw new Error(
-      `Wilayah di luar preferensi tujuan petani (${pref.regions}): ${bad.join(", ")}. Pilihan: ${boleh.join(" | ")}`,
-    );
-}
-
 // Harga minimal petani untuk satu komoditas: dari farmer_crops; jatuh ke farmers.min_price_idr (data lama).
 // Tanpa keduanya, galat: angka uang tidak boleh ditebak.
 export async function getFarmerMinPrice(farmerId: string, commodity: string) {
@@ -138,8 +81,6 @@ export async function getFarmerProfile(farmerId: string) {
   ]);
   if (cropsRes.error) throw new Error(cropsRes.error.message);
   if (landsRes.error) throw new Error(landsRes.error.message);
-  const preferences = bacaPreferensi(farmer.settings);
-  const regionsTujuan = wilayahDiizinkan(preferences.regions, regions);
   return {
     name: farmer.name,
     admin2: farmer.admin2,
@@ -158,8 +99,7 @@ export async function getFarmerProfile(farmerId: string) {
       notes: l.notes ?? "",
     })),
     legacyMinPriceIdr: farmer.min_price_idr,
-    destinationRegions: regionsTujuan ?? regions,
-    preferences,
+    destinationRegions: regions,
   };
 }
 

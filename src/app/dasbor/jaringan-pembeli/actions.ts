@@ -33,9 +33,9 @@ export async function konfirmasiKebutuhan(id: number, form: FormData) {
   return hasil;
 }
 
-export async function drafPenawaran(id: number) {
+export async function drafPenawaran(id: number, nilai: { volume_kg: string; price_per_kg: string }) {
   const petani = await requireFarmer();
-  return drafPenawaranProspek(petani.id, Number(id), petani.name.replace(/\s*\(.*\)$/, ""));
+  return drafPenawaranProspek(petani.id, Number(id), petani.name.replace(/\s*\(.*\)$/, ""), nilai);
 }
 
 // Penawaran tampil di dua halaman.
@@ -45,16 +45,16 @@ function segarkan() {
 }
 
 // Dipanggil hanya dari tombol persetujuan petani.
-export async function kirimPenawaran(id: number, pesan: string) {
+export async function kirimPenawaran(id: number, pesan: string, nilai?: { volume_kg: string; price_per_kg: string }) {
   const petani = await requireFarmer();
-  const hasil = await kirimPenawaranProspek(petani.id, Number(id), String(pesan));
+  const hasil = await kirimPenawaranProspek(petani.id, Number(id), String(pesan), nilai);
   if (hasil.ok) segarkan();
   return hasil;
 }
 
-export async function simpanDrafPenawaran(id: number, pesan: string) {
+export async function simpanDrafPenawaran(id: number, pesan: string, nilai?: { volume_kg: string; price_per_kg: string }) {
   const petani = await requireFarmer();
-  const hasil = await simpanDrafProspek(petani.id, Number(id), String(pesan));
+  const hasil = await simpanDrafProspek(petani.id, Number(id), String(pesan), nilai);
   if (hasil.ok) segarkan();
   return hasil;
 }

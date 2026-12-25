@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { getPriceSnapshot, getPriceTrend } from "./tools/prices";
 import {
-  assertWilayahTujuan,
   getFarmerProfile,
   getSettings,
 } from "./tools/context";
@@ -10,7 +9,7 @@ import { estimateNetReturn } from "./tools/ranking";
 import { getWeatherForecast } from "./tools/weather";
 import {
   createOfferDraft,
-  listActiveBuyers,
+  listOfferableBuyers,
   offerApprovalParams,
   requireRun,
   sendOffer,
@@ -94,11 +93,11 @@ export const TOOLS = [
   defineTool({
     name: "list_buyers",
     description:
-      "Pembeli aktif milik petani (dari halaman Jaringan Pembeli): kebutuhan volume, harga, komoditas, dan tanggalnya. " +
-      "Kosong = belum ada pembeli aktif.",
+      "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). volumeKg, pricePerKg, needDate null = belum diketahui. " +
+      "Kosong = belum ada calon pembeli berkontak.",
     risk: "low",
     schema: z.object({}),
-    run: (_a, ctx) => listActiveBuyers(ctx.farmerId),
+    run: (_a, ctx) => listOfferableBuyers(ctx.farmerId),
   }),
   defineTool({
     name: "estimate_net_return",
@@ -139,7 +138,7 @@ export const TOOLS = [
   defineTool({
     name: "create_offer_draft",
     description:
-      "Buat DRAFT penawaran ke satu pembeli aktif (belum dikirim, tampil di halaman Penawaran). prospectId dari list_buyers. " +
+      "Buat DRAFT penawaran ke satu calon pembeli (belum dikirim, tampil di halaman Penawaran). prospectId dari list_buyers. " +
       "Hasil berisi offerId dan belowFarmerMin (true bila harga di bawah harga minimal petani).",
     risk: "medium",
     schema: z.object({
@@ -198,9 +197,6 @@ export async function callTool(
     // Pemetaan nama ke tipe argumen tidak bisa dibuktikan TypeScript; zod di atas yang menjaminnya.
     const run = tool.run as (a: unknown, c: ToolContext) => Promise<unknown>;
     await assertKnownOptions(parsed.data);
-    const admin2List = (parsed.data as { admin2List?: unknown }).admin2List;
-    if (Array.isArray(admin2List))
-      await assertWilayahTujuan(ctx.farmerId, admin2List as string[]);
     if (tool.risk === "high") {
       const snapshot = tool.approvalParams as
         ((a: unknown, c: ToolContext) => Promise<Params>) | undefined;
