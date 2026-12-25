@@ -2,29 +2,21 @@
 
 import { useState } from "react";
 import { formatRp, STATUS_META, type Offer } from "./data";
-import { IkonCari, IkonPanahTabel, IkonSaring } from "./ikon";
+import { IkonCari, IkonPanahTabel } from "./ikon";
 
 const PILIHAN = "border-0 bg-transparent py-1 pl-1 pr-6 text-xs font-semibold text-light-on-surface focus:ring-0 cursor-pointer";
 const KOTAK = "inline-flex items-center gap-xs rounded-full border border-line bg-light-surface-variant/70 hover:border-light-primary/50 pl-md pr-xs py-1 transition-colors";
 const LABEL = "text-[11px] font-semibold text-light-on-surface-variant whitespace-nowrap";
 
-function cocokAsal(o: Offer, asal: string) {
-  if (asal === "all") return true;
-  if (asal === "Manual" || asal === "AI Agent") return o.pembuat.includes(asal);
-  return o.jalur === asal;
-}
-
 export function TabelPenawaran({ daftar, onDetail }: { daftar: Offer[]; onDetail: (id: string) => void }) {
   const [cari, setCari] = useState("");
   const [status, setStatus] = useState("all");
-  const [asal, setAsal] = useState("all");
 
   const q = cari.trim().toLowerCase();
   const tampil = daftar.filter(
     (o) =>
       (status === "all" || o.status === status) &&
-      cocokAsal(o, asal) &&
-      (!q || `${o.id} ${o.pembeli} ${o.komoditas} ${o.jalur}`.toLowerCase().includes(q)),
+      (!q || `${o.id} ${o.pembeli} ${o.komoditas}`.toLowerCase().includes(q)),
   );
 
   return (
@@ -45,17 +37,6 @@ export function TabelPenawaran({ daftar, onDetail }: { daftar: Offer[]; onDetail
               ))}
             </select>
           </div>
-          <div className={KOTAK}>
-            <IkonSaring />
-            <label htmlFor="origin-filter" className={LABEL}>Asal:</label>
-            <select id="origin-filter" aria-label="Filter Asal Penawaran" value={asal} onChange={(e) => setAsal(e.target.value)} className={PILIHAN}>
-              <option value="all">Semua Asal &amp; Jalur</option>
-              <option value="Manual">Manual Petani</option>
-              <option value="AI Agent">Dibuat AI Agent</option>
-              <option value="Direct Outreach">Direct Outreach (Luar Platform)</option>
-              <option value="Buyer Network">Buyer Network (Terdaftar)</option>
-            </select>
-          </div>
         </div>
       </div>
 
@@ -65,12 +46,12 @@ export function TabelPenawaran({ daftar, onDetail }: { daftar: Offer[]; onDetail
             <thead>
               <tr className="border-b border-line bg-light-surface-variant/80 text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant">
                 <th className="py-3 px-lg">ID Penawaran</th>
-                <th className="py-3 px-md">Pembeli &amp; Jalur</th>
+                <th className="py-3 px-md">Pembeli</th>
                 <th className="py-3 px-md">Komoditas</th>
                 <th className="py-3 px-md text-right">Volume</th>
                 <th className="py-3 px-md text-right">Harga/kg</th>
                 <th className="py-3 px-md text-right">Nilai Total</th>
-                <th className="py-3 px-md">Tanggal</th>
+                <th className="py-3 px-md">Dibutuhkan</th>
                 <th className="py-3 px-md">Status</th>
                 <th className="py-3 px-lg text-right">Tindakan</th>
               </tr>
@@ -83,7 +64,6 @@ export function TabelPenawaran({ daftar, onDetail }: { daftar: Offer[]; onDetail
               )}
               {tampil.map((o) => {
                 const st = STATUS_META[o.status];
-                const harga = o.hargaBalasan || o.harga;
                 return (
                   <tr key={o.id} className="group hover:bg-light-surface-variant/75 transition-colors">
                     <td className="py-3.5 px-lg whitespace-nowrap">
@@ -92,22 +72,18 @@ export function TabelPenawaran({ daftar, onDetail }: { daftar: Offer[]; onDetail
                     <td className="py-3.5 px-md">
                       <div className="flex flex-col gap-0.5">
                         <span className="font-semibold text-light-on-surface">{o.pembeli}</span>
-                        <span className="inline-flex items-center gap-1.5 text-[11px] text-light-on-surface-variant">
-                          <span className={`w-1.5 h-1.5 rounded-full ${o.pembuat.includes("AI Agent") ? "bg-green-primary" : "bg-light-on-surface"} shrink-0`} aria-hidden="true" />
-                          {`${o.pembuat} · ${o.jalur}`}
-                        </span>
+                        <span className="text-[11px] text-light-on-surface-variant max-w-[220px] truncate" title={o.lokasiPembeli}>{o.lokasiPembeli}</span>
                       </div>
                     </td>
                     <td className="py-3.5 px-md">
                       <div className="flex flex-col gap-0.5">
                         <span className="font-semibold text-light-on-surface">{o.komoditas}</span>
-                        <span className="text-[11px] text-light-on-surface-variant">{o.kualitas || "Grade A"}</span>
                       </div>
                     </td>
                     <td className="py-3.5 px-md text-right font-medium text-light-on-surface tabular-nums whitespace-nowrap">{`${o.volume.toLocaleString("id-ID")} kg`}</td>
-                    <td className="py-3.5 px-md text-right text-light-on-surface-variant tabular-nums whitespace-nowrap">{formatRp(harga)}</td>
-                    <td className="py-3.5 px-md text-right font-bold text-light-on-surface tabular-nums whitespace-nowrap">{formatRp(harga * o.volume)}</td>
-                    <td className="py-3.5 px-md text-light-on-surface-variant whitespace-nowrap">{o.tanggal}</td>
+                    <td className="py-3.5 px-md text-right text-light-on-surface-variant tabular-nums whitespace-nowrap">{formatRp(o.harga)}</td>
+                    <td className="py-3.5 px-md text-right font-bold text-light-on-surface tabular-nums whitespace-nowrap">{formatRp(o.harga * o.volume)}</td>
+                    <td className="py-3.5 px-md text-light-on-surface-variant whitespace-nowrap">{o.tanggalButuh}</td>
                     <td className="py-3.5 px-md whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${st.cls}`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${st.dot} shrink-0`} aria-hidden="true" />

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { simpanProspek } from "@/app/dasbor/jaringan-pembeli/actions";
-import { ProspekTersimpan, type ItemProspek } from "./ProspekTersimpan";
+import { BarisProspek, CariProspek, tabProspek, teksProspek, type ItemProspek } from "./ProspekTersimpan";
 
-// Dikonversi dari template Stitch. Tampilan saja: tidak ada data yang disimpan.
+// Tampilan dikonversi dari template Stitch.
 export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
   const [status, setStatus] = useState("all");
   const [cari, setCari] = useState("");
@@ -12,6 +12,14 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
   const tampil = (s: string, teks: string) =>
     (status === "all" || s === status) &&
     teks.includes(cari.trim().toLowerCase());
+  const jumlah = (s: string) => prospek.filter((p) => p.status === s).length;
+  const ditinjau = jumlah("perlu_ditinjau");
+  const berminat = jumlah("berminat");
+  const aktif = jumlah("aktif");
+  const nonaktif = jumlah("tidak_berminat");
+  const total = prospek.length;
+  const adaYangTampil = prospek.some((p) => tampil(tabProspek(p.status), teksProspek(p)));
+  const hariIni = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" }).format(new Date());
 
   return (
     <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -47,7 +55,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            <span className="font-medium">23 Des 2026</span>
+            <span className="font-medium">{hariIni}</span>
           </div>
           <button
             type="button"
@@ -113,7 +121,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           </div>
           <div className="relative z-10 flex flex-col gap-1">
             <p className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0">
-              3 Mitra
+              {aktif} Mitra
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="inline-flex items-center rounded-full bg-[#57A530]/5 border border-[#57A530]/25 text-[#3F7F20] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
@@ -156,7 +164,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           </div>
           <div className="relative z-10 flex flex-col gap-1">
             <p className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0">
-              2 Mitra
+              {berminat} Mitra
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
@@ -200,7 +208,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           </div>
           <div className="relative z-10 flex flex-col gap-1">
             <p className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0">
-              2 Prospek
+              {ditinjau} Prospek
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
@@ -246,11 +254,11 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           </div>
           <div className="relative z-10 flex flex-col gap-1">
             <p className=" font-bold text-lg xl:text-[22px] text-white tabular-nums whitespace-nowrap m-0">
-              9 Entitas
+              {total} Entitas
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="inline-flex items-center rounded-full bg-white/12 border border-white/15 px-2.5 py-0.5 text-xs font-semibold text-white whitespace-nowrap">
-                2 Tidak Aktif
+                {nonaktif} Tidak Aktif
               </span>
               <span className="text-xs text-white/75 whitespace-nowrap">
                 Web &amp; Registrasi
@@ -371,9 +379,6 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                   Aturan Prospek
                 </h2>
               </div>
-              <span className="inline-flex items-center rounded-full bg-white/90 border border-[#EFEFEF] px-2 py-0.5 text-[10px] font-semibold text-[#3F4142]">
-                DATA DEMO
-              </span>
             </div>
             <p className="text-xs text-[#3F4142] leading-relaxed m-0">
               Prospek temuan internet{" "}
@@ -386,7 +391,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
         </div>
       </section>
 
-      <ProspekTersimpan data={prospek} />
+      <CariProspek />
 
       {/* Row 3: Modern Buyer Network Table Panel */}
       <section
@@ -401,7 +406,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 Daftar Prospek &amp; Pembeli
               </h2>
               <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#3F4142] tabular-nums">
-                9 Entitas
+                {total} Entitas
               </span>
             </div>
             <div className="flex items-center gap-4 text-[11px] text-[#3F4142]">
@@ -435,7 +440,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 onClick={() => setStatus("all")}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "all" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
               >
-                Semua Prospek (9)
+                Semua Prospek ({total})
               </button>
               <button
                 type="button"
@@ -444,7 +449,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 onClick={() => setStatus("ditinjau")}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "ditinjau" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
               >
-                Perlu Ditinjau (2)
+                Perlu Ditinjau ({ditinjau})
               </button>
               <button
                 type="button"
@@ -453,7 +458,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 onClick={() => setStatus("terverifikasi")}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "terverifikasi" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
               >
-                Terverifikasi (2)
+                Terverifikasi ({berminat})
               </button>
               <button
                 type="button"
@@ -462,7 +467,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 onClick={() => setStatus("aktif")}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "aktif" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
               >
-                Aktif (3)
+                Aktif ({aktif})
               </button>
               <button
                 type="button"
@@ -471,7 +476,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 onClick={() => setStatus("nonaktif")}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "nonaktif" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
               >
-                Tidak Aktif (2)
+                Tidak Aktif ({nonaktif})
               </button>
             </div>
 
@@ -521,8 +526,11 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 <th className="py-3.5 px-2.5 font-semibold">
                   Sumber &amp; Bukti
                 </th>
+                <th className="py-3.5 px-2.5 font-semibold">
+                  Status
+                </th>
                 <th className="py-3.5 pl-2.5 pr-4 font-semibold text-right">
-                  Status &amp; Jalur
+                  Aksi
                 </th>
               </tr>
             </thead>
@@ -530,597 +538,20 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               id="buyer-table-body"
               className="divide-y divide-[#EFEFEF]/70 text-xs"
             >
-              {/* Row 1: Aktif (Registrasi Platform, Terkonfirmasi) */}
-              <tr
-                hidden={
-                  !tampil(
-                    "aktif",
-                    "koperasi tani sejahtera koperasi bandung cabai rawit merah",
-                  )
-                }
-                className="group hover:bg-[#F7F8F7]/45 transition-colors"
-              >
-                <td className="py-4 pl-4 pr-2.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-9 h-9 rounded-full bg-[#57A530]/10 border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                      aria-hidden="true"
-                    >
-                      KT
-                    </span>
-                    <div>
-                      <p className="font-semibold text-[13px] text-[#121315] m-0">
-                        Koperasi Tani Sejahtera
-                      </p>
-                      <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                        Koperasi · Bandung, Jabar
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 px-2.5 tabular-nums">
-                  <p className="font-semibold text-[13px] text-[#121315] m-0">
-                    Cabai Rawit Merah · 250 kg
-                  </p>
-                  <p className="text-[11px] text-[#3F7F20] font-medium m-0 mt-0.5">
-                    Rentang: Rp 38.000–41.000/kg
-                  </p>
-                </td>
-                <td className="py-4 px-2.5 whitespace-nowrap">
-                  <p className="font-medium text-[#121315] m-0">25 Des 2026</p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Rutin mingguan
-                  </p>
-                </td>
-                <td className="py-4 px-2.5">
-                  <p className="font-medium text-[#121315] m-0">
-                    Registrasi Platform
-                  </p>
-                  <p className="text-[11px] text-[#3F7F20] font-medium m-0 mt-0.5">
-                    NIB &amp; Akun Terverifikasi
-                  </p>
-                </td>
-                <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                  <div className="inline-flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#57A530]/5 border border-[#57A530]/25 text-[#3F7F20] px-2.5 py-1 text-[11px] font-semibold">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#57A530]"
-                        aria-hidden="true"
-                      ></span>
-                      <span>Aktif</span>
-                    </span>
-                    <span className="text-[10px] text-[#3F4142]">
-                      Direct Outreach
-                    </span>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Row 2: Aktif (Grosir Caringin) */}
-              <tr
-                hidden={
-                  !tampil(
-                    "aktif",
-                    "pd grosir caringin jaya grosir bandung bawang merah",
-                  )
-                }
-                className="group hover:bg-[#F7F8F7]/45 transition-colors"
-              >
-                <td className="py-4 pl-4 pr-2.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-9 h-9 rounded-full bg-[#57A530]/10 border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                      aria-hidden="true"
-                    >
-                      GC
-                    </span>
-                    <div>
-                      <p className="font-semibold text-[13px] text-[#121315] m-0">
-                        PD Grosir Caringin Jaya
-                      </p>
-                      <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                        Grosir · Bandung, Jabar
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 px-2.5 tabular-nums">
-                  <p className="font-semibold text-[13px] text-[#121315] m-0">
-                    Bawang Merah · 300 kg
-                  </p>
-                  <p className="text-[11px] text-[#3F7F20] font-medium m-0 mt-0.5">
-                    Rentang: Rp 31.000–34.000/kg
-                  </p>
-                </td>
-                <td className="py-4 px-2.5 whitespace-nowrap">
-                  <p className="font-medium text-[#121315] m-0">26 Des 2026</p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Pengiriman bertahap
-                  </p>
-                </td>
-                <td className="py-4 px-2.5">
-                  <p className="font-medium text-[#121315] m-0">
-                    Registrasi Platform
-                  </p>
-                  <p className="text-[11px] text-[#3F7F20] font-medium m-0 mt-0.5">
-                    SIUP &amp; Lapak Pasar Valid
-                  </p>
-                </td>
-                <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                  <div className="inline-flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#57A530]/5 border border-[#57A530]/25 text-[#3F7F20] px-2.5 py-1 text-[11px] font-semibold">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#57A530]"
-                        aria-hidden="true"
-                      ></span>
-                      <span>Aktif</span>
-                    </span>
-                    <span className="text-[10px] text-[#3F4142]">
-                      Direct Outreach
-                    </span>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Row 3: Aktif (Pasar Induk Kramat Jati) */}
-              <tr
-                hidden={
-                  !tampil(
-                    "aktif",
-                    "cv mitra pasar induk kramat jati jakarta tomat sayur cabai",
-                  )
-                }
-                className="group hover:bg-[#F7F8F7]/45 transition-colors"
-              >
-                <td className="py-4 pl-4 pr-2.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-9 h-9 rounded-full bg-[#57A530]/10 border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                      aria-hidden="true"
-                    >
-                      PI
-                    </span>
-                    <div>
-                      <p className="font-semibold text-[13px] text-[#121315] m-0">
-                        CV Mitra Pasar Induk
-                      </p>
-                      <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                        Pasar Induk · Jakarta Timur
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 px-2.5 tabular-nums">
-                  <p className="font-semibold text-[13px] text-[#121315] m-0">
-                    Tomat &amp; Cabai Rawit · 450 kg
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Rentang: Mengikuti pasar
-                  </p>
-                </td>
-                <td className="py-4 px-2.5 whitespace-nowrap">
-                  <p className="font-medium text-[#121315] m-0">27 Des 2026</p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Kontrak 2 minggu
-                  </p>
-                </td>
-                <td className="py-4 px-2.5">
-                  <p className="font-medium text-[#121315] m-0">
-                    Undangan Terkonfirmasi
-                  </p>
-                  <p className="text-[11px] text-[#3F7F20] font-medium m-0 mt-0.5">
-                    NPWP &amp; Rekening Valid
-                  </p>
-                </td>
-                <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                  <div className="inline-flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#57A530]/5 border border-[#57A530]/25 text-[#3F7F20] px-2.5 py-1 text-[11px] font-semibold">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#57A530]"
-                        aria-hidden="true"
-                      ></span>
-                      <span>Aktif</span>
-                    </span>
-                    <span className="text-[10px] text-[#3F4142]">
-                      Direct Outreach
-                    </span>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Row 4: Terverifikasi (Temuan Internet yang sudah diperiksa bukti, belum konfirmasi kebutuhan aktif) */}
-              <tr
-                hidden={
-                  !tampil(
-                    "terverifikasi",
-                    "pt segar nusantara distributor bekasi kentang dieng cabai keriting",
-                  )
-                }
-                className="group hover:bg-[#F7F8F7]/45 transition-colors"
-              >
-                <td className="py-4 pl-4 pr-2.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-9 h-9 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                      aria-hidden="true"
-                    >
-                      SN
-                    </span>
-                    <div>
-                      <p className="font-semibold text-[13px] text-[#121315] m-0">
-                        PT Segar Nusantara
-                      </p>
-                      <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                        Distributor · Bekasi, Jabar
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 px-2.5 tabular-nums">
-                  <p className="font-semibold text-[13px] text-[#121315] m-0">
-                    Kentang &amp; Cabai · 200 kg
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Rentang: Rp 18.000–21.000/kg
-                  </p>
-                </td>
-                <td className="py-4 px-2.5 whitespace-nowrap">
-                  <p className="font-medium text-[#121315] m-0">
-                    Est: Awal Jan 2027
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Menunggu konfirmasi
-                  </p>
-                </td>
-                <td className="py-4 px-2.5">
-                  <p className="font-medium text-[#121315] m-0">
-                    Direktori Kementan
-                  </p>
-                  <p className="text-[11px] text-[#121315] font-medium m-0 mt-0.5">
-                    Akta &amp; Gudang Terverifikasi
-                  </p>
-                </td>
-                <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                  <div className="inline-flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] px-2.5 py-1 text-[11px] font-semibold">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#121315]"
-                        aria-hidden="true"
-                      ></span>
-                      <span>Terverifikasi</span>
-                    </span>
-                    <span className="text-[10px] text-[#3F7F20] font-medium">
-                      Buyer Invitation
-                    </span>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Row 5: Terverifikasi */}
-              <tr
-                hidden={
-                  !tampil(
-                    "terverifikasi",
-                    "dapur pangan hotelia horeka bogor tomat sayur bawang merah",
-                  )
-                }
-                className="group hover:bg-[#F7F8F7]/45 transition-colors"
-              >
-                <td className="py-4 pl-4 pr-2.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-9 h-9 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                      aria-hidden="true"
-                    >
-                      DP
-                    </span>
-                    <div>
-                      <p className="font-semibold text-[13px] text-[#121315] m-0">
-                        Dapur Pangan Hotelia
-                      </p>
-                      <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                        Horeka · Bogor, Jabar
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 px-2.5 tabular-nums">
-                  <p className="font-semibold text-[13px] text-[#121315] m-0">
-                    Tomat &amp; Bawang · 120 kg
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Rentang: Belum diberikan
-                  </p>
-                </td>
-                <td className="py-4 px-2.5 whitespace-nowrap">
-                  <p className="font-medium text-[#121315] m-0">
-                    Est: 30 Des 2026
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Undangan terkirim
-                  </p>
-                </td>
-                <td className="py-4 px-2.5">
-                  <p className="font-medium text-[#121315] m-0">
-                    Portal Pengadaan B2B
-                  </p>
-                  <p className="text-[11px] text-[#121315] font-medium m-0 mt-0.5">
-                    Kontak PIC &amp; NIB Valid
-                  </p>
-                </td>
-                <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                  <div className="inline-flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] px-2.5 py-1 text-[11px] font-semibold">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#121315]"
-                        aria-hidden="true"
-                      ></span>
-                      <span>Terverifikasi</span>
-                    </span>
-                    <span className="text-[10px] text-[#3F7F20] font-medium">
-                      Buyer Invitation
-                    </span>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Row 6: Perlu Ditinjau (Temuan Internet, belum selesai dinilai) */}
-              <tr
-                hidden={
-                  !tampil(
-                    "ditinjau",
-                    "ud berkah sayur garut cabai keriting internet",
-                  )
-                }
-                className="group hover:bg-[#F7F8F7]/45 transition-colors"
-              >
-                <td className="py-4 pl-4 pr-2.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-9 h-9 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                      aria-hidden="true"
-                    >
-                      BS
-                    </span>
-                    <div>
-                      <p className="font-semibold text-[13px] text-[#121315] m-0">
-                        UD Berkah Sayur
-                      </p>
-                      <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                        Pengepul · Garut, Jabar
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 px-2.5 tabular-nums">
-                  <p className="font-semibold text-[13px] text-[#121315] m-0">
-                    Cabai Keriting · ~150 kg
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Rentang: Belum diberikan
-                  </p>
-                </td>
-                <td className="py-4 px-2.5 whitespace-nowrap">
-                  <p className="font-medium text-[#121315] m-0">
-                    Est: Akhir Des 2026
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Belum terkonfirmasi
-                  </p>
-                </td>
-                <td className="py-4 px-2.5">
-                  <p className="font-medium text-[#121315] m-0">
-                    Temuan Internet (Maps)
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Bukti usaha belum dicek
-                  </p>
-                </td>
-                <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                  <div className="inline-flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] px-2.5 py-1 text-[11px] font-semibold">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#ACB3AB]"
-                        aria-hidden="true"
-                      ></span>
-                      <span>Perlu Ditinjau</span>
-                    </span>
-                    <span className="text-[10px] text-[#3F4142]">
-                      Menunggu verifikasi
-                    </span>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Row 7: Perlu Ditinjau (Temuan Internet) */}
-              <tr
-                hidden={
-                  !tampil(
-                    "ditinjau",
-                    "lapak tani maju tasikmalaya cabai rawit bawang merah",
-                  )
-                }
-                className="group hover:bg-[#F7F8F7]/45 transition-colors"
-              >
-                <td className="py-4 pl-4 pr-2.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-9 h-9 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                      aria-hidden="true"
-                    >
-                      TM
-                    </span>
-                    <div>
-                      <p className="font-semibold text-[13px] text-[#121315] m-0">
-                        Lapak Tani Maju
-                      </p>
-                      <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                        Pedagang Besar · Tasikmalaya
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 px-2.5 tabular-nums">
-                  <p className="font-semibold text-[13px] text-[#121315] m-0">
-                    Cabai Rawit · ~100 kg
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Rentang: Belum diberikan
-                  </p>
-                </td>
-                <td className="py-4 px-2.5 whitespace-nowrap">
-                  <p className="font-medium text-[#121315] m-0">Tidak tentu</p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Perlu evaluasi PIC
-                  </p>
-                </td>
-                <td className="py-4 px-2.5">
-                  <p className="font-medium text-[#121315] m-0">
-                    Temuan Internet (Web)
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Menunggu dokumen izin
-                  </p>
-                </td>
-                <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                  <div className="inline-flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] px-2.5 py-1 text-[11px] font-semibold">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#ACB3AB]"
-                        aria-hidden="true"
-                      ></span>
-                      <span>Perlu Ditinjau</span>
-                    </span>
-                    <span className="text-[10px] text-[#3F4142]">
-                      Menunggu verifikasi
-                    </span>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Row 8: Tidak Aktif (Kebutuhan kedaluwarsa) */}
-              <tr
-                hidden={
-                  !tampil(
-                    "nonaktif",
-                    "cv pangan lestari cirebon bawang merah tidak aktif",
-                  )
-                }
-                className="group hover:bg-[#F7F8F7]/45 transition-colors"
-              >
-                <td className="py-4 pl-4 pr-2.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-9 h-9 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                      aria-hidden="true"
-                    >
-                      PL
-                    </span>
-                    <div>
-                      <p className="font-semibold text-[13px] text-[#3F4142] m-0">
-                        CV Pangan Lestari
-                      </p>
-                      <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                        Distributor · Cirebon, Jabar
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 px-2.5 tabular-nums">
-                  <p className="font-semibold text-[13px] text-[#3F4142] m-0">
-                    Bawang Merah · 150 kg
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Rentang: Rp 29.000/kg
-                  </p>
-                </td>
-                <td className="py-4 px-2.5 whitespace-nowrap">
-                  <p className="font-medium text-[#3F4142] m-0">10 Des 2026</p>
-                  <p className="text-[11px] text-[#C62828] m-0 mt-0.5">
-                    Kebutuhan kedaluwarsa
-                  </p>
-                </td>
-                <td className="py-4 px-2.5">
-                  <p className="font-medium text-[#3F4142] m-0">
-                    Registrasi Platform
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    NIB Valid · Tidak diperpanjang
-                  </p>
-                </td>
-                <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                  <div className="inline-flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] px-2.5 py-1 text-[11px] font-semibold">
-                      <span>Tidak Aktif</span>
-                    </span>
-                    <span className="text-[10px] text-[#3F4142]">
-                      Kedaluwarsa
-                    </span>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Row 9: Tidak Aktif (Tidak relevan lagi) */}
-              <tr
-                hidden={
-                  !tampil(
-                    "nonaktif",
-                    "toko sayur mandiri cimahi tomat tidak aktif",
-                  )
-                }
-                className="group hover:bg-[#F7F8F7]/45 transition-colors"
-              >
-                <td className="py-4 pl-4 pr-2.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-9 h-9 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                      aria-hidden="true"
-                    >
-                      SM
-                    </span>
-                    <div>
-                      <p className="font-semibold text-[13px] text-[#3F4142] m-0">
-                        Toko Sayur Mandiri
-                      </p>
-                      <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                        Ritel · Cimahi, Jabar
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 px-2.5 tabular-nums">
-                  <p className="font-semibold text-[13px] text-[#3F4142] m-0">
-                    Tomat Sayur · 80 kg
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Rentang: Belum diberikan
-                  </p>
-                </td>
-                <td className="py-4 px-2.5 whitespace-nowrap">
-                  <p className="font-medium text-[#3F4142] m-0">04 Des 2026</p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Stok sudah terpenuhi
-                  </p>
-                </td>
-                <td className="py-4 px-2.5">
-                  <p className="font-medium text-[#3F4142] m-0">
-                    Temuan Internet (Maps)
-                  </p>
-                  <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                    Tidak merespons undangan
-                  </p>
-                </td>
-                <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                  <div className="inline-flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] px-2.5 py-1 text-[11px] font-semibold">
-                      <span>Tidak Aktif</span>
-                    </span>
-                    <span className="text-[10px] text-[#3F4142]">
-                      Tidak relevan
-                    </span>
-                  </div>
-                </td>
-              </tr>
+              {prospek.map((p) => (
+                <BarisProspek
+                  key={p.id}
+                  p={p}
+                  tampil={tampil}
+                />
+              ))}
+              {!adaYangTampil && (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-[#3F4142]">
+                    Belum ada prospek di sini. Cari di Google Maps atau tambah manual.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -1130,22 +561,22 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           <span>
             Menampilkan{" "}
             <strong className="text-[#121315] font-semibold">
-              9 prospek &amp; pembeli
+              {total} prospek &amp; pembeli
             </strong>{" "}
             dari temuan internet &amp; registrasi platform
           </span>
           <span className="tabular-nums">
-            <strong className="text-[#3F7F20] font-semibold">3 Aktif</strong> ·{" "}
+            <strong className="text-[#3F7F20] font-semibold">{aktif} Aktif</strong> ·{" "}
             <strong className="text-[#121315] font-semibold">
-              2 Terverifikasi
+              {berminat} Terverifikasi
             </strong>{" "}
             ·{" "}
             <strong className="text-[#121315] font-semibold">
-              2 Perlu Ditinjau
+              {ditinjau} Perlu Ditinjau
             </strong>{" "}
             ·{" "}
             <strong className="text-[#3F4142] font-semibold">
-              2 Tidak Aktif
+              {nonaktif} Tidak Aktif
             </strong>
           </span>
         </div>

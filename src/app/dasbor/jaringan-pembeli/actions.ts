@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cariProspek, tambahProspek } from "@/lib/prospek";
+import { cariProspek, drafPenawaranProspek, simpanDrafProspek, simpanKontakProspek, ubahPenawaranProspek, kirimPenawaranProspek, konfirmasiKebutuhanProspek, tambahProspek, ubahStatusProspek } from "@/lib/prospek";
 import { requireFarmer } from "../../session";
 
 export async function simpanProspek(form: FormData) {
@@ -15,5 +15,59 @@ export async function cariDiInternet(komoditas: string) {
   const petani = await requireFarmer();
   const hasil = await cariProspek(petani.id, petani.admin2, String(komoditas).slice(0, 80) || "cabai");
   if (hasil.ok) revalidatePath("/dasbor/jaringan-pembeli");
+  return hasil;
+}
+
+export async function ubahStatus(id: number, status: string) {
+  const petani = await requireFarmer();
+  const hasil = await ubahStatusProspek(petani.id, Number(id), String(status));
+  if (hasil.ok) revalidatePath("/dasbor/jaringan-pembeli");
+  return hasil;
+}
+
+export async function konfirmasiKebutuhan(id: number, form: FormData) {
+  const petani = await requireFarmer();
+  const hasil = await konfirmasiKebutuhanProspek(petani.id, Number(id), Object.fromEntries(form));
+  if (hasil.ok) revalidatePath("/dasbor/jaringan-pembeli");
+  return hasil;
+}
+
+export async function drafPenawaran(id: number) {
+  const petani = await requireFarmer();
+  return drafPenawaranProspek(petani.id, Number(id), petani.name.replace(/\s*\(.*\)$/, ""));
+}
+
+// Penawaran tampil di dua halaman.
+function segarkan() {
+  revalidatePath("/dasbor/jaringan-pembeli");
+  revalidatePath("/dasbor/penawaran");
+}
+
+// Dipanggil hanya dari tombol persetujuan petani.
+export async function kirimPenawaran(id: number, pesan: string) {
+  const petani = await requireFarmer();
+  const hasil = await kirimPenawaranProspek(petani.id, Number(id), String(pesan));
+  if (hasil.ok) segarkan();
+  return hasil;
+}
+
+export async function simpanDrafPenawaran(id: number, pesan: string) {
+  const petani = await requireFarmer();
+  const hasil = await simpanDrafProspek(petani.id, Number(id), String(pesan));
+  if (hasil.ok) segarkan();
+  return hasil;
+}
+
+export async function ubahPenawaran(id: number, ke: string) {
+  const petani = await requireFarmer();
+  const hasil = await ubahPenawaranProspek(petani.id, Number(id), String(ke));
+  if (hasil.ok) segarkan();
+  return hasil;
+}
+
+export async function simpanKontak(id: number, form: FormData) {
+  const petani = await requireFarmer();
+  const hasil = await simpanKontakProspek(petani.id, Number(id), Object.fromEntries(form));
+  if (hasil.ok) segarkan();
   return hasil;
 }

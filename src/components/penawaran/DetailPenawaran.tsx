@@ -1,6 +1,6 @@
 import { Fragment } from "react";
-import { formatRp, STATUS_META, type Offer } from "./data";
-import type { Aksi } from "./KartuPenawaran";
+import { formatRp, STATUS_META, type Offer, type Status } from "./data";
+import { TombolKirim, type Aksi } from "./KartuPenawaran";
 import { IkonTutup } from "./ikon";
 
 const PUTIH = "rounded-caption bg-white/75 backdrop-blur-md border border-white/90 shadow-[0_2px_12px_rgba(18,19,21,0.03)] p-md flex flex-col gap-sm";
@@ -25,25 +25,23 @@ function Kelompok({ kelas, judul, warna, baris }: {
   );
 }
 
-function Tindakan({ o, onPindah, onBalas, onTutup }: { o: Offer; onTutup: () => void } & Omit<Aksi, "onDetail">) {
+function Tindakan({ o, onPindah, onTutup }: { o: Offer; onTutup: () => void; onPindah: Aksi["onPindah"] }) {
   const utama = "rounded-full bg-light-primary text-white px-md py-sm text-xs font-semibold";
   const tolak = "rounded-full border border-price-down/40 bg-white text-price-down px-md py-sm text-xs font-semibold";
-  if (o.status === "draf")
-    return (
-      <button type="button" className={utama} onClick={() => onPindah(o.id, "persetujuan", "Draf diajukan ke persetujuan.")}>Ajukan Persetujuan</button>
-    );
+  const pindah = (s: Status) => { onPindah(o, s); onTutup(); };
   if (o.status === "persetujuan")
     return (
       <>
-        <button type="button" className={tolak} onClick={() => onPindah(o.id, "ditolak", "Penawaran ditolak.")}>Tolak</button>
-        <button type="button" className={utama} onClick={() => onPindah(o.id, "terkirim", "Disetujui & dikirim ke pembeli.")}>Setujui &amp; Kirim</button>
+        <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
+        <button type="button" className={utama} onClick={() => pindah("terkirim")}>Setujui</button>
       </>
     );
-  if (o.status === "negosiasi")
+  if (o.status === "terkirim" || o.status === "negosiasi")
     return (
       <>
-        <button type="button" className="rounded-full border border-line bg-white px-md py-sm text-xs font-semibold" onClick={() => onBalas(o.id)}>Ajukan Balasan</button>
-        <button type="button" className={utama} onClick={() => onPindah(o.id, "kesepakatan", "Negosiasi disepakati!")}>Terima Kesepakatan</button>
+        <TombolKirim o={o} />
+        <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
+        <button type="button" className={utama} onClick={() => pindah("kesepakatan")}>Sepakat</button>
       </>
     );
   return (
@@ -51,9 +49,9 @@ function Tindakan({ o, onPindah, onBalas, onTutup }: { o: Offer; onTutup: () => 
   );
 }
 
-export function DetailPenawaran({ o, onTutup, onPindah, onBalas }: {
-  o: Offer | undefined; onTutup: () => void;
-} & Omit<Aksi, "onDetail">) {
+export function DetailPenawaran({ o, onTutup, onPindah }: {
+  o: Offer | undefined; onTutup: () => void; onPindah: Aksi["onPindah"];
+}) {
   return (
     <div
       id="offer-detail-backdrop"
@@ -70,7 +68,6 @@ export function DetailPenawaran({ o, onTutup, onPindah, onBalas }: {
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="inline-flex items-center rounded-full bg-green-primary/10 border border-green-primary/25 px-2.5 py-0.5 text-[11px] font-bold text-light-primary tabular-nums">{o.id}</span>
                 <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_META[o.status].cls}`}>{STATUS_META[o.status].label}</span>
-                <span className="rounded-full bg-white/80 border border-line px-2.5 py-0.5 text-[11px] font-medium text-light-on-surface-variant">{`${o.pembuat} · ${o.jalur}`}</span>
               </div>
               <h2 id="drawer-offer-title" className="font-headline text-lg sm:text-xl font-bold text-light-on-surface m-0 leading-snug">{`${o.komoditas} — ${o.pembeli}`}</h2>
             </div>
@@ -81,49 +78,25 @@ export function DetailPenawaran({ o, onTutup, onPindah, onBalas }: {
 
           <div className="relative z-10 p-lg sm:p-xl overflow-y-auto flex-1 flex flex-col gap-md">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
-              <Kelompok kelas={PUTIH} warna="text-light-primary" judul="1. Informasi Penawaran" baris={[
-                ["Tanggal Dibuat", o.tanggal], ["Pembuat", o.pembuat], ["Jalur Outreach", o.jalur], ["Kanal", o.kanal],
+              <Kelompok kelas={PUTIH} warna="text-light-primary" judul="1. Informasi Pembeli" baris={[
+                ["Nama Usaha", o.pembeli], ["Telepon", o.phone ?? "-"], ["Email", o.email ?? "-"], ["Lokasi", o.lokasiPembeli],
               ]} />
-              <Kelompok kelas={PUTIH} warna="text-light-primary" judul="2. Informasi Pembeli" baris={[
-                ["Nama Usaha", o.pembeli], ["Kontak", o.kontak], ["Lokasi", o.lokasiPembeli], ["Verifikasi", o.verifikasi],
-              ]} />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
-              <Kelompok kelas={ABU} warna="text-light-on-surface-variant" judul="3. Rincian Hasil Panen" baris={[
-                ["Komoditas", o.komoditas], ["Kualitas", o.kualitas],
-                ["Volume", `${o.volume.toLocaleString("id-ID")} kg`, "font-semibold text-light-on-surface text-right tabular-nums m-0"],
-                ["Asal & Siap", o.asalPanen],
-              ]} />
-              <Kelompok kelas={ABU} warna="text-light-on-surface-variant" judul="4. Rincian Harga" baris={[
-                ["Harga / kg", `${formatRp(o.hargaBalasan || o.harga)}/kg`, "font-semibold text-light-on-surface text-right tabular-nums m-0"],
-                ["Nilai Total", formatRp((o.hargaBalasan || o.harga) * o.volume), "font-bold text-light-primary text-right tabular-nums m-0"],
-                ["Est. Distribusi", formatRp(o.biayaKirim || 0), "font-semibold text-light-on-surface text-right tabular-nums m-0"],
-                ["Syarat Bayar", o.syaratBayar],
+              <Kelompok kelas={ABU} warna="text-light-on-surface-variant" judul="2. Rincian Penawaran" baris={[
+                ["Komoditas", o.komoditas], ["Volume", `${o.volume.toLocaleString("id-ID")} kg`],
+                ["Harga / kg", formatRp(o.harga)], ["Nilai Total", formatRp(o.harga * o.volume)],
+                ["Dibutuhkan", o.tanggalButuh], ["Disetujui", o.disetujui ?? "-"],
               ]} />
             </div>
-
-            <div className="rounded-caption bg-white/80 backdrop-blur-md border border-green-primary/25 p-md flex flex-col gap-xs">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-light-primary">Catatan &amp; Dasar Rekomendasi</span>
-              <p className="text-xs text-light-on-surface m-0 leading-relaxed">{o.catatan + (o.dasarAI ? ` — ${o.dasarAI}` : "")}</p>
-            </div>
-
-            <div className="rounded-caption bg-white/65 backdrop-blur-md border border-line/80 p-md flex flex-col gap-sm">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-light-on-surface-variant m-0">5. Riwayat Aktivitas</h3>
-              <ul className="m-0 p-0 list-none flex flex-col gap-sm">
-                {o.riwayat.map((r, i) => (
-                  <li key={i} className="rounded-caption bg-light-surface-variant border border-line px-md py-sm text-xs flex flex-col gap-0.5">
-                    <span className="text-[10px] font-semibold text-light-on-surface-variant">{r.waktu}</span>
-                    <span className="text-light-on-surface">{r.teks}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="rounded-caption bg-white/80 border border-green-primary/25 p-md flex flex-col gap-xs">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-light-primary">3. Isi Pesan</span>
+              <p className="text-xs text-light-on-surface m-0 leading-relaxed whitespace-pre-wrap">{o.pesan}</p>
             </div>
           </div>
 
           <div className="relative z-10 px-lg sm:px-xl py-md border-t border-line/80 bg-white/80 backdrop-blur-md flex flex-wrap items-center justify-between gap-sm shrink-0">
-            <span className="text-[11px] font-semibold text-light-on-surface-variant">6. Tindakan Penawaran</span>
+            <span className="text-[11px] font-semibold text-light-on-surface-variant">4. Tindakan Penawaran</span>
             <div className="flex flex-wrap items-center gap-sm">
-              <Tindakan o={o} onPindah={onPindah} onBalas={onBalas} onTutup={onTutup} />
+              <Tindakan o={o} onPindah={onPindah} onTutup={onTutup} />
             </div>
           </div>
         </aside>

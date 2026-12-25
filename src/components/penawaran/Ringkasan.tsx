@@ -59,7 +59,7 @@ export function Ringkasan({ daftar }: { daftar: Offer[] }) {
       />
       <Kartu
         {...biasa}
-        judul="Terkirim"
+        judul="Disetujui"
         ikon={<IkonKirim />}
         angka={jumlah("terkirim")}
         hias={<div className={`${HIAS} bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.08),transparent_72%)]`} aria-hidden="true" />}

@@ -1,18 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { formatRp, PENAWARAN_AWAL, type Offer, type Status, type Tab } from "./data";
+import { useState, type ReactNode } from "react";
+import { kirimPenawaran, ubahPenawaran } from "@/app/dasbor/jaringan-pembeli/actions";
+import { type Offer, type Status, type Tab } from "./data";
 import { DetailPenawaran } from "./DetailPenawaran";
-import { FormDraf, type DrafBaru } from "./FormDraf";
-import { KartuDraf, KartuKesepakatan, KartuNegosiasi, KartuPersetujuan, KartuTerkirim, type Aksi } from "./KartuPenawaran";
+import { KartuKesepakatan, KartuNegosiasi, KartuPersetujuan, KartuTerkirim, type Aksi } from "./KartuPenawaran";
 import { Ringkasan } from "./Ringkasan";
 import { TabKategori } from "./TabKategori";
 import { TabelPenawaran } from "./TabelPenawaran";
-import {
-  IkonAwan, IkonCentangBulat, IkonJam, IkonKirimJudul, IkonMenu,
-  IkonPena, IkonPerisai, IkonPesanJudul, IkonTambahKecil,
-} from "./ikon";
+import { IkonCentangBulat, IkonJam, IkonKirimJudul, IkonMenu, IkonPerisai, IkonPesanJudul } from "./ikon";
 import "./penawaran.css";
 
 const MENU_HP = [
@@ -59,59 +56,18 @@ function Daftar({ items, kolom = "xl:grid-cols-2", lebar = "xl:col-span-2", koso
   );
 }
 
-// Tampilan saja: data contoh disimpan di state, hilang saat halaman dimuat ulang.
-export function Penawaran() {
-  const [daftar, setDaftar] = useState(PENAWARAN_AWAL);
+export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: string }) {
   const [tab, setTab] = useState<Tab>("semua");
   const [idDetail, setIdDetail] = useState<string | null>(null);
-  const [formTerbuka, setFormTerbuka] = useState(false);
   const [menuTerbuka, setMenuTerbuka] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [galat, setGalat] = useState("");
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  function beritahu(pesan: string) {
-    setToast(pesan);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast(null), 3000);
+  async function pindah(o: Offer, status: Status) {
+    const r = status === "terkirim" ? await kirimPenawaran(o.nomor, o.pesan) : await ubahPenawaran(o.nomor, status);
+    setGalat(r.ok ? "" : "Gagal menyimpan perubahan.");
   }
 
-  function ubah(id: string, f: (o: Offer) => Offer) {
-    setDaftar((d) => d.map((o) => (o.id === id ? f(o) : o)));
-  }
-
-  function pindah(id: string, status: Status, pesan: string) {
-    ubah(id, (o) => ({ ...o, status, riwayat: [...o.riwayat, { waktu: "23 Des 2026 · Baru saja", teks: pesan }] }));
-    beritahu(pesan);
-  }
-
-  function balas(id: string) {
-    const o = daftar.find((x) => x.id === id);
-    if (!o) return;
-    const tengah = Math.round((o.harga + (o.hargaBalasan || o.harga)) / 2 / 500) * 500;
-    const harga = formatRp(tengah);
-    ubah(id, (x) => ({
-      ...x,
-      hargaBalasan: tengah,
-      pesanNegosiasi: [
-        ...(x.pesanNegosiasi ?? []),
-        { pengirim: "Petani (Budi)", waktu: "23 Des · Baru saja", isi: `Mengajukan harga tengah ${harga}/kg untuk ${x.volume} kg.` },
-      ],
-      riwayat: [...x.riwayat, { waktu: "23 Des 2026 · Baru saja", teks: `Petani mengajukan balasan harga ${harga}/kg.` }],
-    }));
-    beritahu(`Balasan harga ${harga}/kg dikirim ke pembeli.`);
-  }
-
-  function simpanDraf(baru: DrafBaru) {
-    const id = `#OFF-00${15 + daftar.length}`;
-    setDaftar((d) => [{ id, ...baru }, ...d]);
-    setFormTerbuka(false);
-    setTab("draf");
-    beritahu(`Draf ${id} berhasil disimpan.`);
-  }
-
-  const aksi: Aksi = { onDetail: setIdDetail, onPindah: pindah, onBalas: balas };
+  const aksi: Aksi = { onDetail: setIdDetail, onPindah: pindah };
   const menurut = (s: Status) => daftar.filter((o) => o.status === s);
 
   return (
@@ -137,17 +93,7 @@ export function Penawaran() {
                   <IkonJam />
                 </span>
                 <div className="flex flex-col leading-tight">
-                  <span className="font-bold text-light-on-surface tabular-nums text-xs">09:15:00</span>
-                  <span className="text-[11px] text-light-on-surface-variant">23 Des 2026</span>
-                </div>
-              </div>
-              <div className={PIL}>
-                <span className="w-8 h-8 rounded-full bg-green-primary text-white shadow-[0_3px_10px_rgba(87,165,48,0.25)] inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                  <IkonAwan />
-                </span>
-                <div className="flex flex-col leading-tight">
-                  <span className="font-semibold text-light-on-surface text-xs">Garut</span>
-                  <span className="font-semibold text-light-primary tabular-nums text-[11px]">24°C · Cerah</span>
+                  <span className="font-bold text-light-on-surface tabular-nums text-xs">{hariIni}</span>
                 </div>
               </div>
             </div>
@@ -163,35 +109,12 @@ export function Penawaran() {
           </div>
 
           <Ringkasan daftar={daftar} />
-          <TabKategori aktif={tab} daftar={daftar} onPilih={setTab} onBuat={() => setFormTerbuka(true)} />
+          <TabKategori aktif={tab} daftar={daftar} onPilih={setTab} />
+          {galat && <p role="alert" className="m-0 text-xs text-price-down">{galat}</p>}
 
           <main id="offer-workspace-main" className="flex flex-col gap-lg">
             <section id="view-semua" hidden={tab !== "semua"} className="flex flex-col gap-md">
               <TabelPenawaran daftar={daftar} onDetail={setIdDetail} />
-            </section>
-
-            <section id="view-draf" hidden={tab !== "draf"} className="flex flex-col gap-lg">
-              <div className="relative rounded-card bg-gradient-to-br from-white via-white to-light-surface-variant/80 border border-line p-lg flex flex-wrap items-center justify-between gap-md overflow-hidden shadow-[0_4px_20px_rgba(18,19,21,0.04)]">
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(220px_circle_at_96%_15%,rgba(87,165,48,0.09),transparent_70%)]" aria-hidden="true" />
-                <div className="relative z-10 flex items-center gap-md">
-                  <span className="w-10 h-10 rounded-full bg-light-surface-variant border border-line text-light-on-surface inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                    <IkonPena />
-                  </span>
-                  <div className="flex flex-col gap-0.5">
-                    <h2 className="font-headline text-lg font-bold text-light-on-surface m-0">Draf Penawaran (Belum Dikirim)</h2>
-                    <p className="text-xs text-light-on-surface-variant m-0">Penawaran yang masih disiapkan petani atau disusun oleh AI Agent sebelum diajukan ke persetujuan.</p>
-                  </div>
-                </div>
-                <button type="button" onClick={() => setFormTerbuka(true)} className="relative z-10 rounded-full bg-light-on-surface hover:bg-green-forest text-white pl-4 pr-1.5 py-1.5 inline-flex items-center gap-2 text-xs font-semibold shadow-[0_6px_16px_rgba(18,19,21,0.16)] transition-colors shrink-0">
-                  <span>Susun Draf Baru</span>
-                  <span className="w-6 h-6 rounded-full bg-green-primary text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                    <IkonTambahKecil />
-                  </span>
-                </button>
-              </div>
-              <Daftar items={menurut("draf")} kolom="md:grid-cols-2 xl:grid-cols-3" lebar="md:col-span-2 xl:col-span-3" kosong={'Belum ada draf penawaran. Klik "Susun Draf Baru" untuk memulai.'}>
-                {(o) => <KartuDraf key={o.id} o={o} {...aksi} />}
-              </Daftar>
             </section>
 
             <section id="view-persetujuan" hidden={tab !== "persetujuan"} className="flex flex-col gap-md">
@@ -202,8 +125,8 @@ export function Penawaran() {
             </section>
 
             <section id="view-terkirim" hidden={tab !== "terkirim"} className="flex flex-col gap-md">
-              <JudulBagian ikon={<IkonKirimJudul />} judul="Penawaran Terkirim" keterangan="Status pengiriman teknis dipisahkan dari respons pembeli." lencana="Menunggu Respons Pembeli" />
-              <Daftar items={menurut("terkirim")} kosong="Tidak ada penawaran yang sedang menunggu respons pembeli.">
+              <JudulBagian ikon={<IkonKirimJudul />} judul="Penawaran Disetujui" keterangan="Kirim lewat WhatsApp atau email, lalu catat balasan pembeli." lencana="Menunggu Respons Pembeli" />
+              <Daftar items={menurut("terkirim")} kosong="Belum ada penawaran yang disetujui.">
                 {(o) => <KartuTerkirim key={o.id} o={o} {...aksi} />}
               </Daftar>
             </section>
@@ -225,14 +148,7 @@ export function Penawaran() {
         </div>
       </div>
 
-      <DetailPenawaran
-        o={daftar.find((o) => o.id === idDetail)}
-        onTutup={() => setIdDetail(null)}
-        onPindah={pindah}
-        onBalas={balas}
-      />
-      <FormDraf terbuka={formTerbuka} onTutup={() => setFormTerbuka(false)} onSimpan={simpanDraf} />
-      <div hidden={!toast} className="fixed top-6 right-6 z-50 rounded-full bg-green-forest text-white px-lg py-sm text-xs font-semibold shadow-xl border border-white/15">{toast}</div>
+      <DetailPenawaran o={daftar.find((o) => o.id === idDetail)} onTutup={() => setIdDetail(null)} onPindah={pindah} />
     </div>
   );
 }

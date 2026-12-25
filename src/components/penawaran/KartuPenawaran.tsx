@@ -1,15 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatRp, type Offer, type Status } from "./data";
-import {
-  IkonBintang, IkonCentangTombol, IkonDokumen, IkonKirimBaris, IkonMata,
-  IkonPanah, IkonPesanBaris, IkonPin, IkonPinKecil,
-} from "./ikon";
+import { tautanEmail, tautanWa } from "@/lib/kontak";
+import { IkonCentangTombol, IkonPanah } from "./ikon";
 
 export type Aksi = {
   onDetail: (id: string) => void;
-  onPindah: (id: string, status: Status, pesan: string) => void;
-  onBalas: (id: string) => void;
+  onPindah: (o: Offer, status: Status) => void;
 };
 
 const KARTU = "relative rounded-card bg-white border border-line p-md flex flex-col justify-between gap-sm overflow-hidden shadow-[0_3px_14px_rgba(18,19,21,0.04)]";
@@ -57,19 +54,6 @@ function Nilai({ label, nilai, warna = "text-light-on-surface", kelas = "tabular
   );
 }
 
-function Baris({ ikon, label, isi, warna, judul = isi }: {
-  ikon: ReactNode; label: string; isi: string; warna: string; judul?: string;
-}) {
-  return (
-    <div className="flex items-center gap-1.5 min-w-0">
-      {ikon}
-      <p className="m-0 truncate" title={judul}>
-        <strong className={warna}>{label}</strong>{` ${isi}`}
-      </p>
-    </div>
-  );
-}
-
 function TombolDetail({ onClick, teks = "Detail" }: { onClick: () => void; teks?: string }) {
   return (
     <button type="button" onClick={onClick} className="inline-flex items-center gap-1 rounded-full border border-line bg-white hover:bg-light-on-surface hover:border-light-on-surface hover:text-white px-2.5 py-1 text-[11px] font-semibold text-light-on-surface transition-all">
@@ -79,69 +63,45 @@ function TombolDetail({ onClick, teks = "Detail" }: { onClick: () => void; teks?
   );
 }
 
-export function KartuDraf({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
-  const kolom: [string, string, string][] = [
-    ["Komoditas", o.komoditas, "text-light-on-surface font-semibold"],
-    ["Volume", `${o.volume} kg`, "text-light-on-surface font-semibold tabular-nums"],
-    ["Harga/kg", formatRp(o.harga), "text-light-on-surface font-semibold tabular-nums"],
-    ["Total Nilai", formatRp(o.harga * o.volume), "text-light-primary font-bold tabular-nums"],
-  ];
-  const asal = `${o.asalPanen} · ${o.syaratKirim}`;
+export function TombolKirim({ o }: { o: Offer }) {
+  const wa = tautanWa(o.phone, o.pesan);
+  const surel = tautanEmail(o.email, o.pesan);
+  if (!wa && !surel)
+    return <Link href="/dasbor/jaringan-pembeli" className="text-[11px] font-semibold text-light-primary">Isi kontak dulu</Link>;
   return (
-    <article className="group relative rounded-card bg-white border border-line p-md flex flex-col justify-between gap-sm overflow-hidden shadow-[0_3px_14px_rgba(18,19,21,0.04)] hover:-translate-y-0.5 hover:border-green-primary/45 hover:shadow-[0_8px_22px_rgba(18,19,21,0.07)] transition-all">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120px_circle_at_95%_8%,rgba(87,165,48,0.07),transparent_72%)]" aria-hidden="true" />
-      <Kepala
-        id={o.id}
-        info={o.jalur}
-        judul={o.pembeli}
-        lencana={
-          <span className="inline-flex items-center gap-1 rounded-full bg-light-surface-variant border border-line px-2 py-0.5 text-[10px] font-semibold text-light-on-surface-variant shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-gray-heading-aa" aria-hidden="true" />Draf
-          </span>
-        }
-      />
-      <div className="relative z-10 grid grid-cols-2 gap-x-sm gap-y-xs rounded-caption bg-light-surface-variant/80 border border-line p-sm text-[11px]">
-        {kolom.map(([label, nilai, kelas]) => (
-          <div key={label}>
-            <span className="text-[10px] font-medium text-light-on-surface-variant block">{label}</span>
-            <strong className={kelas}>{nilai}</strong>
-          </div>
-        ))}
-      </div>
-      <div className="relative z-10 flex items-center gap-1.5 text-[11px] text-light-on-surface-variant">
-        <IkonPinKecil />
-        <p className="m-0 truncate" title={asal}><strong>Asal:</strong>{` ${asal}`}</p>
-      </div>
-      <div className={KAKI}>
-        <TombolDetail onClick={() => onDetail(o.id)} />
-        <button type="button" onClick={() => onPindah(o.id, "persetujuan", "Draf diajukan ke tahap Menunggu Persetujuan.")} className={UTAMA}>Ajukan Persetujuan</button>
-      </div>
-    </article>
+    <>
+      {wa && <a className={UTAMA} href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
+      {surel && <a className={UTAMA} href={surel}>Email</a>}
+    </>
   );
 }
 
+const Angka = ({ o }: { o: Offer }) => (
+  <div className={KOTAK4}>
+    <Nilai label="Volume" nilai={`${o.volume} kg`} />
+    <Nilai label="Harga" nilai={`${formatRp(o.harga)}/kg`} />
+    <Nilai label="Nilai Total" nilai={formatRp(o.harga * o.volume)} warna="text-light-primary" />
+    <Nilai label="Dibutuhkan" nilai={o.tanggalButuh} />
+  </div>
+);
+
+const Pesan = ({ o }: { o: Offer }) => (
+  <p className="relative z-10 m-0 truncate text-[11px] text-light-on-surface-variant" title={o.pesan}>{o.pesan}</p>
+);
+
 export function KartuPersetujuan({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
-  const kotor = o.harga * o.volume;
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
-      <Kepala id={o.id} info={`${o.pembuat} · ${o.jalur}`} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks="Perlu Tindakan" />} />
-      <div className={KOTAK4}>
-        <Nilai label="Volume" nilai={`${o.volume} kg`} />
-        <Nilai label="Harga" nilai={`${formatRp(o.harga)}/kg`} />
-        <Nilai label="Nilai Total" nilai={formatRp(kotor)} warna="text-light-primary" />
-        <Nilai label="Est. Bersih" nilai={formatRp(kotor - (o.biayaKirim || 0))} />
-      </div>
-      <div className="relative z-10 flex items-center gap-1.5 text-[11px] text-light-on-surface-variant">
-        <IkonBintang />
-        <p className="m-0 truncate" title={o.dasarAI || "-"}><strong className="text-light-primary">Dasar AI:</strong>{` ${o.dasarAI || "-"}`}</p>
-      </div>
+      <Kepala id={o.id} info={o.komoditas} judul={o.pembeli} lencana={<Lencana teks="Perlu Tindakan" />} />
+      <Angka o={o} />
+      <Pesan o={o} />
       <div className={KAKI}>
         <TombolDetail onClick={() => onDetail(o.id)} />
         <div className="flex items-center gap-1.5">
-          <button type="button" onClick={() => onPindah(o.id, "ditolak", `Penawaran ${o.id} ditolak oleh petani.`)} className={TOLAK}>Tolak</button>
-          <button type="button" onClick={() => onPindah(o.id, "terkirim", "Disetujui petani & dikirim ke pembeli!")} className={UTAMA_IKON}>
-            <span>Setujui &amp; Kirim</span>
+          <button type="button" onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
+          <button type="button" onClick={() => onPindah(o, "terkirim")} className={UTAMA_IKON}>
+            <span>Setujui</span>
             <IkonCentangTombol />
           </button>
         </div>
@@ -154,53 +114,33 @@ export function KartuTerkirim({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
-      <Kepala id={o.id} info={`${o.kanal} · ${o.terakhirUpdate || o.tanggal}`} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks="Terkirim" />} />
-      <div className={KOTAK4}>
-        <Nilai label="Volume" nilai={`${o.volume} kg`} />
-        <Nilai label="Harga" nilai={`${formatRp(o.harga)}/kg`} />
-        <Nilai label="Nilai Total" nilai={formatRp(o.harga * o.volume)} warna="text-light-primary" />
-        <Nilai label="Kanal" nilai={(o.kanal || "WhatsApp").split(" ")[0]} kelas="truncate block" />
-      </div>
-      <div className="relative z-10 flex flex-col gap-1 text-[11px] text-light-on-surface-variant">
-        <Baris ikon={<IkonKirimBaris />} label="Pengiriman:" warna="text-light-primary" isi={o.statusKirim || `Terkirim via ${o.kanal}`} />
-        <Baris ikon={<IkonMata />} label="Respons:" warna="text-light-on-surface" isi={o.responsPembeli || "Menunggu balasan pembeli"} />
-      </div>
-      <div className={KAKI}>
+      <Kepala id={o.id} info={`Disetujui ${o.disetujui ?? "-"}`} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks="Disetujui" />} />
+      <Angka o={o} />
+      <Pesan o={o} />
+      <div className={KAKI_LIPAT}>
         <TombolDetail onClick={() => onDetail(o.id)} />
-        <button type="button" onClick={() => onPindah(o.id, "negosiasi", `Penawaran ${o.id} masuk ke tahap Negosiasi.`)} className={UTAMA_IKON}>
-          <span>Masuk Negosiasi</span>
-          <IkonPanah />
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <TombolKirim o={o} />
+          <button type="button" onClick={() => onPindah(o, "negosiasi")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Dibalas, Negosiasi</button>
+        </div>
       </div>
     </article>
   );
 }
 
-export function KartuNegosiasi({ o, onDetail, onPindah, onBalas }: { o: Offer } & Aksi) {
-  const balasan = o.hargaBalasan || o.harga;
-  const akhir = o.pesanNegosiasi?.at(-1);
-  const pesan = akhir ? akhir.isi : "Belum ada balasan terbaru";
+export function KartuNegosiasi({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
       <Kepala id={o.id} info={`${o.komoditas} · ${o.volume} kg`} judul={o.pembeli} lencana={<Lencana teks="Negosiasi" />} />
-      <div className={KOTAK4}>
-        <Nilai label="Harga Awal" nilai={`${formatRp(o.harga)}/kg`} />
-        <Nilai label="Balasan Pembeli" nilai={`${formatRp(balasan)}/kg`} warna="text-light-primary" />
-        <Nilai label="Nilai Total" nilai={formatRp(balasan * o.volume)} />
-        <Nilai label="Volume" nilai={`${o.volume} kg`} />
-      </div>
-      <div className="relative z-10 flex flex-col gap-1 text-[11px] text-light-on-surface-variant">
-        <Baris ikon={<IkonPesanBaris />} label="Pembeli:" warna="text-light-on-surface" isi={pesan} judul={akhir ? `${akhir.pengirim} (${akhir.waktu}): ${akhir.isi}` : pesan} />
-        <Baris ikon={<IkonBintang />} label="Analisis AI:" warna="text-light-primary" isi={o.saranAI || "-"} />
-      </div>
+      <Angka o={o} />
       <div className={KAKI_LIPAT}>
         <TombolDetail onClick={() => onDetail(o.id)} />
-        <div className="flex items-center gap-1.5">
-          <button type="button" onClick={() => onPindah(o.id, "ditolak", `Negosiasi ${o.id} ditolak petani.`)} className={TOLAK}>Tolak</button>
-          <button type="button" onClick={() => onBalas(o.id)} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Balas Harga</button>
-          <button type="button" onClick={() => onPindah(o.id, "kesepakatan", `Selamat! ${o.id} resmi menjadi Kesepakatan.`)} className={UTAMA_IKON}>
-            <span>Terima</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <TombolKirim o={o} />
+          <button type="button" onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
+          <button type="button" onClick={() => onPindah(o, "kesepakatan")} className={UTAMA_IKON}>
+            <span>Sepakat</span>
             <IkonCentangTombol />
           </button>
         </div>
@@ -210,23 +150,13 @@ export function KartuNegosiasi({ o, onDetail, onPindah, onBalas }: { o: Offer } 
 }
 
 export function KartuKesepakatan({ o, onDetail }: { o: Offer } & Aksi) {
-  const harga = o.hargaBalasan || o.harga;
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
-      <Kepala id={o.id} info="Disepakati Kedua Pihak" judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks="Kesepakatan Final" />} />
-      <div className={KOTAK4}>
-        <Nilai label="Volume" nilai={`${o.volume.toLocaleString("id-ID")} kg`} />
-        <Nilai label="Harga Akhir" nilai={`${formatRp(harga)}/kg`} />
-        <Nilai label="Total Nilai" nilai={formatRp(harga * o.volume)} warna="text-light-primary" />
-        <Nilai label="Pembayaran" nilai={o.syaratBayar} kelas="truncate block" judul={o.syaratBayar} />
-      </div>
-      <div className="relative z-10 flex flex-col gap-1 text-[11px] text-light-on-surface-variant">
-        <Baris ikon={<IkonPin />} label="Serah Terima:" warna="text-light-on-surface" isi={`${o.lokasiSerah || o.lokasiPembeli} · ${o.jadwalSerah || o.asalPanen}`} />
-        <Baris ikon={<IkonDokumen />} label="Bukti:" warna="text-light-primary" isi={o.buktiSepakat || "Disetujui kedua pihak via AgriTrade Agent"} />
-      </div>
+      <Kepala id={o.id} info="Disepakati" judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks="Kesepakatan Final" />} />
+      <Angka o={o} />
       <div className={KAKI_LIPAT}>
-        <TombolDetail teks="Detail & Bukti" onClick={() => onDetail(o.id)} />
+        <TombolDetail onClick={() => onDetail(o.id)} />
         <Link href="/dasbor/jadwal-pengiriman" className={UTAMA_IKON}>
           <span>Jadwal &amp; Pengiriman</span>
           <IkonPanah />
