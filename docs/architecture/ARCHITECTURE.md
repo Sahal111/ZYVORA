@@ -1,6 +1,6 @@
 # ARCHITECTURE.md
 
-> Terakhir diperbarui: 23 Desember 2026. Dokumen ini memisahkan **AKTUAL / IMPLEMENTED** (ada di kode) dari **TARGET / PROPOSED** (belum diimplementasikan). Acuan arah: [RENCANA.md](../../RENCANA.md).
+> Terakhir diperbarui: 25 Desember 2026. Dokumen ini memisahkan **AKTUAL / IMPLEMENTED** (ada di kode) dari **TARGET / PROPOSED** (belum diimplementasikan). Acuan arah: [RENCANA.md](../../RENCANA.md).
 > Terkait: [PROJECT.md](../../PROJECT.md) | [DIAGRAMS.md](DIAGRAMS.md) | [DATABASE.md](../technical/DATABASE.md) | [API.md](../technical/API.md) | [DECISIONS.md](../decisions/DECISIONS.md)
 
 ## 1. Ringkasan
@@ -144,7 +144,7 @@ Hari ini: data persetujuan memuat `farmerMinPrice` dan `pricePerKg`; tampilan pe
 | Klien tiruan uji | `src/test/fakeSupabase.ts`         | Meniru query builder (`select/eq/in/gte/order/limit/range/single`, batas 1000 baris)          | tidak ada                    |
 | Registri tool    | src/agent/registry.ts              | TOOLS(skema zod, risiko),callTool(validasi + eksekusi),geminiDeclarations                     | tools, zod                   |
 | Runner agen      | `src/agent/runner.ts`              | `createRun`, `runAgent` (loop, replay dari `agent_steps`, berhenti saat menunggu persetujuan) | registry.ts, supabase.ts     |
-| Persetujuan      | `src/agent/approvals.ts`           | `hashParams`, `findApproval`, `requestApproval`, `decideApproval`                             | supabase.ts                  |
+| Persetujuan      | `src/agent/approvals.ts`           | `hashParams`, `findApproval`, `requestApproval`, `decideApproval`; keputusan atomik lewat RPC `decide_approval_tx` (migrasi 0025) | supabase.ts                  |
 | Adapter Gemini   | `src/agent/gemini.ts`, `prompt.ts` | `geminiModel`, `withFallback`, instruksi sistem                                               | registry.ts, `@google/genai` |
 
 Catatan: `import_prices.ts` membuat klien Supabase sendiri (tidak lewat `getSupabase()`); lihat [TASKS.md](../development/TASKS.md).

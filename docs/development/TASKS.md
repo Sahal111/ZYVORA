@@ -1,6 +1,6 @@
 # TASKS.md
 
-> Terakhir diperbarui: 24 Desember 2026. Status mencerminkan **kode dan bukti hari ini**, bukan niat.
+> Terakhir diperbarui: 25 Desember 2026. Status mencerminkan **kode dan bukti hari ini**, bukan niat.
 > Status: `DONE` | `IN PROGRESS` | `TODO` | `BLOCKED` | `NEEDS VERIFICATION`
 > `DONE` setara `IMPLEMENTED`. TODO di sini berstatus PROPOSED. Uji live pada bukti lama tidak diulang pada 23 Des.
 > Aturan: **DONE hanya jika ada bukti** (kolom Bukti). Terkait: [ROADMAP.md](ROADMAP.md) | [PROJECT.md](../../PROJECT.md) | [COMPETITION.md](../COMPETITION.md)
@@ -34,8 +34,10 @@
 | T-049 | Agen membaca `farmers.settings`: `pref.minVol` membatasi volume draf, `pref.regions` membatasi `admin2List` tool dan pembeli; `get_farmer_profile` mengembalikan `preferences`. Mode AI lama diabaikan dan tidak mengubah gerbang persetujuan | Kode sumber dan tes regresi di `src/agent/tools/context.ts`, `src/agent/tools/offers.ts`, `src/agent/preferences.test.ts`. Hasil uji terbaru setelah penghapusan mode belum dijalankan. Radius dan prioritas pembeli belum ditegakkan (radius butuh data jarak pembeli) |
 | T-050 | Nilai awal preferensi Pengaturan: `minVol` dan `regions` kosong sampai diisi; komoditas prioritas hanya dari `crops` aktif dan kosong bila tidak ada (tanpa fallback `Cabai Rawit`) | `src/components/Pengaturan.tsx`, `src/app/dasbor/pengaturan/page.tsx`; `CHANGELOG.md`. 154 uji lolos (19 file), `tsc --noEmit` bersih (24 Des 2026). Belum diuji di browser/Supabase nyata |
 | T-051 | Nomor telepon Pengaturan memakai `profil.phone` sebagai cadangan bila nomor akun kosong | `src/app/dasbor/pengaturan/page.tsx`; `CHANGELOG.md`. 154 uji lolos (19 file), `tsc --noEmit` bersih (24 Des 2026). Belum diuji di browser/Supabase nyata |
+| T-054 | **Selesai di source (25 Des 2026).** Keputusan approval, update penawaran, dan status run atomik lewat RPC `decide_approval_tx`; kegagalan update penawaran membatalkan seluruh transaksi | Migrasi `0025_decide_approval_tx.sql`, tes gerbang, 164 tes lulus, `tsc --noEmit` bersih. Penerapan migrasi di Supabase belum diverifikasi |
+| T-055 | **Selesai di source (25 Des 2026).** Input kebutuhan petani tidak mengaktifkan buyer; status `aktif` lama dinormalkan menjadi `berminat` dan tidak dikirim sebagai demand agen | `src/lib/prospek.ts`, `src/lib/prospek.test.ts`, label Buyer Network. Jalur konfirmasi buyer dan evidence belum tersedia |
 
-Total uji otomatis: **154** di 19 berkas. Lolos semua pada 24 Des 2026 (`npm test`), `npx tsc --noEmit` bersih. Sebelumnya: 148, 147, 105 (24 Des), 90 setelah T-034.
+Total uji otomatis: **165** di 21 berkas. Lolos semua pada 25 Des 2026 (`npm test`), `npx tsc --noEmit` bersih. Sebelumnya: 164 di 21 berkas.
 
 ## 2. Sedang dikerjakan (IN PROGRESS)
 

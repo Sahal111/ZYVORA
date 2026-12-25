@@ -4,6 +4,22 @@
 
 ## [Belum dirilis] — 2026-12-25
 
+### Cegah kebutuhan yang belum dikonfirmasi berstatus aktif
+
+- Kebutuhan yang dicatat petani tetap berstatus `berminat`; tanggal, volume, dan harga itu tidak diberikan ke agen sebagai demand buyer.
+- Prospek berstatus `aktif` dari data lama ditampilkan sebagai `berminat` sampai jalur konfirmasi buyer dan bukti tersedia.
+- Label UI tidak lagi menyebut prospek `berminat` sebagai `terverifikasi`. 165 uji lulus; alur konfirmasi buyer belum tersedia.
+
+## [Belum dirilis] — 2026-12-25
+
+### Atomikkan keputusan persetujuan agen
+
+- `decideApproval` sekarang memakai RPC database dalam satu transaksi untuk mengubah approval, penawaran terkait, dan status run. Jika penawaran berubah atau update gagal, keputusan approval ikut dibatalkan.
+- Tambah migrasi `0025_decide_approval_tx.sql` dan uji regresi untuk kegagalan update penawaran.
+- Diuji lokal: 164 uji lulus dan `npx tsc --noEmit` bersih; penerapan migrasi di Supabase belum diverifikasi.
+
+## [Belum dirilis] — 2026-12-25
+
 ### Penawaran tanpa konfirmasi kebutuhan, pengaturan disederhanakan
 
 - Chat WA, Email, dan Buat Penawaran tersedia untuk semua prospek kecuali "Tidak Berminat". Volume dan harga diisi saat membuat penawaran.

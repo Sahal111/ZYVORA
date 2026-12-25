@@ -31,8 +31,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               Jaringan Pembeli
             </h1>
             <p className="text-[14px] leading-5 text-[#3F4142] m-0">
-              Kelola prospek temuan internet, verifikasi bukti usaha, dan
-              pembeli aktif terkonfirmasi.
+              Kelola prospek pembeli, catat kebutuhan, dan tindak lanjuti penawaran.
             </p>
           </div>
         </div>
@@ -135,7 +134,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           </div>
         </article>
 
-        {/* KPI 2: Terverifikasi */}
+        {/* KPI 2: Berminat */}
         <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.04)] hover:border-[#57A530]/50 transition-all">
           <div
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(18,19,21,0.04),transparent_72%)]"
@@ -143,7 +142,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           ></div>
           <div className="relative z-10 flex items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#3F4142]">
-              Terverifikasi
+              Berminat
             </span>
             <span
               className="w-8 h-8 rounded-full bg-[#121315] text-white inline-flex items-center justify-center shrink-0 group-hover:bg-[#57A530] transition-colors"
@@ -169,10 +168,10 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
-                Bukti valid
+                Perlu verifikasi
               </span>
               <span className="text-xs text-[#3F4142] whitespace-nowrap">
-                Siap diundang
+                Belum terkonfirmasi
               </span>
             </div>
           </div>
@@ -455,11 +454,11 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               <button
                 type="button"
                 role="tab"
-                aria-selected={status === "terverifikasi"}
-                onClick={() => setStatus("terverifikasi")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "terverifikasi" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
+                aria-selected={status === "berminat"}
+                onClick={() => setStatus("berminat")}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "berminat" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
               >
-                Terverifikasi ({berminat})
+                Berminat ({berminat})
               </button>
               <button
                 type="button"
@@ -569,7 +568,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           <span className="tabular-nums">
             <strong className="text-[#3F7F20] font-semibold">{aktif} Aktif</strong> ·{" "}
             <strong className="text-[#121315] font-semibold">
-              {berminat} Terverifikasi
+              {berminat} Berminat
             </strong>{" "}
             ·{" "}
             <strong className="text-[#121315] font-semibold">

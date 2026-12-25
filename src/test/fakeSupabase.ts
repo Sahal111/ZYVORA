@@ -159,6 +159,33 @@ export function fakeSupabase(
     from: (t: string) =>
       new Query((tables[t] ??= []), unique[t] ? [unique[t]] : [], t === "prospect_offers"),
     rpc: async (name: string, a: Row) => {
+      if (name === "decide_approval_tx") {
+        const approval = (tables.approvals ?? []).find(
+          (r) => r.id === a.p_id && r.status === "pending",
+        );
+        if (!approval)
+          return { data: null, error: { message: "approval_already_decided" } };
+        const offer = a.p_offer_patch
+          ? (tables.prospect_offers ?? []).find(
+              (r) => r.id === a.p_offer_id && r.status === "persetujuan",
+            )
+          : null;
+        if (a.p_offer_patch && !offer)
+          return { data: null, error: { message: "offer_changed_before_decision" } };
+        const run = (tables.agent_runs ?? []).find((r) => r.id === approval.run_id);
+        if (!run)
+          return { data: null, error: { message: "approval_run_not_found" } };
+        Object.assign(approval, {
+          status: a.p_status,
+          ...(a.p_params_hash ? { params_hash: a.p_params_hash } : {}),
+          decided_params: a.p_decided_params,
+          decided_at: a.p_decided_at,
+        });
+        if (offer) Object.assign(offer, a.p_offer_patch);
+        run.status = a.p_run_status;
+        run.updated_at = a.p_decided_at;
+        return { data: null, error: null };
+      }
       if (name === "list_price_commodities") {
         const all = (tables.price_observations ?? []).map((r) => r.commodity);
         return { data: [...new Set(all)].sort(), error: null };

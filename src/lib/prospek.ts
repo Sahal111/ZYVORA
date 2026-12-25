@@ -23,9 +23,9 @@ export async function daftarProspek(farmerId: string | number) {
   // Baris prospek hanya menampilkan penawaran yang masih berlaku; sisanya riwayat.
   return (data ?? []).map((p) => {
     const o = p.prospect_offers.find((x) => x.is_current && x.status !== "ditolak");
-    // Jadwal lewat: tidak dihitung aktif sampai dikonfirmasi ulang. Status di database tidak diubah.
+    // Status lama tidak punya bukti konfirmasi buyer, jadi jangan tampilkan sebagai aktif.
     const kedaluwarsa = p.status === "aktif" && !!p.need_date && p.need_date < hariIni();
-    return { ...p, status: kedaluwarsa ? "berminat" : p.status, kedaluwarsa, offer_message: o?.message ?? null, offer_sent_at: o?.sent_at ?? null, offer_status: o?.status ?? null,
+    return { ...p, status: p.status === "aktif" ? "berminat" : p.status, kedaluwarsa, offer_message: o?.message ?? null, offer_sent_at: o?.sent_at ?? null, offer_status: o?.status ?? null,
       offer_volume_kg: o?.volume_kg ?? null, offer_price_per_kg: o?.price_per_kg ?? null };
   });
 }
@@ -57,14 +57,14 @@ const Kebutuhan = z.object({
   price_per_kg: z.coerce.number().positive(),
 });
 
-// Hanya prospek yang sudah berminat (atau sudah aktif, untuk koreksi) yang boleh dikonfirmasi.
+// Data yang dicatat petani belum membuktikan demand buyer.
 export async function konfirmasiKebutuhanProspek(farmerId: string | number, id: number, raw: unknown) {
   const k = Kebutuhan.safeParse(raw);
   if (!k.success) return { ok: false as const, galat: "Isian belum lengkap." };
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
     // Penawaran lama ditutup oleh trigger di database (migrasi 0020).
-    .update({ ...k.data, status: "aktif" })
+    .update({ ...k.data, status: "berminat" })
     .eq("id", id)
     .eq("farmer_id", farmerId)
     .in("status", ["berminat", "aktif"])
@@ -72,9 +72,8 @@ export async function konfirmasiKebutuhanProspek(farmerId: string | number, id: 
   return !error && data?.length ? { ok: true as const } : { ok: false as const, galat: "Gagal menyimpan." };
 }
 
-// Tanggal hanya ikut bila kebutuhannya sudah dicatat dan belum lewat.
-export const tanggalButuh = (p: { status: string; need_date: string | null }) =>
-  p.status === "aktif" && p.need_date && p.need_date >= hariIni() ? p.need_date : null;
+// Belum ada jalur konfirmasi buyer, jadi kebutuhan yang diinput petani tidak dipakai agen.
+export const tanggalButuh = (_p: { status: string; need_date: string | null }) => null;
 
 export function pesanPenawaran(o: { buyerName: string; farmerName: string; commodity: string; volumeKg: number; pricePerKg: number; needDate: string | null }) {
   return (

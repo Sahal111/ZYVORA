@@ -1,7 +1,7 @@
 # DATABASE.md
 
 > Terakhir diperbarui: 25 Desember 2026.
-> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0015`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
+> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0025`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
 ## 1. Engine dan akses
@@ -54,7 +54,7 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 **`offers`**: `id` (uuid PK), `run_id` (FK, cascade), `buyer_id` (FK → `buyers.id`), `commodity`, `volume_kg`, `price_per_kg`, `status` (CHECK in `draft|pending_approval|sent|cancelled`), `created_at`, `sent_at`. Index: `(run_id)`.
 
-**`approvals`**: `id` (uuid PK), `run_id` (FK, cascade), `action`, `risk`, `params` (jsonb), `params_hash`, `status` (CHECK in `pending|approved|edited|rejected`), `decided_params`, `decided_at`, `created_at`. Index: `(run_id, status)`.
+**`approvals`**: `id` (uuid PK), `run_id` (FK, cascade), `action`, `risk`, `params` (jsonb), `params_hash`, `status` (CHECK in `pending|approved|edited|rejected`), `decided_params`, `decided_at`, `created_at`. Index: `(run_id, status)`. Migrasi `0025` menambah RPC `decide_approval_tx`, yang mengubah approval, penawaran terkait, dan status run dalam satu transaksi; hanya `service_role` boleh memanggilnya.
 
 **`outbox`** (pengiriman SIMULASI): `id` (bigint identity PK), `offer_id` (FK → `offers`, cascade), `channel`, `payload` (jsonb), `sent_at`. Kolom offer_id unik (index outbox_offer_id_uniq, migrasi 0002): satu penawaran, satu pengiriman.
 

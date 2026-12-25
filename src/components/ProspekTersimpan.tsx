@@ -37,7 +37,7 @@ const HIJAU = "bg-[#57A530]/5 border-[#57A530]/25 text-[#3F7F20]";
 const ABU = "bg-[#F7F8F7] border-[#EFEFEF] text-[#3F4142]";
 const STATUS: Record<string, [string, string, string, string]> = {
   perlu_ditinjau: ["ditinjau", "Perlu Ditinjau", ABU, "bg-[#121315]"],
-  berminat: ["terverifikasi", "Berminat", HIJAU, "bg-[#57A530]"],
+  berminat: ["berminat", "Berminat", HIJAU, "bg-[#57A530]"],
   aktif: ["aktif", "Aktif", HIJAU, "bg-[#57A530]"],
   tidak_berminat: ["nonaktif", "Tidak Berminat", ABU, "bg-[#3F4142]/40"],
 };
@@ -97,6 +97,7 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
             ? new Date(p.need_date).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "UTC" })
             : "Belum dicatat"}
         </p>
+        {p.need_date && <p className="text-[10px] text-[#3F4142] m-0 mt-0.5">Catatan petani · belum dikonfirmasi buyer</p>}
       </td>
       <td className="py-4 px-2.5">
         <p className="font-medium text-[#121315] m-0">{p.source}</p>
@@ -166,6 +167,7 @@ function FormKebutuhan({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
         <div className="pb-2 border-b border-[#EFEFEF]">
           <h2 className="m-0 text-[16px] font-bold text-[#121315]">Catat Kebutuhan</h2>
           <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · {p.commodity}</p>
+          <p className="m-0 mt-2 text-[#3F4142]">Catatan dari petani ini belum dikonfirmasi buyer dan tidak mengaktifkan prospek.</p>
         </div>
         <label className="flex flex-col gap-1.5 font-semibold text-[#121315]">Volume (kg)
           <input name="volume_kg" type="number" min="1" step="any" required defaultValue={p.volume_kg ?? ""} className={isian} />

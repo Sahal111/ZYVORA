@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { drafPenawaranProspek, pesanPenawaran, cariProspek, daftarProspek, tambahProspek, kirimPenawaranProspek, konfirmasiKebutuhanProspek, simpanKontakProspek, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
+import { drafPenawaranProspek, pesanPenawaran, cariProspek, daftarProspek, tambahProspek, kirimPenawaranProspek, konfirmasiKebutuhanProspek, simpanKontakProspek, tanggalButuh, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
 
 const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: null }) }));
 const eq = vi.fn();
@@ -34,6 +34,15 @@ it("menolak kebutuhan yang tidak lengkap sebelum menyentuh database", async () =
   expect(update).not.toHaveBeenCalled();
 });
 
+it("kebutuhan yang dicatat petani tetap berminat, belum aktif", async () => {
+  const q: any = { eq: () => q, in: () => q, select: async () => ({ data: [{ id: 7 }], error: null }) };
+  update.mockReturnValueOnce(q);
+  const nilai = { volume_kg: "100", need_date: "2999-01-01", price_per_kg: "20000" };
+  expect(await konfirmasiKebutuhanProspek(1, 7, nilai)).toEqual({ ok: true });
+  expect(update).toHaveBeenCalledWith({ ...nilai, volume_kg: 100, price_per_kg: 20000, status: "berminat" });
+  expect(tanggalButuh({ status: "aktif", need_date: "2999-01-01" })).toBeNull();
+});
+
 it("tidak menyimpan penawaran kosong", async () => {
   update.mockClear();
   expect((await kirimPenawaranProspek(1, 7, "   ")).ok).toBe(false);
@@ -56,11 +65,11 @@ it("tahap penawaran diubah di tabel riwayat, bukan di prospek", async () => {
   expect(from).toHaveBeenCalledWith("prospect_offers");
 });
 
-it("pembeli dengan jadwal lewat tidak dihitung aktif", async () => {
+it("status aktif lama tanpa bukti konfirmasi tidak dianggap aktif", async () => {
   const baris = (need_date: string) => ({ status: "aktif", need_date, prospect_offers: [] });
   const q: any = { select: () => q, eq: () => q, order: async () => ({ data: [baris("2020-01-01"), baris("2999-01-01")], error: null }) };
   from.mockReturnValueOnce(q);
-  expect((await daftarProspek(1)).map((p) => p.status)).toEqual(["berminat", "aktif"]);
+  expect((await daftarProspek(1)).map((p) => p.status)).toEqual(["berminat", "berminat"]);
 });
 
 it("prospek ganda ditandai bukan baru", async () => {

@@ -109,26 +109,18 @@ export async function decideApproval(id: string, d: Decision) {
     edited = { price_per_kg: d.pricePerKg, message: params.message };
   }
 
-  // Klaim dulu dengan syarat status masih pending: dua keputusan bersamaan, hanya satu yang menang.
-  const claim = await db
-    .from("approvals")
-    .update({ ...patch, decided_at: new Date().toISOString() })
-    .eq("id", id)
-    .eq("status", "pending")
-    .select("id");
-  if (claim.error) throw new Error(claim.error.message);
-  if (!claim.data?.length)
-    throw new Error("Persetujuan sudah diputuskan oleh proses lain");
-
-  // Draf tampil di halaman Penawaran: keputusan di sini harus terlihat di sana juga.
   const patchOffer = edited ?? (d.decision === "reject" ? { status: "ditolak" } : null);
-  if (patchOffer && a.action === "send_offer") {
-    const { error: e } = await db
-      .from("prospect_offers")
-      .update(patchOffer)
-      .eq("id", a.params.offerId)
-      .eq("status", "persetujuan");
-    if (e) throw new Error(e.message); // gagal di sini aman: hash tidak cocok lagi, jadi minta persetujuan baru
-  }
-  await setRunStatus(a.run_id, runStatus);
+  const { error: e } = await db.rpc("decide_approval_tx", {
+    p_id: id,
+    p_status: patch.status,
+    p_params_hash: typeof patch.params_hash === "string" ? patch.params_hash : null,
+    p_decided_params: patch.decided_params ?? null,
+    p_decided_at: new Date().toISOString(),
+    p_run_status: runStatus,
+    p_offer_id: patchOffer && a.action === "send_offer" ? a.params.offerId : null,
+    p_offer_patch: patchOffer && a.action === "send_offer" ? patchOffer : null,
+  });
+  if (e?.message.includes("approval_already_decided"))
+    throw new Error("Persetujuan sudah diputuskan oleh proses lain");
+  if (e) throw new Error(e.message);
 }

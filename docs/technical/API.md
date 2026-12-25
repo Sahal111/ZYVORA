@@ -1,6 +1,6 @@
 # API.md
 
-> Terakhir diperbarui: 24 Desember 2026.
+> Terakhir diperbarui: 25 Desember 2026.
 > **API HTTP ada sebagai handler (T-016), tetapi belum ada server produksi.** Handler di \src/api/handlers.ts`dipasang di Next.js pada T-017; hari ini bisa dicoba lewat`npm run api` (127.0.0.1:3001). Dokumen ini memuat: (A) kontrak fungsi tool, (B) endpoint HTTP yang sudah ada, dan (C) endpoint yang masih direncanakan.`
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATABASE.md](DATABASE.md)
 
@@ -78,7 +78,7 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk 
 - **Fungsi:** `sendOffer(offerId, runId)`, hanya dipanggil oleh `callTool` setelah gerbang meloloskan.
 - **Input dari model:** `offerId`.
 - **Tanpa persetujuan:** hasil `{ ok: false, awaitingApprovalId }`. Runner harus berhenti; run menjadi `awaiting_approval`.
-- **Persetujuan:** `decideApproval(id, { decision: "approve" | "reject" | "edit", pricePerKg? })` di `src/agent/approvals.ts`, dipanggil route handler `/api/approvals/:id` (T-016).
+- **Persetujuan:** `decideApproval(id, { decision: "approve" | "reject" | "edit", pricePerKg? })` di `src/agent/approvals.ts`, dipanggil route handler `/api/approvals/:id`. Klaim approval, perubahan penawaran, dan perubahan status run dilakukan atomik oleh RPC `decide_approval_tx` (migrasi 0025).
 - **Efek setelah disetujui:** tulis `outbox` (channel `whatsapp_simulasi`), penawaran menjadi `sent`.
 - **Aturan pengaturan:** persetujuan dan pengiriman ditolak bila volume di bawah `pref.minVol` atau wilayah pembeli di luar `pref.regions`; gerbang persetujuan tetap wajib untuk pengiriman.
 

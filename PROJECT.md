@@ -1,7 +1,7 @@
 # PROJECT.md: ZYVORA · AgriTrade Agent
 
 > Dokumen definisi proyek. Untuk aturan kerja AI Agent lihat [AGENTS.md](AGENTS.md).
-> Terakhir diperbarui: 23 Desember 2026.
+> Terakhir diperbarui: 25 Desember 2026.
 > Panduan awal (versi pertama dokumen ini) diarsipkan di [docs/archive/PROJECT_GUIDE_v1.md](docs/archive/PROJECT_GUIDE_v1.md).
 
 Status fitur: **IMPLEMENTED** (ada di kode dan teruji), **PROPOSED** (belum ada), **DECIDED** (keputusan pemilik), **OPEN** (menunggu keputusan), **NEEDS VERIFICATION**, **DEPRECATED**. Arah produk mengacu pada [RENCANA.md](RENCANA.md), yang merupakan rencana, bukan bukti implementasi.
@@ -127,7 +127,7 @@ Tujuan lomba: lolos Preliminary (5 finalis) dengan alur agen end-to-end yang sta
 | FR-12 | Pengiriman simulasi (`outbox`) | IMPLEMENTED (belum transaksional) |
 | FR-13 | Login, sesi, pemeriksaan kepemilikan | PROPOSED (T-032) |
 | FR-14 | Panen, demand, matching, alokasi | PROPOSED |
-| FR-15 | Buyer Network, discovery, outreach, portal | PROPOSED |
+| FR-15 | Buyer Network, discovery, outreach, portal | Sebagian: prospek dan pencarian ada; verifikasi buyer, konfirmasi demand, lifecycle, dan portal belum ada |
 
 ## 8. Kebutuhan non-fungsional
 
@@ -137,7 +137,7 @@ Tujuan lomba: lolos Preliminary (5 finalis) dengan alur agen end-to-end yang sta
 | NFR-02 | Keamanan: RLS aktif, rahasia hanya di `.env`, Secret key hanya di server | RLS **DONE**; sisanya diterapkan berkelanjutan |
 | NFR-03 | Dapat dijelaskan: dua anggota mampu menjelaskan kode dan alur agen | Berkelanjutan |
 | NFR-04 | Kejujuran klaim data (eceran, asumsi berlabel, atribusi sumber) | Berkelanjutan |
-| NFR-05 | Pengujian otomatis untuk fungsi hitung, tool, dan gerbang persetujuan | Hitung, tool, gerbang, runner, handler **IMPLEMENTED** (105 uji; semua lolos per 24 Des 2026) |
+| NFR-05 | Pengujian otomatis untuk fungsi hitung, tool, dan gerbang persetujuan | Hitung, tool, gerbang, runner, handler **IMPLEMENTED** (165 uji; semua lolos per 25 Des 2026) |
 | NFR-06 | Ketahanan: cache cuaca, retry/backoff model, batas langkah agen (12), video cadangan | Cache, retry, batas 12 **IMPLEMENTED**; video cadangan belum |
 | NFR-07 | Aplikasi ter-deploy dan aktif sampai 19 Januari 2027 (dianjurkan 30 Januari) | TODO |
 | NFR-08 | Data pribadi hanya sintetis | Berlaku (seed berlabel dummy) |
@@ -152,7 +152,7 @@ Tujuan lomba: lolos Preliminary (5 finalis) dengan alur agen end-to-end yang sta
 | Handler HTTP | IMPLEMENTED, belum dipasang di route Next.js |
 | UI web | Mock statis (data hardcoded) |
 | Login, ownership, deployment, CI | PROPOSED |
-| Buyer Network, panen, demand, matching, outreach | PROPOSED |
+| Buyer Network, panen, demand, matching, outreach | Sebagian: CRUD/pencarian prospek ada; demand belum terkonfirmasi buyer dan buyer aktif tidak dibentuk oleh kode saat ini |
 | Uji (23 Des) | `npm test` 79/80: 1 uji cuaca gagal karena fixture bertanggal 20-22 Des sudah lewat. `npx tsc --noEmit` bersih |
 | Dokumen lomba (proposal, poster, video, orisinalitas) | Belum |
 

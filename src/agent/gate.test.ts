@@ -154,6 +154,16 @@ describe("gerbang persetujuan send_offer", () => {
     );
   });
 
+  it("kegagalan memperbarui penawaran membatalkan seluruh keputusan", async () => {
+    const id = await awaitingId();
+    t.prospect_offers[0].status = "terkirim";
+    await expect(decideApproval(id, { decision: "reject" })).rejects.toThrow(
+      "offer_changed_before_decision",
+    );
+    expect(t.approvals[0].status).toBe("pending");
+    expect(t.agent_runs[0].status).toBe("awaiting_approval");
+  });
+
   it("penawaran milik run lain tidak bisa dikirim", async () => {
     const r = await send({ ...ctx, runId: OTHER_RUN });
     expect(r.ok).toBe(false);

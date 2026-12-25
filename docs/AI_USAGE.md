@@ -6,6 +6,8 @@
 
 | Tanggal | Alat | Bagian yang dibantu | Jenis bantuan | Ditinjau oleh |
 |---|---|---|---|---|
+| 2026-12-25 | OpenAI Codex (ChatGPT) | Status prospek dan demand buyer: `src/lib/prospek.ts`, tes, UI Jaringan Pembeli, `PROJECT.md`, `TASKS.md`, `CHANGELOG.md` | Perbaikan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |
+| 2026-12-25 | OpenAI Codex (ChatGPT) | Persetujuan agen atomik: migrasi `0025_decide_approval_tx.sql`, `src/agent/approvals.ts`, tes gerbang, fake Supabase, dokumen teknis | Perbaikan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-25 | OpenAI Codex (ChatGPT) | Penghapusan pengaturan mode AI dari Pengaturan dan backend: `Pengaturan.tsx`, `profile.ts`, `context.ts`, `offers.ts`, tes regresi, dokumentasi | Perbaikan kode, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-25 | OpenAI Codex (ChatGPT) | Loop autosave halaman Pengaturan: `src/app/dasbor/pengaturan/actions.ts`, `CHANGELOG.md`, `TASKS.md` | Debugging, perbaikan kode, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-25 | OpenAI Codex (ChatGPT) | Perbaikan penyimpanan parsial `farmers.settings`: migrasi `0015_save_farmer_settings_merge.sql`, `src/lib/profile.ts`, `src/test/fakeSupabase.ts`, `src/lib/profile.test.ts`, dokumentasi | Debugging, perbaikan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |
