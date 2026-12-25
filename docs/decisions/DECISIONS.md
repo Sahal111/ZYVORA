@@ -6,7 +6,7 @@
 
 ## Keputusan
 
-### DEC-001 Memilih AgriTrade Agent (agen pendamping penjualan panen cabai)
+### DEC-001 Memilih AgriTrade Agent (agen pendamping penjualan panen)
 
 - **Status:** Disepakati.
 - **Alasan:** niche yang jarang dipilih peserta lain, nyambung dengan penyelenggara (IPB), datanya nyata dan dapat dibuktikan, cocok dengan syarat tema (tool calling, reasoning, human-in-the-loop).

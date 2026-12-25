@@ -297,6 +297,33 @@ export function buatDataJadwalAwal(): DataJadwal {
   return structuredClone(DATA_AWAL);
 }
 
+export type Kesepakatan = { id: number; buyer: string; commodity: string; volume: number; needDate: string | null };
+
+// Kesepakatan yang belum ada di jadwal menjadi persiapan pesanan.
+export function gabungKesepakatan(data: DataJadwal, sepakat: Kesepakatan[]): DataJadwal {
+  const ada = new Set([...data.prepOrders, ...data.activeShipments].map((x) => x.dealId));
+  const hasil = { ...data, prepOrders: [...data.prepOrders], calendarEvents: [...data.calendarEvents] };
+  for (const k of sepakat) {
+    const dealId = `#OFF-${String(k.id).padStart(4, "0")}`;
+    if (ada.has(dealId)) continue;
+    const id = `ORD-${String(k.id).padStart(4, "0")}`;
+    hasil.prepOrders.push({
+      id, dealId, buyer: k.buyer, commodity: k.commodity, grade: "-", totalVol: k.volume, readyVol: 0, pendingVol: k.volume,
+      sortir: "-", packing: "-", storage: "-", deadline: k.needDate ?? "-", status: "Belum dimulai",
+      steps: ["Panen", "Sortir", "Timbang", "Kemas", "Siap muat"].map((label) => ({ label, done: false })),
+    });
+    // Kalender di halaman baru mencakup Desember 2026.
+    if (k.needDate?.startsWith("2026-12")) {
+      const day = Number(k.needDate.slice(8, 10));
+      hasil.calendarEvents.push({
+        id: `CAL-${id}`, day, dateLabel: `${day} Desember 2026`, title: `Persiapan ${dealId}`, commodity: k.commodity,
+        volume: `${k.volume} kg`, location: k.buyer, type: "Persiapan", status: "Belum dimulai", refType: "persiapan", refId: id,
+      });
+    }
+  }
+  return hasil;
+}
+
 export function statusPersiapan(jumlahSelesai: number): string {
   if (jumlahSelesai === 5) return "Siap dikirim";
   if (jumlahSelesai >= 3) return "Dalam persiapan";
@@ -433,6 +460,7 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
       pesanan: { kesepakatan: p.dealId, pembeli: p.buyer, komoditas: p.commodity, volume: `${p.totalVol} kg (Siap ${p.readyVol} kg)` },
       jadwal: { panen: "Selesai", persiapan: `Batas ${p.deadline}`, pengambilan: "Menunggu siap 100%", pengiriman: "Terjadwal setelah siap" },
       distribusi: { asal: p.storage, tujuan: "Siap Muat", transport: p.packing, biaya: "Termasuk paket" },
+      docs: { prePhoto: false, loadPhoto: false, handoverProof: false, buyerConfirm: false },
     };
   }
 

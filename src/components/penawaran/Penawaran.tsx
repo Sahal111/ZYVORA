@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, useTransition } from "react";
 import { kirimPenawaran, ubahPenawaran } from "@/app/dasbor/jaringan-pembeli/actions";
 import { type Offer, type Status, type Tab } from "./data";
 import { DetailPenawaran } from "./DetailPenawaran";
@@ -56,13 +56,50 @@ function Daftar({ items, kolom = "xl:grid-cols-2", lebar = "xl:col-span-2", koso
   );
 }
 
+// <dialog> bawaan: fokus terkunci di dalam dan Esc menutup.
+function FormBalasan({ o, tutup }: { o: Offer; tutup: () => void }) {
+  const [galat, setGalat] = useState("");
+  const [sibuk, mulai] = useTransition();
+  const isian = "w-full rounded-2xl border border-line px-3 py-2 text-xs";
+  return (
+    <dialog ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={tutup} aria-label="Balasan Pembeli"
+      className="balasan w-[min(28rem,calc(100%-2rem))] rounded-[20px] border border-line bg-white p-5 text-light-on-surface backdrop:bg-green-forest/45">
+      <form className="flex flex-col gap-3 text-xs"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          mulai(async () => {
+            const r = await ubahPenawaran(o.nomor, "negosiasi", f);
+            if (r.ok) tutup();
+            else setGalat(("galat" in r && r.galat) || "Gagal menyimpan.");
+          });
+        }}>
+        <h2 className="m-0 text-[16px] font-bold">Balasan {o.pembeli}</h2>
+        <label className="flex flex-col gap-1.5 font-semibold">Isi balasan
+          <textarea name="reply_message" required maxLength={1000} rows={4} defaultValue={o.balasan ?? ""} className={isian} />
+        </label>
+        <label className="flex flex-col gap-1.5 font-semibold">Harga tawar per kg (Rp, kosongkan jika tidak menawar)
+          <input name="counter_price" type="number" min="1" step="any" defaultValue={o.hargaTawar ?? ""} className={isian} />
+        </label>
+        {galat && <p role="alert" className="m-0 text-price-down">{galat}</p>}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={tutup} className="rounded-full border border-line px-4 py-2 font-semibold">Batal</button>
+          <button type="submit" disabled={sibuk} className="rounded-full bg-light-on-surface text-white px-5 py-2 font-semibold disabled:opacity-50">Simpan</button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
 export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: string }) {
   const [tab, setTab] = useState<Tab>("semua");
   const [idDetail, setIdDetail] = useState<string | null>(null);
   const [menuTerbuka, setMenuTerbuka] = useState(false);
   const [galat, setGalat] = useState("");
+  const [dibalas, setDibalas] = useState<Offer | null>(null);
 
   async function pindah(o: Offer, status: Status) {
+    if (status === "negosiasi") return setDibalas(o);
     const r = status === "terkirim" ? await kirimPenawaran(o.prospek, o.pesan) : await ubahPenawaran(o.nomor, status);
     setGalat(r.ok ? "" : ("galat" in r && typeof r.galat === "string" ? r.galat : "Gagal menyimpan perubahan."));
   }
@@ -148,6 +185,7 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
         </div>
       </div>
 
+      {dibalas && <FormBalasan o={dibalas} tutup={() => setDibalas(null)} />}
       <DetailPenawaran o={daftar.find((o) => o.id === idDetail)} onTutup={() => setIdDetail(null)} onPindah={pindah} />
     </div>
   );

@@ -134,10 +134,13 @@ export function KartuNegosiasi({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
       <Hias />
       <Kepala id={o.id} info={`${o.komoditas} · ${o.volume} kg`} judul={o.pembeli} lencana={<Lencana teks="Negosiasi" />} />
       <Angka o={o} />
+      {o.balasan && <p className="m-0 text-xs whitespace-pre-wrap"><b>Balasan:</b> {o.balasan}</p>}
+      {o.hargaTawar && <p className="m-0 text-xs font-bold">Harga tawar pembeli: {formatRp(o.hargaTawar)}/kg (dipakai jika sepakat)</p>}
       <div className={KAKI_LIPAT}>
         <TombolDetail onClick={() => onDetail(o.id)} />
         <div className="flex flex-wrap items-center gap-1.5">
           <TombolKirim o={o} />
+          <button type="button" onClick={() => onPindah(o, "negosiasi")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Catat Balasan</button>
           <button type="button" onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
           <button type="button" onClick={() => onPindah(o, "kesepakatan")} className={UTAMA_IKON}>
             <span>Sepakat</span>

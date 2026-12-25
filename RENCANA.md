@@ -200,7 +200,7 @@ Pengalaman petani tidak berhenti pada “menjalankan tool”. AI harus membantu 
 
 Contoh pertanyaan yang harus dapat dijawab:
 
-> “Dari hasil panen cabai saya, siapa saja calon pembeli yang paling potensial dan mengapa?”
+> “Dari hasil panen saya, siapa saja calon pembeli yang paling potensial dan mengapa?”
 >
 > “Ada tiga buyer yang tertarik. Mana yang paling cocok dengan kondisi panen saya?”
 
@@ -300,7 +300,6 @@ Contoh pertanyaan yang harus dapat dijawab:
 
 - Pembayaran sungguhan, escrow, pembiayaan, integrasi POS/logistik real-time.
 - Prediksi harga berbasis machine learning atau klaim musiman.
-- Komoditas selain cabai yang dikunci registry saat ini (`COMMODITIES` hanya dua jenis cabai).
 - Aplikasi mobile native, notifikasi push, atau multi-bahasa.
 - Login multi-peran kompleks (RBAC penuh) sebelum alur petani/buyer sederhana terbukti.
 - Mengirim WhatsApp/email nyata tanpa consent, persetujuan, dan penyelesaian konflik scope.
@@ -776,7 +775,7 @@ Fungsi murni yang diusulkan: `src/lib/matching.ts` dengan `matchSupplyToDemand(.
 
 **Contoh pertanyaan petani yang harus dapat dijawab:**
 
-- “Dari hasil panen cabai saya, siapa saja calon pembeli yang paling potensial dan mengapa?”
+- “Dari hasil panen saya, siapa saja calon pembeli yang paling potensial dan mengapa?”
 - “Ada tiga buyer yang tertarik. Mana yang paling cocok dengan kondisi panen saya?”
 
 Jawaban wajib memuat: rekomendasi, alasan yang berbasis data/sumber, data yang belum diketahui, dan langkah berikutnya. Jika data tidak cukup, AI menyatakan tidak ada data atau meminta klarifikasi—bukan mengarang demand, harga, volume, atau jaminan penjualan.

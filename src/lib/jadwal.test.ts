@@ -80,3 +80,13 @@ describe("jadwal pengiriman", () => {
     expect(arsip?.eyebrow).toBe("Status Akhir: Dibatalkan");
   });
 });
+
+it("kesepakatan masuk persiapan sekali saja", async () => {
+  const { gabungKesepakatan } = await import("./jadwal");
+  const kosong = { calendarEvents: [], harvestSchedules: [], prepOrders: [], activeShipments: [], historyShipments: [] };
+  const k = [{ id: 9, buyer: "tes F", commodity: "beras", volume: 50, needDate: "2026-12-25" }];
+  const satu = gabungKesepakatan(kosong, k);
+  expect(satu.prepOrders[0]).toMatchObject({ dealId: "#OFF-0009", totalVol: 50 });
+  expect(satu.calendarEvents[0].day).toBe(25);
+  expect(gabungKesepakatan(satu, k).prepOrders).toHaveLength(1);
+});

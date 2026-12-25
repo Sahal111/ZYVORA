@@ -41,6 +41,9 @@ function Tindakan({ o, onPindah, onTutup }: { o: Offer; onTutup: () => void; onP
       <>
         <TombolKirim o={o} />
         <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
+        <button type="button" className="rounded-full border border-line bg-white text-light-on-surface px-md py-sm text-xs font-semibold" onClick={() => pindah("negosiasi")}>
+          {o.status === "negosiasi" ? "Catat Balasan" : "Dibalas, Negosiasi"}
+        </button>
         <button type="button" className={utama} onClick={() => pindah("kesepakatan")}>Sepakat</button>
       </>
     );
@@ -83,7 +86,7 @@ export function DetailPenawaran({ o, onTutup, onPindah }: {
               ]} />
               <Kelompok kelas={ABU} warna="text-light-on-surface-variant" judul="2. Rincian Penawaran" baris={[
                 ["Komoditas", o.komoditas], ["Volume", `${o.volume.toLocaleString("id-ID")} kg`],
-                ["Harga / kg", formatRp(o.harga)], ["Nilai Total", formatRp(o.harga * o.volume)],
+                ["Harga / kg", formatRp(o.harga)], ...(o.hargaTawar ? [["Harga Tawar Pembeli", formatRp(o.hargaTawar)] as [string, string]] : []), ...(o.balasan ? [["Balasan", o.balasan] as [string, string]] : []), ["Nilai Total", formatRp(o.harga * o.volume)],
                 ["Dibutuhkan", o.tanggalButuh], ["Disetujui", o.disetujui ?? "-"],
               ]} />
             </div>

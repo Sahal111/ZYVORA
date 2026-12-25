@@ -5,7 +5,7 @@ export type Tab = "semua" | Exclude<Status, "ditolak">;
 export type Offer = {
   id: string; nomor: number; prospek: number; pembeli: string; phone: string | null; email: string | null; lokasiPembeli: string;
   komoditas: string; volume: number; harga: number; tanggalButuh: string; disetujui: string | null;
-  pesan: string; status: Status;
+  pesan: string; status: Status; balasan: string | null; hargaTawar: number | null;
 };
 
 export const formatRp = (n: number) => "Rp" + Number(n || 0).toLocaleString("id-ID");

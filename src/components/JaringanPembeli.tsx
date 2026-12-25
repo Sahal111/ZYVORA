@@ -663,7 +663,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                   name="commodity"
                   type="text"
                   required
-                  placeholder="Contoh: Cabai Rawit Merah"
+                  placeholder="Contoh: Beras, Jagung, Tomat"
                   className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
                 />
               </div>

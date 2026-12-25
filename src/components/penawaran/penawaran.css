@@ -2024,3 +2024,8 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 }
   
 .tawaran { line-height: 1.5; }
+
+/* Form balasan: reset .tawaran * di atas menimpa utility Tailwind. */
+.tawaran dialog.balasan { margin: auto; padding: 24px; }
+.tawaran dialog.balasan :is(input, textarea) { padding: 10px 14px; border: 1px solid #d9ded9; border-radius: 14px; }
+.tawaran dialog.balasan button { padding: 8px 20px; border: 1px solid #d9ded9; border-radius: 999px; }

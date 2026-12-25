@@ -16,7 +16,7 @@ export const hariIni = () => new Date().toLocaleDateString("en-CA", { timeZone: 
 export async function daftarProspek(farmerId: string | number) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,sent_at,is_current)")
+    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,sent_at,is_current,reply_message,counter_price)")
     .eq("farmer_id", farmerId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
@@ -151,16 +151,23 @@ export async function simpanDrafProspek(farmerId: string | number, id: number, r
 
 // Tahap tujuan -> tahap asal yang sah. "terkirim" hanya lewat kirimPenawaranProspek.
 const ASAL: Record<string, string[]> = {
-  negosiasi: ["terkirim"],
+  negosiasi: ["terkirim", "negosiasi"], // negosiasi ulang: catat balasan terbaru
   kesepakatan: ["terkirim", "negosiasi"],
   ditolak: ["persetujuan", "terkirim", "negosiasi"],
 };
 
-export async function ubahPenawaranProspek(farmerId: string | number, id: number, ke: string) {
+const Balasan = z.object({
+  reply_message: z.string().trim().min(1).max(1000),
+  counter_price: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().positive().nullable()),
+});
+
+export async function ubahPenawaranProspek(farmerId: string | number, id: number, ke: string, balasan?: unknown) {
   if (!Object.hasOwn(ASAL, ke)) return { ok: false as const };
+  const b = ke === "negosiasi" ? Balasan.safeParse(balasan) : null;
+  if (b && !b.success) return { ok: false as const, galat: "Isi balasan pembeli; harga tawar harus lebih dari 0." };
   const { data, error } = await getSupabase()
     .from("prospect_offers")
-    .update({ status: ke })
+    .update({ status: ke, ...b?.data })
     .eq("id", id)
     .eq("farmer_id", farmerId)
     .in("status", ASAL[ke])

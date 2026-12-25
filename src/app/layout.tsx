@@ -3,9 +3,9 @@ import { display, sans, rubik } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AgriTrade Agent: jual cabai di kota terbaik",
+  title: "AgriTrade Agent: jual panen di kota terbaik",
   description:
-    "Asisten untuk petani cabai: membandingkan harga kota, ongkos, dan cuaca, lalu menyiapkan penawaran. Tidak ada yang terkirim sebelum petani menyetujui.",
+    "Asisten untuk petani: membandingkan harga kota, ongkos, dan cuaca, lalu menyiapkan penawaran. Tidak ada yang terkirim sebelum petani menyetujui.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

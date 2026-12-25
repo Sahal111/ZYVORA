@@ -28,7 +28,7 @@ const QUESTION =
   "apakah harga sedang melonjak, dan siapa pembeli yang muat volume saya.";
 let CTX: { farmerId: string }; // identitas dari sesi, bukan dari model
 const SYSTEM =
-  "Kamu asisten penjualan panen cabai untuk petani. Gunakan hanya angka dari tool. " +
+  "Kamu asisten penjualan panen untuk petani. Gunakan hanya angka dari tool. " +
   "Jika data tidak ada, katakan tidak ada. Harga adalah harga eceran, bukan harga yang diterima petani.";
 
 async function main() {

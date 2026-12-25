@@ -1,6 +1,6 @@
 # ZYVORA · AgriTrade Agent
 
-Agen AI yang membantu petani cabai memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
+Agen AI yang membantu petani memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
 
 > **Status: dalam pengembangan.** Agen, gerbang persetujuan, dan handler HTTP berjalan lewat terminal/server lokal. Login, pendaftaran petani, dan formulir profil sudah ada di web. Dasbor masih menampilkan **data contoh** dan belum tersambung ke agen; belum ada deployment. Lihat [status per fitur](docs/development/TASKS.md).
 >
@@ -8,7 +8,7 @@ Agen AI yang membantu petani cabai memutuskan **jual ke mana dan di harga berapa
 
 ## 1. Latar belakang singkat
 
-Petani cabai kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar kota, tanpa tahu apakah harga sedang melonjak, dan tanpa pembeli alternatif. AgriTrade Agent memecah masalah itu menjadi langkah-langkah yang dikerjakan agen dan diperiksa petani. Selengkapnya: [PROJECT.md](PROJECT.md).
+Petani kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar kota, tanpa tahu apakah harga sedang melonjak, dan tanpa pembeli alternatif. AgriTrade Agent memecah masalah itu menjadi langkah-langkah yang dikerjakan agen dan diperiksa petani. Selengkapnya: [PROJECT.md](PROJECT.md).
 
 ## 2. Fitur utama
 

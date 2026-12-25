@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
-  buatDataJadwalAwal,
   buatDetail,
   hitungKpi,
   perbaruiTahapanPersiapan,
@@ -13,9 +12,10 @@ import {
   type JenisKalender,
   type KunciBukti,
 } from "@/lib/jadwal";
+import { simpanJadwalPetani } from "@/app/dasbor/jadwal-pengiriman/actions";
 
 type Props = {
-  userId: string;
+  awal: DataJadwal;
   profil: {
     admin1: string;
     admin2: string;
@@ -171,12 +171,11 @@ function BagianDetail({ judul, ikon, gelap, children }: { judul: string; ikon: s
   );
 }
 
-export function JadwalPengiriman({ userId, profil, cuaca }: Props) {
+export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
   const [tab, setTab] = useState<TabId>("kalender");
   const [bukaMenu, setBukaMenu] = useState(false);
-  const [data, setData] = useState<DataJadwal>(() => buatDataJadwalAwal());
-  const [demoSiap, setDemoSiap] = useState(false);
-  const kunciDemo = `zyvora:jadwal-demo:${userId}`;
+  const [data, setData] = useState<DataJadwal>(awal);
+  const [gagalSimpan, setGagalSimpan] = useState(false);
 
   const [selectedDay, setSelectedDay] = useState(24);
   const [jenisKalender, setJenisKalender] = useState<FilterKalender>("all");
@@ -190,36 +189,9 @@ export function JadwalPengiriman({ userId, profil, cuaca }: Props) {
   const [formBuat, setFormBuat] = useState({ komoditas: "", lokasi: "", tanggal: "2026-12-29", volume: "350" });
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(kunciDemo);
-      if (raw) {
-        const p = JSON.parse(raw) as Partial<DataJadwal>;
-        if (
-          Array.isArray(p.calendarEvents) &&
-          Array.isArray(p.harvestSchedules) &&
-          Array.isArray(p.prepOrders) &&
-          Array.isArray(p.activeShipments) &&
-          Array.isArray(p.historyShipments)
-        ) {
-          setData(p as DataJadwal);
-        }
-      }
-    } catch {
-      // localStorage rusak/diblokir: pakai data demo bawaan.
-    }
-    setDemoSiap(true);
-    // ponytail: seed awal hanya saat mount; perubahan profil disinkronkan lewat muat ulang.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kunciDemo]);
-
-  useEffect(() => {
-    if (!demoSiap) return;
-    try {
-      localStorage.setItem(kunciDemo, JSON.stringify(data));
-    } catch {
-      // abaikan: mode demo tetap berjalan tanpa persistensi.
-    }
-  }, [data, demoSiap, kunciDemo]);
+    if (data === awal) return; // belum ada perubahan dari petani
+    simpanJadwalPetani(data).then((r) => setGagalSimpan(!r.ok), () => setGagalSimpan(true));
+  }, [data, awal]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -281,7 +253,7 @@ export function JadwalPengiriman({ userId, profil, cuaca }: Props) {
   const totalBiaya = riwayatRows.reduce((sum, r) => sum + r.cost, 0);
 
   const bukaForm = () => {
-    const komoditas = profil?.crops[0]?.commodity ?? "Cabai Rawit Merah";
+    const komoditas = profil?.crops[0]?.commodity ?? "";
     const lokasiLahan = profil?.village ? `${rapikan(profil.village)} — Blok B` : profil?.admin2 ? `${rapikan(profil.admin2)} — Blok B` : "Garut — Blok B";
     setFormBuat({ komoditas, lokasi: lokasiLahan, tanggal: "2026-12-29", volume: "350" });
     setBukaBuat(true);
@@ -438,7 +410,7 @@ export function JadwalPengiriman({ userId, profil, cuaca }: Props) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0 pl-1">
-            <span className="rounded-full bg-white border border-[#EFEFEF] px-2.5 py-1 text-[10px] font-semibold text-[#3F4142] whitespace-nowrap">Data demo (dummy)</span>
+            {gagalSimpan && <span role="alert" className="text-[11px] font-semibold text-red-700">Gagal menyimpan. Muat ulang halaman.</span>}
             <button
               type="button"
               id="open-create-schedule-btn"
@@ -1147,7 +1119,7 @@ export function JadwalPengiriman({ userId, profil, cuaca }: Props) {
                     type="text"
                     required
                     autoFocus
-                    placeholder="cth. Cabai Rawit Merah"
+                    placeholder="cth. Beras, Jagung, Tomat"
                     value={formBuat.komoditas}
                     onChange={(e) => setFormBuat((f) => ({ ...f, komoditas: e.target.value }))}
                     className={INPUT}

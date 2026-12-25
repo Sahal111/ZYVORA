@@ -68,3 +68,15 @@ it("prospek ganda ditandai bukan baru", async () => {
   const isi = { name: "A", type: "Grosir", location: "Bogor", commodity: "Cabai", volume_kg: "1", source: "x" };
   expect(await tambahProspek(1, isi)).toEqual({ ok: true, baru: false });
 });
+
+it("negosiasi menyimpan balasan dan harga tawar, dan menolak tanpa balasan", async () => {
+  from.mockClear();
+  expect((await ubahPenawaranProspek(1, 3, "negosiasi")).ok).toBe(false);
+  expect((await ubahPenawaranProspek(1, 3, "negosiasi", { reply_message: "x", counter_price: "-1" })).ok).toBe(false);
+  expect(from).not.toHaveBeenCalled();
+  const ubah = vi.fn();
+  const q: any = { update: (v: unknown) => (ubah(v), q), eq: () => q, in: () => q, select: async () => ({ data: [{ id: 3 }], error: null }) };
+  from.mockReturnValueOnce(q);
+  expect((await ubahPenawaranProspek(1, 3, "negosiasi", { reply_message: "Bisa 30rb?", counter_price: "30000" })).ok).toBe(true);
+  expect(ubah).toHaveBeenCalledWith({ status: "negosiasi", reply_message: "Bisa 30rb?", counter_price: 30000 });
+});

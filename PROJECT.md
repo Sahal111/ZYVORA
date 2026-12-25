@@ -29,7 +29,7 @@ Aturan, tanggal, dan checklist lomba: [docs/COMPETITION.md](docs/COMPETITION.md)
 
 ## 2. Problem statement
 
-Petani cabai skala kecil sering menjual ke tengkulak. Mereka tidak punya gambaran harga pasar terkini di beberapa kota, tidak tahu apakah harga sedang melonjak, tidak terbantu oleh informasi risiko cuaca saat panen, dan tidak punya daftar pembeli alternatif. Keputusan "jual ke mana dan di harga berapa" diambil dengan informasi minim.
+Petani skala kecil sering menjual ke tengkulak. Mereka tidak punya gambaran harga pasar terkini di beberapa kota, tidak tahu apakah harga sedang melonjak, tidak terbantu oleh informasi risiko cuaca saat panen, dan tidak punya daftar pembeli alternatif. Keputusan "jual ke mana dan di harga berapa" diambil dengan informasi minim.
 
 **Bukti pendukung dari data (FAKTA, dari `data/cabai_2024.csv`, sumber WFP/HDX, harga eceran):**
 - Rata-rata nasional cabai merah keriting naik dari Rp51.951 (Sep 2026) ke Rp70.859 (Okt) dan Rp79.479 (Nov): ±53% dalam dua bulan.
@@ -79,7 +79,7 @@ Tujuan lomba: lolos Preliminary (5 finalis) dengan alur agen end-to-end yang sta
 
 ## 4. Target pengguna
 
-- **Utama:** petani cabai merah skala kecil-menengah di **Tasikmalaya, Jawa Barat** (atau ketua kelompok tani). Dalam demo: "Pak Dedi (dummy)".
+- **Utama:** petani semua komoditas, skala kecil-menengah (atau ketua kelompok tani). Skenario demo memakai cabai merah di **Tasikmalaya, Jawa Barat**. Dalam demo: "Pak Dedi (dummy)".
 - **Product Vision:** buyer (Buyer Portal) dan operator/admin (kurasi prospect, evidence). Keduanya bukan pengguna Competition MVP.
 
 ## 5. Use case

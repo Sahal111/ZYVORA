@@ -20,7 +20,10 @@ export default async function Halaman() {
       lokasiPembeli: p.location,
       komoditas: o.commodity,
       volume: Number(o.volume_kg),
-      harga: Number(o.price_per_kg),
+      // Setelah sepakat, harga yang berlaku adalah harga tawar pembeli (bila ada).
+      harga: Number((o.status === "kesepakatan" && o.counter_price) || o.price_per_kg),
+      hargaTawar: o.counter_price ? Number(o.counter_price) : null,
+      balasan: o.reply_message,
       tanggalButuh: o.need_date ? tanggal(o.need_date) : "-",
       disetujui: o.sent_at ? tanggal(o.sent_at) : null,
       pesan: o.message,

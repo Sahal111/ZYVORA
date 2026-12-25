@@ -14,7 +14,7 @@ export async function simpanProspek(form: FormData) {
 
 export async function cariDiInternet(komoditas: string) {
   const petani = await requireFarmer();
-  const hasil = await cariProspek(petani.id, petani.admin2, String(komoditas).slice(0, 80) || "cabai");
+  const hasil = await cariProspek(petani.id, petani.admin2, String(komoditas).slice(0, 80));
   if (hasil.ok) revalidatePath("/dasbor/jaringan-pembeli");
   return hasil;
 }
@@ -59,9 +59,9 @@ export async function simpanDrafPenawaran(id: number, pesan: string) {
   return hasil;
 }
 
-export async function ubahPenawaran(id: number, ke: string) {
+export async function ubahPenawaran(id: number, ke: string, balasan?: FormData) {
   const petani = await requireFarmer();
-  const hasil = await ubahPenawaranProspek(petani.id, Number(id), String(ke));
+  const hasil = await ubahPenawaranProspek(petani.id, Number(id), String(ke), balasan && Object.fromEntries(balasan));
   if (hasil.ok) segarkan();
   return hasil;
 }

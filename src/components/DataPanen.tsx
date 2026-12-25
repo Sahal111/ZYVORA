@@ -451,7 +451,7 @@ export function DataPanen() {
       <form onSubmit={(e) => { e.preventDefault(); setBuka(false); }} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
           <label className="block font-semibold text-[#121315] mb-1">Komoditas</label>
-          <input type="text" required placeholder="Contoh: Cabai Rawit Merah" className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs" />
+          <input type="text" required placeholder="Contoh: Beras, Jagung, Tomat" className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs" />
         </div>
         <div>
           <label className="block font-semibold text-[#121315] mb-1">Lokasi Lahan / Titik Panen</label>

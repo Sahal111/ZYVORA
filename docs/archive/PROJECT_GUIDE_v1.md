@@ -142,11 +142,11 @@ Waktu resmi adalah waktu server Dashboard Peserta. Email/WhatsApp tidak menggant
 
 ### 4.1 Masalah
 
-Petani cabai skala kecil sering menjual ke tengkulak karena tidak punya gambaran harga pasar terkini, perbandingan antar kota, risiko cuaca, dan pembeli alternatif. Keputusan "jual ke mana dan di harga berapa" diambil dengan informasi minim.
+Petani skala kecil sering menjual ke tengkulak karena tidak punya gambaran harga pasar terkini, perbandingan antar kota, risiko cuaca, dan pembeli alternatif. Keputusan "jual ke mana dan di harga berapa" diambil dengan informasi minim.
 
 ### 4.2 Pengguna utama (satu saja)
 
-Petani cabai merah skala kecil-menengah (atau ketua kelompok tani) di **Tasikmalaya, Jawa Barat**. Dalam demo, petani adalah akun dummy.
+Petani semua komoditas, skala kecil-menengah (atau ketua kelompok tani). Skenario demo: cabai merah di **Tasikmalaya, Jawa Barat**. Dalam demo, petani adalah akun dummy.
 
 ### 4.3 Solusi dalam satu kalimat
 

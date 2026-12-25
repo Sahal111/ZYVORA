@@ -8,7 +8,7 @@
 
 ## 1. Konteks dalam 60 detik
 
-- **Apa:** *AgriTrade Agent*, agen AI yang membantu petani cabai memutuskan jual ke mana. Petani menulis perintah singkat, agen mengambil harga dan cuaca, membandingkan kota tujuan, menyusun draf penawaran, lalu **berhenti dan menunggu persetujuan manusia** sebelum aksi keluar.
+- **Apa:** *AgriTrade Agent*, agen AI yang membantu petani memutuskan jual ke mana. Petani menulis perintah singkat, agen mengambil harga dan cuaca, membandingkan kota tujuan, menyusun draf penawaran, lalu **berhenti dan menunggu persetujuan manusia** sebelum aksi keluar.
 - **Untuk apa:** karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tim **ZYVORA**, 2 orang. Deadline unggah karya: **6 Januari 2027, 23.59 WIB**. Kode dibekukan setelah itu.
 - **Yang sudah ada:** skema 11 tabel, data harga, loop agen buatan sendiri, 7 tool, Gemini, cuaca BMKG, gerbang persetujuan, handler HTTP, 105 uji (semua lolos per 24 Des 2026), pendaftaran dan profil petani.
 - **Yang belum ada:** route Next.js, UI dasbor tersambung data, uji lintas akun nyata, deployment, Buyer Network. Lihat [TASKS.md](docs/development/TASKS.md).

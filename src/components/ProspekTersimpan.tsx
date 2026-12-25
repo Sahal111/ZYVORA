@@ -7,7 +7,7 @@ import { cariDiInternet, drafPenawaran, kirimPenawaran, simpanDrafPenawaran, sim
 export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_message: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; phone: string | null; email: string | null };
 
 export function CariProspek() {
-  const [komoditas, setKomoditas] = useState("Cabai");
+  const [komoditas, setKomoditas] = useState("");
   const [galat, setGalat] = useState("");
   const [sibuk, mulai] = useTransition();
   const cari = () =>
@@ -20,9 +20,9 @@ export function CariProspek() {
     <section className="rounded-[20px] bg-white border border-[#EFEFEF] p-5 flex flex-col gap-3 text-xs shadow-[0_2px_12px_rgba(18,19,21,0.04)]">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="m-0 mr-auto text-[16px] font-bold text-[#121315]">Cari Calon Pembeli</h2>
-        <input value={komoditas} onChange={(e) => setKomoditas(e.target.value)} aria-label="Komoditas" maxLength={80}
+        <input value={komoditas} onChange={(e) => setKomoditas(e.target.value)} aria-label="Komoditas" placeholder="Komoditas, mis. beras" maxLength={80}
           className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs focus:border-[#57A530]" />
-        <button type="button" onClick={cari} disabled={sibuk}
+        <button type="button" onClick={cari} disabled={sibuk || !komoditas.trim()}
           className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-5 py-2 font-semibold shadow-[0_6px_16px_rgba(18,19,21,0.14)] disabled:opacity-50 transition-colors">
           {sibuk ? "Mencari…" : "Cari di Google Maps"}
         </button>
