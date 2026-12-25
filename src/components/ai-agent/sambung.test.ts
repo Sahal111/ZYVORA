@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bersihkanJawaban, ekstrakPeringkat } from "./sambung";
+import { bacaPersetujuan, bersihkanJawaban, ekstrakPeringkat } from "./sambung";
 
 describe("bersihkanJawaban", () => {
   it("membuang markdown tebal, miring, dan butir bintang", () => {
@@ -20,4 +20,18 @@ describe("ekstrakPeringkat", () => {
     expect(ekstrakPeringkat([])).toBeNull();
     expect(ekstrakPeringkat([{ kind: "tool_result", tool_name: "estimate_net_return", result: { response: { error: "x" } } }])).toBeNull();
   });
+});
+
+it("kartu persetujuan membaca nama parameter dari server", () => {
+  const params = { buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
+  const p = bacaPersetujuan({ approvals: [{ id: "x", status: "pending", params }], offers: [] });
+  expect(p.aktif?.harga).toBe(5000);
+  expect(p.baris?.[0]).toEqual(["Toko A", "100 kg"]);
+});
+
+it("setelah disetujui memberi tautan WhatsApp ke pembeli", () => {
+  const params = { buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
+  const offers = [{ status: "terkirim", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
+  const p = bacaPersetujuan({ approvals: [{ id: "x", status: "approved", params }], offers });
+  expect(p.kirim).toEqual({ wa: "https://wa.me/628123456789?text=halo", surel: null });
 });

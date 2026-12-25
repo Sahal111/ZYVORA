@@ -102,24 +102,6 @@ describe("callTool: validasi argumen (zod)", () => {
     });
     expect(r.ok).toBe(false);
   });
-  it("menolak volume nol atau negatif", async () => {
-    expect(
-      (
-        await callTool("list_buyers", {
-          admin2List: ["KOTA BANDUNG"],
-          volumeKg: 0,
-        })
-      ).ok,
-    ).toBe(false);
-    expect(
-      (
-        await callTool("list_buyers", {
-          admin2List: ["KOTA BANDUNG"],
-          volumeKg: -5,
-        })
-      ).ok,
-    ).toBe(false);
-  });
   it("menolak tool yang tidak terdaftar", async () => {
     const r = await callTool("hapus_semua", {});
     expect(r).toEqual({
@@ -140,15 +122,6 @@ describe("callTool: eksekusi", () => {
       expect(
         (r.result as { prices: { avgPrice: number }[] }).prices[0].avgPrice,
       ).toBe(94000);
-  });
-  it("list_buyers menandai fitsVolume", async () => {
-    const r = await callTool("list_buyers", {
-      admin2List: ["KOTA BANDUNG"],
-      volumeKg: 2000,
-    });
-    expect(r.ok).toBe(true);
-    if (r.ok)
-      expect((r.result as { fitsVolume: boolean }[])[0].fitsVolume).toBe(true);
   });
   it("get_price_trend jalan tanpa admin2List (pakai ambang dari pengaturan)", async () => {
     const r = await callTool("get_price_trend", {

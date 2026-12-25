@@ -1,10 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cariProspek, kirimPenawaranProspek, konfirmasiKebutuhanProspek, simpanKontakProspek, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
+import { cariProspek, daftarProspek, tambahProspek, kirimPenawaranProspek, konfirmasiKebutuhanProspek, simpanKontakProspek, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
 
-const upsert = vi.fn(async () => ({ error: null }));
+const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: null }) }));
 const eq = vi.fn();
 const update = vi.fn(() => ({ eq: (...a: unknown[]) => (eq(...a), { eq: async (...b: unknown[]) => (eq(...b), { error: null }) }) }));
-vi.mock("./supabase", () => ({ getSupabase: () => ({ from: () => ({ upsert, update }) }) }));
+const from = vi.fn((_t: string) => ({ upsert, update }));
+vi.mock("./supabase", () => ({ getSupabase: () => ({ from }) }));
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -45,4 +46,25 @@ it("menolak tahap penawaran liar dan kontak tidak sah", async () => {
   expect((await simpanKontakProspek(1, 7, { phone: "abc", email: "" })).ok).toBe(false);
   expect((await simpanKontakProspek(1, 7, { phone: "", email: "bukan-email" })).ok).toBe(false);
   expect(update).not.toHaveBeenCalled();
+});
+
+it("tahap penawaran diubah di tabel riwayat, bukan di prospek", async () => {
+  from.mockClear();
+  const q: any = { update: () => q, eq: () => q, in: () => q, select: async () => ({ data: [{ id: 3 }], error: null }) };
+  from.mockReturnValueOnce(q);
+  expect(await ubahPenawaranProspek(1, 3, "kesepakatan")).toEqual({ ok: true });
+  expect(from).toHaveBeenCalledWith("prospect_offers");
+});
+
+it("pembeli dengan jadwal lewat tidak dihitung aktif", async () => {
+  const baris = (need_date: string) => ({ status: "aktif", need_date, prospect_offers: [] });
+  const q: any = { select: () => q, eq: () => q, order: async () => ({ data: [baris("2020-01-01"), baris("2999-01-01")], error: null }) };
+  from.mockReturnValueOnce(q);
+  expect((await daftarProspek(1)).map((p) => p.status)).toEqual(["berminat", "aktif"]);
+});
+
+it("prospek ganda ditandai bukan baru", async () => {
+  upsert.mockReturnValueOnce({ select: async () => ({ data: [], error: null }) });
+  const isi = { name: "A", type: "Grosir", location: "Bogor", commodity: "Cabai", volume_kg: "1", source: "x" };
+  expect(await tambahProspek(1, isi)).toEqual({ ok: true, baru: false });
 });

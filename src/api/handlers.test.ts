@@ -26,6 +26,7 @@ let t: Tables;
 
 beforeEach(() => {
   t = {
+    buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar Induk A", status: "aktif", need_date: "2999-01-01" }],
     buyers: [{ id: 1, name: "Pasar Induk A" }],
     price_observations: [{ id: 1, commodity: "Chili (red, curly)" }],
     farmers: [
@@ -37,9 +38,8 @@ beforeEach(() => {
         min_price_idr: 50000,
       },
     ],
-    outbox: [],
   };
-  setSupabaseForTests(fakeSupabase(t, { outbox: "offer_id" }));
+  setSupabaseForTests(fakeSupabase(t));
 });
 
 const call = (name: string, args: unknown): Content => ({
@@ -54,7 +54,7 @@ const call = (name: string, args: unknown): Content => ({
 const say = (text: string): Content => ({ role: "model", parts: [{ text }] });
 const offerIdFrom = (h: Content[]) =>
   (h.at(-1)!.parts![0].functionResponse!.response as any).output
-    .offerId as string;
+    .offerId as number;
 
 // Model tiruan: satu skrip untuk seluruh uji; hitungan giliran dibagi antar panggilan model().
 function api(turns: ((h: Content[]) => Content)[], dailyRunLimit?: number) {
@@ -75,7 +75,7 @@ function api(turns: ((h: Content[]) => Content)[], dailyRunLimit?: number) {
 const offerFlow = () => [
   () =>
     call("create_offer_draft", {
-      buyerId: 1,
+      prospectId: 1,
       commodity: "Chili (red, curly)",
       volumeKg: 2000,
       pricePerKg: 70000,
@@ -171,7 +171,7 @@ describe("alur persetujuan lewat HTTP", () => {
       await a.postRun(post({ inputText: "kirim penawaran" }))
     ).json();
     expect(first.status).toBe("awaiting_approval");
-    expect(t.outbox).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
 
     const view = await (
       await a.getRun(new Request("http://x"), first.runId)
@@ -201,12 +201,12 @@ describe("alur persetujuan lewat HTTP", () => {
       status: "completed",
       text: "Terkirim (simulasi).",
     });
-    expect(t.outbox).toHaveLength(1);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
 
     const after = await (
       await a.getRun(new Request("http://x"), first.runId)
     ).json();
-    expect(after.outbox).toHaveLength(1);
+    expect(after.offers[0].status).toBe("terkirim");
     expect(after.approvals[0].status).toBe("approved");
   });
 
@@ -218,7 +218,7 @@ describe("alur persetujuan lewat HTTP", () => {
       first.approvalIds[0],
     );
     expect(res.status).toBe(200);
-    expect(t.outbox[0].payload.pricePerKg).toBe(65000);
+    expect(t.prospect_offers[0].price_per_kg).toBe(65000);
   });
 
   it("reject: run rejected, tidak ada pengiriman, model tidak dipanggil lagi", async () => {
@@ -232,7 +232,7 @@ describe("alur persetujuan lewat HTTP", () => {
       runId: first.runId,
       status: "rejected",
     });
-    expect(t.outbox).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
     expect(t.agent_runs[0].status).toBe("rejected");
   });
 
@@ -245,7 +245,7 @@ describe("alur persetujuan lewat HTTP", () => {
       first.approvalIds[0],
     );
     expect(again.status).toBe(409);
-    expect(t.outbox).toHaveLength(1);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
   });
 
   it("masukan tidak sah dan id tidak dikenal", async () => {
@@ -297,7 +297,7 @@ describe("sesi dan kepemilikan (T-032)", () => {
     );
     expect(res.status).toBe(404);
     expect(t.approvals[0].status).toBe("pending");
-    expect(t.outbox).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
     a.as(ME); // pemilik tetap bisa
     expect((await a.getRun(new Request("http://x"), first.runId)).status).toBe(
       200,

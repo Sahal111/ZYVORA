@@ -19,6 +19,7 @@ class Query implements PromiseLike<{ data: any; error: any }> {
   constructor(
     private rows: Row[],
     private unique: string[],
+    private numericId = false,
   ) {}
   select(_cols?: string) {
     return this;
@@ -103,7 +104,7 @@ class Query implements PromiseLike<{ data: any; error: any }> {
             },
           };
         const row = {
-          id: randomUUID(),
+          id: this.numericId ? this.rows.length + 1 : randomUUID(),
           created_at: new Date().toISOString(),
           ...r,
         };
@@ -156,8 +157,7 @@ export function fakeSupabase(
 ): any {
   return {
     from: (t: string) =>
-      new Query((tables[t] ??= []), unique[t] ? [unique[t]] : []),
-    // Tiruan fungsi SQL send_offer_tx (migrasi 0004): semua-atau-tidak-sama-sekali.
+      new Query((tables[t] ??= []), unique[t] ? [unique[t]] : [], t === "prospect_offers"),
     rpc: async (name: string, a: Row) => {
       if (name === "list_price_commodities") {
         const all = (tables.price_observations ?? []).map((r) => r.commodity);
@@ -199,34 +199,7 @@ export function fakeSupabase(
         farmer.settings = settings;
         return { data: farmer.id, error: null };
       }
-      if (name !== "send_offer_tx")
-        return { data: null, error: { message: `rpc tak dikenal: ${name}` } };
-      const offer = (tables.offers ??= []).find(
-        (o) =>
-          o.id === a.p_offer_id &&
-          o.run_id === a.p_run_id &&
-          o.status === "draft" &&
-          o.buyer_id === a.p_buyer_id &&
-          o.commodity === a.p_commodity &&
-          o.volume_kg === a.p_volume &&
-          o.price_per_kg === a.p_price,
-      );
-      if (!offer)
-        return { data: null, error: { message: "offer_changed_or_not_draft" } };
-      const outbox = (tables.outbox ??= []);
-      if (outbox.some((x) => x.offer_id === a.p_offer_id))
-        return {
-          data: null,
-          error: { message: "duplicate key outbox.offer_id" },
-        };
-      outbox.push({
-        offer_id: a.p_offer_id,
-        channel: "whatsapp_simulasi",
-        payload: a.p_payload,
-      });
-      offer.status = "sent";
-      offer.sent_at = new Date().toISOString();
-      return { data: null, error: null };
+      return { data: null, error: { message: `rpc tak dikenal: ${name}` } };
     },
   };
 }

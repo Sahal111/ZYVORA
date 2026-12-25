@@ -3,7 +3,7 @@ export type Status = "persetujuan" | "terkirim" | "negosiasi" | "kesepakatan" | 
 export type Tab = "semua" | Exclude<Status, "ditolak">;
 
 export type Offer = {
-  id: string; nomor: number; pembeli: string; phone: string | null; email: string | null; lokasiPembeli: string;
+  id: string; nomor: number; prospek: number; pembeli: string; phone: string | null; email: string | null; lokasiPembeli: string;
   komoditas: string; volume: number; harga: number; tanggalButuh: string; disetujui: string | null;
   pesan: string; status: Status;
 };

@@ -9,7 +9,7 @@
  *   npm run agent -- decide <approvalId> edit <hargaPerKg>
  * Perlu GEMINI_API_KEY, GEMINI_MODEL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY di .env.
  * Opsional: GEMINI_FALLBACK_MODEL, GEMINI_THINKING, FARMER_NAME.
- * Menulis ke database sungguhan (agent_runs, agent_steps, offers, approvals, outbox).
+ * Menulis ke database sungguhan (agent_runs, agent_steps, prospect_offers, approvals).
  */
 import "dotenv/config";
 import type { ThinkingLevel } from "@google/genai";

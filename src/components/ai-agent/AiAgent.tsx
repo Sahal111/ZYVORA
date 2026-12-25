@@ -258,6 +258,15 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
                     <div role="status" aria-live="polite" className="relative z-10 flex flex-col gap-1 border-t border-white/45 pt-2">
                       <p className="m-0 text-[11px] font-medium text-[#3F4142]">{status}</p>
                       <p className="m-0 max-h-56 overflow-y-auto whitespace-pre-line text-xs leading-5 text-[#121315]">{jawaban}</p>
+                      {/* Tautan, bukan window.open otomatis: browser memblokir jendela yang dibuka setelah menunggu server. */}
+                      {persetujuan.kirim && (
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                          <span className="text-[#121315]">Belum terkirim.</span>
+                          {persetujuan.kirim.wa && <a className="rounded-full bg-[#3F7F20] px-3 py-1.5 text-white" href={persetujuan.kirim.wa} target="_blank" rel="noreferrer">Kirim lewat WhatsApp</a>}
+                          {persetujuan.kirim.surel && <a className="rounded-full border border-[#3F7F20] bg-white px-3 py-1.5 text-[#3F7F20]" href={persetujuan.kirim.surel}>Kirim lewat Email</a>}
+                          {!persetujuan.kirim.wa && !persetujuan.kirim.surel && <a className="text-[#3F7F20] underline" href="/dasbor/jaringan-pembeli">Isi kontak pembeli dulu</a>}
+                        </div>
+                      )}
                       <p className="m-0 text-[10px] text-[#3F4142]">{langkah}</p>
                     </div>
                   )}

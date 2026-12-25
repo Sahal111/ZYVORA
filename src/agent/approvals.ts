@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { pesanPenawaran } from "../lib/prospek";
 import { getSupabase } from "../lib/supabase";
 
 export type Params = Record<string, unknown>;
@@ -79,7 +80,7 @@ export async function decideApproval(id: string, d: Decision) {
   const db = getSupabase();
   const { data: a, error } = await db
     .from("approvals")
-    .select("id,run_id,status,params")
+    .select("id,run_id,action,status,params")
     .eq("id", id)
     .single();
   if (error) throw new Error(error.message);
@@ -88,7 +89,7 @@ export async function decideApproval(id: string, d: Decision) {
 
   let patch: Params;
   let runStatus = "running";
-  let editedPrice: number | null = null;
+  let edited: { price_per_kg: number; message: string } | null = null;
   if (d.decision === "reject") {
     patch = { status: "rejected" };
     runStatus = "rejected";
@@ -97,13 +98,15 @@ export async function decideApproval(id: string, d: Decision) {
   } else {
     if (!Number.isFinite(d.pricePerKg) || d.pricePerKg <= 0)
       throw new Error("pricePerKg harus angka positif");
-    const params = { ...a.params, pricePerKg: d.pricePerKg };
+    // Harga ada di dalam pesan, jadi pesannya disusun ulang.
+    const baru = { ...a.params, pricePerKg: d.pricePerKg };
+    const params = { ...baru, message: pesanPenawaran(baru) };
     patch = {
       status: "edited",
       params_hash: hashParams(params),
       decided_params: params,
     };
-    editedPrice = d.pricePerKg;
+    edited = { price_per_kg: d.pricePerKg, message: params.message };
   }
 
   // Klaim dulu dengan syarat status masih pending: dua keputusan bersamaan, hanya satu yang menang.
@@ -117,11 +120,14 @@ export async function decideApproval(id: string, d: Decision) {
   if (!claim.data?.length)
     throw new Error("Persetujuan sudah diputuskan oleh proses lain");
 
-  if (editedPrice !== null) {
+  // Draf tampil di halaman Penawaran: keputusan di sini harus terlihat di sana juga.
+  const patchOffer = edited ?? (d.decision === "reject" ? { status: "ditolak" } : null);
+  if (patchOffer && a.action === "send_offer") {
     const { error: e } = await db
-      .from("offers")
-      .update({ price_per_kg: editedPrice })
-      .eq("id", a.params.offerId);
+      .from("prospect_offers")
+      .update(patchOffer)
+      .eq("id", a.params.offerId)
+      .eq("status", "persetujuan");
     if (e) throw new Error(e.message); // gagal di sini aman: hash tidak cocok lagi, jadi minta persetujuan baru
   }
   await setRunStatus(a.run_id, runStatus);

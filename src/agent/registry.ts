@@ -4,13 +4,13 @@ import {
   assertWilayahTujuan,
   getFarmerProfile,
   getSettings,
-  listBuyers,
 } from "./tools/context";
 import { assertKnownOptions } from "./tools/options";
 import { estimateNetReturn } from "./tools/ranking";
 import { getWeatherForecast } from "./tools/weather";
 import {
   createOfferDraft,
+  listActiveBuyers,
   offerApprovalParams,
   requireRun,
   sendOffer,
@@ -94,17 +94,11 @@ export const TOOLS = [
   defineTool({
     name: "list_buyers",
     description:
-      "Daftar pembeli di kota tujuan, dengan tanda fitsVolume bila volume panen muat di rentang pembeli.",
+      "Pembeli aktif milik petani (dari halaman Jaringan Pembeli): kebutuhan volume, harga, komoditas, dan tanggalnya. " +
+      "Kosong = belum ada pembeli aktif.",
     risk: "low",
-    schema: z.object({
-      admin2List: regions,
-      volumeKg: z
-        .number()
-        .positive()
-        .max(100000)
-        .describe("Volume panen dalam kg"),
-    }),
-    run: (a) => listBuyers(a),
+    schema: z.object({}),
+    run: (_a, ctx) => listActiveBuyers(ctx.farmerId),
   }),
   defineTool({
     name: "estimate_net_return",
@@ -145,15 +139,15 @@ export const TOOLS = [
   defineTool({
     name: "create_offer_draft",
     description:
-      "Buat DRAFT penawaran ke satu pembeli (belum dikirim). buyerId dari list_buyers. " +
+      "Buat DRAFT penawaran ke satu pembeli aktif (belum dikirim, tampil di halaman Penawaran). prospectId dari list_buyers. " +
       "Hasil berisi offerId dan belowFarmerMin (true bila harga di bawah harga minimal petani).",
     risk: "medium",
     schema: z.object({
-      buyerId: z
+      prospectId: z
         .number()
         .int()
         .positive()
-        .describe("id pembeli dari list_buyers"),
+        .describe("prospectId dari list_buyers"),
       commodity,
       volumeKg: z.number().positive().max(100000).describe("Volume dalam kg"),
       pricePerKg: z
@@ -167,11 +161,11 @@ export const TOOLS = [
   defineTool({
     name: "send_offer",
     description:
-      "Kirim penawaran (SIMULASI) ke pembeli. Berisiko TINGGI: tidak berjalan sebelum petani menyetujui. " +
+      "Setujui penawaran untuk dikirim. Berisiko TINGGI: tidak berjalan sebelum petani menyetujui. Pesan TIDAK terkirim otomatis; petani mengirimnya sendiri dari halaman Penawaran. " +
       "Bila hasilnya 'menunggu persetujuan', berhenti dan sampaikan itu ke petani; jangan ulangi panggilan.",
     risk: "high",
     schema: z.object({
-      offerId: z.string().uuid().describe("offerId dari create_offer_draft"),
+      offerId: z.number().int().positive().describe("offerId dari create_offer_draft"),
     }),
     approvalParams: (a, ctx) =>
       offerApprovalParams(a.offerId, requireRun(ctx.runId), ctx.farmerId),

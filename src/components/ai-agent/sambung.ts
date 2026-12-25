@@ -1,4 +1,5 @@
 // Data dan hitungan murni untuk tampilan AI Agent.
+import { tautanEmail, tautanWa } from "../../lib/kontak";
 
 export type Saran = { label: string; teks: string };
 export type OpsiSambung = { kota: string; saran: Saran[]; stokKg: number | null };
@@ -11,7 +12,7 @@ export const NAMA_TOOL: Record<string, string> = {
   estimate_net_return: "peringkat tujuan",
   get_weather_forecast: "cuaca BMKG",
   create_offer_draft: "draf penawaran",
-  send_offer: "pengiriman",
+  send_offer: "persetujuan",
 };
 
 export const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -40,15 +41,14 @@ export const PILL = {
 };
 export const WARNA = ["bg-[#3F7F20]", "bg-[#252C24]", "bg-[#121315]"];
 
-const namaPembeli = (steps: any[], id: number) =>
-  steps.map((s) => s.result?.response?.output).find((x) => x?.buyerId === id && x?.buyer)?.buyer ?? `Pembeli #${id}`;
-
 export type Persetujuan = {
   label: string;
   nada: keyof typeof PILL;
   umpan: string;
   baris: [kiri: string, kanan: string][] | null;
   aktif: { id: string; harga: number } | null;
+  // Terisi setelah disetujui: tautan kirim. Keduanya null = kontak pembeli belum diisi.
+  kirim?: { wa: string | null; surel: string | null };
 };
 
 export const BELUM_ADA_DRAF: Persetujuan = {
@@ -64,8 +64,8 @@ export function bacaPersetujuan(r: any): Persetujuan {
   if (!a) return BELUM_ADA_DRAF;
   const p = a.params;
   const baris: Persetujuan["baris"] = [
-    [namaPembeli(r.steps, p.buyer_id), kg(p.volume_kg)],
-    [p.commodity, rp(p.price_per_kg) + "/kg"],
+    [p.buyerName, kg(p.volumeKg)],
+    [p.commodity, rp(p.pricePerKg) + "/kg"],
     ["Harga minimal Anda", rp(p.farmerMinPrice) + "/kg"],
   ];
   if (a.status === "pending") {
@@ -73,24 +73,27 @@ export function bacaPersetujuan(r: any): Persetujuan {
       label: "Menunggu",
       nada: "menunggu",
       umpan:
-        p.price_per_kg < p.farmerMinPrice
+        p.pricePerKg < p.farmerMinPrice
           ? "Perhatian: harga di bawah harga minimal Anda. Tidak ada yang dikirim sebelum Anda menyetujui."
           : "Tidak ada yang dikirim sebelum Anda menyetujui.",
       baris,
-      aktif: { id: a.id, harga: Number(p.price_per_kg) },
+      aktif: { id: a.id, harga: Number(p.pricePerKg) },
     };
   }
   const tolak = a.status === "rejected";
+  const o = r.offers.find((x: any) => x.status === "terkirim");
+  const kontak = o?.buyer_prospects;
   return {
     label: tolak ? "Ditolak" : a.status === "edited" ? "Disesuaikan" : "Draf Disetujui",
     nada: tolak ? "tolak" : "setuju",
     umpan: tolak
       ? "Anda menolak. Tidak ada penawaran yang dikirim."
-      : r.outbox.length > 0
-        ? "Penawaran tercatat di outbox. Pengiriman masih simulasi: tidak ada pesan nyata ke pembeli."
+      : o
+        ? "Penawaran disetujui, tetapi belum terkirim. Kirim lewat WhatsApp atau email."
         : "Keputusan Anda dicatat.",
     baris,
     aktif: null,
+    kirim: o && { wa: tautanWa(kontak?.phone, o.message), surel: tautanEmail(kontak?.email, o.message) },
   };
 }
 

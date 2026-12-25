@@ -11,23 +11,33 @@ const Prospek = z.object({
   source: z.string().trim().min(1).max(80),
 });
 
+export const hariIni = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+
 export async function daftarProspek(farmerId: string | number) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,offer_message,offer_sent_at,offer_status,phone,email")
+    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,sent_at,is_current)")
     .eq("farmer_id", farmerId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return data ?? [];
+  // Baris prospek hanya menampilkan penawaran yang masih berlaku; sisanya riwayat.
+  return (data ?? []).map((p) => {
+    const o = p.prospect_offers.find((x) => x.is_current && x.status !== "ditolak");
+    // Jadwal lewat: tidak dihitung aktif sampai dikonfirmasi ulang. Status di database tidak diubah.
+    const kedaluwarsa = p.status === "aktif" && !!p.need_date && p.need_date < hariIni();
+    return { ...p, status: kedaluwarsa ? "berminat" : p.status, kedaluwarsa, offer_message: o?.message ?? null, offer_sent_at: o?.sent_at ?? null, offer_status: o?.status ?? null };
+  });
 }
 
 export async function tambahProspek(farmerId: string | number, raw: unknown) {
   const p = Prospek.safeParse(raw);
   if (!p.success) return { ok: false as const, galat: "Isian belum lengkap." };
-  const { error } = await getSupabase()
+  const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .upsert({ ...p.data, farmer_id: farmerId }, { onConflict: "farmer_id,name,location", ignoreDuplicates: true });
-  return error ? { ok: false as const, galat: error.message } : { ok: true as const };
+    .upsert({ ...p.data, farmer_id: farmerId }, { onConflict: "farmer_id,name,location", ignoreDuplicates: true })
+    .select("id");
+  // baru=false: nama dan lokasi sudah ada, tidak ada yang ditulis.
+  return error ? { ok: false as const, galat: error.message } : { ok: true as const, baru: !!data?.length };
 }
 
 const Status = z.enum(["perlu_ditinjau", "berminat", "tidak_berminat"]);
@@ -42,7 +52,7 @@ export async function ubahStatusProspek(farmerId: string | number, id: number, r
 
 const Kebutuhan = z.object({
   volume_kg: z.coerce.number().positive(),
-  need_date: z.iso.date().refine((t) => t >= new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })),
+  need_date: z.iso.date().refine((t) => t >= hariIni()),
   price_per_kg: z.coerce.number().positive(),
 });
 
@@ -52,13 +62,21 @@ export async function konfirmasiKebutuhanProspek(farmerId: string | number, id: 
   if (!k.success) return { ok: false as const, galat: "Isian belum lengkap." };
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    // Kebutuhan berubah: penawaran lama tidak berlaku lagi.
-    .update({ ...k.data, status: "aktif", offer_message: null, offer_sent_at: null, offer_status: null })
+    // Penawaran lama ditutup oleh trigger di database (migrasi 0020).
+    .update({ ...k.data, status: "aktif" })
     .eq("id", id)
     .eq("farmer_id", farmerId)
     .in("status", ["berminat", "aktif"])
     .select("id");
   return !error && data?.length ? { ok: true as const } : { ok: false as const, galat: "Gagal menyimpan." };
+}
+
+export function pesanPenawaran(o: { buyerName: string; farmerName: string; commodity: string; volumeKg: number; pricePerKg: number; needDate: string }) {
+  return (
+    `Halo ${o.buyerName}, saya ${o.farmerName}. Saya menawarkan ${o.commodity} ${o.volumeKg} kg ` +
+    `dengan harga Rp ${o.pricePerKg.toLocaleString("id-ID")}/kg untuk kebutuhan tanggal ${new Date(o.needDate).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "UTC" })}. ` +
+    `Apakah bisa kita lanjutkan?`
+  );
 }
 
 // Draf saja, tidak disimpan. Petani membaca dan mengubahnya sebelum menyetujui.
@@ -69,12 +87,13 @@ export async function drafPenawaranProspek(farmerId: string | number, id: number
     .eq("id", id)
     .eq("farmer_id", farmerId)
     .eq("status", "aktif")
+    .gte("need_date", hariIni())
     .maybeSingle();
   if (!p) return { ok: false as const, galat: "Pembeli belum aktif." };
-  const cadangan =
-    `Halo ${p.name}, saya ${petani}. Saya menawarkan ${p.commodity} ${p.volume_kg} kg ` +
-    `dengan harga Rp ${Number(p.price_per_kg).toLocaleString("id-ID")}/kg untuk kebutuhan tanggal ${new Date(p.need_date).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "UTC" })}. ` +
-    `Apakah bisa kita lanjutkan?`;
+  const cadangan = pesanPenawaran({
+    buyerName: p.name, farmerName: petani, commodity: p.commodity,
+    volumeKg: Number(p.volume_kg), pricePerKg: Number(p.price_per_kg), needDate: p.need_date,
+  });
   const { GEMINI_API_KEY: apiKey, GEMINI_MODEL: model } = process.env;
   if (!apiKey || !model) return { ok: true as const, draf: cadangan };
   try {
@@ -91,32 +110,43 @@ export async function drafPenawaranProspek(farmerId: string | number, id: number
   }
 }
 
-export async function kirimPenawaranProspek(farmerId: string | number, id: number, raw: string) {
+// Mengisi draf yang masih berlaku, atau membuat penawaran baru dengan salinan kebutuhan saat ini.
+async function tulisPenawaran(farmerId: string | number, id: number, raw: string, status: "persetujuan" | "terkirim") {
   const pesan = z.string().trim().min(1).max(1000).safeParse(raw);
   if (!pesan.success) return { ok: false as const, galat: "Pesan kosong atau terlalu panjang." };
-  const { data, error } = await getSupabase()
+  const gagal = { ok: false as const, galat: "Gagal menyimpan." };
+  const db = getSupabase();
+  const { data: p } = await db
     .from("buyer_prospects")
-    .update({ offer_message: pesan.data, offer_sent_at: new Date().toISOString(), offer_status: "terkirim" })
+    .select("commodity,volume_kg,need_date,price_per_kg")
     .eq("id", id)
     .eq("farmer_id", farmerId)
     .eq("status", "aktif")
-    .is("offer_sent_at", null)
+    .gte("need_date", hariIni())
+    .maybeSingle();
+  if (!p) return { ok: false as const, galat: "Pembeli tidak aktif atau jadwalnya sudah lewat. Konfirmasi ulang kebutuhannya." };
+  const isi = { message: pesan.data, status, sent_at: status === "terkirim" ? new Date().toISOString() : null };
+  const { data, error } = await db
+    .from("prospect_offers")
+    .update(isi)
+    .eq("prospect_id", id)
+    .eq("farmer_id", farmerId)
+    .eq("is_current", true)
+    .eq("status", "persetujuan")
     .select("id");
-  return !error && data?.length ? { ok: true as const } : { ok: false as const, galat: "Gagal menyimpan." };
+  if (error) return gagal;
+  if (data?.length) return { ok: true as const };
+  // Sudah terkirim atau sepakat: indeks unik menolak baris kedua.
+  const baru = await db.from("prospect_offers").insert({ ...p, ...isi, farmer_id: farmerId, prospect_id: id });
+  return baru.error ? gagal : { ok: true as const };
+}
+
+export async function kirimPenawaranProspek(farmerId: string | number, id: number, raw: string) {
+  return tulisPenawaran(farmerId, id, raw, "terkirim");
 }
 
 export async function simpanDrafProspek(farmerId: string | number, id: number, raw: string) {
-  const pesan = z.string().trim().min(1).max(1000).safeParse(raw);
-  if (!pesan.success) return { ok: false as const, galat: "Pesan kosong atau terlalu panjang." };
-  const { data, error } = await getSupabase()
-    .from("buyer_prospects")
-    .update({ offer_message: pesan.data, offer_status: "persetujuan" })
-    .eq("id", id)
-    .eq("farmer_id", farmerId)
-    .eq("status", "aktif")
-    .is("offer_sent_at", null)
-    .select("id");
-  return !error && data?.length ? { ok: true as const } : { ok: false as const, galat: "Gagal menyimpan." };
+  return tulisPenawaran(farmerId, id, raw, "persetujuan");
 }
 
 // Tahap tujuan -> tahap asal yang sah. "terkirim" hanya lewat kirimPenawaranProspek.
@@ -129,11 +159,11 @@ const ASAL: Record<string, string[]> = {
 export async function ubahPenawaranProspek(farmerId: string | number, id: number, ke: string) {
   if (!Object.hasOwn(ASAL, ke)) return { ok: false as const };
   const { data, error } = await getSupabase()
-    .from("buyer_prospects")
-    .update({ offer_status: ke })
+    .from("prospect_offers")
+    .update({ status: ke })
     .eq("id", id)
     .eq("farmer_id", farmerId)
-    .in("offer_status", ASAL[ke])
+    .in("status", ASAL[ke])
     .select("id");
   return { ok: !error && !!data?.length };
 }

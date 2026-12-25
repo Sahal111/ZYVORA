@@ -63,8 +63,8 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
   const [galat, setGalat] = useState("");
 
   async function pindah(o: Offer, status: Status) {
-    const r = status === "terkirim" ? await kirimPenawaran(o.nomor, o.pesan) : await ubahPenawaran(o.nomor, status);
-    setGalat(r.ok ? "" : "Gagal menyimpan perubahan.");
+    const r = status === "terkirim" ? await kirimPenawaran(o.prospek, o.pesan) : await ubahPenawaran(o.nomor, status);
+    setGalat(r.ok ? "" : ("galat" in r && typeof r.galat === "string" ? r.galat : "Gagal menyimpan perubahan."));
   }
 
   const aksi: Aksi = { onDetail: setIdDetail, onPindah: pindah };

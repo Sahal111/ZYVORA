@@ -9,6 +9,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
   const [status, setStatus] = useState("all");
   const [cari, setCari] = useState("");
   const [buka, setBuka] = useState(false);
+  const [galat, setGalat] = useState("");
   const tampil = (s: string, teks: string) =>
     (status === "all" || s === status) &&
     teks.includes(cari.trim().toLowerCase());
@@ -60,7 +61,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           <button
             type="button"
             id="open-add-buyer"
-            onClick={() => setBuka(true)}
+            onClick={() => { setGalat(""); setBuka(true); }}
             className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#121315] hover:bg-[#252C24] text-white text-[14px] leading-5 font-semibold pl-5 pr-1.5 py-1.5 shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors"
           >
             <span>Tambah Prospek</span>
@@ -610,10 +611,11 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
             </div>
 
             <form
-              action={async (f) => {
-                const r = await simpanProspek(f);
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const r = await simpanProspek(new FormData(e.currentTarget));
                 if (r.ok) setBuka(false);
-                else alert(r.galat);
+                else setGalat(r.galat);
               }}
               className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
             >
@@ -689,6 +691,12 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                   <option>Rekomendasi Mitra</option>
                 </select>
               </div>
+              {galat && (
+                <p role="alert" className="sm:col-span-2 m-0 flex items-center gap-2 rounded-2xl border border-[#C62828]/30 bg-[#C62828]/5 px-3 py-2 font-semibold text-[#C62828]">
+                  <span aria-hidden="true" className="w-5 h-5 rounded-full bg-[#C62828] text-white inline-flex items-center justify-center shrink-0">!</span>
+                  {galat}
+                </p>
+              )}
               <div className="sm:col-span-2 flex items-center justify-end gap-2 pt-2 border-t border-[#EFEFEF]">
                 <button
                   type="button"

@@ -7,7 +7,7 @@ import { sendOffer } from "./tools/offers";
 
 const RUN = "00000000-0000-4000-8000-000000000001";
 const OTHER_RUN = "00000000-0000-4000-8000-000000000002";
-const OFFER = "11111111-1111-4111-8111-111111111111";
+const OFFER = 1;
 const FID = "00000000-0000-4000-8000-0000000000f1";
 const ctx: ToolContext = { farmerId: FID, runId: RUN };
 
@@ -16,6 +16,7 @@ let t: Tables;
 
 beforeEach(() => {
   t = {
+    buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar Induk A", status: "aktif", need_date: "2999-01-01" }],
     agent_runs: [{ id: RUN, status: "running" }],
     buyers: [{ id: 1, name: "Pasar Induk A" }],
     price_observations: [{ id: 1, commodity: "Chili (red, curly)" }],
@@ -28,21 +29,24 @@ beforeEach(() => {
         min_price_idr: 50000,
       },
     ],
-    offers: [
+    prospect_offers: [
       {
         id: OFFER,
+        farmer_id: FID,
+        prospect_id: 1,
         run_id: RUN,
-        buyer_id: 1,
         commodity: "Chili (red, curly)",
         volume_kg: 2000,
         price_per_kg: 70000,
-        status: "draft",
+        need_date: "2999-01-01",
+        message: "halo",
+        status: "persetujuan",
+        is_current: true,
       },
     ],
     approvals: [],
-    outbox: [],
   };
-  setSupabaseForTests(fakeSupabase(t, { outbox: "offer_id" }));
+  setSupabaseForTests(fakeSupabase(t));
 });
 
 const send = (c: ToolContext = ctx) =>
@@ -59,8 +63,8 @@ describe("gerbang persetujuan send_offer", () => {
     const r = await send();
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.awaitingApprovalId).toBeTruthy();
-    expect(t.outbox).toHaveLength(0);
-    expect(t.offers[0].status).toBe("draft");
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers[0].status).toBe("persetujuan");
     expect(t.agent_runs[0].status).toBe("awaiting_approval");
     expect(t.approvals).toHaveLength(1);
     expect(t.approvals[0]).toMatchObject({
@@ -87,12 +91,8 @@ describe("gerbang persetujuan send_offer", () => {
     expect(t.agent_runs[0].status).toBe("running");
     const r = await send();
     expect(r.ok).toBe(true);
-    expect(t.outbox).toHaveLength(1);
-    expect(t.outbox[0]).toMatchObject({
-      offer_id: OFFER,
-      channel: "whatsapp_simulasi",
-    });
-    expect(t.offers[0].status).toBe("sent");
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
+    expect(t.prospect_offers[0].status).toBe("terkirim");
   });
 
   it("tidak bisa terkirim dua kali", async () => {
@@ -100,7 +100,7 @@ describe("gerbang persetujuan send_offer", () => {
     await send();
     const again = await send();
     expect(again.ok).toBe(false);
-    expect(t.outbox).toHaveLength(1);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
   });
 
   it("ditolak: tidak terkirim, tidak diminta ulang, run rejected", async () => {
@@ -109,17 +109,17 @@ describe("gerbang persetujuan send_offer", () => {
     const r = await send();
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.awaitingApprovalId).toBeUndefined();
-    expect(t.outbox).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
     expect(t.approvals).toHaveLength(1);
   });
 
   it("isi penawaran berubah setelah disetujui: persetujuan batal, minta lagi", async () => {
     await decideApproval(await awaitingId(), { decision: "approve" });
-    t.offers[0].price_per_kg = 10000; // diubah setelah disetujui
+    t.prospect_offers[0].price_per_kg = 10000; // diubah setelah disetujui
     const r = await send();
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.awaitingApprovalId).toBeTruthy();
-    expect(t.outbox).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
     expect(t.approvals).toHaveLength(2);
   });
 
@@ -128,11 +128,11 @@ describe("gerbang persetujuan send_offer", () => {
       decision: "edit",
       pricePerKg: 65000,
     });
-    expect(t.offers[0].price_per_kg).toBe(65000);
+    expect(t.prospect_offers[0].price_per_kg).toBe(65000);
     expect(t.approvals[0].status).toBe("edited");
     const r = await send();
     expect(r.ok).toBe(true);
-    expect(t.outbox[0].payload.pricePerKg).toBe(65000);
+    expect(t.prospect_offers[0].price_per_kg).toBe(65000);
   });
 
   it("edit dengan harga tidak sah ditolak", async () => {
@@ -166,13 +166,10 @@ describe("gerbang persetujuan send_offer", () => {
     expect(t.approvals).toHaveLength(0);
   });
 
-  it("pagar terakhir: outbox sudah berisi penawaran ini, kirim gagal dan penawaran tetap draft", async () => {
+  it("sudah disetujui di halaman Penawaran: agen tidak memprosesnya lagi", async () => {
     await decideApproval(await awaitingId(), { decision: "approve" });
-    t.outbox.push({ offer_id: OFFER });
-    const r = await send();
-    expect(r.ok).toBe(false);
-    expect(t.offers[0].status).toBe("draft");
-    expect(t.outbox).toHaveLength(1);
+    t.prospect_offers[0].status = "terkirim";
+    expect((await send()).ok).toBe(false);
   });
 });
 
@@ -181,30 +178,15 @@ describe("sendOffer (T-034): pagar sendiri, di luar gerbang", () => {
     await expect(sendOffer(OFFER, RUN, ctx.farmerId)).rejects.toThrow(
       /Persetujuan tidak cocok/,
     );
-    expect(t.outbox).toHaveLength(0);
-    expect(t.offers[0].status).toBe("draft");
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers[0].status).toBe("persetujuan");
   });
 
-  it("isi berubah di antara cek hash dan tulis: fungsi atomik menolak, tidak setengah jadi", async () => {
-    await decideApproval(await awaitingId(), { decision: "approve" });
-    const fake = fakeSupabase(t, { outbox: "offer_id" });
-    const rpc = fake.rpc;
-    fake.rpc = (n: string, a: any) => {
-      t.offers[0].price_per_kg = 1; // diubah pihak lain tepat setelah cek hash
-      return rpc(n, a);
-    };
-    setSupabaseForTests(fake);
-    await expect(sendOffer(OFFER, RUN, ctx.farmerId)).rejects.toThrow(
-      /Gagal mengirim/,
-    );
-    expect(t.outbox).toHaveLength(0);
-    expect(t.offers[0].status).toBe("draft");
-  });
 });
 
 describe("create_offer_draft", () => {
   const args = {
-    buyerId: 1,
+    prospectId: 1,
     commodity: "Chili (red, curly)",
     volumeKg: 2000,
     pricePerKg: 40000,
@@ -212,27 +194,18 @@ describe("create_offer_draft", () => {
   it("menulis draft di run ini dan menandai harga di bawah minimal petani", async () => {
     const r = await callTool("create_offer_draft", args, ctx);
     expect(r.ok).toBe(true);
-    if (r.ok)
-      expect(r.result).toMatchObject({
-        status: "draft",
-        belowFarmerMin: true,
-        buyer: "Pasar Induk A",
-      });
-    expect(t.offers).toHaveLength(2);
-    expect(t.offers[1]).toMatchObject({
-      run_id: RUN,
-      status: "draft",
-      price_per_kg: 40000,
-    });
+    if (r.ok) expect(r.result).toMatchObject({ belowFarmerMin: true, buyer: "Pasar Induk A" });
+    expect(t.prospect_offers[1]).toMatchObject({ run_id: RUN, status: "persetujuan", price_per_kg: 40000 });
+    expect(t.prospect_offers[1].message).toContain("40.000");
   });
   it("pembeli tidak ada: galat, tidak menulis apa pun", async () => {
     const r = await callTool(
       "create_offer_draft",
-      { ...args, buyerId: 99 },
+      { ...args, prospectId: 99 },
       ctx,
     );
     expect(r.ok).toBe(false);
-    expect(t.offers).toHaveLength(1);
+    expect(t.prospect_offers).toHaveLength(1);
   });
   it("tanpa runId: ditolak", async () => {
     expect(

@@ -13,6 +13,7 @@ let t: Tables;
 
 beforeEach(() => {
   t = {
+    buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar Induk A", status: "aktif", need_date: "2999-01-01" }],
     buyers: [{ id: 1, name: "Pasar Induk A" }],
     price_observations: [{ id: 1, commodity: "Chili (red, curly)" }],
     farmers: [
@@ -24,9 +25,8 @@ beforeEach(() => {
         min_price_idr: 50000,
       },
     ],
-    outbox: [],
   };
-  setSupabaseForTests(fakeSupabase(t, { outbox: "offer_id" }));
+  setSupabaseForTests(fakeSupabase(t));
 });
 
 const call = (name: string, args: unknown): Content => ({
@@ -55,10 +55,10 @@ function scripted(turns: ((history: Content[]) => Content)[]) {
 // offerId dibaca dari hasil tool di riwayat, seperti yang dilakukan model sungguhan.
 const offerIdFrom = (h: Content[]) =>
   (h.at(-1)!.parts![0].functionResponse!.response as any).output
-    .offerId as string;
+    .offerId as number;
 
 const draftArgs = {
-  buyerId: 1,
+  prospectId: 1,
   commodity: "Chili (red, curly)",
   volumeKg: 2000,
   pricePerKg: 70000,
@@ -87,7 +87,7 @@ describe("runAgent", () => {
     const first = await runAgent(runId, FID, model);
     expect(first.status).toBe("awaiting_approval");
     expect(t.agent_runs[0].status).toBe("awaiting_approval");
-    expect(t.outbox).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
     expect(seen).toHaveLength(2); // giliran 1 (draft) dan 2 (send_offer); belum ada giliran 3
 
     const approvalId = (first as { approvalIds: string[] }).approvalIds[0];
@@ -102,8 +102,8 @@ describe("runAgent", () => {
       text: "Penawaran sudah terkirim (simulasi).",
     });
     expect(seen).toHaveLength(3); // hanya satu giliran model baru; giliran 2 tidak diulang
-    expect(t.outbox).toHaveLength(1);
-    expect(t.offers[0].status).toBe("sent");
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
+    expect(t.prospect_offers[0].status).toBe("terkirim");
     expect(t.agent_runs[0].status).toBe("completed");
     expect(t.agent_steps.map((s) => s.kind)).toEqual([
       "message",
@@ -146,7 +146,7 @@ describe("runAgent", () => {
     });
     expect(t.agent_runs[0].status).toBe("rejected");
     await expect(runAgent(runId, FID, model)).rejects.toThrow(/rejected/);
-    expect(t.outbox).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
   });
 
   it("galat tool (argumen sah tetapi tool tidak ada) dikembalikan ke model sebagai teks", async () => {

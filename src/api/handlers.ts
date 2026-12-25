@@ -98,7 +98,10 @@ export function createApi(deps: ApiDeps) {
           .select("seq,kind,tool_name,args,result,latency_ms")
           .eq("run_id", id)
           .order("seq", { ascending: true }),
-        db.from("offers").select("*").eq("run_id", id),
+        db
+          .from("prospect_offers")
+          .select("id,commodity,volume_kg,price_per_kg,message,status,sent_at,buyer_prospects(phone,email)")
+          .eq("run_id", id),
         db
           .from("approvals")
           .select("id,action,risk,params,status,decided_params,decided_at")
@@ -106,11 +109,6 @@ export function createApi(deps: ApiDeps) {
       ]);
       for (const r of [steps, offers, approvals])
         if (r.error) throw new Error(r.error.message);
-      const offerIds = (offers.data ?? []).map((o: any) => o.id);
-      const outbox = offerIds.length
-        ? await db.from("outbox").select("*").in("offer_id", offerIds)
-        : { data: [], error: null };
-      if (outbox.error) throw new Error(outbox.error.message);
       return json({
         run,
         // Isi giliran model (thought signature dan sebagainya) tidak dikirim ke klien; UI membaca angka dari tool_result (DEC-008).
@@ -131,7 +129,6 @@ export function createApi(deps: ApiDeps) {
         ),
         offers: offers.data,
         approvals: approvals.data,
-        outbox: outbox.data,
       });
     } catch (e) {
       return serverError(e);

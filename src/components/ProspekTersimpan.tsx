@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { tautanEmail, tautanWa } from "@/lib/kontak";
 import { cariDiInternet, drafPenawaran, kirimPenawaran, simpanDrafPenawaran, simpanKontak, konfirmasiKebutuhan, ubahStatus } from "@/app/dasbor/jaringan-pembeli/actions";
 
-export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_message: string | null; offer_sent_at: string | null; offer_status: string | null; phone: string | null; email: string | null };
+export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_message: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; phone: string | null; email: string | null };
 
 export function CariProspek() {
   const [komoditas, setKomoditas] = useState("Cabai");
@@ -112,6 +112,7 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
           <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${titik}`}></span>
           {label}
         </span>
+        {p.kedaluwarsa && <p className="text-[10px] text-red-700 m-0 mt-1">Jadwal lewat, konfirmasi ulang</p>}
         {p.offer_sent_at && (
           <p className="text-[10px] text-[#3F4142] m-0 mt-1" title={p.offer_message ?? ""}>Penawaran disetujui</p>
         )}
@@ -175,7 +176,7 @@ function FormKebutuhan({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
           <input name="volume_kg" type="number" min="1" step="any" required defaultValue={p.volume_kg ?? ""} className={isian} />
         </label>
         <label className="flex flex-col gap-1.5 font-semibold text-[#121315]">Tanggal Dibutuhkan
-          <input name="need_date" type="date" required min={hariIni} defaultValue={p.need_date ?? hariIni} className={isian} />
+          <input name="need_date" type="date" required min={hariIni} defaultValue={p.need_date && p.need_date >= hariIni ? p.need_date : hariIni} className={isian} />
         </label>
         <label className="flex flex-col gap-1.5 font-semibold text-[#121315]">Harga per kg (Rp)
           <input name="price_per_kg" type="number" min="1" step="any" required defaultValue={p.price_per_kg ?? ""} className={isian} />

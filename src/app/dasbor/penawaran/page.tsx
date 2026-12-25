@@ -10,21 +10,22 @@ const tanggal = (t: string) => new Date(t).toLocaleDateString("id-ID", { dateSty
 export default async function Halaman() {
   const petani = await requireFarmer();
   const daftar: Offer[] = (await daftarProspek(petani.id))
-    .filter((p) => p.offer_status)
-    .map((p) => ({
-      id: `#OFF-${String(p.id).padStart(4, "0")}`,
-      nomor: p.id,
+    .flatMap((p) => p.prospect_offers.map((o) => ({
+      id: `#OFF-${String(o.id).padStart(4, "0")}`,
+      nomor: o.id,
+      prospek: p.id,
       pembeli: p.name,
       phone: p.phone,
       email: p.email,
       lokasiPembeli: p.location,
-      komoditas: p.commodity,
-      volume: Number(p.volume_kg),
-      harga: Number(p.price_per_kg),
-      tanggalButuh: p.need_date ? tanggal(p.need_date) : "-",
-      disetujui: p.offer_sent_at ? tanggal(p.offer_sent_at) : null,
-      pesan: p.offer_message ?? "",
-      status: p.offer_status as Status,
-    }));
+      komoditas: o.commodity,
+      volume: Number(o.volume_kg),
+      harga: Number(o.price_per_kg),
+      tanggalButuh: o.need_date ? tanggal(o.need_date) : "-",
+      disetujui: o.sent_at ? tanggal(o.sent_at) : null,
+      pesan: o.message,
+      status: o.status as Status,
+    })))
+    .sort((a, b) => b.nomor - a.nomor);
   return <Penawaran daftar={daftar} hariIni={tanggal(new Date().toISOString())} />;
 }

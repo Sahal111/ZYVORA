@@ -1,8 +1,7 @@
 import { getSupabase } from "../../lib/supabase";
-import { wilayahDiizinkan } from "../../lib/settings";
+import { hariIni, pesanPenawaran } from "../../lib/prospek";
 import { findApproval, hashParams } from "../approvals";
-import { getAgentPreferences, getFarmerMinPrice } from "./context";
-import { knownRegions } from "./options";
+import { getAgentPreferences, getFarmer, getFarmerMinPrice } from "./context";
 
 export function requireRun(runId?: string) {
   if (!runId)
@@ -10,27 +9,57 @@ export function requireRun(runId?: string) {
   return runId;
 }
 
-async function pastikanSesuaiPreferensi(
-  farmerId: string,
-  volumeKg: number,
-  buyerAdmin2: string,
-) {
-  const pref = await getAgentPreferences(farmerId);
-  if (pref.minVolumeKg != null && volumeKg < pref.minVolumeKg)
+// Lokasi pembeli milik petani berupa teks bebas, jadi hanya minimum volume yang diperiksa.
+async function pastikanVolume(farmerId: string, volumeKg: number) {
+  const { minVolumeKg } = await getAgentPreferences(farmerId);
+  if (minVolumeKg != null && volumeKg < minVolumeKg)
     throw new Error(
-      `Volume penawaran ${volumeKg} kg di bawah minimum volume petani ${pref.minVolumeKg} kg`,
+      `Volume penawaran ${volumeKg} kg di bawah minimum volume petani ${minVolumeKg} kg`,
     );
-  const boleh = wilayahDiizinkan(pref.regions, await knownRegions());
-  if (boleh && !boleh.includes(buyerAdmin2))
-    throw new Error(
-      `Pembeli di ${buyerAdmin2} di luar wilayah tujuan petani (${pref.regions})`,
-    );
+}
+
+// Pembeli dari halaman Jaringan Pembeli yang kebutuhannya sudah dikonfirmasi dan jadwalnya belum lewat.
+async function pembeliAktif(farmerId: string, prospectId: number) {
+  const { data, error } = await getSupabase()
+    .from("buyer_prospects")
+    .select("id,name,need_date")
+    .eq("id", prospectId)
+    .eq("farmer_id", farmerId)
+    .eq("status", "aktif")
+    .gte("need_date", hariIni())
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error(`Pembeli ${prospectId} bukan pembeli aktif`);
+  return data as { id: number; name: string; need_date: string };
+}
+
+// ---------- TOOL: list_buyers ----------
+export async function listActiveBuyers(farmerId: string) {
+  const { data, error } = await getSupabase()
+    .from("buyer_prospects")
+    .select("id,name,type,location,commodity,volume_kg,price_per_kg,need_date")
+    .eq("farmer_id", farmerId)
+    .eq("status", "aktif")
+    .gte("need_date", hariIni());
+  if (error) throw new Error(error.message);
+  return {
+    buyers: (data ?? []).map((p) => ({
+      prospectId: p.id,
+      name: p.name,
+      type: p.type,
+      location: p.location,
+      commodity: p.commodity,
+      volumeKg: Number(p.volume_kg),
+      pricePerKg: Number(p.price_per_kg),
+      needDate: p.need_date,
+    })),
+  };
 }
 
 // ---------- TOOL: create_offer_draft (risiko SEDANG: tulis DB, belum keluar) ----------
 export async function createOfferDraft(
   input: {
-    buyerId: number;
+    prospectId: number;
     commodity: string;
     volumeKg: number;
     pricePerKg: number;
@@ -38,115 +67,108 @@ export async function createOfferDraft(
   runId: string,
   farmerId: string,
 ) {
-  const db = getSupabase();
-  const buyer = await db
-    .from("buyers")
-    .select("id,name,admin2")
-    .eq("id", input.buyerId)
-    .single();
-  if (buyer.error) throw new Error(`Pembeli ${input.buyerId} tidak ada`);
-  await pastikanSesuaiPreferensi(
-    farmerId,
-    input.volumeKg,
-    buyer.data.admin2 as string,
-  );
-  const { data, error } = await db
-    .from("offers")
+  const buyer = await pembeliAktif(farmerId, input.prospectId);
+  await pastikanVolume(farmerId, input.volumeKg);
+  const minPrice = await getFarmerMinPrice(farmerId, input.commodity);
+  const farmer = await getFarmer(farmerId);
+  const { data, error } = await getSupabase()
+    .from("prospect_offers")
     .insert({
+      farmer_id: farmerId,
+      prospect_id: buyer.id,
       run_id: runId,
-      buyer_id: input.buyerId,
       commodity: input.commodity,
       volume_kg: input.volumeKg,
       price_per_kg: input.pricePerKg,
-      status: "draft",
+      need_date: buyer.need_date,
+      message: pesanPenawaran({
+        ...input,
+        buyerName: buyer.name,
+        farmerName: String(farmer.name).replace(/\s*\(.*\)$/, ""),
+        needDate: buyer.need_date,
+      }),
+      status: "persetujuan",
+      is_current: true,
     })
     .select("id")
     .single();
-  if (error) throw new Error(error.message);
-  const minPrice = await getFarmerMinPrice(farmerId, input.commodity);
+  if (error)
+    throw new Error(
+      `Draf tidak tersimpan (mungkin pembeli ini sudah punya penawaran di halaman Penawaran): ${error.message}`,
+    );
   return {
-    offerId: data.id as string,
-    buyer: buyer.data.name as string,
+    offerId: Number(data.id),
+    buyer: buyer.name,
     ...input,
-    status: "draft",
+    status: "persetujuan",
     belowFarmerMin: input.pricePerKg < minPrice,
   };
 }
 
 // Penawaran harus milik run ini: model tidak bisa mengirim penawaran run lain.
-async function loadOffer(offerId: string, runId: string) {
-  const db = getSupabase();
-  const o = await db
-    .from("offers")
-    .select("status,buyer_id,commodity,volume_kg,price_per_kg")
+async function loadOffer(offerId: number, runId: string, farmerId: string) {
+  const { data: o, error } = await getSupabase()
+    .from("prospect_offers")
+    .select("prospect_id,status,commodity,volume_kg,price_per_kg,need_date,message")
     .eq("id", offerId)
     .eq("run_id", runId)
-    .single();
-  if (o.error) throw new Error("Penawaran tidak ditemukan di run ini");
-  const b = await db
-    .from("buyers")
-    .select("name,admin2")
-    .eq("id", o.data.buyer_id)
-    .single();
-  if (b.error) throw new Error(b.error.message);
-  const status = o.data.status as string;
-  if (status !== "draft")
+    .eq("farmer_id", farmerId)
+    .maybeSingle();
+  if (error || !o) throw new Error("Penawaran tidak ditemukan di run ini");
+  if (o.status !== "persetujuan")
     throw new Error(
-      `Penawaran berstatus ${status}; hanya draft yang bisa dikirim`,
+      `Penawaran berstatus ${o.status}; hanya yang menunggu persetujuan bisa disetujui`,
     );
-  return {
+  const buyer = await pembeliAktif(farmerId, Number(o.prospect_id));
+  const farmer = await getFarmer(farmerId);
+  const offer = {
     offerId,
-    buyerId: Number(o.data.buyer_id),
-    buyerName: b.data.name as string,
-    buyerAdmin2: b.data.admin2 as string,
-    commodity: o.data.commodity as string,
-    volumeKg: Number(o.data.volume_kg),
-    pricePerKg: Number(o.data.price_per_kg),
+    buyerName: buyer.name,
+    farmerName: String(farmer.name).replace(/\s*\(.*\)$/, ""),
+    commodity: o.commodity as string,
+    volumeKg: Number(o.volume_kg),
+    pricePerKg: Number(o.price_per_kg),
+    needDate: o.need_date as string,
+    message: o.message as string,
   };
-}
-
-// Isi yang dilihat dan disetujui petani. Diambil dari database, bukan dari model; hash-nya dikunci di gerbang.
-export async function offerApprovalParams(
-  offerId: string,
-  runId: string,
-  farmerId: string,
-) {
-  const { buyerAdmin2, ...offer } = await loadOffer(offerId, runId);
-  await pastikanSesuaiPreferensi(farmerId, offer.volumeKg, buyerAdmin2);
+  await pastikanVolume(farmerId, offer.volumeKg);
   const farmerMinPrice = await getFarmerMinPrice(farmerId, offer.commodity);
   return { ...offer, farmerMinPrice };
 }
 
+// Isi yang dilihat dan disetujui petani. Diambil dari database, bukan dari model; hash-nya dikunci di gerbang.
+export const offerApprovalParams = loadOffer;
+
 // ---------- TOOL: send_offer (risiko TINGGI: hanya dipanggil setelah gerbang meloloskan) ----------
-// Cek ulang hash persetujuan tepat sebelum kirim, lalu tulis atomik lewat fungsi SQL send_offer_tx (migrasi 0004):
-// update penawaran hanya jika isinya masih sama dengan yang dicek, dan outbox ditulis dalam transaksi yang sama.
+// Hanya menandai disetujui; petani sendiri yang mengirim lewat WhatsApp atau email.
 export async function sendOffer(
-  offerId: string,
+  offerId: number,
   runId: string,
   farmerId: string,
 ) {
-  const { buyerAdmin2, ...offer } = await loadOffer(offerId, runId);
-  await pastikanSesuaiPreferensi(farmerId, offer.volumeKg, buyerAdmin2);
-  const farmerMinPrice = await getFarmerMinPrice(farmerId, offer.commodity);
-  const approval = await findApproval(
-    runId,
-    "send_offer",
-    hashParams({ ...offer, farmerMinPrice }),
-  );
+  const offer = await loadOffer(offerId, runId, farmerId);
+  const approval = await findApproval(runId, "send_offer", hashParams(offer));
   if (approval?.status !== "approved" && approval?.status !== "edited")
     throw new Error("Persetujuan tidak cocok dengan isi penawaran saat ini");
-  const { error } = await getSupabase().rpc("send_offer_tx", {
-    p_offer_id: offerId,
-    p_run_id: runId,
-    p_buyer_id: offer.buyerId,
-    p_commodity: offer.commodity,
-    p_volume: offer.volumeKg,
-    p_price: offer.pricePerKg,
-    p_payload: offer,
-  });
-  if (error)
-    throw new Error(
-      `Gagal mengirim (penawaran berubah atau sudah terkirim): ${error.message}`,
-    );
-  return { sent: true, simulated: true, ...offer };
+  // Satu update bersyarat: isi berubah atau sudah disetujui di tempat lain = tidak ada baris yang berubah.
+  const { data, error } = await getSupabase()
+    .from("prospect_offers")
+    .update({ status: "terkirim", sent_at: new Date().toISOString() })
+    .eq("id", offerId)
+    .eq("run_id", runId)
+    .eq("farmer_id", farmerId)
+    .eq("status", "persetujuan")
+    .eq("is_current", true)
+    .eq("price_per_kg", offer.pricePerKg)
+    .eq("volume_kg", offer.volumeKg)
+    .eq("message", offer.message)
+    .select("id");
+  if (error || !data?.length)
+    throw new Error("Gagal menyetujui (penawaran berubah atau sudah diproses)");
+  return {
+    approved: true,
+    delivered: false,
+    note: "Petani mengirim pesannya sendiri lewat WhatsApp atau email di halaman Penawaran.",
+    ...offer,
+  };
 }
