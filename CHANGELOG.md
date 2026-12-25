@@ -4,6 +4,14 @@
 
 ## [Belum dirilis] — 2026-12-25
 
+### OTP SMS untuk pendaftaran nomor HP
+
+- Pendaftaran nomor HP memakai Supabase phone auth: akun aktif setelah kode OTP diverifikasi, lalu sandi pemegang OTP dipasang. Pembuatan akun lewat API admin tanpa verifikasi dihapus.
+- Syarat: Phone provider, penyedia SMS, dan "Confirm phone" aktif di Supabase. Akun HP lama (surel internal) tetap bisa masuk dan tetap belum terverifikasi.
+- Diuji lokal: 176 uji lulus, `npx tsc --noEmit` bersih. Belum diuji dengan Supabase dan SMS nyata.
+
+## [Belum dirilis] — 2026-12-25
+
 ### Batasi pencarian prospek Apify
 
 - Maksimal 5 pencarian per akun per hari WIB lewat RPC atomik `claim_prospect_search` (migrasi `0028`). Jalankan migrasi sebelum deploy; tanpa itu pencarian ditolak.

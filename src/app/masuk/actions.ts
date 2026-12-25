@@ -8,6 +8,7 @@ import {
   signIn,
   signUp,
   signUpHp,
+  verifikasiHp,
   gantiSandi,
   kirimKodeReset,
 } from "@/lib/auth";
@@ -20,6 +21,7 @@ export type MasukState = {
   surel?: string;
   nama?: string;
   setuju?: boolean;
+  otp?: string; // nomor yang menunggu kode OTP
 };
 
 const Form = z.object({ surel: z.string().min(1), sandi: z.string().min(1) });
@@ -40,7 +42,8 @@ export async function masuk(
       surel: String(data.get("surel") ?? ""),
     };
 
-  const sesi = await signIn(id.surel, f.data.sandi);
+  // Akun HP lama (sebelum OTP) masih memakai surel internal.
+  const sesi = (id.hp && (await signIn(id.telepon, f.data.sandi))) || (await signIn(id.surel, f.data.sandi));
   // Pesan sama untuk surel salah dan sandi salah, supaya tidak membocorkan akun mana yang ada.
   if (sesi === "belum_konfirmasi")
     return {
@@ -87,22 +90,31 @@ export async function daftar(
   if (galat || !id) return { ...isian, galat };
 
   const meta = { full_name: nama, terms_accepted_at: new Date().toISOString() };
-  const hasil = id.hp
-    ? await signUpHp(id.surel, sandi, meta)
-    : await signUp(id.surel, sandi, meta);
+  if (id.hp) {
+    const h = await signUpHp(id.telepon, sandi, meta);
+    if (h.ok) return { otp: id.telepon };
+    return { ...isian, galat: h.weak ? "Kata sandi terlalu lemah." : "Pendaftaran gagal. Coba lagi nanti." };
+  }
+  const hasil = await signUp(id.surel, sandi, meta);
   if (!hasil.ok)
-    return {
-      ...isian,
-      galat: hasil.weak
-        ? "Kata sandi terlalu lemah."
-        : id.hp
-          ? "Pendaftaran gagal. Jika nomor ini sudah terdaftar, silakan masuk."
-          : "Pendaftaran gagal. Coba lagi nanti.",
-    };
+    return { ...isian, galat: hasil.weak ? "Kata sandi terlalu lemah." : "Pendaftaran gagal. Coba lagi nanti." };
   if (!hasil.accessToken)
     return {
       info: `Cek email ${id.surel}, lalu klik tautan konfirmasi sebelum masuk. Tidak ada? Lihat folder spam. Sudah pernah daftar? Langsung masuk saja.`,
     };
+  await simpanSesi(hasil.accessToken, hasil.expiresIn);
+  redirect("/dasbor");
+}
+
+export async function verifikasi(_: MasukState, data: FormData): Promise<MasukState> {
+  const otp = String(data.get("telepon") ?? "");
+  const f = z
+    .object({ telepon: z.string().regex(/^628\d{8,12}$/), kode: z.string().trim().regex(/^\d{6,10}$/), sandi: z.string().min(8) })
+    .safeParse(Object.fromEntries(data));
+  if (!f.success) return { otp, galat: "Isi kode angka dari SMS dan sandi minimal 8 karakter." };
+  const hasil = await verifikasiHp(f.data.telepon, f.data.kode, f.data.sandi);
+  if (hasil === "kode_salah") return { otp, galat: "Kode salah atau kedaluwarsa. Daftar ulang untuk kode baru." };
+  if (hasil === "sandi_ditolak") return { galat: "Sandi ditolak (terlalu lemah). Daftar ulang untuk kode baru." };
   await simpanSesi(hasil.accessToken, hasil.expiresIn);
   redirect("/dasbor");
 }
