@@ -159,6 +159,19 @@ export function fakeSupabase(
     from: (t: string) =>
       new Query((tables[t] ??= []), unique[t] ? [unique[t]] : [], t === "prospect_offers"),
     rpc: async (name: string, a: Row) => {
+      if (name === "create_run_daily_limit") {
+        if (!a.p_user_id || !a.p_input_text || !Number.isInteger(a.p_limit) || a.p_limit < 0)
+          return { data: null, error: { message: "invalid_run_request" } };
+        const wib = 7 * 3600e3;
+        const start = new Date(Math.floor((Date.now() + wib) / 86400e3) * 86400e3 - wib).toISOString();
+        const runs = (tables.agent_runs ??= []);
+        const count = runs.filter((r) => r.user_id === a.p_user_id && String(r.created_at) >= start).length;
+        if (count >= a.p_limit) return { data: null, error: null };
+        const now = new Date().toISOString();
+        const id = randomUUID();
+        runs.push({ id, user_id: a.p_user_id, input_text: a.p_input_text, status: "running", created_at: now, updated_at: now });
+        return { data: id, error: null };
+      }
       if (name === "decide_approval_tx") {
         const approval = (tables.approvals ?? []).find(
           (r) => r.id === a.p_id && r.status === "pending",

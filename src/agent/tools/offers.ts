@@ -135,7 +135,7 @@ async function loadOffer(offerId: number, runId: string, farmerId: string) {
 export const offerApprovalParams = loadOffer;
 
 // ---------- TOOL: send_offer (risiko TINGGI: hanya dipanggil setelah gerbang meloloskan) ----------
-// Hanya menandai disetujui; petani sendiri yang mengirim lewat WhatsApp atau email.
+// Hanya mencatat persetujuan; pesan belum terkirim dan petani sendiri yang mengirim lewat WhatsApp atau email.
 export async function sendOffer(
   offerId: number,
   runId: string,
@@ -145,10 +145,10 @@ export async function sendOffer(
   const approval = await findApproval(runId, "send_offer", hashParams(offer));
   if (approval?.status !== "approved" && approval?.status !== "edited")
     throw new Error("Persetujuan tidak cocok dengan isi penawaran saat ini");
-  // Satu update bersyarat: isi berubah atau sudah disetujui di tempat lain = tidak ada baris yang berubah.
+  // Satu update bersyarat: isi berubah atau sudah diproses di tempat lain = tidak ada baris yang berubah.
   const { data, error } = await getSupabase()
     .from("prospect_offers")
-    .update({ status: "terkirim", sent_at: new Date().toISOString() })
+    .update({ status: "disetujui", approved_at: new Date().toISOString(), sent_at: null })
     .eq("id", offerId)
     .eq("run_id", runId)
     .eq("farmer_id", farmerId)

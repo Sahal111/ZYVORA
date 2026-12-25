@@ -25,7 +25,8 @@ export default async function Halaman() {
       hargaTawar: o.counter_price ? Number(o.counter_price) : null,
       balasan: o.reply_message,
       tanggalButuh: o.need_date ? tanggal(o.need_date) : "-",
-      disetujui: o.sent_at ? tanggal(o.sent_at) : null,
+      disetujui: o.approved_at ? tanggal(o.approved_at) : null,
+      dikirim: o.sent_at ? tanggal(o.sent_at) : null,
       pesan: o.message,
       status: o.status as Status,
     })))

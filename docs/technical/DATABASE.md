@@ -1,7 +1,7 @@
 # DATABASE.md
 
 > Terakhir diperbarui: 25 Desember 2026.
-> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0025`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
+> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0027`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
 ## 1. Engine dan akses
@@ -48,7 +48,7 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 ### Agen (belum ditulis oleh kode)
 
-**`agent_runs`**: `id` (uuid PK), `user_id`, `input_text` (not null), `parsed` (jsonb), `status` (CHECK in `running|awaiting_approval|completed|rejected|failed`), `error`, `created_at`, `updated_at`.
+**`agent_runs`**: `id` (uuid PK), `user_id`, `input_text` (not null), `parsed` (jsonb), `status` (CHECK in `running|awaiting_approval|completed|rejected|failed`), `error`, `created_at`, `updated_at`. Index `(user_id, created_at desc)` (migrasi `0027`). RPC `create_run_daily_limit(p_user_id, p_input_text, p_limit)` (migrasi `0027`, hanya `service_role`) mengunci per akun + hari WIB dengan advisory lock, menghitung run hari itu, lalu membuat run hanya jika masih di bawah batas; mengembalikan `NULL` bila batas tercapai.
 
 **`agent_steps`** (audit log): `id` (bigint identity PK), `run_id` (FK → `agent_runs`, ON DELETE CASCADE), `seq` (int), `kind` (CHECK in `plan|tool_call|tool_result|message|approval`), `tool_name`, `args`, `result` (jsonb), `latency_ms`, `created_at`. Unik: `(run_id, seq)`.
 
@@ -57,6 +57,8 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 **`approvals`**: `id` (uuid PK), `run_id` (FK, cascade), `action`, `risk`, `params` (jsonb), `params_hash`, `status` (CHECK in `pending|approved|edited|rejected`), `decided_params`, `decided_at`, `created_at`. Index: `(run_id, status)`. Migrasi `0025` menambah RPC `decide_approval_tx`, yang mengubah approval, penawaran terkait, dan status run dalam satu transaksi; hanya `service_role` boleh memanggilnya.
 
 **`outbox`** (pengiriman SIMULASI): `id` (bigint identity PK), `offer_id` (FK → `offers`, cascade), `channel`, `payload` (jsonb), `sent_at`. Kolom offer_id unik (index outbox_offer_id_uniq, migrasi 0002): satu penawaran, satu pengiriman.
+
+**`prospect_offers`** (migrasi `0020`, `0023`, `0026`; dipakai jalur prospek/agen): `id` (bigint identity PK), `farmer_id` (FK → `farmers`), `prospect_id` (FK → `buyer_prospects`), `commodity`, `volume_kg`, `price_per_kg`, `need_date`, `message`, `reply_message`, `counter_price`, `status` (CHECK in `persetujuan|disetujui|terkirim|negosiasi|kesepakatan|ditolak`), `approved_at`, `sent_at`, `is_current` (default true), `created_at`. Index unik parsial `(prospect_id) where is_current and status <> 'ditolak'`. `disetujui` + `approved_at` mencatat persetujuan; `terkirim` + `sent_at` hanya diisi lewat aksi manual petani (`tandaiTerkirimProspek`). Migrasi `0026` mengembalikan baris `terkirim` lama (yang belum pernah dikirim) menjadi `disetujui`.
 
 ## 4. ERD
 

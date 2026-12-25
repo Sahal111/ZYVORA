@@ -5,7 +5,7 @@ import { IkonTambah } from "./ikon";
 const TAB: [Tab, string, string][] = [
   ["semua", "Semua Penawaran", "Semua Penawaran — Semua"],
   ["persetujuan", "Menunggu Persetujuan", "Menunggu Persetujuan — Perlu tindakan petani"],
-  ["terkirim", "Disetujui", "Disetujui — Menunggu respons"],
+  ["disetujui", "Disetujui", "Disetujui — Belum tentu sudah dikirim"],
   ["negosiasi", "Negosiasi", "Negosiasi — Pembahasan penawaran"],
   ["kesepakatan", "Kesepakatan", "Kesepakatan — Disetujui kedua pihak"],
 ];
@@ -29,7 +29,11 @@ export function TabKategori({ aktif, daftar, onPilih }: {
           >
             <span>{label}</span>
             <span className="offer-tab-count rounded-full bg-white border border-line px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none">
-              {kunci === "semua" ? daftar.length : daftar.filter((o) => o.status === kunci).length}
+              {kunci === "semua"
+                ? daftar.length
+                : kunci === "disetujui"
+                  ? daftar.filter((o) => o.status === "disetujui" || o.status === "terkirim").length
+                  : daftar.filter((o) => o.status === kunci).length}
             </span>
           </button>
         ))}

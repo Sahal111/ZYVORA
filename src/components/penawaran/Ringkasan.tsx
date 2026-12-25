@@ -33,7 +33,7 @@ function Kartu({ kelas, hias, judul, kelasJudul, kelasBulat, ikon, angka, kelasA
 }
 
 export function Ringkasan({ daftar }: { daftar: Offer[] }) {
-  const jumlah = (s: Status) => daftar.filter((o) => o.status === s).length;
+  const jumlah = (...s: Status[]) => daftar.filter((o) => s.includes(o.status)).length;
   const biasa = { kelas: KARTU, kelasJudul: JUDUL, kelasBulat: BULAT, kelasAngka: ANGKA };
   return (
     <section id="penawaran-ringkasan" aria-label="Ringkasan Penawaran" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-sm">
@@ -61,9 +61,9 @@ export function Ringkasan({ daftar }: { daftar: Offer[] }) {
         {...biasa}
         judul="Disetujui"
         ikon={<IkonKirim />}
-        angka={jumlah("terkirim")}
+        angka={jumlah("disetujui", "terkirim")}
         hias={<div className={`${HIAS} bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.08),transparent_72%)]`} aria-hidden="true" />}
-        catatan={<span className={CATATAN}>menunggu</span>}
+        catatan={<span className={CATATAN}>disetujui petani</span>}
       />
       <Kartu
         kelas="group relative rounded-caption bg-gradient-to-b from-white to-green-primary/[0.03] border border-green-primary/25 px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_12px_rgba(87,165,48,0.06)] hover:-translate-y-0.5 hover:border-green-primary/55 hover:shadow-[0_8px_20px_rgba(87,165,48,0.12)] transition-all"

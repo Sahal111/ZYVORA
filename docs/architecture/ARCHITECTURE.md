@@ -39,7 +39,7 @@ flowchart LR
   TEST -.-> P
 ```
 
-Yang **tidak** ada hari ini: UI yang tersambung data (T-017; halaman mock sudah ada), autentikasi dan otorisasi (T-032a, T-032b), dan pemasangan handler HTTP di Next.js. Handler HTTP (T-016) sudah ada. Sudah ada dan terbukti di Gemini, Supabase, dan BMKG sungguhan (21 sampai 22 Des 2026): registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, `send_offer` simulasi (tulis `outbox`), `decideApproval`, runner agen (`runAgent`), adapter Gemini dengan model cadangan, dan tool cuaca `get_weather_forecast` dengan cache `weather_cache`.
+Yang **tidak** ada hari ini: UI yang tersambung data (T-017; halaman mock sudah ada), autentikasi dan otorisasi (T-032a, T-032b), dan pemasangan handler HTTP di Next.js. Handler HTTP (T-016) sudah ada. Sudah ada dan terbukti di Gemini, Supabase, dan BMKG sungguhan (21 sampai 22 Des 2026): registri tool dengan validasi zod, gerbang persetujuan (`callTool` + `approvals`), `create_offer_draft`, `send_offer` (mengubah penawaran menjadi `disetujui`; belum mengirim pesan), `decideApproval`, runner agen (`runAgent`), adapter Gemini dengan model cadangan, dan tool cuaca `get_weather_forecast` dengan cache `weather_cache`.
 
 ## 3. Arsitektur TARGET (PROPOSED)
 
@@ -56,7 +56,7 @@ flowchart TB
   R --> X["callTool() (ada)"]
   X --> TOOLS["8 tool (ada)"]
   X --> GATE{{"Gerbang persetujuan (ada)"}}
-  GATE -->|approved/edited| SEND["send_offer simulasi<br/>(dibuat transaksional)"]
+  GATE -->|approved/edited| SEND["send_offer: penawaran disetujui<br/>(belum terkirim)"]
   TOOLS --> DB[("Supabase")]
   SEND --> DB
   UI -->|setujui/ubah/tolak| API
@@ -119,7 +119,7 @@ selesai -> completed (atau failed dengan pesan galat)
 | `estimate_net_return`  | hitung murni           | RENDAH     | otomatis           | `rankDestinations` ada (src/agent/tools/ranking.ts)                                   |
 | `get_weather_forecast` | API BMKG + cache       | RENDAH     | otomatis           | ya (T-011): lokasi dari profil petani, cache 3 jam, hari berlabel hari ini/besok/lusa |
 | `create_offer_draft`   | tulis DB               | SEDANG     | otomatis + dicatat | ada (src/agent/tools/offers.ts)                                                       |
-| `send_offer`           | aksi keluar (simulasi) | **TINGGI** | **WAJIB**          | ada (src/agent/tools/offers.ts, gerbang di registry.ts)                               |
+| `send_offer`           | tandai disetujui (belum mengirim pesan) | **TINGGI** | **WAJIB**          | ada (src/agent/tools/offers.ts, gerbang di registry.ts)                               |
 
 ### Aturan gerbang (DITERAPKAN, tidak boleh dilonggarkan)
 

@@ -81,7 +81,7 @@ const offerFlow = () => [
       pricePerKg: 70000,
     }),
   (h: Content[]) => call("send_offer", { offerId: offerIdFrom(h) }),
-  () => say("Terkirim (simulasi)."),
+  () => say("Disetujui, belum dikirim."),
 ];
 const post = (body: unknown) =>
   new Request("http://x/api", {
@@ -120,6 +120,16 @@ describe("POST /api/runs", () => {
     expect((await a.postRun(post({ inputText: "halo" }))).status).toBe(200);
   });
 
+  it("batas harian atomik: permintaan bersamaan tidak bisa melewati batas", async () => {
+    const a = api([() => say("ok")], 1);
+    const statuses = await Promise.all([
+      a.postRun(post({ inputText: "pertama" })).then((r) => r.status),
+      a.postRun(post({ inputText: "kedua" })).then((r) => r.status),
+    ]);
+    expect(statuses.sort()).toEqual([200, 429]);
+    expect(t.agent_runs).toHaveLength(1);
+  });
+
   it("body tidak sah: 400 dan tidak ada run dibuat", async () => {
     const a = api([]);
     for (const b of [
@@ -153,7 +163,7 @@ describe("POST /api/runs", () => {
     expect(res.status).toBe(200); // galat model ditangkap runner: run failed, bukan 500
     expect(await res.json()).toMatchObject({ status: "failed" });
     setSupabaseForTests({
-      from: () => {
+      rpc: () => {
         throw new Error("db mati: kunci rahasia");
       },
     } as any);
@@ -171,7 +181,7 @@ describe("alur persetujuan lewat HTTP", () => {
       await a.postRun(post({ inputText: "kirim penawaran" }))
     ).json();
     expect(first.status).toBe("awaiting_approval");
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(0);
 
     const view = await (
       await a.getRun(new Request("http://x"), first.runId)
@@ -199,14 +209,16 @@ describe("alur persetujuan lewat HTTP", () => {
     expect(await done.json()).toEqual({
       runId: first.runId,
       status: "completed",
-      text: "Terkirim (simulasi).",
+      text: "Disetujui, belum dikirim.",
     });
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(1);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers[0].sent_at ?? null).toBeNull();
 
     const after = await (
       await a.getRun(new Request("http://x"), first.runId)
     ).json();
-    expect(after.offers[0].status).toBe("terkirim");
+    expect(after.offers[0].status).toBe("disetujui");
     expect(after.approvals[0].status).toBe("approved");
   });
 
@@ -232,7 +244,7 @@ describe("alur persetujuan lewat HTTP", () => {
       runId: first.runId,
       status: "rejected",
     });
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui" || o.status === "terkirim")).toHaveLength(0);
     expect(t.agent_runs[0].status).toBe("rejected");
   });
 
@@ -245,7 +257,7 @@ describe("alur persetujuan lewat HTTP", () => {
       first.approvalIds[0],
     );
     expect(again.status).toBe(409);
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(1);
   });
 
   it("masukan tidak sah dan id tidak dikenal", async () => {
@@ -297,7 +309,7 @@ describe("sesi dan kepemilikan (T-032)", () => {
     );
     expect(res.status).toBe(404);
     expect(t.approvals[0].status).toBe("pending");
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(0);
     a.as(ME); // pemilik tetap bisa
     expect((await a.getRun(new Request("http://x"), first.runId)).status).toBe(
       200,

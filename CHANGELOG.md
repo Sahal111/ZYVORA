@@ -4,6 +4,23 @@
 
 ## [Belum dirilis] — 2026-12-25
 
+### Batas run harian atomik
+
+- `POST /api/runs` tidak lagi menghitung run lalu membuat run dalam dua operasi terpisah; RPC `create_run_daily_limit` (migrasi `0027`) mengunci per akun + hari WIB, menghitung, dan membuat run dalam satu transaksi. Permintaan bersamaan tidak dapat melewati batas.
+- Tambah index `(user_id, created_at desc)` pada `agent_runs` dan uji permintaan bersamaan.
+- Diuji lokal: 171 uji lulus dan `npx tsc --noEmit` bersih; penerapan migrasi di Supabase dan uji dengan Postgres nyata belum diverifikasi.
+
+## [Belum dirilis] — 2026-12-25
+
+### Pisahkan persetujuan penawaran dari pengiriman
+
+- Persetujuan kini menulis status `disetujui` dan `approved_at`; `terkirim` dan `sent_at` hanya diisi saat petani menekan **Tandai Sudah Dikirim** setelah mengirim lewat WhatsApp/email.
+- Tambah migrasi `0026_offer_approved_status.sql`; baris `terkirim` lama yang belum pernah dikirim dikembalikan menjadi `disetujui`.
+- Halaman Penawaran dan Jaringan Pembeli memakai label jujur (`Belum Dikirim` / `Ditandai Terkirim`), sementara prompt agen diarahkan ke pengiriman manual oleh petani.
+- Diuji lokal: 170 uji lulus dan `npx tsc --noEmit` bersih; penerapan migrasi di Supabase dan uji browser belum diverifikasi.
+
+## [Belum dirilis] — 2026-12-25
+
 ### Cegah kebutuhan yang belum dikonfirmasi berstatus aktif
 
 - Kebutuhan yang dicatat petani tetap berstatus `berminat`; tanggal, volume, dan harga itu tidak diberikan ke agen sebagai demand buyer.

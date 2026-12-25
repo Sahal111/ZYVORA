@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode, useTransition } from "react";
-import { kirimPenawaran, ubahPenawaran } from "@/app/dasbor/jaringan-pembeli/actions";
+import { setujuiPenawaran, tandaiTerkirim, ubahPenawaran } from "@/app/dasbor/jaringan-pembeli/actions";
 import { type Offer, type Status, type Tab } from "./data";
 import { DetailPenawaran } from "./DetailPenawaran";
 import { KartuKesepakatan, KartuNegosiasi, KartuPersetujuan, KartuTerkirim, type Aksi } from "./KartuPenawaran";
@@ -100,12 +100,16 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
 
   async function pindah(o: Offer, status: Status) {
     if (status === "negosiasi") return setDibalas(o);
-    const r = status === "terkirim" ? await kirimPenawaran(o.prospek, o.pesan) : await ubahPenawaran(o.nomor, status);
+    const r =
+      status === "disetujui" ? await setujuiPenawaran(o.prospek, o.pesan)
+      : status === "terkirim" ? await tandaiTerkirim(o.nomor)
+      : await ubahPenawaran(o.nomor, status);
     setGalat(r.ok ? "" : ("galat" in r && typeof r.galat === "string" ? r.galat : "Gagal menyimpan perubahan."));
   }
 
   const aksi: Aksi = { onDetail: setIdDetail, onPindah: pindah };
   const menurut = (s: Status) => daftar.filter((o) => o.status === s);
+  const disetujui = daftar.filter((o) => o.status === "disetujui" || o.status === "terkirim");
 
   return (
     <div className="tawaran flex min-h-dvh flex-col">
@@ -161,9 +165,9 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
               </Daftar>
             </section>
 
-            <section id="view-terkirim" hidden={tab !== "terkirim"} className="flex flex-col gap-md">
-              <JudulBagian ikon={<IkonKirimJudul />} judul="Penawaran Disetujui" keterangan="Kirim lewat WhatsApp atau email, lalu catat balasan pembeli." lencana="Menunggu Respons Pembeli" />
-              <Daftar items={menurut("terkirim")} kosong="Belum ada penawaran yang disetujui.">
+            <section id="view-disetujui" hidden={tab !== "disetujui"} className="flex flex-col gap-md">
+              <JudulBagian ikon={<IkonKirimJudul />} judul="Penawaran Disetujui" keterangan="Disetujui belum berarti terkirim. Kirim lewat WhatsApp atau email, lalu tandai sudah dikirim atau catat balasan pembeli." lencana="Menunggu Dikirim" />
+              <Daftar items={disetujui} kosong="Belum ada penawaran yang disetujui.">
                 {(o) => <KartuTerkirim key={o.id} o={o} {...aksi} />}
               </Daftar>
             </section>

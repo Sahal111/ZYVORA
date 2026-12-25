@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cariProspek, drafPenawaranProspek, simpanDrafProspek, simpanKontakProspek, ubahPenawaranProspek, kirimPenawaranProspek, konfirmasiKebutuhanProspek, tambahProspek, ubahStatusProspek } from "@/lib/prospek";
+import { cariProspek, drafPenawaranProspek, simpanDrafProspek, simpanKontakProspek, ubahPenawaranProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, konfirmasiKebutuhanProspek, tambahProspek, ubahStatusProspek } from "@/lib/prospek";
 import { requireFarmer } from "../../session";
 
 export async function simpanProspek(form: FormData) {
@@ -44,10 +44,18 @@ function segarkan() {
   revalidatePath("/dasbor/penawaran");
 }
 
-// Dipanggil hanya dari tombol persetujuan petani.
-export async function kirimPenawaran(id: number, pesan: string, nilai?: { volume_kg: string; price_per_kg: string }) {
+// Dipanggil hanya dari tombol persetujuan petani. Belum mengirim pesan.
+export async function setujuiPenawaran(id: number, pesan: string, nilai?: { volume_kg: string; price_per_kg: string }) {
   const petani = await requireFarmer();
-  const hasil = await kirimPenawaranProspek(petani.id, Number(id), String(pesan), nilai);
+  const hasil = await setujuiPenawaranProspek(petani.id, Number(id), String(pesan), nilai);
+  if (hasil.ok) segarkan();
+  return hasil;
+}
+
+// Dipanggil setelah petani benar-benar mengirim pesan lewat WhatsApp/email.
+export async function tandaiTerkirim(id: number) {
+  const petani = await requireFarmer();
+  const hasil = await tandaiTerkirimProspek(petani.id, Number(id));
   if (hasil.ok) segarkan();
   return hasil;
 }

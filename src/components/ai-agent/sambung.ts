@@ -81,7 +81,7 @@ export function bacaPersetujuan(r: any): Persetujuan {
     };
   }
   const tolak = a.status === "rejected";
-  const o = r.offers.find((x: any) => x.status === "terkirim");
+  const o = r.offers.find((x: any) => x.status === "disetujui" || x.status === "terkirim");
   const kontak = o?.buyer_prospects;
   return {
     label: tolak ? "Ditolak" : a.status === "edited" ? "Disesuaikan" : "Draf Disetujui",
@@ -89,7 +89,9 @@ export function bacaPersetujuan(r: any): Persetujuan {
     umpan: tolak
       ? "Anda menolak. Tidak ada penawaran yang dikirim."
       : o
-        ? "Penawaran disetujui, tetapi belum terkirim. Kirim lewat WhatsApp atau email."
+        ? o.status === "terkirim"
+          ? "Penawaran ditandai terkirim oleh petani."
+          : "Penawaran disetujui, tetapi belum terkirim. Kirim lewat WhatsApp atau email."
         : "Keputusan Anda dicatat.",
     baris,
     aktif: null,

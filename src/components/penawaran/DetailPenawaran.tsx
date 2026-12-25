@@ -33,7 +33,18 @@ function Tindakan({ o, onPindah, onTutup }: { o: Offer; onTutup: () => void; onP
     return (
       <>
         <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
-        <button type="button" className={utama} onClick={() => pindah("terkirim")}>Setujui</button>
+        <button type="button" className={utama} onClick={() => pindah("disetujui")}>Setujui</button>
+      </>
+    );
+  if (o.status === "disetujui")
+    return (
+      <>
+        <TombolKirim o={o} />
+        <button type="button" className={utama} onClick={() => pindah("terkirim")}>Tandai Sudah Dikirim</button>
+        <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
+        <button type="button" className="rounded-full border border-line bg-white text-light-on-surface px-md py-sm text-xs font-semibold" onClick={() => pindah("negosiasi")}>
+          Dibalas, Negosiasi
+        </button>
       </>
     );
   if (o.status === "terkirim" || o.status === "negosiasi")
@@ -88,6 +99,7 @@ export function DetailPenawaran({ o, onTutup, onPindah }: {
                 ["Komoditas", o.komoditas], ["Volume", `${o.volume.toLocaleString("id-ID")} kg`],
                 ["Harga / kg", formatRp(o.harga)], ...(o.hargaTawar ? [["Harga Tawar Pembeli", formatRp(o.hargaTawar)] as [string, string]] : []), ...(o.balasan ? [["Balasan", o.balasan] as [string, string]] : []), ["Nilai Total", formatRp(o.harga * o.volume)],
                 ["Dibutuhkan", o.tanggalButuh], ["Disetujui", o.disetujui ?? "-"],
+                ...(o.dikirim ? [["Ditandai terkirim", o.dikirim] as [string, string]] : []),
               ]} />
             </div>
             <div className="rounded-caption bg-white/80 border border-green-primary/25 p-md flex flex-col gap-xs">

@@ -31,7 +31,15 @@ it("kartu persetujuan membaca nama parameter dari server", () => {
 
 it("setelah disetujui memberi tautan WhatsApp ke pembeli", () => {
   const params = { buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
-  const offers = [{ status: "terkirim", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
+  const offers = [{ status: "disetujui", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
   const p = bacaPersetujuan({ approvals: [{ id: "x", status: "approved", params }], offers });
   expect(p.kirim).toEqual({ wa: "https://wa.me/628123456789?text=halo", surel: null });
+  expect(p.umpan).toContain("belum terkirim");
+});
+
+it("status ditandai terkirim tidak lagi menyebut belum terkirim", () => {
+  const params = { buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
+  const offers = [{ status: "terkirim", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
+  const p = bacaPersetujuan({ approvals: [{ id: "x", status: "approved", params }], offers });
+  expect(p.umpan).toBe("Penawaran ditandai terkirim oleh petani.");
 });

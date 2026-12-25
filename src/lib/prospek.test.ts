@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { drafPenawaranProspek, pesanPenawaran, cariProspek, daftarProspek, tambahProspek, kirimPenawaranProspek, konfirmasiKebutuhanProspek, simpanKontakProspek, tanggalButuh, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
+import { drafPenawaranProspek, pesanPenawaran, cariProspek, daftarProspek, tambahProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, konfirmasiKebutuhanProspek, simpanKontakProspek, tanggalButuh, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
 
 const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: null }) }));
 const eq = vi.fn();
@@ -45,8 +45,39 @@ it("kebutuhan yang dicatat petani tetap berminat, belum aktif", async () => {
 
 it("tidak menyimpan penawaran kosong", async () => {
   update.mockClear();
-  expect((await kirimPenawaranProspek(1, 7, "   ")).ok).toBe(false);
+  expect((await setujuiPenawaranProspek(1, 7, "   ")).ok).toBe(false);
   expect(update).not.toHaveBeenCalled();
+});
+
+it("persetujuan dicatat sebagai disetujui dan belum terkirim", async () => {
+  const pembeli = { name: "Grosir A", commodity: "Cabai", volume_kg: null, need_date: null, price_per_kg: null, status: "berminat" };
+  const qPembeli: any = { select: () => qPembeli, eq: () => qPembeli, neq: () => qPembeli, maybeSingle: async () => ({ data: pembeli, error: null }) };
+  let disimpan: Record<string, unknown> | undefined;
+  const qPenawaran: any = { update: (v: Record<string, unknown>) => ((disimpan = v), qPenawaran), eq: () => qPenawaran, select: async () => ({ data: [{ id: 3 }], error: null }) };
+  from.mockReturnValueOnce(qPembeli).mockReturnValueOnce(qPenawaran);
+  expect(await setujuiPenawaranProspek(1, 7, "halo", { volume_kg: "100", price_per_kg: "20000" })).toEqual({ ok: true });
+  expect(disimpan).toMatchObject({ message: "halo", status: "disetujui", volume_kg: 100, price_per_kg: 20000, sent_at: null });
+  expect(disimpan?.approved_at).toEqual(expect.any(String));
+});
+
+it("tandai terkirim hanya dari status disetujui dan mengisi sent_at", async () => {
+  const syarat: unknown[][] = [];
+  let disimpan: Record<string, unknown> | undefined;
+  const q: any = {
+    update: (v: Record<string, unknown>) => ((disimpan = v), q),
+    eq: (...a: unknown[]) => (syarat.push(a), q),
+    select: async () => ({ data: [{ id: 3 }], error: null }),
+  };
+  from.mockReturnValueOnce(q);
+  expect(await tandaiTerkirimProspek(1, 3)).toEqual({ ok: true });
+  expect(disimpan).toMatchObject({ status: "terkirim", sent_at: expect.any(String) });
+  expect(syarat).toEqual([["id", 3], ["farmer_id", 1], ["is_current", true], ["status", "disetujui"]]);
+});
+
+it("tandai terkirim gagal bila tidak ada baris disetujui yang cocok", async () => {
+  const q: any = { update: () => q, eq: () => q, select: async () => ({ data: [], error: null }) };
+  from.mockReturnValueOnce(q);
+  expect((await tandaiTerkirimProspek(1, 3)).ok).toBe(false);
 });
 
 it("menolak tahap penawaran liar dan kontak tidak sah", async () => {
@@ -63,6 +94,14 @@ it("tahap penawaran diubah di tabel riwayat, bukan di prospek", async () => {
   from.mockReturnValueOnce(q);
   expect(await ubahPenawaranProspek(1, 3, "kesepakatan")).toEqual({ ok: true });
   expect(from).toHaveBeenCalledWith("prospect_offers");
+});
+
+it("negosiasi boleh dicatat dari status disetujui", async () => {
+  let asal: unknown;
+  const q: any = { update: () => q, eq: () => q, in: (_kolom: string, nilai: unknown) => ((asal = nilai), q), select: async () => ({ data: [{ id: 3 }], error: null }) };
+  from.mockReturnValueOnce(q);
+  expect(await ubahPenawaranProspek(1, 3, "negosiasi", { reply_message: "Bisa kirim?", counter_price: "" })).toEqual({ ok: true });
+  expect(asal).toEqual(["disetujui", "terkirim", "negosiasi"]);
 });
 
 it("status aktif lama tanpa bukti konfirmasi tidak dianggap aktif", async () => {
@@ -94,7 +133,7 @@ it("penawaran wajib punya volume dan harga positif, dan pesan tanpa tanggal teta
   from.mockClear();
   for (const n of [{}, { volume_kg: "0", price_per_kg: "1" }, { volume_kg: "1", price_per_kg: "-1" }]) {
     expect((await drafPenawaranProspek(1, 7, "Budi", n)).ok).toBe(false);
-    expect((await kirimPenawaranProspek(1, 7, "halo", n)).ok).toBe(false);
+    expect((await setujuiPenawaranProspek(1, 7, "halo", n)).ok).toBe(false);
   }
   expect(from).not.toHaveBeenCalled();
   const pesan = pesanPenawaran({ buyerName: "A", farmerName: "B", commodity: "Beras", volumeKg: 10, pricePerKg: 12000, needDate: null });

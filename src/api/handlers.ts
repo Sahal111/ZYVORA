@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { decideApproval } from "../agent/approvals";
 import {
-  createRun,
   runAgent,
   type Model,
   type RunOutcome,
@@ -43,17 +42,6 @@ function serverError(e: unknown) {
 
 // Melindungi kuota Gemini dari satu akun; hari dihitung menurut WIB.
 const DEFAULT_DAILY_RUN_LIMIT = 20;
-async function countRunsToday(userId: string) {
-  const wib = 7 * 3600e3;
-  const start = new Date(Math.floor((Date.now() + wib) / 86400e3) * 86400e3 - wib);
-  const { data, error } = await getSupabase()
-    .from("agent_runs")
-    .select("id")
-    .eq("user_id", userId)
-    .gte("created_at", start.toISOString());
-  if (error) throw new Error(error.message);
-  return data?.length ?? 0;
-}
 
 export function createApi(deps: ApiDeps) {
   // POST /api/runs  { inputText }
@@ -65,11 +53,15 @@ export function createApi(deps: ApiDeps) {
       if (!b)
         return fail(400, "inputText wajib diisi (1 sampai 1000 karakter)");
       const limit = deps.dailyRunLimit ?? DEFAULT_DAILY_RUN_LIMIT;
-      const today = await countRunsToday(farmer.userId);
-      if (today >= limit)
+      const { data: runId, error } = await getSupabase().rpc("create_run_daily_limit", {
+        p_user_id: farmer.userId,
+        p_input_text: b.inputText,
+        p_limit: limit,
+      });
+      if (error) throw new Error(error.message);
+      if (!runId)
         return fail(429, `Batas ${limit} pertanyaan per hari sudah tercapai. Coba lagi besok.`);
-      const runId = await createRun(b.inputText, farmer.userId);
-      const out = await runAgent(runId, farmer.id, deps.model());
+      const out = await runAgent(runId as string, farmer.id, deps.model());
       return json({ runId, ...out });
     } catch (e) {
       return serverError(e);

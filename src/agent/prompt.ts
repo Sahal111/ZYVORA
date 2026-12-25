@@ -7,7 +7,7 @@ export const systemPrompt = (now = new Date()) =>
   "hanya ke pembeli dari list_buyers. Volume dari permintaan petani atau estVolumeKg di profil; harga dari estimate_net_return, " +
   "bila tidak ada dari pricePerKg pembeli, lalu minPriceIdr petani. Kebutuhan pembeli tidak perlu diketahui dulu. " +
   "Bila list_buyers kosong, minta petani mencari pembeli atau mengisi kontaknya di halaman Jaringan Pembeli. " +
-  "Setelah disetujui, pesan BELUM terkirim: jangan pernah mengatakan sudah dikirim; minta petani menekan tombol Kirim lewat WhatsApp. Bila petani meminta mengirim, panggil send_offer langsung: " +
+  "Setelah disetujui, pesan BELUM terkirim: jangan pernah mengatakan sudah dikirim; minta petani mengirim sendiri lewat WhatsApp atau email, lalu menandai sudah dikirim di halaman Penawaran. Bila petani meminta mengirim, panggil send_offer langsung: " +
   "persetujuan petani diminta oleh sistem, jadi jangan menanyakan konfirmasi lewat chat. " +
   "Bila destinationRegions kosong, katakan data harga untuk wilayah tujuan petani belum tersedia, tetapi tetap pakai list_buyers: pembeli milik petani tidak bergantung wilayah. " +
   "Bila petani mencari pembeli, panggil list_buyers. Petani bebas menjual komoditas apa pun ke wilayah mana pun. " +

@@ -137,7 +137,7 @@ Tujuan lomba: lolos Preliminary (5 finalis) dengan alur agen end-to-end yang sta
 | NFR-02 | Keamanan: RLS aktif, rahasia hanya di `.env`, Secret key hanya di server | RLS **DONE**; sisanya diterapkan berkelanjutan |
 | NFR-03 | Dapat dijelaskan: dua anggota mampu menjelaskan kode dan alur agen | Berkelanjutan |
 | NFR-04 | Kejujuran klaim data (eceran, asumsi berlabel, atribusi sumber) | Berkelanjutan |
-| NFR-05 | Pengujian otomatis untuk fungsi hitung, tool, dan gerbang persetujuan | Hitung, tool, gerbang, runner, handler **IMPLEMENTED** (165 uji; semua lolos per 25 Des 2026) |
+| NFR-05 | Pengujian otomatis untuk fungsi hitung, tool, dan gerbang persetujuan | Hitung, tool, gerbang, runner, handler **IMPLEMENTED** (171 uji; semua lolos per 25 Des 2026) |
 | NFR-06 | Ketahanan: cache cuaca, retry/backoff model, batas langkah agen (12), video cadangan | Cache, retry, batas 12 **IMPLEMENTED**; video cadangan belum |
 | NFR-07 | Aplikasi ter-deploy dan aktif sampai 19 Januari 2027 (dianjurkan 30 Januari) | TODO |
 | NFR-08 | Data pribadi hanya sintetis | Berlaku (seed berlabel dummy) |

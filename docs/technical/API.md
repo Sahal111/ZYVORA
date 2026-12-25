@@ -79,8 +79,8 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk 
 - **Input dari model:** `offerId`.
 - **Tanpa persetujuan:** hasil `{ ok: false, awaitingApprovalId }`. Runner harus berhenti; run menjadi `awaiting_approval`.
 - **Persetujuan:** `decideApproval(id, { decision: "approve" | "reject" | "edit", pricePerKg? })` di `src/agent/approvals.ts`, dipanggil route handler `/api/approvals/:id`. Klaim approval, perubahan penawaran, dan perubahan status run dilakukan atomik oleh RPC `decide_approval_tx` (migrasi 0025).
-- **Efek setelah disetujui:** tulis `outbox` (channel `whatsapp_simulasi`), penawaran menjadi `sent`.
-- **Aturan pengaturan:** persetujuan dan pengiriman ditolak bila volume di bawah `pref.minVol` atau wilayah pembeli di luar `pref.regions`; gerbang persetujuan tetap wajib untuk pengiriman.
+- **Efek setelah disetujui:** `sendOffer` mengubah `prospect_offers.status` menjadi `disetujui` dan mengisi `approved_at`; `sent_at` tetap `NULL`. Tidak ada email, WhatsApp, atau baris `outbox` yang dibuat. Petani mengirim sendiri lalu menandai terkirim (`tandaiTerkirimProspek` -> `terkirim` + `sent_at`).
+- **Aturan pengaturan:** persetujuan dan pengiriman ditolak bila volume di bawah `pref.minVol` atau wilayah pembeli di luar `pref.regions`; gerbang persetujuan tetap wajib untuk aksi berisiko tinggi.
 
 ### Autentikasi / otorisasi / validasi / galat
 
@@ -114,7 +114,7 @@ Handler: `src/api/handlers.ts` (`createApi({ farmerName, model })`). Identitas p
 
 `steps` memuat `seq`, `kind`, `latency_ms`. Untuk `message`: `text` dan `toolCalls` (nama tool); isi giliran model (termasuk thought signature) tidak dikirim. Untuk `tool_result` dan `approval`: `tool_name`, `args`, dan `result`. UI harus membaca angka dari `tool_result`, bukan dari teks model (DEC-008).
 
-Kode galat: `400` masukan tidak sah atau id bukan UUID; `404` run atau persetujuan tidak ditemukan; `409` persetujuan sudah diputuskan; `500` galat server.
+Kode galat: `400` masukan tidak sah atau id bukan UUID; `404` run atau persetujuan tidak ditemukan; `409` persetujuan sudah diputuskan; `429` batas run harian tercapai (hari WIB, bawaan 20); `500` galat server. `POST /api/runs` menegakkan batas harian secara atomik lewat RPC `create_run_daily_limit` (migrasi `0027`): permintaan bersamaan untuk akun yang sama mengantre dan tidak dapat melewati batas.
 
 Batas yang diketahui: satu request menunggu agen selesai (sekitar 15 sampai 18 detik); belum ada autentikasi dan pemeriksaan kepemilikan run (T-032).
 

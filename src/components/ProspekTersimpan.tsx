@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { tautanEmail, tautanWa } from "@/lib/kontak";
-import { cariDiInternet, drafPenawaran, kirimPenawaran, simpanDrafPenawaran, simpanKontak, konfirmasiKebutuhan, ubahStatus } from "@/app/dasbor/jaringan-pembeli/actions";
+import { cariDiInternet, drafPenawaran, setujuiPenawaran, simpanDrafPenawaran, simpanKontak, konfirmasiKebutuhan, ubahStatus } from "@/app/dasbor/jaringan-pembeli/actions";
 
-export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_message: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; offer_volume_kg: number | null; offer_price_per_kg: number | null; phone: string | null; email: string | null };
+export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_message: string | null; offer_approved_at: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; offer_volume_kg: number | null; offer_price_per_kg: number | null; phone: string | null; email: string | null };
 
 export function CariProspek() {
   const [komoditas, setKomoditas] = useState("");
@@ -54,7 +54,8 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
   const [tawar, setTawar] = useState(false);
   const [kontak, setKontak] = useState(false);
   // Sebelum penawaran disetujui, tautan hanya membawa pertanyaan pembuka, bukan draf.
-  const pesanWa = p.offer_sent_at ? p.offer_message ?? "" : `Halo ${p.name}, apakah Anda menerima pasokan ${p.commodity}?`;
+  const disetujui = !!p.offer_approved_at;
+  const pesanWa = disetujui ? p.offer_message ?? "" : `Halo ${p.name}, apakah Anda menerima pasokan ${p.commodity}?`;
   const boleh = p.status !== "tidak_berminat";
   const wa = boleh ? tautanWa(p.phone, pesanWa) : null;
   const surel = boleh ? tautanEmail(p.email, pesanWa) : null;
@@ -117,8 +118,10 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
           {label}
         </span>
         {p.kedaluwarsa && <p className="text-[10px] text-red-700 m-0 mt-1">Jadwal lewat, catat ulang</p>}
-        {p.offer_sent_at && (
-          <p className="text-[10px] text-[#3F4142] m-0 mt-1" title={p.offer_message ?? ""}>Penawaran disetujui</p>
+        {disetujui && (
+          <p className="text-[10px] text-[#3F4142] m-0 mt-1" title={p.offer_message ?? ""}>
+            {p.offer_status === "terkirim" ? "Ditandai terkirim oleh petani" : "Penawaran disetujui"}
+          </p>
         )}
       </td>
       <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
@@ -131,9 +134,9 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
               {p.status === "aktif" ? "Ubah" : "Catat Kebutuhan"}
             </button>
           )}
-          {wa && <a className={tombolGelap} href={wa} target="_blank" rel="noreferrer">{p.offer_sent_at ? "WhatsApp" : "Chat WA"}</a>}
+          {wa && <a className={tombolGelap} href={wa} target="_blank" rel="noreferrer">{disetujui ? "WhatsApp" : "Chat WA"}</a>}
           {surel && <a className={tombolPutih} href={surel}>Email</a>}
-          {boleh && !p.offer_sent_at && (
+          {boleh && !disetujui && (
             <button type="button" className={tombolGelap} onClick={() => setTawar(true)}>Buat Penawaran</button>
           )}
         </div>
@@ -206,14 +209,14 @@ function FormPenawaran({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           mulai(async () => {
-            const r = await kirimPenawaran(p.id, pesan, nilai);
+            const r = await setujuiPenawaran(p.id, pesan, nilai);
             if (r.ok) tutup();
             else setGalat(r.galat);
           });
         }}>
         <div className="pb-2 border-b border-[#EFEFEF]">
           <h2 className="m-0 text-[16px] font-bold text-[#121315]">Draf Penawaran</h2>
-          <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · setelah disetujui, kirim sendiri lewat tombol WhatsApp atau Email.</p>
+          <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · setelah disetujui, kirim sendiri lewat WhatsApp atau Email, lalu tandai terkirim di halaman Penawaran.</p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {([["volume_kg", "Volume (kg)"], ["price_per_kg", "Harga per kg (Rp)"]] as const).map(([k, label]) => (

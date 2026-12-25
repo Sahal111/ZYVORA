@@ -100,7 +100,7 @@ export function KartuPersetujuan({ o, onDetail, onPindah }: { o: Offer } & Aksi)
         <TombolDetail onClick={() => onDetail(o.id)} />
         <div className="flex items-center gap-1.5">
           <button type="button" onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
-          <button type="button" onClick={() => onPindah(o, "terkirim")} className={UTAMA_IKON}>
+          <button type="button" onClick={() => onPindah(o, "disetujui")} className={UTAMA_IKON}>
             <span>Setujui</span>
             <IkonCentangTombol />
           </button>
@@ -114,13 +114,16 @@ export function KartuTerkirim({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
-      <Kepala id={o.id} info={`Disetujui ${o.disetujui ?? "-"}`} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks="Disetujui" />} />
+      <Kepala id={o.id} info={`Disetujui ${o.disetujui ?? "-"}`} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={o.status === "terkirim" ? "Ditandai Terkirim" : "Belum Dikirim"} />} />
       <Angka o={o} />
       <Pesan o={o} />
       <div className={KAKI_LIPAT}>
         <TombolDetail onClick={() => onDetail(o.id)} />
         <div className="flex flex-wrap items-center gap-1.5">
           <TombolKirim o={o} />
+          {o.status === "disetujui" && (
+            <button type="button" onClick={() => onPindah(o, "terkirim")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Tandai Sudah Dikirim</button>
+          )}
           <button type="button" onClick={() => onPindah(o, "negosiasi")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Dibalas, Negosiasi</button>
         </div>
       </div>

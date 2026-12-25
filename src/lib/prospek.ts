@@ -16,7 +16,7 @@ export const hariIni = () => new Date().toLocaleDateString("en-CA", { timeZone: 
 export async function daftarProspek(farmerId: string | number) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,sent_at,is_current,reply_message,counter_price)")
+    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,approved_at,sent_at,is_current,reply_message,counter_price)")
     .eq("farmer_id", farmerId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
@@ -25,7 +25,7 @@ export async function daftarProspek(farmerId: string | number) {
     const o = p.prospect_offers.find((x) => x.is_current && x.status !== "ditolak");
     // Status lama tidak punya bukti konfirmasi buyer, jadi jangan tampilkan sebagai aktif.
     const kedaluwarsa = p.status === "aktif" && !!p.need_date && p.need_date < hariIni();
-    return { ...p, status: p.status === "aktif" ? "berminat" : p.status, kedaluwarsa, offer_message: o?.message ?? null, offer_sent_at: o?.sent_at ?? null, offer_status: o?.status ?? null,
+    return { ...p, status: p.status === "aktif" ? "berminat" : p.status, kedaluwarsa, offer_message: o?.message ?? null, offer_approved_at: o?.approved_at ?? null, offer_sent_at: o?.sent_at ?? null, offer_status: o?.status ?? null,
       offer_volume_kg: o?.volume_kg ?? null, offer_price_per_kg: o?.price_per_kg ?? null };
   });
 }
@@ -125,7 +125,7 @@ export async function drafPenawaranProspek(farmerId: string | number, id: number
 }
 
 // Mengisi draf yang masih berlaku, atau membuat penawaran baru. Tanpa `nilai`, angka draf lama dipakai.
-async function tulisPenawaran(farmerId: string | number, id: number, raw: string, status: "persetujuan" | "terkirim", nilai?: unknown) {
+async function tulisPenawaran(farmerId: string | number, id: number, raw: string, status: "persetujuan" | "disetujui", nilai?: unknown) {
   const pesan = z.string().trim().min(1).max(1000).safeParse(raw);
   if (!pesan.success) return { ok: false as const, galat: "Pesan kosong atau terlalu panjang." };
   const angka = nilai === undefined ? null : Nilai.safeParse(nilai);
@@ -134,7 +134,8 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
   const db = getSupabase();
   const p = await prospekDitawari(farmerId, id);
   if (!p) return { ok: false as const, galat: "Pembeli tidak ditemukan atau tidak berminat." };
-  const isi = { message: pesan.data, status, sent_at: status === "terkirim" ? new Date().toISOString() : null };
+  // Persetujuan belum berarti terkirim: sent_at baru diisi lewat tandaiTerkirimProspek.
+  const isi = { message: pesan.data, status, approved_at: status === "disetujui" ? new Date().toISOString() : null, sent_at: null };
   if (!angka) {
     const { data: d } = await db.from("prospect_offers").select("need_date")
       .eq("prospect_id", id).eq("farmer_id", farmerId).eq("is_current", true).eq("status", "persetujuan").maybeSingle();
@@ -154,26 +155,41 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
   if (data?.length) return { ok: true as const };
   const n = angka ?? Nilai.safeParse(tanggalButuh(p) ? p : {});
   if (!n.success) return { ok: false as const, galat: "Buka Buat Penawaran di Jaringan Pembeli, lalu isi volume dan harga." };
-  // Sudah terkirim atau sepakat: indeks unik menolak baris kedua.
+  // Sudah disetujui atau sepakat: indeks unik menolak baris kedua.
   const baru = await db.from("prospect_offers").insert({
     ...isi, ...n.data, commodity: p.commodity, need_date: tanggalButuh(p), farmer_id: farmerId, prospect_id: id,
   });
   return baru.error ? gagal : { ok: true as const };
 }
 
-export async function kirimPenawaranProspek(farmerId: string | number, id: number, raw: string, nilai?: unknown) {
-  return tulisPenawaran(farmerId, id, raw, "terkirim", nilai);
+export async function setujuiPenawaranProspek(farmerId: string | number, id: number, raw: string, nilai?: unknown) {
+  return tulisPenawaran(farmerId, id, raw, "disetujui", nilai);
 }
 
 export async function simpanDrafProspek(farmerId: string | number, id: number, raw: string, nilai?: unknown) {
   return tulisPenawaran(farmerId, id, raw, "persetujuan", nilai);
 }
 
-// Tahap tujuan -> tahap asal yang sah. "terkirim" hanya lewat kirimPenawaranProspek.
+// Petani sendiri yang mengirim lewat WhatsApp/email lalu menandainya di sini.
+export async function tandaiTerkirimProspek(farmerId: string | number, id: number) {
+  const { data, error } = await getSupabase()
+    .from("prospect_offers")
+    .update({ status: "terkirim", sent_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("farmer_id", farmerId)
+    .eq("is_current", true)
+    .eq("status", "disetujui")
+    .select("id");
+  return !error && data?.length
+    ? { ok: true as const }
+    : { ok: false as const, galat: "Hanya penawaran yang sudah disetujui yang bisa ditandai terkirim." };
+}
+
+// Tahap tujuan -> tahap asal yang sah. "disetujui" lewat setujuiPenawaranProspek, "terkirim" lewat tandaiTerkirimProspek.
 const ASAL: Record<string, string[]> = {
-  negosiasi: ["terkirim", "negosiasi"], // negosiasi ulang: catat balasan terbaru
+  negosiasi: ["disetujui", "terkirim", "negosiasi"], // negosiasi ulang: catat balasan terbaru
   kesepakatan: ["terkirim", "negosiasi"],
-  ditolak: ["persetujuan", "terkirim", "negosiasi"],
+  ditolak: ["persetujuan", "disetujui", "terkirim", "negosiasi"],
 };
 
 const Balasan = z.object({

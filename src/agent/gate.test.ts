@@ -63,7 +63,7 @@ describe("gerbang persetujuan send_offer", () => {
     const r = await send();
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.awaitingApprovalId).toBeTruthy();
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui" || o.status === "terkirim")).toHaveLength(0);
     expect(t.prospect_offers[0].status).toBe("persetujuan");
     expect(t.agent_runs[0].status).toBe("awaiting_approval");
     expect(t.approvals).toHaveLength(1);
@@ -86,30 +86,33 @@ describe("gerbang persetujuan send_offer", () => {
     expect(t.approvals).toHaveLength(1);
   });
 
-  it("disetujui: terkirim ke outbox, penawaran sent, run berjalan lagi", async () => {
+  it("disetujui: penawaran berstatus disetujui tetapi belum terkirim, run berjalan lagi", async () => {
     await decideApproval(await awaitingId(), { decision: "approve" });
     expect(t.agent_runs[0].status).toBe("running");
     const r = await send();
     expect(r.ok).toBe(true);
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
-    expect(t.prospect_offers[0].status).toBe("terkirim");
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(1);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers[0].status).toBe("disetujui");
+    expect(t.prospect_offers[0].approved_at).toBeTruthy();
+    expect(t.prospect_offers[0].sent_at ?? null).toBeNull();
   });
 
-  it("tidak bisa terkirim dua kali", async () => {
+  it("tidak bisa disetujui dua kali", async () => {
     await decideApproval(await awaitingId(), { decision: "approve" });
     await send();
     const again = await send();
     expect(again.ok).toBe(false);
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(1);
   });
 
-  it("ditolak: tidak terkirim, tidak diminta ulang, run rejected", async () => {
+  it("ditolak: tidak disetujui, tidak diminta ulang, run rejected", async () => {
     await decideApproval(await awaitingId(), { decision: "reject" });
     expect(t.agent_runs[0].status).toBe("rejected");
     const r = await send();
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.awaitingApprovalId).toBeUndefined();
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui" || o.status === "terkirim")).toHaveLength(0);
     expect(t.approvals).toHaveLength(1);
   });
 
@@ -119,11 +122,11 @@ describe("gerbang persetujuan send_offer", () => {
     const r = await send();
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.awaitingApprovalId).toBeTruthy();
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(0);
     expect(t.approvals).toHaveLength(2);
   });
 
-  it("diedit petani: harga baru tersimpan di penawaran dan itulah yang terkirim", async () => {
+  it("diedit petani: harga baru tersimpan di penawaran dan itulah yang disetujui", async () => {
     await decideApproval(await awaitingId(), {
       decision: "edit",
       pricePerKg: 65000,
@@ -156,7 +159,7 @@ describe("gerbang persetujuan send_offer", () => {
 
   it("kegagalan memperbarui penawaran membatalkan seluruh keputusan", async () => {
     const id = await awaitingId();
-    t.prospect_offers[0].status = "terkirim";
+    t.prospect_offers[0].status = "disetujui";
     await expect(decideApproval(id, { decision: "reject" })).rejects.toThrow(
       "offer_changed_before_decision",
     );
@@ -178,7 +181,7 @@ describe("gerbang persetujuan send_offer", () => {
 
   it("sudah disetujui di halaman Penawaran: agen tidak memprosesnya lagi", async () => {
     await decideApproval(await awaitingId(), { decision: "approve" });
-    t.prospect_offers[0].status = "terkirim";
+    t.prospect_offers[0].status = "disetujui";
     expect((await send()).ok).toBe(false);
   });
 });
@@ -188,7 +191,7 @@ describe("sendOffer (T-034): pagar sendiri, di luar gerbang", () => {
     await expect(sendOffer(OFFER, RUN, ctx.farmerId)).rejects.toThrow(
       /Persetujuan tidak cocok/,
     );
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(0);
     expect(t.prospect_offers[0].status).toBe("persetujuan");
   });
 

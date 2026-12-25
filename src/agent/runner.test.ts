@@ -67,7 +67,7 @@ const offerFlow = () =>
   scripted([
     () => call("create_offer_draft", draftArgs),
     (h) => call("send_offer", { offerId: offerIdFrom(h) }),
-    () => say("Penawaran sudah terkirim (simulasi)."),
+    () => say("Penawaran disetujui, belum dikirim."),
   ]);
 
 describe("runAgent", () => {
@@ -87,7 +87,7 @@ describe("runAgent", () => {
     const first = await runAgent(runId, FID, model);
     expect(first.status).toBe("awaiting_approval");
     expect(t.agent_runs[0].status).toBe("awaiting_approval");
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(0);
     expect(seen).toHaveLength(2); // giliran 1 (draft) dan 2 (send_offer); belum ada giliran 3
 
     const approvalId = (first as { approvalIds: string[] }).approvalIds[0];
@@ -99,11 +99,14 @@ describe("runAgent", () => {
     const second = await runAgent(runId, FID, model);
     expect(second).toEqual({
       status: "completed",
-      text: "Penawaran sudah terkirim (simulasi).",
+      text: "Penawaran disetujui, belum dikirim.",
     });
     expect(seen).toHaveLength(3); // hanya satu giliran model baru; giliran 2 tidak diulang
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(1);
-    expect(t.prospect_offers[0].status).toBe("terkirim");
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(1);
+    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers[0].status).toBe("disetujui");
+    expect(t.prospect_offers[0].approved_at).toBeTruthy();
+    expect(t.prospect_offers[0].sent_at ?? null).toBeNull();
     expect(t.agent_runs[0].status).toBe("completed");
     expect(t.agent_steps.map((s) => s.kind)).toEqual([
       "message",
@@ -146,7 +149,7 @@ describe("runAgent", () => {
     });
     expect(t.agent_runs[0].status).toBe("rejected");
     await expect(runAgent(runId, FID, model)).rejects.toThrow(/rejected/);
-    expect(t.prospect_offers.filter((o) => o.status === "terkirim")).toHaveLength(0);
+    expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(0);
   });
 
   it("galat tool (argumen sah tetapi tool tidak ada) dikembalikan ke model sebagai teks", async () => {
