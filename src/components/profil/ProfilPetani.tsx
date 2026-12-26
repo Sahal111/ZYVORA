@@ -49,6 +49,7 @@ type ProfilData = {
   }[];
   lands: Lahan[];
   approvedAgreements: number;
+  lotDipanen: number;
 };
 
 type Props = {
@@ -627,10 +628,10 @@ export function ProfilPetani({
                 </div>
                 <div className="relative z-10 flex items-baseline justify-between gap-1">
                   <strong className="font-rubik font-bold text-2xl text-[#121315] tabular-nums leading-none m-0">
-                    —
+                    {profil?.lotDipanen ?? 0}
                   </strong>
                   <span className="text-[11px] font-medium text-[#3F4142]">
-                    belum tersedia
+                    lot dipanen
                   </span>
                 </div>
               </article>

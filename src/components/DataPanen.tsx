@@ -2,7 +2,7 @@
 
 import { PilihKomoditas } from "@/components/PilihKomoditas";
 import { useState } from "react";
-import { simpanLot, ubahStatus } from "@/app/dasbor/data-panen/actions";
+import { hapus, simpanLot, ubahStatus } from "@/app/dasbor/data-panen/actions";
 import { MUTU, ringkasPanen, STATUS_LOT, type LotTampil, type StatusLot } from "@/lib/panen";
 
 const NAMA: Record<StatusLot, string> = { perencanaan: "Perencanaan", menunggu: "Menunggu Panen", siap: "Siap Dijual", selesai: "Selesai" };
@@ -259,6 +259,10 @@ export function DataPanen({ lot, komoditas, hariIni }: { lot: LotTampil[]; komod
                         <select aria-label={`Status ${l.commodity} ${l.location}`} value={l.status} disabled={sibuk} onChange={(e) => kirim(() => ubahStatus(l.id, e.target.value))} className={`rounded-full border py-1 pl-2.5 pr-7 text-[11px] font-semibold ${BULAT[l.status]}`}>
                           {STATUS_LOT.map((x) => <option key={x} value={x}>{NAMA[x]}</option>)}
                         </select>
+                        <button type="button" disabled={sibuk} aria-label={`Hapus ${l.commodity} ${l.location}`} className="ml-2 text-[11px] font-semibold text-[#C62828] hover:underline disabled:opacity-50"
+                          onClick={() => window.confirm(`Hapus lot ${l.commodity} ${l.volume_kg} kg di ${l.location}?`) && kirim(() => hapus(l.id))}>
+                          Hapus
+                        </button>
                       </td>
                     </tr>
                   );

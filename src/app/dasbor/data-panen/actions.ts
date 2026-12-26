@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { tambahLot, ubahStatusLot } from "@/lib/panen";
+import { hapusLot, tambahLot, ubahStatusLot } from "@/lib/panen";
 import { requireFarmer } from "../../session";
 
 export async function simpanLot(data: unknown) {
@@ -12,6 +12,12 @@ export async function simpanLot(data: unknown) {
 
 export async function ubahStatus(id: number, status: string) {
   const hasil = await ubahStatusLot((await requireFarmer()).id, id, status);
+  if (hasil.ok) revalidatePath("/dasbor/data-panen");
+  return hasil;
+}
+
+export async function hapus(id: number) {
+  const hasil = await hapusLot((await requireFarmer()).id, Number(id));
   if (hasil.ok) revalidatePath("/dasbor/data-panen");
   return hasil;
 }

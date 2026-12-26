@@ -10,7 +10,6 @@ import {
   kirimPesanan,
   selesaikanPengiriman,
   perbaruiTahapanPersiapan,
-  tambahJadwalPanen,
   ubahBuktiPengiriman,
   type DataJadwal,
   type JenisKalender,
@@ -195,9 +194,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
   const [pengirimanStatus, setPengirimanStatus] = useState("all");
   const [riwayatFilter, setRiwayatFilter] = useState({ periode: "all", komoditas: "all", pembeli: "all", status: "all" });
   const [detailRef, setDetailRef] = useState<string | null>(null);
-  const [bukaBuat, setBukaBuat] = useState(false);
-  const [formBuat, setFormBuat] = useState({ komoditas: "", lokasi: "", tanggal: hariIni, volume: "350" });
-
   useEffect(() => {
     if (data === awal) return; // belum ada perubahan dari petani
     simpanJadwalPetani(data).then((r) => setGagalSimpan(!r.ok), () => setGagalSimpan(true));
@@ -208,7 +204,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setDetailRef(null);
-        setBukaBuat(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -243,7 +238,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
     { label: "Dalam Persiapan", nilai: kpi.dalamPersiapan, satuan: "sortir", ikon: "box", radial: "radial-gradient(120px circle at 92% 8%, rgba(87,165,48,0.08), transparent 72%)" },
     { label: "Sedang Berjalan", nilai: kpi.sedangBerjalan, satuan: "jalan", ikon: "truck", hijau: true, dot: true, radial: "radial-gradient(120px circle at 92% 8%, rgba(87,165,48,0.12), transparent 72%)" },
     { label: "Tunggu Konfirmasi", nilai: kpi.tungguKonfirmasi, satuan: "bukti", ikon: "check", radial: "radial-gradient(120px circle at 92% 8%, rgba(37,44,36,0.06), transparent 72%)" },
-    { label: "Bermasalah", nilai: kpi.bermasalah, satuan: "kendala", ikon: "alert", gelap: true, radial: "radial-gradient(130px circle at 90% 12%, rgba(198,40,40,0.22), transparent 70%)" },
   ];
 
   const [tahun, bulan] = bulanTahun.split("-").map(Number);
@@ -273,26 +267,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
       (riwayatFilter.status === "all" || r.status === riwayatFilter.status),
   );
   const totalBiaya = riwayatRows.reduce((sum, r) => sum + r.cost, 0);
-
-  const bukaForm = () => {
-    const komoditas = profil?.crops[0]?.commodity ?? "";
-    const lokasiLahan = profil?.village ? `${rapikan(profil.village)} — Blok B` : profil?.admin2 ? `${rapikan(profil.admin2)} — Blok B` : "Garut — Blok B";
-    setFormBuat({ komoditas, lokasi: lokasiLahan, tanggal: hariIni, volume: "350" });
-    setBukaBuat(true);
-  };
-
-  const simpanJadwal = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const komoditas = formBuat.komoditas.trim();
-    const lokasiLahan = formBuat.lokasi.trim();
-    const volume = Number(formBuat.volume);
-    if (!komoditas || !lokasiLahan || !formBuat.tanggal || !Number.isFinite(volume) || volume < 10) return;
-    const hasil = tambahJadwalPanen(data, { komoditas, lokasi: lokasiLahan, tanggal: formBuat.tanggal, volume });
-    setData(hasil.data);
-    setBulanTahun(formBuat.tanggal.slice(0, 7));
-    setSelectedDay(hasil.day);
-    setBukaBuat(false);
-  };
 
   const ubahFilterRiwayat = (kunci: keyof typeof riwayatFilter, nilai: string) => {
     setRiwayatFilter((f) => ({ ...f, [kunci]: nilai }));
@@ -353,7 +327,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
           </div>
         )}
 
-        <section id="jadwal-ringkasan" aria-label="Ringkasan Jadwal dan Pengiriman" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <section id="jadwal-ringkasan" aria-label="Ringkasan Jadwal dan Pengiriman" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           {daftarKpi.map((k) => (
             <article
               key={k.label}
@@ -434,17 +408,9 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
 
           <div className="flex items-center gap-2 shrink-0 pl-1">
             {gagalSimpan && <span role="alert" className="text-[11px] font-semibold text-red-700">Gagal menyimpan. Muat ulang halaman.</span>}
-            <button
-              type="button"
-              id="open-create-schedule-btn"
-              onClick={bukaForm}
-              className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white pl-3 pr-1.5 py-1 inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold shadow-[0_6px_14px_rgba(18,19,21,0.16)] transition-colors shrink-0"
-            >
-              <span>Buat Jadwal</span>
-              <span className="w-5 h-5 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                <I n="plus" size={11} className="stroke-[2.6]" />
-              </span>
-            </button>
+            <Link href="/dasbor/data-panen" className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-4 py-2 text-[11px] font-semibold shrink-0">
+              Catat Panen
+            </Link>
           </div>
         </section>
 
@@ -600,8 +566,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                       <option value="all">Semua Status</option>
                       <option value="Direncanakan">Direncanakan</option>
                       <option value="Mendekati jadwal">Mendekati jadwal</option>
-                      <option value="Siap dipanen">Siap dipanen</option>
-                      <option value="Sedang dipanen">Sedang dipanen</option>
                       <option value="Selesai dipanen">Selesai dipanen</option>
                       <option value="Tertunda">Tertunda</option>
                       <option value="Dibatalkan">Dibatalkan</option>
@@ -722,17 +686,22 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                             ))}
                           </div>
                         </div>
+                        {o.steps.every((s) => s.done) && (
+                          <form
+                            className="pt-2 border-t border-[#EFEFEF] flex flex-wrap items-center gap-1.5"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const f = new FormData(e.currentTarget);
+                              setData((d) => kirimPesanan(d, o.id, tanggalJakarta(), { transport: String(f.get("transport")), biaya: Number(f.get("biaya")) }));
+                            }}
+                          >
+                            <input name="transport" maxLength={80} placeholder="Angkutan (opsional)" aria-label="Angkutan" className="min-w-0 flex-1 rounded-full border border-[#EFEFEF] px-3 py-1 text-[11px]" />
+                            <input name="biaya" type="number" min="0" step="1" placeholder="Biaya kirim (Rp)" aria-label="Biaya kirim dalam rupiah" className="min-w-0 flex-1 rounded-full border border-[#EFEFEF] px-3 py-1 text-[11px]" />
+                            <button type="submit" className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3.5 py-1 text-[11px] font-semibold">Kirim</button>
+                          </form>
+                        )}
                         <div className="pt-2 border-t border-[#EFEFEF] flex items-center justify-between gap-2">
                           <span className="text-[11px] text-[#3F4142]">{o.packing}</span>
-                          {o.steps.every((s) => s.done) && (
-                            <button
-                              type="button"
-                              onClick={() => setData((d) => kirimPesanan(d, o.id, tanggalJakarta()))}
-                              className="ml-auto rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3.5 py-1 text-[11px] font-semibold"
-                            >
-                              Kirim
-                            </button>
-                          )}
                           <button
                             type="button"
                             onClick={() => setDetailRef(`persiapan:${o.id}`)}
@@ -765,7 +734,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                     <option value="Dalam perjalanan">Dalam perjalanan</option>
                     <option value="Tiba di tujuan">Tiba di tujuan</option>
                     <option value="Diterima pembeli">Diterima pembeli</option>
-                    <option value="Bermasalah">Bermasalah / Dibatalkan</option>
                   </select>
                 </div>
               </div>
@@ -1065,101 +1033,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
         </div>
       )}
 
-      {bukaBuat && (
-        <div
-          id="create-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Buat Jadwal Panen Baru"
-          className="fixed inset-0 z-50 bg-[#252C24]/45 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setBukaBuat(false);
-          }}
-        >
-          <div className="relative w-full max-w-lg max-h-[90vh] rounded-[20px] bg-white/88 backdrop-blur-2xl border border-white/80 ring-1 ring-[#57A530]/15 shadow-[0_24px_64px_rgba(18,19,21,0.28)] overflow-hidden flex flex-col my-auto">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(320px_circle_at_94%_4%,rgba(87,165,48,0.12),transparent_68%),radial-gradient(240px_circle_at_6%_96%,rgba(87,165,48,0.08),transparent_70%)]" />
-            <div className="relative z-10 px-4 sm:px-5 py-3 border-b border-[#EFEFEF]/80 bg-white/75 backdrop-blur-md flex items-start justify-between gap-3 shrink-0">
-              <div className="flex flex-col gap-1 min-w-0">
-                <span className="inline-flex items-center gap-1.5 w-fit rounded-full bg-[#252C24] text-white px-2.5 py-0.5 text-[11px] font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#57A530]" aria-hidden="true" />
-                  Jadwal Lahan
-                </span>
-                <h2 className="font-rubik font-bold text-base sm:text-lg text-[#121315] m-0">Buat Jadwal Panen Baru</h2>
-              </div>
-              <button
-                type="button"
-                aria-label="Tutup form"
-                onClick={() => setBukaBuat(false)}
-                className="w-8 h-8 rounded-full bg-white/90 border border-[#EFEFEF]/90 text-[#121315] inline-flex items-center justify-center hover:bg-[#F7F8F7] transition-colors shrink-0 shadow-sm"
-              >
-                <I n="x" size={16} className="stroke-[2.2]" />
-              </button>
-            </div>
-            <form id="create-schedule-form" onSubmit={simpanJadwal} className="relative z-10 p-4 sm:p-5 flex flex-col gap-3 text-xs overflow-y-auto">
-              <div className="rounded-[16px] bg-white/75 backdrop-blur-md border border-white/90 shadow-[0_2px_12px_rgba(18,19,21,0.03)] p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1 font-semibold text-[#121315]">
-                  Komoditas
-                  <input
-                    type="text"
-                    required
-                    autoFocus
-                    placeholder="cth. Beras, Jagung, Tomat"
-                    value={formBuat.komoditas}
-                    onChange={(e) => setFormBuat((f) => ({ ...f, komoditas: e.target.value }))}
-                    className={INPUT}
-                  />
-                </label>
-                <label className="flex flex-col gap-1 font-semibold text-[#121315]">
-                  Lokasi Lahan
-                  <input
-                    type="text"
-                    required
-                    value={formBuat.lokasi}
-                    onChange={(e) => setFormBuat((f) => ({ ...f, lokasi: e.target.value }))}
-                    className={INPUT}
-                  />
-                </label>
-                <label className="flex flex-col gap-1 font-semibold text-[#121315]">
-                  Tanggal Perkiraan Panen
-                  <input
-                    type="date"
-                    required
-                    value={formBuat.tanggal}
-                    onChange={(e) => setFormBuat((f) => ({ ...f, tanggal: e.target.value }))}
-                    className={INPUT}
-                  />
-                </label>
-                <label className="flex flex-col gap-1 font-semibold text-[#121315]">
-                  Estimasi Volume (kg)
-                  <input
-                    type="number"
-                    required
-                    min="10"
-                    value={formBuat.volume}
-                    onChange={(e) => setFormBuat((f) => ({ ...f, volume: e.target.value }))}
-                    className={INPUT}
-                  />
-                </label>
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-                <button
-                  type="button"
-                  onClick={() => setBukaBuat(false)}
-                  className="rounded-full bg-white/85 hover:bg-[#F7F8F7] border border-[#EFEFEF]/90 px-4 py-2 text-xs font-semibold text-[#121315] transition-colors"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-full bg-[#57A530] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold transition-colors shadow-sm"
-                >
-                  Simpan Jadwal
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

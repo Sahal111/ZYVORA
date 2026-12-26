@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { drafPenawaranProspek, pesanPenawaran, cariProspek, daftarProspek, tambahProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, konfirmasiKebutuhanProspek, simpanKontakProspek, tanggalButuh, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
+import { drafPenawaranProspek, pesanPenawaran, cariProspek, daftarProspek, tambahProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, simpanKontakProspek, tanggalButuh, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
 
 const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: null }) }));
 const eq = vi.fn();
@@ -64,21 +64,7 @@ it("mengubah status hanya milik petani itu dan menolak status lain", async () =>
   expect(eq.mock.calls).toEqual([["id", 7], ["farmer_id", 1]]);
 });
 
-it("menolak kebutuhan yang tidak lengkap sebelum menyentuh database", async () => {
-  update.mockClear();
-  for (const k of [{}, { volume_kg: "0", need_date: "2027-01-05", price_per_kg: "1" }, { volume_kg: "1", need_date: "besok", price_per_kg: "1" }, { volume_kg: "1", need_date: "2020-01-01", price_per_kg: "1" }])
-    expect((await konfirmasiKebutuhanProspek(1, 7, k)).ok).toBe(false);
-  expect(update).not.toHaveBeenCalled();
-});
 
-it("kebutuhan yang dicatat petani tetap berminat, belum aktif", async () => {
-  const q: any = { eq: () => q, in: () => q, select: async () => ({ data: [{ id: 7 }], error: null }) };
-  update.mockReturnValueOnce(q);
-  const nilai = { volume_kg: "100", need_date: "2999-01-01", price_per_kg: "20000" };
-  expect(await konfirmasiKebutuhanProspek(1, 7, nilai)).toEqual({ ok: true });
-  expect(update).toHaveBeenCalledWith({ ...nilai, volume_kg: 100, price_per_kg: 20000, status: "berminat" });
-  expect(tanggalButuh({ status: "aktif", need_date: "2999-01-01" })).toBeNull();
-});
 
 it("tidak menyimpan penawaran kosong", async () => {
   update.mockClear();
@@ -125,11 +111,18 @@ it("menolak tahap penawaran liar dan kontak tidak sah", async () => {
   expect(update).not.toHaveBeenCalled();
 });
 
+it("sepakat wajib punya tanggal kirim", async () => {
+  from.mockClear();
+  expect((await ubahPenawaranProspek(1, 3, "kesepakatan")).ok).toBe(false);
+  expect((await ubahPenawaranProspek(1, 3, "kesepakatan", { need_date: "2020-01-01" })).ok).toBe(false);
+  expect(from).not.toHaveBeenCalled();
+});
+
 it("tahap penawaran diubah di tabel riwayat, bukan di prospek", async () => {
   from.mockClear();
   const q: any = { update: () => q, eq: () => q, in: () => q, select: async () => ({ data: [{ id: 3 }], error: null }) };
   from.mockReturnValueOnce(q);
-  expect(await ubahPenawaranProspek(1, 3, "kesepakatan")).toEqual({ ok: true });
+  expect(await ubahPenawaranProspek(1, 3, "kesepakatan", { need_date: "2999-01-01" })).toEqual({ ok: true });
   expect(from).toHaveBeenCalledWith("prospect_offers");
 });
 

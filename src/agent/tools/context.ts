@@ -1,6 +1,7 @@
 import { getSupabase } from "../../lib/supabase";
 import { DEFAULT_SETTINGS, type Settings } from "../../lib/pricing";
 import { knownRegions } from "./options";
+import { muatPanen, stokBebas } from "../../lib/panen";
 
 // ---------- TOOL: list_buyers ----------
 export async function listBuyers(input: { admin2List: string[]; volumeKg: number }) {
@@ -66,7 +67,7 @@ export async function getFarmerMinPrice(farmerId: string, commodity: string) {
 }
 
 export async function getFarmerProfile(farmerId: string) {
-  const [farmer, cropsRes, landsRes, regions] = await Promise.all([
+  const [farmer, cropsRes, landsRes, regions, lots] = await Promise.all([
     getFarmer(farmerId),
     getSupabase()
       .from("farmer_crops")
@@ -78,7 +79,10 @@ export async function getFarmerProfile(farmerId: string) {
       .eq("farmer_id", farmerId)
       .order("created_at", { ascending: true }),
     knownRegions(),
+    muatPanen(farmerId),
   ]);
+  // Komoditas yang dicatat di Data Panen memakai stok nyata; sisanya perkiraan dari profil.
+  const stok = stokBebas(lots);
   if (cropsRes.error) throw new Error(cropsRes.error.message);
   if (landsRes.error) throw new Error(landsRes.error.message);
   return {
@@ -86,7 +90,7 @@ export async function getFarmerProfile(farmerId: string) {
     admin2: farmer.admin2,
     crops: (cropsRes.data ?? []).filter((c) => c.active !== false).map((c) => ({
       commodity: c.commodity,
-      estVolumeKg: c.est_volume_kg == null ? null : Number(c.est_volume_kg),
+      estVolumeKg: stok.get(String(c.commodity).trim().toLowerCase()) ?? (c.est_volume_kg == null ? null : Number(c.est_volume_kg)),
       minPriceIdr: Number(c.min_price_idr),
     })),
     lands: (landsRes.data ?? []).map((l) => ({

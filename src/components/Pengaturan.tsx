@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { simpanPengaturan } from "@/app/dasbor/pengaturan/actions";
 import {
   gabungPengaturan,
@@ -19,12 +19,7 @@ type Props = {
   settings: Tersimpan | null;
 };
 
-type Demo = {
-  integrasi: { id: string; name: string; desc: string; connected: boolean }[];
-  privasi: { lokasi: boolean };
-};
-
-type Pengaturan = Omit<Demo, "integrasi">;
+type Pengaturan = { privasi: { lokasi: boolean } };
 type Tersimpan = { [K in keyof Pengaturan]?: Partial<Pengaturan[K]> };
 
 const IKON: Record<string, React.ReactNode> = {
@@ -75,36 +70,6 @@ const CENTANG = "rounded border-[#EFEFEF] accent-[#57A530] w-4 h-4 cursor-pointe
 const TOMBOL_UTAMA = "rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold transition-colors shadow-sm";
 const TOMBOL_BAWAH = "rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold";
 
-function buatAwal(
-  profil: Props["profil"],
-  cuaca: Props["cuaca"],
-): Demo {
-  const lokasi = profil?.admin2 ? rapikan(profil.admin2) : "Garut";
-  return {
-    integrasi: [
-      {
-        id: "wa",
-        name: "WhatsApp Business",
-        desc: "Pengiriman WhatsApp nyata belum aktif; penawaran berjalan dalam mode simulasi.",
-        connected: false,
-      },
-      {
-        id: "bmkg",
-        name: "Prakiraan Cuaca BMKG",
-        desc: `Data cuaca wilayah ${lokasi} untuk penjadwalan panen & kirim.`,
-        connected: cuaca.aktif,
-      },
-      {
-        id: "maps",
-        name: "Peta & Rute Armada",
-        desc: "Simulasi estimasi jarak tempuh dan ongkos angkut dari titik kebun (dummy).",
-        connected: false,
-      },
-    ],
-    privasi: { lokasi: true },
-  };
-}
-
 function Jam() {
   const [waktu, setWaktu] = useState<[string, string] | null>(null);
   useEffect(() => {
@@ -145,19 +110,9 @@ function Jam() {
 }
 
 export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
-  const [tab, setTab] = useState("privasi");
   const [bukaMenu, setBukaMenu] = useState(false);
-  const [modal, setModal] = useState<"dukungan" | null>(null);
-  const [dukunganTerkirim, setDukunganTerkirim] = useState(false);
 
-  const [demo, setDemo] = useState<Pengaturan>(() => {
-    const awal = buatAwal(profil, cuaca);
-    return gabungPengaturan(
-      { privasi: awal.privasi },
-      settings,
-    );
-  });
-  const [integrasi, setIntegrasi] = useState(() => buatAwal(profil, cuaca).integrasi);
+  const [demo, setDemo] = useState<Pengaturan>(() => gabungPengaturan({ privasi: { lokasi: true } }, settings));
   const [simpan, setSimpan] = useState<"idle" | "menyimpan" | "tersimpan" | "gagal">("idle");
       const tersimpan = useRef(demo);
       const [galat, setGalat] = useState("");
@@ -189,19 +144,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
 
   const email = akun.email || "—";
   const telepon = akun.phone || "—";
-  // ponytail: status BMKG selalu dari server, bukan dari state lokal.
-  const integrasiTampil = integrasi.map((i) =>
-    i.id === "bmkg" ? { ...i, connected: cuaca.aktif } : i,
-  );
-  const intAktif = integrasiTampil.filter((i) => i.connected).length;
   const lokasi = cuaca.kota ? rapikan(cuaca.kota) : profil?.admin2 ? rapikan(profil.admin2) : "Lokasi";
-
-  const tutup = () => setModal(null);
-
-  const kirimDukungan = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setDukunganTerkirim(true);
-  };
 
   return (
     <div className="flex-1 min-w-0 bg-white flex flex-col">
@@ -225,7 +168,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
                 Pengaturan
               </h1>
               <p className="text-[14px] leading-5 text-[#3F4142] m-0 text-balance">
-                Kelola privasi sistem dan integrasi.
+                Kelola privasi dan keamanan akun.
               </p>
             </div>
           </div>
@@ -283,102 +226,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
           </div>
         )}
 
-        {/* Ringkasan Status Sistem */}
-        <section
-          aria-label="Ringkasan Pengaturan Sistem"
-          className="grid grid-cols-2 gap-2"
-        >
-          <article className="group relative rounded-[16px] bg-gradient-to-b from-white to-[#F7F8F7]/40 border border-[#EFEFEF] px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_10px_rgba(18,19,21,0.03)] hover:-translate-y-0.5 hover:border-[#57A530]/45 transition-all">
-            <div
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(120px_circle_at_92%_8%,rgba(37,44,36,0.06),transparent_72%)]"
-              aria-hidden="true"
-            />
-            <div className="relative z-10 flex items-center justify-between gap-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                Integrasi
-              </span>
-              <span
-                className="w-7 h-7 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <I n="link" size={13} />
-              </span>
-            </div>
-            <div className="relative z-10 flex items-baseline justify-between gap-1">
-              <strong className="font-rubik font-bold text-2xl text-[#121315] tabular-nums leading-none m-0">
-                {intAktif}
-              </strong>
-              <span className="text-[11px] font-medium text-[#3F4142]">
-                layanan aktif
-              </span>
-            </div>
-          </article>
-
-          <article className="relative rounded-[16px] bg-gradient-to-br from-[#121315] via-[#252C24] to-[#374631] border border-[#121315] text-white px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_8px_22px_rgba(18,19,21,0.18)] hover:-translate-y-0.5 transition-all">
-            <div
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(130px_circle_at_90%_12%,rgba(87,165,48,0.30),transparent_70%)]"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute -bottom-8 -right-8 w-24 h-24 rounded-full border border-white/10"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute -bottom-4 -right-4 w-14 h-14 rounded-full border border-white/10"
-              aria-hidden="true"
-            />
-            <div className="relative z-10 flex items-center justify-between gap-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-white/85">
-                Kontrol Petani
-              </span>
-              <span
-                className="w-7 h-7 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.38)]"
-                aria-hidden="true"
-              >
-                <I n="check" size={13} className="stroke-[2.5]" />
-              </span>
-            </div>
-            <div className="relative z-10 flex items-baseline justify-between gap-1">
-              <strong className="font-rubik font-bold text-lg text-white leading-none m-0">
-                Wajib
-              </strong>
-              <span className="text-[11px] font-medium text-white/75">
-                izin transaksi
-              </span>
-            </div>
-          </article>
-        </section>
-
-        {/* Tab pill dock */}
-        <div
-          role="tablist"
-          aria-label="Submenu Pengaturan"
-          className="rounded-[20px] xl:rounded-full bg-[#F7F8F7]/90 border border-[#EFEFEF] p-1 shadow-[0_8px_24px_-10px_rgba(37,44,36,0.10)] flex flex-wrap items-center gap-1 w-fit"
-        >
-          {[
-            ["privasi", "Privasi dan Keamanan"],
-            ["integrasi", "Integrasi"],
-            ["bantuan", "Bantuan dan Informasi"],
-          ].map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              role="tab"
-              aria-selected={tab === k}
-              onClick={() => setTab(k)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
-                tab === k
-                  ? "bg-gradient-to-br from-[#121315] via-[#252C24] to-[#374631] text-white shadow-[0_6px_16px_rgba(18,19,21,0.16)]"
-                  : "text-[#3F4142] hover:text-[#121315]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {/* SUBMENU 4: Privasi dan Keamanan */}
-        {tab === "privasi" && (
+        {(
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
               <section
@@ -411,7 +259,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
                           Izin lokasi wilayah untuk ongkos kirim
                         </span>
                         <span className="text-[11px] text-[#3F4142]">
-                          Memakai kecamatan lahan untuk estimasi jarak armada
+                          Dipakai untuk prakiraan cuaca dan titik lahan di peta
                         </span>
                       </div>
                       <input
@@ -424,24 +272,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
                           }))
                         }
                         className={CENTANG}
-                      />
-                    </label>
-                    <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3 cursor-not-allowed">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">
-                          Autentikasi dua langkah (OTP) belum tersedia
-                        </span>
-                        <span className="text-[11px] text-[#3F4142]">
-                          Verifikasi kode saat masuk dari perangkat baru belum
-                          didukung
-                        </span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={false}
-                        disabled
-                        aria-label="Autentikasi dua langkah (OTP) belum tersedia"
-                        className={`${CENTANG} cursor-not-allowed`}
                       />
                     </label>
                   </div>
@@ -486,302 +316,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
           </div>
         )}
 
-        {/* SUBMENU 5: Integrasi */}
-        {tab === "integrasi" && (
-          <div className="flex flex-col gap-4">
-            <section aria-label="Integrasi Layanan Eksternal" className={KARTU}>
-              <div
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(220px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]"
-                aria-hidden="true"
-              />
-              <div className="relative z-10 flex items-center gap-3">
-                <span className={KEPALA_KARTU} aria-hidden="true">
-                  <I n="link" size={16} />
-                </span>
-                <div className="flex flex-col gap-0.5">
-                  <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                    Integrasi Layanan Eksternal{" "}
-                    <span className="font-medium text-[11px] text-[#858585]">
-                      (dummy)
-                    </span>
-                  </h2>
-                  <p className="text-xs text-[#3F4142] m-0 text-balance">
-                    Mengelola koneksi layanan eksternal yang digunakan aplikasi.
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-3">
-                {integrasiTampil.map((item) => (
-                  <article
-                    key={item.id}
-                    className="rounded-[16px] bg-white border border-[#EFEFEF] hover:border-[#57A530]/40 transition-colors p-4 flex flex-col justify-between gap-3"
-                  >
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-rubik text-sm font-bold text-[#121315] m-0">
-                          {item.name}
-                        </h3>
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shrink-0 ${
-                            item.connected
-                              ? "bg-[#F7F8F7] text-[#252C24] border border-[#57A530]/35"
-                              : "bg-[#F7F8F7] text-[#3F4142] border border-[#EFEFEF]"
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${item.connected ? "bg-[#57A530]" : "bg-[#9B9B9B]"}`}
-                          />
-                          {item.connected ? "Terhubung" : "Nonaktif"}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#3F4142] leading-relaxed m-0 text-balance">
-                        {item.desc}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setIntegrasi((xs) =>
-                          xs.map((x) =>
-                            x.id === item.id
-                              ? { ...x, connected: !x.connected }
-                              : x,
-                          ),
-                        )
-                      }
-                      className="w-full rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] py-1.5 text-xs font-semibold text-[#121315] transition-colors"
-                    >
-                      {item.connected ? "Putuskan Koneksi" : "Hubungkan"}
-                    </button>
-                  </article>
-                ))}
-              </div>
-            </section>
-          </div>
-        )}
-
-        {/* SUBMENU 6: Bantuan */}
-        {tab === "bantuan" && (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-              <section
-                aria-label="Panduan dan FAQ"
-                className={`${KARTU} xl:col-span-7`}
-              >
-                <div
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(180px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]"
-                  aria-hidden="true"
-                />
-                <div className="relative z-10 flex items-center gap-3">
-                  <span className={KEPALA_KARTU} aria-hidden="true">
-                    <I n="help" size={16} />
-                  </span>
-                  <div className="flex flex-col gap-0.5">
-                    <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                      Panduan &amp; FAQ
-                    </h2>
-                    <p className="text-xs text-[#3F4142] m-0">
-                      Pertanyaan umum seputar alur panen dan AI Agent.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="relative z-10 flex flex-col gap-2 text-xs">
-                  <details
-                    open
-                    className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2"
-                  >
-                    <summary className="font-semibold text-[#121315] cursor-pointer">
-                      Apakah AI Agent bisa menyetujui penawaran otomatis?
-                    </summary>
-                    <p className="text-[11px] text-[#3F4142] m-0 mt-1.5 leading-relaxed">
-                      Tidak. AI Agent hanya membantu analisis harga, pencarian
-                      pembeli, dan penyusunan draf. Keputusan final selalu di
-                      tangan petani.
-                    </p>
-                  </details>
-                  <details className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2">
-                    <summary className="font-semibold text-[#121315] cursor-pointer">
-                      Bagaimana alur dari Data Panen ke Penawaran?
-                    </summary>
-                    <p className="text-[11px] text-[#3F4142] m-0 mt-1.5 leading-relaxed">
-                      Catat stok di Data Panen, jalankan simulasi di AI Agent
-                      atau buat penawaran langsung di menu Penawaran, lalu
-                      jadwalkan armada di Jadwal &amp; Pengiriman.
-                    </p>
-                  </details>
-                  <details className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2">
-                    <summary className="font-semibold text-[#121315] cursor-pointer">
-                      Kapan nomor telepon saya terlihat oleh pembeli?
-                    </summary>
-                    <p className="text-[11px] text-[#3F4142] m-0 mt-1.5 leading-relaxed">
-                      Nomor telepon dan alamat lengkap hanya dibagikan setelah
-                      Anda menyetujui kesepakatan penjualan.
-                    </p>
-                  </details>
-                </div>
-              </section>
-
-              <section
-                aria-label="Dukungan dan Informasi Aplikasi"
-                className={`${KARTU} xl:col-span-5`}
-              >
-                <div
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(180px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]"
-                  aria-hidden="true"
-                />
-                <div className="relative z-10 flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className={KEPALA_KARTU} aria-hidden="true">
-                      <I n="info" size={16} />
-                    </span>
-                    <div className="flex flex-col gap-0.5">
-                      <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
-                        Informasi &amp; Dukungan
-                      </h2>
-                      <p className="text-xs text-[#3F4142] m-0">
-                        Detail versi dan bantuan teknis.
-                      </p>
-                    </div>
-                  </div>
-
-                  <dl className="flex flex-col gap-2 m-0 text-xs">
-                    <div className={BARIS}>
-                      <dt className="text-[#3F4142]">Versi aplikasi</dt>
-                      <dd className="font-semibold text-[#121315] tabular-nums m-0">
-                        AgriTrade v2.4.0
-                      </dd>
-                    </div>
-                    <div className={BARIS}>
-                      <dt className="text-[#3F4142]">Kebijakan privasi</dt>
-                      <dd className="font-semibold text-[#3F7F20] m-0">
-                        Diperbarui Des 2026
-                      </dd>
-                    </div>
-                    <div className={BARIS}>
-                      <dt className="text-[#3F4142]">Layanan bantuan</dt>
-                      <dd className="font-semibold text-[#121315] m-0">
-                        dukungan@agritrade.id
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDukunganTerkirim(false);
-                    setModal("dukungan");
-                  }}
-                  className="relative z-10 w-full rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white py-2 text-xs font-semibold transition-colors shadow-sm"
-                >
-                  Hubungi Tim Dukungan
-                </button>
-              </section>
-            </div>
-          </div>
-        )}
       </div>
-
-      {/* Modal */}
-      {modal && (
-        <div
-          id="settings-modal"
-          className="fixed inset-0 z-50 bg-[#252C24]/45 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) tutup();
-          }}
-        >
-          <div className="relative w-full max-w-lg max-h-[90vh] rounded-[20px] bg-white/88 backdrop-blur-2xl border border-white/80 ring-1 ring-[#57A530]/15 shadow-[0_24px_64px_rgba(18,19,21,0.28)] overflow-hidden flex flex-col my-auto">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(320px_circle_at_94%_4%,rgba(87,165,48,0.12),transparent_68%),radial-gradient(240px_circle_at_6%_96%,rgba(87,165,48,0.08),transparent_70%)]" />
-            <div className="relative z-10 px-4 sm:px-5 py-3 border-b border-[#EFEFEF]/80 bg-white/75 backdrop-blur-md flex items-start justify-between gap-3 shrink-0">
-              <div className="flex flex-col gap-1 min-w-0">
-                <span className="inline-flex items-center gap-1.5 w-fit rounded-full bg-[#252C24] text-white px-2.5 py-0.5 text-[11px] font-semibold">
-                  Bantuan &amp; Informasi
-                </span>
-                <h2 className="font-rubik font-bold text-base sm:text-lg text-[#121315] m-0">
-                  Kirim Pesan ke Tim Dukungan
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={tutup}
-                aria-label="Tutup modal"
-                className="w-8 h-8 rounded-full bg-white/90 border border-[#EFEFEF]/90 text-[#121315] inline-flex items-center justify-center hover:bg-[#F7F8F7] transition-colors shrink-0 shadow-sm"
-              >
-                <I n="x" size={16} className="stroke-[2.2]" />
-              </button>
-            </div>
-
-            {modal === "dukungan" && !dukunganTerkirim && (
-              <form
-                onSubmit={kirimDukungan}
-                className="relative z-10 p-4 sm:p-5 flex flex-col gap-3 text-xs overflow-y-auto"
-              >
-                <div className="rounded-[16px] bg-white/75 border border-white/90 p-3 flex flex-col gap-3">
-                  <label className="flex flex-col gap-1 font-semibold">
-                    Topik Bantuan
-                    <input
-                      type="text"
-                      placeholder="cth. Kendala notifikasi WhatsApp"
-                      required
-                      className={KOLOM}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 font-semibold">
-                    Keterangan
-                    <textarea
-                      rows={3}
-                      placeholder="Jelaskan singkat kendala atau pertanyaan Anda..."
-                      required
-                      className={KOLOM}
-                    />
-                  </label>
-                </div>
-                <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-                  <button
-                    type="button"
-                    onClick={tutup}
-                    className={TOMBOL_BAWAH}
-                  >
-                    Batal
-                  </button>
-                  <button type="submit" className={TOMBOL_UTAMA}>
-                    Kirim Pesan
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {modal === "dukungan" && dukunganTerkirim && (
-              <div className="relative z-10 p-4 sm:p-5 flex flex-col gap-3 text-xs overflow-y-auto">
-                <div className="rounded-[16px] bg-[#F7F8F7] border border-[#57A530]/30 p-3 flex items-start gap-2 text-[#3F4142] leading-relaxed">
-                  <I
-                    n="info"
-                    size={14}
-                    className="text-[#3F7F20] shrink-0 mt-0.5"
-                  />
-                  <span>
-                    Pesan Anda tercatat di peramban ini (mode demo/dummy).
-                    Pengiriman ke tim dukungan belum tersambung, jadi belum ada
-                    pesan yang terkirim.
-                  </span>
-                </div>
-                <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-                  <button
-                    type="button"
-                    onClick={tutup}
-                    className={TOMBOL_UTAMA}
-                  >
-                    Tutup
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

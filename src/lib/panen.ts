@@ -58,6 +58,22 @@ export function ringkasPanen(lots: LotTampil[]) {
   };
 }
 
+// Kg yang benar-benar bisa dijual per komoditas (sudah dipanen, belum dialokasikan).
+export function stokBebas(lots: LotTampil[]) {
+  const stok = new Map<string, number>();
+  for (const l of lots) {
+    const k = l.commodity.trim().toLowerCase();
+    stok.set(k, (stok.get(k) ?? 0) + (l.status === "siap" ? l.volume_kg - l.dialokasikan : 0));
+  }
+  return stok;
+}
+
+export async function hapusLot(farmerId: string, id: number) {
+  // Filter farmer_id wajib: server memakai service role, jadi RLS tidak melindungi.
+  const { data, error } = await getSupabase().from("harvest_lots").delete().eq("id", id).eq("farmer_id", farmerId).select("id");
+  return !error && data?.length ? { ok: true as const } : { ok: false as const, galat: "Gagal menghapus." };
+}
+
 export async function muatPanen(farmerId: string) {
   const db = getSupabase();
   const [lot, sepakat] = await Promise.all([

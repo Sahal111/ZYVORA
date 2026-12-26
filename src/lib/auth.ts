@@ -3,8 +3,17 @@ import { getSupabase } from "./supabase";
 
 // Sesi T-032 (DEC-030): login lewat Supabase Auth, token akses disimpan di cookie httpOnly, dan SETIAP permintaan
 // memverifikasi token itu ke Supabase lalu mencari petani lewat farmers.user_id. Identitas petani tidak pernah datang dari body atau model (DEC-023).
-// shortcut: tanpa penyegaran token; sesi berakhir saat token akses kedaluwarsa (bawaan Supabase 1 jam) dan petani masuk lagi. Upgrade ke @supabase/ssr bila perlu sesi panjang.
+// Token akses berumur pendek; src/proxy.ts menukar token penyegar dengan yang baru saat cookie akses habis.
 export const SESSION_COOKIE = "zy_session";
+export const REFRESH_COOKIE = "zy_refresh";
+export const opsiCookie = (maxAge: number) => ({
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  maxAge,
+});
+export const UMUR_REFRESH = 60 * 60 * 24 * 30;
 
 export type AuthFarmer = { id: string; name: string; userId: string; admin2: string };
 
@@ -21,6 +30,7 @@ export async function signIn(email: string, password: string) {
   if (error || !data.session) return null; // pesan Supabase tidak diteruskan: tidak membedakan surel salah dan sandi salah
   return {
     accessToken: data.session.access_token,
+    refreshToken: data.session.refresh_token,
     expiresIn: data.session.expires_in,
   };
 }
@@ -37,7 +47,7 @@ export async function signUp(email: string, password: string, meta?: Record<stri
   }).auth.signUp({ email, password, options: { data: meta } });
   if (error) return { ok: false as const, weak: /password/i.test(error.message) };
   // Surel yang sudah terdaftar tidak membocorkan keberadaan akun: hasilnya sama dengan pendaftaran baru.
-  return { ok: true as const, accessToken: data.session?.access_token ?? null, expiresIn: data.session?.expires_in ?? 0 };
+  return { ok: true as const, accessToken: data.session?.access_token ?? null, refreshToken: data.session?.refresh_token ?? "", expiresIn: data.session?.expires_in ?? 0 };
 }
 
 // Provider email berarti akun punya sandi; akun Google saja tidak punya sandi lama untuk diverifikasi.
@@ -195,3 +205,11 @@ export const klienGoogle = (storage: Simpanan) =>
       detectSessionInUrl: false,
     },
   });
+
+// null = token penyegar tidak sah atau sudah dicabut.
+export async function segarkanSesi(refreshToken: string) {
+  const { data, error } = await klienAnon().auth.refreshSession({ refresh_token: refreshToken });
+  if (error || !data.session) return null;
+  const { access_token, refresh_token, expires_in } = data.session;
+  return { accessToken: access_token, refreshToken: refresh_token, expiresIn: expires_in };
+}

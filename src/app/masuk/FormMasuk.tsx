@@ -114,7 +114,7 @@ export function FormMasuk({ baru }: { baru: boolean }) {
               defaultChecked={state.setuju}
               className="size-4 accent-[#2E4A36]"
             />
-            Saya menyetujui Ketentuan &amp; Privasi
+            <span>Saya menyetujui <Link href="/privasi" target="_blank" className="underline">Ketentuan &amp; Privasi</Link></span>
           </label>
         </>
       )}

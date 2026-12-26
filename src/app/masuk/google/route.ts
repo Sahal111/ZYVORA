@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE } from "@/lib/auth";
+import { REFRESH_COOKIE, SESSION_COOKIE, UMUR_REFRESH, opsiCookie } from "@/lib/auth";
 import { klienGoogleCookie } from "../google";
 
 export async function GET(req: Request) {
@@ -10,13 +10,9 @@ export async function GET(req: Request) {
     await klienGoogleCookie()
   ).auth.exchangeCodeForSession(code);
   if (error || !data.session) redirect("/masuk?gagal=1");
-  const { access_token, expires_in } = data.session;
-  (await cookies()).set(SESSION_COOKIE, access_token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: expires_in,
-  });
+  const { access_token, refresh_token, expires_in } = data.session;
+  const jar = await cookies();
+  jar.set(SESSION_COOKIE, access_token, opsiCookie(expires_in));
+  jar.set(REFRESH_COOKIE, refresh_token, opsiCookie(UMUR_REFRESH));
   redirect("/dasbor");
 }

@@ -115,12 +115,6 @@ export type DetailJadwal = {
   shipmentId: string | null;
 };
 
-export type InputJadwal = {
-  komoditas: string;
-  lokasi: string;
-  tanggal: string;
-  volume: number;
-};
 
 export const NAMA_BULAN = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -186,7 +180,6 @@ export function hitungKpi(data: DataJadwal) {
     dalamPersiapan: prepOrders.filter((o) => ["Dalam persiapan", "Sebagian siap"].includes(o.status)).length,
     sedangBerjalan: activeShipments.filter((s) => s.status === "Dalam perjalanan").length,
     tungguKonfirmasi: activeShipments.filter((s) => s.status === "Tiba di tujuan").length,
-    bermasalah: activeShipments.filter((s) => ["Bermasalah", "Dibatalkan"].includes(s.status)).length,
   };
 }
 
@@ -213,13 +206,14 @@ export function ubahBuktiPengiriman(data: DataJadwal, id: string, kunci: KunciBu
   };
 }
 
-export function kirimPesanan(data: DataJadwal, id: string, tanggal: string): DataJadwal {
+export function kirimPesanan(data: DataJadwal, id: string, tanggal: string, angkut?: { transport: string; biaya: number }): DataJadwal {
   const order = data.prepOrders.find((o) => o.id === id);
   if (!order || !order.steps.every((s) => s.done)) return data;
   const shipmentId = id.replace("ORD", "SHP");
   const kirim: PengirimanAktif = {
     id: shipmentId, dealId: order.dealId, buyer: order.buyer, commodity: order.commodity, volume: `${order.totalVol} kg`,
-    origin: order.storage, destination: order.buyer, departDate: labelTanggal(tanggal, true), etaDate: "-", transport: "-", cost: "-",
+    origin: order.storage, destination: order.buyer, departDate: labelTanggal(tanggal, true), etaDate: "-", transport: angkut?.transport.trim() || "-",
+    cost: angkut && angkut.biaya > 0 ? `Rp${angkut.biaya.toLocaleString("id-ID")}` : "-",
     status: "Dalam perjalanan",
     docs: { prePhoto: false, loadPhoto: false, handoverProof: false, buyerConfirm: false },
     timeline: [{ time: labelTanggal(tanggal, true), text: "Dikirim oleh petani" }],
@@ -257,45 +251,31 @@ export function selesaikanPengiriman(data: DataJadwal, id: string, tanggal: stri
   };
 }
 
-export function tambahJadwalPanen(data: DataJadwal, input: InputJadwal): { data: DataJadwal; day: number } {
-  const day = Number(input.tanggal.slice(8, 10)) || 29;
-  const id = `HVT-${String(data.harvestSchedules.length + 1).padStart(3, "0")}`;
-  const calId = `CAL-${String(data.calendarEvents.length + 1).padStart(2, "0")}`;
+export type LotJadwal = { id: number; commodity: string; location: string; status: string; volume_kg: number; harvest_date: string; actual_date: string | null };
+
+const STATUS_PANEN: Record<string, string> = { perencanaan: "Direncanakan", menunggu: "Mendekati jadwal", siap: "Selesai dipanen", selesai: "Selesai dipanen" };
+
+// Jadwal panen dibaca dari Data Panen. Entri manual lama (id bukan LOT-) tetap dipertahankan.
+export function gabungPanen(data: DataJadwal, lots: LotJadwal[]): DataJadwal {
+  const panen: JadwalPanen[] = lots.map((l) => ({
+    id: `LOT-${l.id}`, commodity: l.commodity, location: l.location, area: "-",
+    estDate: labelTanggal(l.harvest_date, true), estVol: `${l.volume_kg} kg`,
+    actDate: l.actual_date ? labelTanggal(l.actual_date, true) : "—",
+    actVol: l.actual_date ? `${l.volume_kg} kg` : "—",
+    status: STATUS_PANEN[l.status] ?? l.status,
+  }));
+  const acara: AcaraKalender[] = lots.map((l, i) => {
+    const tanggal = l.actual_date ?? l.harvest_date;
+    return {
+      id: `CAL-LOT-${l.id}`, day: Number(tanggal.slice(8, 10)), dateLabel: labelTanggal(tanggal),
+      title: `Panen ${l.commodity}`, commodity: l.commodity, volume: `${l.volume_kg} kg`, location: l.location,
+      type: "Panen", status: panen[i].status, refType: "panen", refId: `LOT-${l.id}`,
+    };
+  });
   return {
-    day,
-    data: {
-      ...data,
-      harvestSchedules: [
-        {
-          id,
-          commodity: input.komoditas,
-          location: input.lokasi,
-          area: "0,5 ha",
-          estDate: labelTanggal(input.tanggal, true),
-          estVol: `${input.volume} kg`,
-          actDate: "—",
-          actVol: "—",
-          status: "Direncanakan",
-        },
-        ...data.harvestSchedules,
-      ],
-      calendarEvents: [
-        ...data.calendarEvents,
-        {
-          id: calId,
-          day,
-          dateLabel: labelTanggal(input.tanggal),
-          title: `Panen ${input.komoditas}`,
-          commodity: input.komoditas,
-          volume: `${input.volume} kg`,
-          location: input.lokasi,
-          type: "Panen",
-          status: "Direncanakan",
-          refType: "panen",
-          refId: id,
-        },
-      ],
-    },
+    ...data,
+    harvestSchedules: [...panen, ...data.harvestSchedules.filter((h) => !h.id.startsWith("LOT-"))],
+    calendarEvents: [...data.calendarEvents.filter((e) => !e.id.startsWith("CAL-LOT-")), ...acara],
   };
 }
 
@@ -304,10 +284,10 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
   const dasar: DetailJadwal = {
     title: `Detail #${id}`,
     eyebrow: "Detail Aktivitas",
-    pesanan: { kesepakatan: "#OFF-0012", pembeli: "Distributor A · Pasar Induk Caringin", komoditas: "Cabai Rawit Merah", volume: "500 kg" },
-    jadwal: { panen: "28 Des 2026", persiapan: "24 Des 2026", pengambilan: "24 Des 2026", pengiriman: "24 Des 2026" },
-    distribusi: { asal: "Garut, Jawa Barat", tujuan: "Bandung, Jawa Barat", transport: "Pick-up L300 · D 8412 XY", biaya: "Rp450.000" },
-    docs: { prePhoto: true, loadPhoto: true, handoverProof: false, buyerConfirm: false },
+    pesanan: { kesepakatan: "-", pembeli: "-", komoditas: "-", volume: "-" },
+    jadwal: { panen: "-", persiapan: "-", pengambilan: "-", pengiriman: "-" },
+    distribusi: { asal: "-", tujuan: "-", transport: "-", biaya: "-" },
+    docs: { prePhoto: false, loadPhoto: false, handoverProof: false, buyerConfirm: false },
     timeline: null,
     shipmentId: null,
   };
@@ -337,7 +317,7 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
       eyebrow: `Status: ${h.status}`,
       pesanan: { kesepakatan: "Perencanaan Lahan", pembeli: "Stok Internal Petani", komoditas: h.commodity, volume: `Est. ${h.estVol} (Aktual: ${h.actVol})` },
       jadwal: { panen: h.estDate, persiapan: "Menyusul setelah panen", pengambilan: "—", pengiriman: "—" },
-      distribusi: { asal: h.location, tujuan: "Gudang Sortir Garut", transport: "Angkut Lahan", biaya: "Internal" },
+      distribusi: { asal: h.location, tujuan: "Gudang sortir", transport: "Angkut Lahan", biaya: "Internal" },
       docs: { prePhoto: h.status === "Selesai dipanen", loadPhoto: false, handoverProof: false, buyerConfirm: false },
     };
   }

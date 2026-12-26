@@ -5,7 +5,7 @@ import {
   hitungKpi,
   perbaruiTahapanPersiapan,
   statusPersiapan,
-  tambahJadwalPanen,
+  gabungPanen,
   ubahBuktiPengiriman,
   type DataJadwal,
 } from "./jadwal";
@@ -53,7 +53,6 @@ describe("jadwal pengiriman", () => {
       dalamPersiapan: 1,
       sedangBerjalan: 1,
       tungguKonfirmasi: 1,
-      bermasalah: 1,
     });
   });
 
@@ -79,42 +78,13 @@ describe("jadwal pengiriman", () => {
     expect(hitungKpi(data).tungguKonfirmasi).toBe(0);
   });
 
-  it("menambah jadwal panen dan acara kalender", () => {
-    const hasil = tambahJadwalPanen(buatData(), {
-      komoditas: "Cabai Merah",
-      lokasi: "Sukamaju — Blok B",
-      tanggal: "2026-12-29",
-      volume: 350,
-    });
-    expect(hasil.day).toBe(29);
-    expect(hasil.data.harvestSchedules[0]).toMatchObject({
-      id: "HVT-003",
-      commodity: "Cabai Merah",
-      estDate: "29 Des 2026",
-      estVol: "350 kg",
-      status: "Direncanakan",
-    });
-    expect(hasil.data.harvestSchedules).toHaveLength(3);
-    expect(hasil.data.calendarEvents.at(-1)).toMatchObject({
-      id: "CAL-02",
-      day: 29,
-      refId: "HVT-003",
-    });
-    expect(hitungKpi(hasil.data).panenMendatang).toBe(2);
-  });
-
-  it("menerima jadwal di bulan lain dan menggeser bulan", () => {
-    const hasil = tambahJadwalPanen(buatData(), {
-      komoditas: "Beras",
-      lokasi: "Sukamaju — Blok A",
-      tanggal: "2027-01-05",
-      volume: 200,
-    });
-    expect(hasil.day).toBe(5);
-    expect(hasil.data.harvestSchedules[0]?.estDate).toBe("5 Jan 2027");
-    expect(hasil.data.calendarEvents.at(-1)?.dateLabel).toBe("5 Januari 2027");
-    expect(geserBulan("2026-12", 1)).toBe("2027-01");
-    expect(geserBulan("2027-01", -1)).toBe("2026-12");
+  it("jadwal panen mengikuti Data Panen tanpa menggandakan entri", () => {
+    const lot = { id: 3, commodity: "Tomat", location: "Blok A", status: "menunggu", volume_kg: 120, harvest_date: "2027-01-05", actual_date: null };
+    const d = gabungPanen(gabungPanen(buatData(), [lot]), [lot]);
+    expect(d.harvestSchedules.filter((h) => h.id === "LOT-3")).toHaveLength(1);
+    expect(d.harvestSchedules.length).toBe(buatData().harvestSchedules.length + 1);
+    expect(d.calendarEvents.find((e) => e.id === "CAL-LOT-3")?.dateLabel).toContain("2027");
+    expect(gabungPanen(d, []).harvestSchedules).toEqual(buatData().harvestSchedules);
   });
 
   it("menyusun detail pengiriman lengkap dengan bukti dan riwayat status", () => {

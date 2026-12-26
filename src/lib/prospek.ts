@@ -58,27 +58,6 @@ export async function ubahStatusProspek(farmerId: string | number, id: number, r
   return { ok: !error };
 }
 
-const Kebutuhan = z.object({
-  volume_kg: z.coerce.number().positive(),
-  need_date: z.iso.date().refine((t) => t >= hariIni()),
-  price_per_kg: z.coerce.number().positive(),
-});
-
-// Data yang dicatat petani belum membuktikan demand buyer.
-export async function konfirmasiKebutuhanProspek(farmerId: string | number, id: number, raw: unknown) {
-  const k = Kebutuhan.safeParse(raw);
-  if (!k.success) return { ok: false as const, galat: "Isian belum lengkap." };
-  const { data, error } = await getSupabase()
-    .from("buyer_prospects")
-    // Penawaran lama ditutup oleh trigger di database (migrasi 0020).
-    .update({ ...k.data, status: "berminat" })
-    .eq("id", id)
-    .eq("farmer_id", farmerId)
-    .in("status", ["berminat", "aktif"])
-    .select("id");
-  return !error && data?.length ? { ok: true as const } : { ok: false as const, galat: "Gagal menyimpan." };
-}
-
 // Belum ada jalur konfirmasi buyer, jadi kebutuhan yang diinput petani tidak dipakai agen.
 export const tanggalButuh = (_p: { status: string; need_date: string | null }) => null;
 
@@ -216,13 +195,17 @@ const Balasan = z.object({
   counter_price: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().positive().nullable()),
 });
 
+const Sepakat = z.object({ need_date: z.iso.date().refine((t) => t >= hariIni()) });
+
 export async function ubahPenawaranProspek(farmerId: string | number, id: number, ke: string, balasan?: unknown) {
   if (!Object.hasOwn(ASAL, ke)) return { ok: false as const };
   const b = ke === "negosiasi" ? Balasan.safeParse(balasan) : null;
   if (b && !b.success) return { ok: false as const, galat: "Isi balasan pembeli; harga tawar harus lebih dari 0." };
+  const s = ke === "kesepakatan" ? Sepakat.safeParse(balasan) : null;
+  if (s && !s.success) return { ok: false as const, galat: "Isi tanggal kirim (hari ini atau sesudahnya)." };
   const { data, error } = await getSupabase()
     .from("prospect_offers")
-    .update({ status: ke, ...b?.data })
+    .update({ status: ke, ...b?.data, ...s?.data })
     .eq("id", id)
     .eq("farmer_id", farmerId)
     .in("status", ASAL[ke])

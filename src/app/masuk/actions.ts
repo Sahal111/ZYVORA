@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
   SESSION_COOKIE,
+  REFRESH_COOKIE,
+  UMUR_REFRESH,
+  opsiCookie,
   signIn,
   signUp,
   gantiSandi,
@@ -46,18 +49,14 @@ export async function masuk(
     };
   if (!sesi)
     return { galat: "Email atau kata sandi salah.", surel: f.data.surel };
-  await simpanSesi(sesi.accessToken, sesi.expiresIn);
+  await simpanSesi(sesi);
   redirect("/dasbor");
 }
 
-async function simpanSesi(token: string, maxAge: number) {
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge,
-  });
+async function simpanSesi(sesi: { accessToken: string; refreshToken: string; expiresIn: number }) {
+  const jar = await cookies();
+  jar.set(SESSION_COOKIE, sesi.accessToken, opsiCookie(sesi.expiresIn));
+  jar.set(REFRESH_COOKIE, sesi.refreshToken, opsiCookie(UMUR_REFRESH));
 }
 
 export async function daftar(
@@ -91,12 +90,14 @@ export async function daftar(
     return {
       info: `Cek email ${surel.data}, lalu klik tautan konfirmasi sebelum masuk. Tidak ada? Lihat folder spam. Sudah pernah daftar? Langsung masuk saja.`,
     };
-  await simpanSesi(hasil.accessToken, hasil.expiresIn);
+  await simpanSesi({ ...hasil, accessToken: hasil.accessToken });
   redirect("/dasbor");
 }
 
 export async function keluar() {
-  (await cookies()).delete(SESSION_COOKIE);
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE);
+  jar.delete(REFRESH_COOKIE);
   redirect("/masuk");
 }
 

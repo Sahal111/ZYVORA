@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { NavLanding } from "@/components/NavLanding";
-import { HargaPasar } from "@/components/HargaPasar";
 
 const FITUR = [
   ["⌘", "Autonomous Planning"],
@@ -1002,12 +1001,6 @@ export default function Beranda() {
           </div>
         </section>
 
-        <HargaPasar>
-          <Judul
-            judul={"Referensi Harga Pasar\nKomoditas"}
-            isi="Lihat referensi harga komoditas berdasarkan wilayah, kategori harga, dan sumber data sebagai bahan pertimbangan dalam merencanakan penjualan hasil panen."
-          />
-        </HargaPasar>
 
         <section
           id="faq"
@@ -1151,7 +1144,6 @@ export default function Beranda() {
                 ["tentang", "Tentang"],
                 ["cara-kerja", "Cara Kerja"],
                 ["fitur", "Fitur"],
-                ["harga-pasar", "Harga Pasar"],
               ].map(([id, nama]) => (
                 <a
                   key={id}
@@ -1190,7 +1182,7 @@ export default function Beranda() {
               <a href="#ai-agent-showcase">Simulasi AI Agent</a>
               <a href="#faq">FAQ</a>
               <a href="#cta">Kontak</a>
-              <a href="#footer">Kebijakan Privasi</a>
+              <Link href="/privasi">Kebijakan Privasi</Link>
             </div>
           </div>
 

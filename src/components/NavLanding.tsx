@@ -8,7 +8,6 @@ const MENU = [
   ["tentang", "Tentang"],
   ["cara-kerja", "Cara Kerja"],
   ["fitur", "Fitur"],
-  ["harga-pasar", "Harga Pasar"],
 ];
 
 export function NavLanding() {

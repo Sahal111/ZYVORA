@@ -343,6 +343,12 @@ export async function getProfile(userId: string) {
       .eq("farmer_id", f.id)
       .eq("status", "kesepakatan");
     if (e4) throw new Error(e4.message);
+  const { data: panen, error: e5 } = await db
+    .from("harvest_lots")
+    .select("id")
+    .eq("farmer_id", f.id)
+    .in("status", ["siap", "selesai"]);
+  if (e5) throw new Error(e5.message);
   const settings = settingsSchema.safeParse(f.settings);
   return {
     name: f.name as string,
@@ -361,6 +367,7 @@ export async function getProfile(userId: string) {
       desc: (f.farm_desc ?? "") as string,
     },
     approvedAgreements: deals?.length ?? 0,
+    lotDipanen: panen?.length ?? 0,
     settings: settings.success ? settings.data : null,
     crops: (crops ?? []).map((c) => ({
       commodity: c.commodity as string,

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cariProspek, drafPenawaranProspek, simpanDrafProspek, simpanKontakProspek, ubahPenawaranProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, konfirmasiKebutuhanProspek, tambahProspek, ubahStatusProspek } from "@/lib/prospek";
+import { cariProspek, drafPenawaranProspek, simpanDrafProspek, simpanKontakProspek, ubahPenawaranProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, tambahProspek, ubahStatusProspek } from "@/lib/prospek";
 import { drafAgen, setujuiDrafAgen, tolakDrafAgen } from "@/agent/dariHalaman";
 import { modelAgen } from "@/api/instance";
 import { requireFarmer } from "../../session";
@@ -25,13 +25,6 @@ export async function ubahStatus(id: number, status: string) {
   const petani = await requireFarmer();
   const hasil = await ubahStatusProspek(petani.id, Number(id), String(status));
   if (hasil.ok) segarkan();
-  return hasil;
-}
-
-export async function konfirmasiKebutuhan(id: number, form: FormData) {
-  const petani = await requireFarmer();
-  const hasil = await konfirmasiKebutuhanProspek(petani.id, Number(id), Object.fromEntries(form));
-  if (hasil.ok) revalidatePath("/dasbor/jaringan-pembeli");
   return hasil;
 }
 

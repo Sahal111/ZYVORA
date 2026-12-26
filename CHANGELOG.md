@@ -2,6 +2,19 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2026-12-27
+
+### Sambungan antar fitur dan pembersihan data contoh
+
+- Beranda: grafik stok per komoditas dan tren harga 12 bulan dari data akun; panel contoh dihapus.
+- Laporan dihitung dari kesepakatan (menggantikan data dummy).
+- Jadwal panen dibaca dari Data Panen; form "Buat Jadwal" dihapus; biaya dan angkutan diisi saat kirim.
+- "Sepakat" meminta tanggal kirim; form "Catat Kebutuhan" dihapus.
+- Stok yang dilihat AI Agent mengikuti Data Panen; lot panen bisa dihapus.
+- Sesi disegarkan otomatis (`src/proxy.ts`); halaman `/privasi` ditambahkan.
+- Dihapus: tab Integrasi, form dukungan, OTP, bagian harga contoh di landing, komponen tak terpakai.
+- Belum diuji di browser atau dengan Supabase nyata. Peringkat kota masih memakai tabel `buyers`.
+
 ## [Belum dirilis] — 2026-12-26
 
 ### Persetujuan agen, penutupan penawaran, dan jadwal

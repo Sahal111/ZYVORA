@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fakeSupabase } from "../test/fakeSupabase";
-import { alokasikan, muatPanen, ringkasPanen, tambahLot, ubahStatusLot, type Lot } from "./panen";
+import { alokasikan, muatPanen, ringkasPanen, tambahLot, ubahStatusLot, type Lot , stokBebas } from "./panen";
 import { setSupabaseForTests } from "./supabase";
 
 const lot = (id: number, status: Lot["status"], volume_kg: number, actual_date: string | null = null): Lot => ({
@@ -29,4 +29,9 @@ describe("data panen", () => {
     expect((await muatPanen("saya"))[0]).toMatchObject({ status: "siap" });
     expect(t.harvest_lots[0].actual_date).toBeTruthy();
   });
+});
+
+it("stok bebas hanya dari lot siap yang belum dialokasikan", () => {
+  const lot = (id: number, status: any, volume_kg: number) => ({ id, commodity: "Tomat", location: "A", status, grade: "Grade A", volume_kg, harvest_date: "2026-12-01", actual_date: "2026-12-01", dialokasikan: id === 1 ? 30 : 0, pembeli: [] });
+  expect(stokBebas([lot(1, "siap", 100), lot(2, "menunggu", 50), lot(3, "selesai", 40)]).get("tomat")).toBe(70);
 });

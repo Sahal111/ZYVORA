@@ -100,7 +100,7 @@ export default async function DasborLayout({
 
   return (
     <div className="flex min-h-dvh flex-col bg-white font-rubik text-[#121315] lg:flex-row">
-      <aside className="hidden w-[244px] shrink-0 flex-col justify-between overflow-y-auto rounded-[20px] bg-[#121315] py-5 lg:sticky lg:top-4 lg:my-4 lg:ml-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:min-h-[900px]">
+      <aside className="hidden w-[244px] shrink-0 flex-col justify-between overflow-y-auto rounded-[20px] bg-[#121315] py-5 lg:sticky lg:top-4 print:!hidden lg:my-4 lg:ml-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:min-h-[900px]">
         <div className="flex flex-col gap-4">
           <Link
             href="/"
@@ -113,7 +113,7 @@ export default async function DasborLayout({
         {profil}
       </aside>
 
-      <details className="group bg-[#121315] text-white lg:hidden">
+      <details className="group bg-[#121315] text-white lg:hidden print:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between p-3 [&::-webkit-details-marker]:hidden">
           {merek}
           <span
