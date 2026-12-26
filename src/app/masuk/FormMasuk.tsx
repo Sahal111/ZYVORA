@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { daftar, masuk, verifikasi, type MasukState } from "./actions";
+import { daftar, masuk, type MasukState } from "./actions";
 
 export const PIL =
   "relative flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 transition-colors focus-within:border-white focus-within:bg-white/15";
@@ -64,26 +64,6 @@ export function FormMasuk({ baru }: { baru: boolean }) {
     baru ? daftar : masuk,
     {},
   );
-  const [cek, aksiCek, mengecek] = useActionState<MasukState, FormData>(verifikasi, {});
-  if (state.otp)
-    return (
-      <form action={aksiCek} className="flex flex-col gap-3">
-        <p role="status" className="m-0 text-center text-xs">Kode OTP dikirim lewat SMS ke {state.otp}.</p>
-        <input type="hidden" name="telepon" value={state.otp} />
-        <label className={PIL}>
-          <span className="sr-only">Kode OTP</span>
-          <Ikon d={GEMBOK} />
-          <input name="kode" inputMode="numeric" autoComplete="one-time-code" required placeholder="Kode OTP" className={KOLOM} />
-        </label>
-        <KolomSandi name="sandi" label="Ulangi kata sandi" autoComplete="new-password" minLength={8} />
-        {cek.galat && (
-          <p role="alert" className="m-0 rounded-xl border border-white/30 bg-[#C62828]/70 px-3 py-2 text-center text-xs">{cek.galat}</p>
-        )}
-        <button type="submit" disabled={mengecek} className="mt-1 w-full rounded-full bg-white py-3 text-sm font-semibold text-[#1E2422] hover:bg-[#F4F6F5] disabled:opacity-60">
-          {mengecek ? "Memeriksa…" : "Verifikasi"}
-        </button>
-      </form>
-    );
   return (
     <form action={aksi} className="flex flex-col gap-3">
       {baru && (
@@ -104,15 +84,15 @@ export function FormMasuk({ baru }: { baru: boolean }) {
       )}
 
       <label className={PIL}>
-        <span className="sr-only">Email atau nomor HP</span>
+        <span className="sr-only">Email</span>
         <Ikon d={baru ? SUREL : ORANG} />
         <input
           name="surel"
-          type="text"
+          type="email"
           autoComplete="username"
           required
           defaultValue={state.surel}
-          placeholder="Email atau nomor HP"
+          placeholder="Email"
           className={KOLOM}
         />
       </label>

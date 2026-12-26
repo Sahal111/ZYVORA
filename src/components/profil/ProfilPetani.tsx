@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { keluar } from "@/app/masuk/actions";
+import { PilihKomoditas } from "@/components/PilihKomoditas";
 import { simpanLahan, simpanProfil, simpanUsaha, ubahAktifKomoditas, ubahSandi } from "@/app/profil/actions";
 import { MenuDasbor } from "@/components/MenuDasbor";
 
@@ -30,7 +31,7 @@ type ProfilData = {
 };
 
 type Props = {
-  akun: { email: string; phone: string; name: string };
+  akun: { email: string; name: string };
   hasPassword: boolean;
   profil: ProfilData | null;
   lokasi: { admin1: string; admin2: string }[];
@@ -163,7 +164,7 @@ export function ProfilPetani({ akun, hasPassword, profil, lokasi, komoditas, cua
   const admin1 = profil?.admin1 ?? "";
   const admin2 = profil?.admin2 ?? "";
   const email = akun.email;
-  const telepon = profil?.phone || akun.phone;
+  const telepon = profil?.phone;
   const totalLuas = (profil?.lands ?? []).reduce((acc, l) => acc + Number(l.area || 0), 0);
 
   const barisKomoditas = (profil?.crops ?? []).map((c) => ({
@@ -759,6 +760,7 @@ export function ProfilPetani({ akun, hasPassword, profil, lokasi, komoditas, cua
               {modal.jenis === "usaha" && profil && (
                 <FormUsahaModal
                   farm={profil.farm}
+                  komoditas={komoditas}
                   onDone={() => {
                     tutup();
                     router.refresh();
@@ -771,6 +773,7 @@ export function ProfilPetani({ akun, hasPassword, profil, lokasi, komoditas, cua
                   lahan={modal.id ? profil.lands.find((l) => l.id === modal.id) : undefined}
                   defaultLokasi={profil.admin2 ? rapikan(profil.admin2) : ""}
                   defaultKomoditas={profil.crops[0]?.commodity ?? ""}
+                  komoditas={komoditas}
                   onDone={() => {
                     tutup();
                     router.refresh();
@@ -807,7 +810,7 @@ function FormProfilModal({
   onDone,
 }: {
   profil: ProfilData | null;
-  akun: { email: string; phone: string; name: string };
+  akun: { email: string; name: string };
   lokasi: { admin1: string; admin2: string }[];
   komoditas: string[];
   onClose: () => void;
@@ -850,7 +853,7 @@ function FormProfilModal({
         </label>
         <label className={LABEL}>
           Nomor Telepon
-          <input name="phone" type="tel" required autoComplete="tel" placeholder="08xxxxxxxxxx" defaultValue={profil?.phone ?? akun.phone} className={KOLOM} />
+          <input name="phone" type="tel" required autoComplete="tel" placeholder="08xxxxxxxxxx" defaultValue={profil?.phone} className={KOLOM} />
         </label>
         <label className={LABEL}>
           Provinsi
@@ -893,10 +896,7 @@ function FormProfilModal({
           <div key={id} className="flex flex-col gap-2 rounded-2xl border border-[#EFEFEF] bg-white/60 p-3">
             <label className={LABEL}>
               Komoditas
-              <select name="commodity" required defaultValue={c?.commodity ?? ""} className={KOLOM}>
-                <option value="" disabled>Pilih komoditas</option>
-                {komoditas.map((k) => <option key={k}>{k}</option>)}
-              </select>
+              <PilihKomoditas daftar={komoditas} nilai={c?.commodity} required className={KOLOM} />
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className={LABEL}>
@@ -955,10 +955,12 @@ function FormProfilModal({
 
 function FormUsahaModal({
   farm,
+  komoditas,
   onDone,
   onClose,
 }: {
   farm: ProfilData["farm"];
+  komoditas: string[];
   onDone: () => void;
   onClose: () => void;
 }) {
@@ -992,7 +994,7 @@ function FormUsahaModal({
         <label className={LABEL}>Jabatan Kelompok Tani<input name="role" maxLength={80} defaultValue={farm.role} className={KOLOM} /></label>
         <label className={LABEL}>Tahun Mulai Bertani<input name="since" type="number" min="1900" max={tahunIni} step="1" inputMode="numeric" defaultValue={farm.since} className={KOLOM} /></label>
         <label className={LABEL}>Bidang &amp; Skala Usaha<input name="scale" maxLength={100} defaultValue={farm.scale} className={KOLOM} /></label>
-        <label className={LABEL}>Komoditas Utama<input name="mainCommodity" maxLength={80} defaultValue={farm.mainCommodity} className={KOLOM} /></label>
+        <label className={LABEL}>Komoditas Utama<PilihKomoditas name="mainCommodity" daftar={komoditas} nilai={farm.mainCommodity} className={KOLOM} /></label>
         <label className={`${LABEL} sm:col-span-2`}>Deskripsi<textarea name="desc" rows={2} maxLength={500} defaultValue={farm.desc} className={KOLOM} /></label>
       </div>
       {galat.length > 0 && (
@@ -1014,12 +1016,14 @@ function FormLahanModal({
   lahan,
   defaultLokasi,
   defaultKomoditas,
+  komoditas,
   onDone,
   onClose,
 }: {
   lahan?: Lahan;
   defaultLokasi: string;
   defaultKomoditas: string;
+  komoditas: string[];
   onDone: () => void;
   onClose: () => void;
 }) {
@@ -1050,7 +1054,7 @@ function FormLahanModal({
         <label className={LABEL}>Nama Lahan<input name="name" type="text" defaultValue={lahan?.name ?? ""} placeholder="cth. Lahan Keempat" required minLength={2} maxLength={80} className={KOLOM} /></label>
         <label className={LABEL}>Lokasi Lahan<input name="location" type="text" defaultValue={lahan?.location ?? defaultLokasi} required minLength={2} maxLength={100} className={KOLOM} /></label>
         <label className={LABEL}>Luas Lahan (ha)<input name="area" type="number" step="0.01" min="0.01" defaultValue={lahan?.area ?? 0.5} required className={KOLOM} /></label>
-        <label className={LABEL}>Komoditas Ditanam<input name="commodity" type="text" defaultValue={lahan?.commodity ?? defaultKomoditas} required maxLength={80} className={KOLOM} /></label>
+        <label className={LABEL}>Komoditas Ditanam<PilihKomoditas daftar={komoditas} nilai={lahan?.commodity ?? defaultKomoditas} required className={KOLOM} /></label>
         <label className={LABEL}>Koordinat (Opsional)<input name="coords" type="text" defaultValue={lahan?.coords ?? ""} placeholder="cth. -7.36, 107.78" maxLength={80} className={KOLOM} /></label>
         <label className={LABEL}>Status Pengelolaan<input name="ownership" type="text" defaultValue={lahan?.ownership ?? "Milik Sendiri"} required minLength={2} maxLength={60} className={KOLOM} /></label>
         <label className={`${LABEL} sm:col-span-2`}>Catatan<input name="notes" type="text" defaultValue={lahan?.notes ?? ""} placeholder="cth. Irigasi teknis stabil" maxLength={300} className={KOLOM} /></label>
@@ -1128,10 +1132,7 @@ function FormKomoditasModal({
       <div className="rounded-2xl bg-white/75 border border-white/90 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className={`${LABEL} sm:col-span-2`}>
           Nama Komoditas
-          <select name="commodity" required defaultValue="" className={KOLOM}>
-            <option value="" disabled>Pilih komoditas</option>
-            {komoditas.map((k) => <option key={k}>{k}</option>)}
-          </select>
+          <PilihKomoditas daftar={komoditas} required className={KOLOM} />
         </label>
         {DETAIL.map(([nama, label, contoh]) => (
           <label key={nama} className={LABEL}>{label} (opsional)<input name={nama} maxLength={60} placeholder={contoh} className={KOLOM} /></label>

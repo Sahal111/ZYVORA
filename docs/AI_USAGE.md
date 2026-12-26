@@ -69,6 +69,11 @@
 | 2026-12-26 | Claude (Claude Sonnet 5.6) | Jalur persetujuan halaman Penawaran: `src/agent/dariHalaman.ts`, `approvals.ts`, `instance.ts`, `actions.ts`, `CHANGELOG.md` | Debugging, pembuatan kode | (isi nama) |
 | 2026-12-26 | Claude (Claude Sonnet 5.6) | Alur Jadwal sampai Riwayat dan stok siap: `src/lib/jadwal.ts`, `jadwal.test.ts`, `src/components/JadwalPengiriman.tsx`, `CHANGELOG.md` | Debugging, pembuatan kode | (isi nama) || 2026-12-26 | Claude (Claude Sonnet 5.6) | Hapus contoh angka dan status Aktif: `JadwalPengiriman.tsx`, `JaringanPembeli.tsx`, `ProspekTersimpan.tsx`, `CHANGELOG.md` | Pembuatan kode | (isi nama) |
 | 2026-12-26 | Claude (Claude Sonnet 5.6) | Muat run menunggu dan batas Susun Pesan: `ai-agent/`, `prospek.ts`, migrasi `0033`, `CHANGELOG.md`, `DATABASE.md` | Pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-26 | Claude (Claude Sonnet 5.6) | Dropdown komoditas hasil tani: `komoditas.ts`, `PilihKomoditas.tsx`, `ProfilPetani.tsx`, `DataPanen.tsx`, halaman profil dan data panen | Pembuatan kode, pengujian | (isi nama) |
+| 2026-12-26 | Claude (Claude Sonnet 5.6) | Peringatan di Catat Kebutuhan dan Enter pada kotak agen: `ProspekTersimpan.tsx`, `AiAgent.tsx` | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-26 | Claude (Claude Sonnet 5.6) | Data contoh jadwal dipindah ke uji; konfirmasi Tolak/Sepakat: `jadwal.ts`, `jadwal.test.ts`, `Penawaran.tsx` | Refactoring, pembuatan kode | (isi nama) |
+| 2026-12-26 | Claude (Claude Sonnet 5.6) | Hapus login nomor HP dan OTP: `src/app/masuk/`, `src/lib/auth.ts`, halaman profil dan pengaturan, uji, `CHANGELOG.md` | Refactoring, pembuatan kode | (isi nama) |
+| 2026-12-26 | Claude (Claude Sonnet 5.6) | Perbarui status proyek: `AGENTS.md`, `README.md` | Dokumentasi | (isi nama) |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.

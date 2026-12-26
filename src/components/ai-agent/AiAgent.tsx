@@ -320,7 +320,13 @@ export function AiAgent({
                       Tulis target panen atau pilih skenario cepat
                     </span>
                   </div>
-                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-2">
+                  <form
+                    className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      kirim();
+                    }}
+                  >
                     <div className="flex-1 min-w-0 flex items-center gap-2 rounded-full bg-white/55 border border-white/75 px-4 py-2 focus-within:bg-white/85 focus-within:border-[#57A530]/60 focus-within:ring-2 focus-within:ring-[#57A530]/20 transition-all">
                       <input
                         id="agent-instruction-input"
@@ -333,9 +339,8 @@ export function AiAgent({
                     </div>
                     <button
                       id="btn-submit-prompt"
-                      type="button"
+                      type="submit"
                       className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#121315] hover:bg-[#252C24] text-white pl-4 pr-1.5 py-1.5 text-xs font-semibold shrink-0 shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors"
-                      onClick={kirim}
                       disabled={sibuk}
                     >
                       <span>{sibuk ? "Agen bekerja…" : "Analisis"}</span>
@@ -358,7 +363,7 @@ export function AiAgent({
                         </svg>
                       </span>
                     </button>
-                  </div>
+                  </form>
                   <div className="relative z-10 flex flex-wrap items-center gap-1 pt-1 border-t border-white/45">
                     <span className="text-[11px] font-medium text-[#121315] mr-1">
                       Saran cepat:

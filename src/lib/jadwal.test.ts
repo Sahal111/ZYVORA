@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  buatDataJadwalAwal,
   buatDetail,
   geserBulan,
   hitungKpi,
@@ -8,14 +7,50 @@ import {
   statusPersiapan,
   tambahJadwalPanen,
   ubahBuktiPengiriman,
+  type DataJadwal,
 } from "./jadwal";
 
+// Data contoh khusus uji.
+const buatData = (): DataJadwal => ({
+  calendarEvents: [
+    { id: "CAL-01", day: 24, dateLabel: "24 Desember 2026", title: "Pengiriman #SHP-0012", commodity: "Cabai", volume: "500 kg", location: "Bandung", type: "Pengiriman", status: "Dalam perjalanan", refType: "pengiriman", refId: "SHP-0012" },
+  ],
+  harvestSchedules: [
+    { id: "HVT-001", commodity: "Tomat", location: "Blok C", area: "0,6 ha", estDate: "25 Des 2026", estVol: "450 kg", actDate: "—", actVol: "—", status: "Siap dipanen" },
+    { id: "HVT-002", commodity: "Kentang", location: "Blok A", area: "1,2 ha", estDate: "22 Des 2026", estVol: "1.000 kg", actDate: "22 Des 2026", actVol: "980 kg", status: "Selesai dipanen" },
+  ],
+  prepOrders: [
+    {
+      id: "ORD-0012", dealId: "#OFF-0012", buyer: "Pembeli A", commodity: "Cabai", grade: "Grade A", totalVol: 500, readyVol: 300, pendingVol: 200,
+      sortir: "-", packing: "-", storage: "Gudang A", deadline: "28 Desember 2026", status: "Dalam persiapan",
+      steps: [true, true, true, false, false].map((done, i) => ({ label: `Tahap ${i + 1}`, done })),
+    },
+  ],
+  activeShipments: [
+    pengiriman("SHP-0012", "Dalam perjalanan", false),
+    pengiriman("SHP-0011", "Tiba di tujuan", true),
+    pengiriman("SHP-0009", "Bermasalah", false),
+  ],
+  historyShipments: [
+    { id: "SHP-0005", period: "Nov 2026", buyer: "Pembeli B", commodity: "Bawang Merah", volume: "180 kg", shipDate: "18 Nov 2026", recvDate: "—", cost: 180000, status: "Dibatalkan", proof: "Dibatalkan sebelum muat" },
+  ],
+});
+
+function pengiriman(id: string, status: string, handoverProof: boolean): DataJadwal["activeShipments"][number] {
+  return {
+    id, dealId: id.replace("SHP", "#OFF"), buyer: "Pembeli A", commodity: "Cabai", volume: "500 kg", origin: "Garut", destination: "Bandung",
+    departDate: "24 Desember 2026", etaDate: "25 Desember 2026", transport: "Pick-up", cost: "Rp450.000", status,
+    docs: { prePhoto: true, loadPhoto: true, handoverProof, buyerConfirm: false },
+    timeline: [{ time: "24 Des", text: "Berangkat" }],
+  };
+}
+
 describe("jadwal pengiriman", () => {
-  it("menghitung 6 KPI dari data awal", () => {
-    expect(hitungKpi(buatDataJadwalAwal())).toEqual({
-      panenMendatang: 4,
-      mendekatiPanen: 2,
-      dalamPersiapan: 2,
+  it("menghitung 6 KPI", () => {
+    expect(hitungKpi(buatData())).toEqual({
+      panenMendatang: 1,
+      mendekatiPanen: 1,
+      dalamPersiapan: 1,
       sedangBerjalan: 1,
       tungguKonfirmasi: 1,
       bermasalah: 1,
@@ -30,22 +65,22 @@ describe("jadwal pengiriman", () => {
   });
 
   it("memperbarui tahapan persiapan dan statusnya", () => {
-    const hasil = perbaruiTahapanPersiapan(buatDataJadwalAwal(), "ORD-0012", 3, true);
+    const hasil = perbaruiTahapanPersiapan(buatData(), "ORD-0012", 3, true);
     const order = hasil.prepOrders.find((o) => o.id === "ORD-0012");
     expect(order?.steps[3].done).toBe(true);
     expect(order?.status).toBe("Dalam persiapan");
-    expect(hitungKpi(hasil).dalamPersiapan).toBe(2);
+    expect(hitungKpi(hasil).dalamPersiapan).toBe(1);
   });
 
   it("status pengiriman menjadi diterima setelah dua bukti terakhir lengkap", () => {
-    let data = buatDataJadwalAwal();
+    let data = buatData();
     data = ubahBuktiPengiriman(data, "SHP-0011", "buyerConfirm", true);
     expect(data.activeShipments.find((s) => s.id === "SHP-0011")?.status).toBe("Diterima pembeli");
     expect(hitungKpi(data).tungguKonfirmasi).toBe(0);
   });
 
   it("menambah jadwal panen dan acara kalender", () => {
-    const hasil = tambahJadwalPanen(buatDataJadwalAwal(), {
+    const hasil = tambahJadwalPanen(buatData(), {
       komoditas: "Cabai Merah",
       lokasi: "Sukamaju — Blok B",
       tanggal: "2026-12-29",
@@ -53,23 +88,23 @@ describe("jadwal pengiriman", () => {
     });
     expect(hasil.day).toBe(29);
     expect(hasil.data.harvestSchedules[0]).toMatchObject({
-      id: "HVT-006",
+      id: "HVT-003",
       commodity: "Cabai Merah",
       estDate: "29 Des 2026",
       estVol: "350 kg",
       status: "Direncanakan",
     });
-    expect(hasil.data.harvestSchedules).toHaveLength(6);
+    expect(hasil.data.harvestSchedules).toHaveLength(3);
     expect(hasil.data.calendarEvents.at(-1)).toMatchObject({
-      id: "CAL-13",
+      id: "CAL-02",
       day: 29,
-      refId: "HVT-006",
+      refId: "HVT-003",
     });
-    expect(hitungKpi(hasil.data).panenMendatang).toBe(5);
+    expect(hitungKpi(hasil.data).panenMendatang).toBe(2);
   });
 
   it("menerima jadwal di bulan lain dan menggeser bulan", () => {
-    const hasil = tambahJadwalPanen(buatDataJadwalAwal(), {
+    const hasil = tambahJadwalPanen(buatData(), {
       komoditas: "Beras",
       lokasi: "Sukamaju — Blok A",
       tanggal: "2027-01-05",
@@ -83,13 +118,13 @@ describe("jadwal pengiriman", () => {
   });
 
   it("menyusun detail pengiriman lengkap dengan bukti dan riwayat status", () => {
-    const detail = buatDetail(buatDataJadwalAwal(), "pengiriman:SHP-0012");
+    const detail = buatDetail(buatData(), "pengiriman:SHP-0012");
     expect(detail?.title).toBe("Pengiriman #SHP-0012");
     expect(detail?.shipmentId).toBe("SHP-0012");
-    expect(detail?.timeline).toHaveLength(3);
+    expect(detail?.timeline).toHaveLength(1);
     expect(detail?.docs.buyerConfirm).toBe(false);
-    expect(buatDetail(buatDataJadwalAwal(), "panen:HVT-004")?.docs.prePhoto).toBe(true);
-    const arsip = buatDetail(buatDataJadwalAwal(), "riwayat:SHP-0005");
+    expect(buatDetail(buatData(), "panen:HVT-002")?.docs.prePhoto).toBe(true);
+    const arsip = buatDetail(buatData(), "riwayat:SHP-0005");
     expect(arsip?.distribusi.biaya).toBe("Rp180.000");
     expect(arsip?.docs.buyerConfirm).toBe(false);
     expect(arsip?.eyebrow).toBe("Status Akhir: Dibatalkan");

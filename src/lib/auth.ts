@@ -1,5 +1,4 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { bacaIdentitas, nomorDariSurel } from "./identitas";
 import { getSupabase } from "./supabase";
 
 // Sesi T-032 (DEC-030): login lewat Supabase Auth, token akses disimpan di cookie httpOnly, dan SETIAP permintaan
@@ -10,15 +9,13 @@ export const SESSION_COOKIE = "zy_session";
 export type AuthFarmer = { id: string; name: string; userId: string; admin2: string };
 
 export async function signIn(email: string, password: string) {
-  // Nomor HP ("62...") dan surel memakai alur sandi yang sama.
-  const kred = email.includes("@") ? { email, password } : { phone: email, password };
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
   if (!url || !key)
     throw new Error("SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi di .env");
   const { data, error } = await createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
-  }).auth.signInWithPassword(kred);
+  }).auth.signInWithPassword({ email, password });
     if (error?.code === "email_not_confirmed")
       return "belum_konfirmasi" as const;
   if (error || !data.session) return null; // pesan Supabase tidak diteruskan: tidak membedakan surel salah dan sandi salah
@@ -43,31 +40,7 @@ export async function signUp(email: string, password: string, meta?: Record<stri
   return { ok: true as const, accessToken: data.session?.access_token ?? null, expiresIn: data.session?.expires_in ?? 0 };
 }
 
-// Akun nomor HP: Supabase mengirim OTP SMS, akun baru aktif setelah verifikasiHp.
-// Butuh penyedia SMS dan "Confirm phone" aktif di Supabase (Authentication -> Providers -> Phone).
-export async function signUpHp(phone: string, password: string, meta: Record<string, string>) {
-  const { data, error } = await klienAnon().auth.signUp({ phone, password, options: { data: meta } });
-  if (error) return { ok: false as const, weak: error.code === "weak_password" };
-  // Sesi langsung = "Confirm phone" mati, nomor tidak diverifikasi: tolak dan hapus akunnya.
-  if (data.session) {
-    console.error("signUpHp: aktifkan Confirm phone di Supabase");
-    await getSupabase().auth.admin.deleteUser(data.user!.id);
-    return { ok: false as const, weak: false };
-  }
-  return { ok: true as const };
-}
-
-export async function verifikasiHp(phone: string, kode: string, password: string) {
-  const { auth } = klienAnon();
-  const { data, error } = await auth.verifyOtp({ phone, token: kode, type: "sms" });
-  if (error || !data.session) return "kode_salah" as const;
-  // Orang lain bisa lebih dulu mendaftarkan nomor ini dengan sandinya: pasang sandi milik pemegang OTP.
-  const { error: e2 } = await auth.updateUser({ password });
-  if (e2 && e2.code !== "same_password") return "sandi_ditolak" as const;
-  return { accessToken: data.session.access_token, expiresIn: data.session.expires_in };
-}
-
-// Provider email atau phone berarti akun punya sandi; akun Google saja tidak punya sandi lama untuk diverifikasi.
+// Provider email berarti akun punya sandi; akun Google saja tidak punya sandi lama untuk diverifikasi.
 function punyaSandi(user: {
   identities?: { provider: string }[];
   app_metadata?: { providers?: string[]; provider?: string };
@@ -76,7 +49,7 @@ function punyaSandi(user: {
     ...(user.identities ?? []).map((i) => i.provider),
     ...(user.app_metadata?.providers ?? []),
     ...(user.app_metadata?.provider ? [user.app_metadata.provider] : []),
-  ].some((p) => p === "email" || p === "phone");
+  ].some((p) => p === "email");
 }
 
 // Supabase tidak terjangkau bukan berarti token tidak sah: lempar galat, jangan anggap keluar.
@@ -90,12 +63,9 @@ export async function userFromToken(token: string | undefined | null) {
   const { data, error } = await getSupabase().auth.getUser(token);
   pastikanTerjangkau(error);
   if (error || !data.user) return null;
-  const surel = data.user.email ?? "";
-  const phone = nomorDariSurel(surel) || (data.user.phone ? `0${data.user.phone.replace(/^\+?62/, "")}` : "");
   return {
     userId: data.user.id,
-    email: nomorDariSurel(surel) ? "" : surel,
-    phone,
+    email: data.user.email ?? "",
     name: String(data.user.user_metadata?.full_name ?? ""),
     hasPassword: punyaSandi(data.user),
   };
@@ -148,7 +118,7 @@ export type HasilGantiSandi =
   | "sandi_ditolak"
   | "galat";
 
-// Dipakai server action setelah sesi diverifikasi. Sandi lama dicek lewat signIn (termasuk akun HP yang surelnya internal),
+// Dipakai server action setelah sesi diverifikasi. Sandi lama dicek lewat signIn,
 // lalu sandi baru diubah lewat Supabase Auth admin. Sesi sementara untuk pengecekan selalu dicabut.
 export async function gantiSandiAkun(
   userId: string,
@@ -161,11 +131,11 @@ export async function gantiSandiAkun(
   if (error || !got.user) return "galat";
   const user = got.user;
   if (!punyaSandi(user)) return "akun_google";
-  if (!user.email && !user.phone) return "galat";
+  if (!user.email) return "galat";
 
   const auth = (klien ?? klienAnon()).auth;
   const { data: masuk, error: eMasuk } = await auth.signInWithPassword({
-    ...(user.email ? { email: user.email } : { phone: user.phone! }),
+    email: user.email,
     password: lama,
   });
   if (eMasuk || !masuk.session) return "sandi_lama_salah";

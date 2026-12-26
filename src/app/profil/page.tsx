@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { getWeatherForecast } from "@/agent/tools/weather";
 import { knownCommodities } from "@/agent/tools/options";
 import { ProfilPetani } from "@/components/profil/ProfilPetani";
+import { hasilTani } from "@/lib/komoditas";
 import { getProfile, listLocations } from "@/lib/profile";
 import { currentFarmer, requireUser } from "../session";
 
 export const metadata: Metadata = { title: "Profil Petani | AgriTrade Agent" };
 
 export default async function Profil() {
-  const { userId, email, phone, name, hasPassword } = await requireUser();
+  const { userId, email, name, hasPassword } = await requireUser();
   const [profil, lokasi, komoditas] = await Promise.all([
     getProfile(userId),
     listLocations(),
@@ -36,11 +37,11 @@ export default async function Profil() {
 
   return (
     <ProfilPetani
-      akun={{ email, phone, name }}
+      akun={{ email, name }}
       hasPassword={hasPassword}
       profil={profil}
       lokasi={lokasi}
-      komoditas={komoditas}
+      komoditas={hasilTani(komoditas)}
       cuaca={cuaca}
     />
   );

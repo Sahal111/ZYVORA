@@ -170,6 +170,11 @@ function FormKebutuhan({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
           <h2 className="m-0 text-[16px] font-bold text-[#121315]">Catat Kebutuhan</h2>
           <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · {p.commodity}</p>
           <p className="m-0 mt-2 text-[#3F4142]">Catatan dari petani ini belum dikonfirmasi buyer dan tidak mengaktifkan prospek.</p>
+          {p.offer_status && p.offer_status !== "kesepakatan" && (
+            <p className="m-0 mt-2 rounded-2xl bg-[#FCEBC2] px-3 py-2 text-[#121315]">
+              Ada penawaran yang sedang berjalan. Jika volume, tanggal, atau harga diubah, penawaran itu otomatis ditutup (status Ditolak).
+            </p>
+          )}
         </div>
         <label className="flex flex-col gap-1.5 font-semibold text-[#121315]">Volume (kg)
           <input name="volume_kg" type="number" min="1" step="any" required defaultValue={p.volume_kg ?? ""} className={isian} />

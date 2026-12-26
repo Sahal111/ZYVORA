@@ -113,9 +113,9 @@ describe("farmerFromRequest", () => {
 });
 
 describe("gantiSandiAkun", () => {
-  const akunHp = {
+  const akunSurel = {
     id: U1,
-    email: "6281234567890@hp.zyvora.invalid",
+    email: "petani@contoh.id",
     identities: [{ provider: "email" }],
     app_metadata: { providers: ["email"] },
   };
@@ -148,12 +148,12 @@ describe("gantiSandiAkun", () => {
     return { auth } as any;
   }
 
-  it("akun HP memakai surel internal: sandi lama dicek lalu sandi baru disimpan, sesi sementara dicabut", async () => {
-    const { updateUserById } = pasang(akunHp);
+  it("akun surel: sandi lama dicek lalu sandi baru disimpan, sesi sementara dicabut", async () => {
+    const { updateUserById } = pasang(akunSurel);
     const k = klien();
     expect(await gantiSandiAkun(U1, "lama1234", "baru1234", k)).toBe("ok");
     expect(k.auth.signInWithPassword).toHaveBeenCalledWith({
-      email: akunHp.email,
+      email: akunSurel.email,
       password: "lama1234",
     });
     expect(updateUserById).toHaveBeenCalledWith(U1, { password: "baru1234" });
@@ -161,7 +161,7 @@ describe("gantiSandiAkun", () => {
   });
 
   it("sandi lama salah: sandi tidak diperbarui", async () => {
-    const { updateUserById } = pasang(akunHp);
+    const { updateUserById } = pasang(akunSurel);
     const k = klien({ data: { session: null }, error: { message: "Invalid login credentials" } });
     expect(await gantiSandiAkun(U1, "salah123", "baru1234", k)).toBe("sandi_lama_salah");
     expect(updateUserById).not.toHaveBeenCalled();
@@ -177,7 +177,7 @@ describe("gantiSandiAkun", () => {
   });
 
   it("sandi baru ditolak Supabase tetap mencabut sesi sementara", async () => {
-    pasang(akunHp, { code: "same_password", message: "New password should be different" });
+    pasang(akunSurel, { code: "same_password", message: "New password should be different" });
     const k = klien();
     expect(await gantiSandiAkun(U1, "lama1234", "lama1234", k)).toBe("sandi_ditolak");
     expect(k.auth.signOut).toHaveBeenCalledWith({ scope: "local" });

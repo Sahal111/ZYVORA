@@ -100,6 +100,8 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
 
   async function pindah(o: Offer, status: Status) {
     if (status === "negosiasi") return setDibalas(o);
+    if ((status === "ditolak" || status === "kesepakatan") &&
+      !window.confirm(`${status === "ditolak" ? "Tolak penawaran" : "Tandai sepakat"} ${o.komoditas} untuk ${o.pembeli}?`)) return;
     const r =
       status === "disetujui" ? await setujuiPenawaran(o.prospek, o.pesan, undefined, o.nomor)
       : status === "terkirim" ? await tandaiTerkirim(o.nomor)

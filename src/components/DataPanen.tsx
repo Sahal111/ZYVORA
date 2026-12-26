@@ -1,5 +1,6 @@
 "use client";
 
+import { PilihKomoditas } from "@/components/PilihKomoditas";
 import { useState } from "react";
 import { simpanLot, ubahStatus } from "@/app/dasbor/data-panen/actions";
 import { MUTU, ringkasPanen, STATUS_LOT, type LotTampil, type StatusLot } from "@/lib/panen";
@@ -291,7 +292,7 @@ export function DataPanen({ lot, komoditas, hariIni }: { lot: LotTampil[]; komod
       <form onSubmit={(e) => { e.preventDefault(); const isi = Object.fromEntries(new FormData(e.currentTarget)); void kirim(() => simpanLot(isi)); }} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
           <label className="block font-semibold text-[#121315] mb-1">Komoditas</label>
-          <input name="commodity" list="komoditas-saya" maxLength={80} type="text" required placeholder="Contoh: Beras, Jagung, Tomat" className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs" />
+          <PilihKomoditas daftar={komoditas} required className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs" />
         </div>
         <div>
           <label className="block font-semibold text-[#121315] mb-1">Lokasi Lahan / Titik Panen</label>
@@ -320,7 +321,6 @@ export function DataPanen({ lot, komoditas, hariIni }: { lot: LotTampil[]; komod
           <label className="block font-semibold text-[#121315] mb-1">Jadwal / Tanggal Panen</label>
           <input name="harvest_date" type="date" required defaultValue={hariIni} className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs" />
         </div>
-        <datalist id="komoditas-saya">{komoditas.map((k) => <option key={k} value={k} />)}</datalist>
         {galat && <p role="alert" className="sm:col-span-2 m-0 text-[#C62828]">{galat}</p>}
         <div className="sm:col-span-2 flex items-center justify-end gap-2 pt-2 border-t border-[#EFEFEF]">
           <button type="button" id="cancel-add-harvest" onClick={() => setBuka(false)} className="rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-2 text-xs font-semibold text-[#121315]">Batal</button>

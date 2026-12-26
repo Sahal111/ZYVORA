@@ -6,7 +6,7 @@ import { currentFarmer, requireUser } from "../../session";
 export const metadata = { title: "Pengaturan | AgriTrade Agent" };
 
 export default async function Halaman() {
-  const { userId, email, phone, name } = await requireUser();
+  const { userId, email, name } = await requireUser();
   const profil = await getProfile(userId);
 
   let cuaca = { kota: profil?.admin2 ?? "", suhu: "", desc: "Cuaca belum tersedia", aktif: false };
@@ -31,7 +31,7 @@ export default async function Halaman() {
 
   return (
     <Pengaturan
-      akun={{ email, phone: profil?.phone || phone || "", name }}
+      akun={{ email, phone: profil?.phone || "", name }}
       settings={profil?.settings ?? null}
       profil={
         profil

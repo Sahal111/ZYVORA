@@ -30,3 +30,8 @@ const PETA: Record<string, string> = {
 };
 
 export const indonesia = (nama: string) => PETA[nama] ?? nama;
+
+// Daftar harga juga memuat bahan olahan dan hewani. Daftar tolak (bukan daftar izin) supaya hasil tani baru otomatis muncul.
+const BUKAN_HASIL_TANI = /^(minyak|gula|tepung|ikan|daging|telur|garam|susu)/i;
+
+export const hasilTani = (komoditas: string[]) => komoditas.filter((k) => !BUKAN_HASIL_TANI.test(k));

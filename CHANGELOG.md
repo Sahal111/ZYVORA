@@ -4,6 +4,10 @@
 
 ## [Belum dirilis] — 2026-12-26
 
+### Login hanya email dan Google
+
+- Masuk dan daftar dengan nomor HP serta OTP SMS dihapus. Akun lama yang dibuat dengan nomor HP tidak bisa masuk lagi. Nomor telepon di profil petani tetap ada sebagai kontak.
+
 ### Draf menunggu dibuka lagi, batas harian "Susun Pesan"
 
 - Halaman AI Agent memuat run terakhir berstatus `awaiting_approval` saat dibuka.

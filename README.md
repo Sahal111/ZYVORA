@@ -2,7 +2,7 @@
 
 Agen AI yang membantu petani memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
 
-> **Status: dalam pengembangan.** Agen, gerbang persetujuan, dan handler HTTP berjalan lewat terminal/server lokal. Login, pendaftaran petani, dan formulir profil sudah ada di web. Dasbor masih menampilkan **data contoh** dan belum tersambung ke agen; belum ada deployment. Lihat [status per fitur](docs/development/TASKS.md).
+> **Status: dalam pengembangan.** Agen dan gerbang persetujuan tersambung ke web. Halaman AI Agent, Analisis Pasar, Data Panen, Jaringan Pembeli, Penawaran, dan Jadwal & Pengiriman memakai data akun. Beranda dasbor dan Laporan masih menampilkan **data contoh**; deployment belum diverifikasi. Lihat [status per fitur](docs/development/TASKS.md).
 >
 > Karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tema: *Agentic Era: Human-AI Collaboration in the Digital Economy*.
 
@@ -19,11 +19,12 @@ Petani kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar kota, 
 - Loop agen buatan sendiri dengan 8 tool dan Gemini; komoditas dan wilayah mengikuti data di database.
 - Pendaftaran petani dengan konfirmasi surel, profil per komoditas, dan batas pertanyaan harian per akun.
 - Peringkat kota (indikatif, memakai ASUMSI) dan cuaca BMKG dengan cache.
-- Gerbang persetujuan di server, audit langkah, handler HTTP.
+- Gerbang persetujuan di server, audit langkah, route API Next.js.
+- Buyer Network (sebagian): prospek manual, pencarian usaha lewat Google Maps (Apify), draf penawaran, kirim sendiri lewat WhatsApp atau email, negosiasi, kesepakatan, dan jadwal pengiriman.
 
 **Arah produk (belum diimplementasikan):**
-- **Hybrid Buyer Network:** satu jaringan untuk buyer dari pencarian internet, pendaftaran mandiri, dan input manual, dengan status *Prospect → Qualified → Verified → Active*. *Active* hanya bila ada demand terkonfirmasi.
-- **Hybrid Outreach:** *Direct Outreach* (buyer tidak perlu akun) dan *Buyer Invitation* (mengajak buyer mendaftar), keduanya dengan persetujuan petani.
+- **Hybrid Buyer Network (lanjutan):** pendaftaran mandiri buyer dan status *Prospect → Qualified → Verified → Active*. *Active* hanya bila ada demand terkonfirmasi.
+- **Hybrid Outreach (lanjutan):** pengiriman dari sistem dan *Buyer Invitation* (mengajak buyer mendaftar), keduanya dengan persetujuan petani.
 
 ## 3. Teknologi
 
@@ -77,7 +78,7 @@ npm run import -- data/wfp_food_prices_idn.csv --retrieved=2026-12-24   # datase
 ```bash
 npm test                 
 npm run api              # handler HTTP di 127.0.0.1:3001; wajib header Authorization: Bearer <token>, tanpa itu 401
-npm run dev              # UI Next.js; /masuk, /masuk?daftar=1, dan /profil memakai Supabase Auth sungguhan; /dasbor masih data contoh
+npm run dev              # UI Next.js; /masuk, /masuk?daftar=1, dan /profil memakai Supabase Auth sungguhan; beranda /dasbor dan Laporan masih data contoh
 npx tsc --noEmit         # cek tipe, harus tanpa keluaran
 npm run demo             # menjalankan tool terhadap database Supabase
 npm run agent -- ask "..."                      # agen sungguhan (Gemini + Supabase), menulis data dummy
@@ -128,7 +129,7 @@ Akun ini terhubung ke petani `Pak Dedi (dummy)`. Petani nyata mendaftar sendiri 
 src/lib/       hitungan murni, klien database
 src/agent/     runner, registry, approvals, gemini, tools/
 src/api/       handler HTTP
-src/app/       UI Next.js (masuk, daftar, profil; dasbor data contoh)
+src/app/       UI Next.js (masuk, daftar, profil, dasbor) dan route API
 scripts/       impor, demo, agen, server API
 supabase/      migrations/, seed.sql
 data/  docs/
