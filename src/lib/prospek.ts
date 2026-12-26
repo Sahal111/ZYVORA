@@ -28,10 +28,11 @@ export async function daftarProspek(farmerId: string | number) {
   if (error) throw new Error(error.message);
   // Baris prospek hanya menampilkan penawaran yang masih berlaku; sisanya riwayat.
   return (data ?? []).map((p) => {
-    const o = p.prospect_offers.find((x) => x.is_current && x.status !== "ditolak");
+    const berlaku = p.prospect_offers.filter((x) => x.is_current && x.status !== "ditolak");
+    const o = berlaku.find((x) => x.commodity === p.commodity) ?? berlaku[0];
     // Status lama tidak punya bukti konfirmasi buyer, jadi jangan tampilkan sebagai aktif.
     const kedaluwarsa = p.status === "aktif" && !!p.need_date && p.need_date < hariIni();
-    return { ...p, status: p.status === "aktif" ? "berminat" : p.status, kedaluwarsa, offer_message: o?.message ?? null, offer_approved_at: o?.approved_at ?? null, offer_sent_at: o?.sent_at ?? null, offer_status: o?.status ?? null,
+    return { ...p, status: p.status === "aktif" ? "berminat" : p.status, kedaluwarsa, offer_id: o?.id ?? null, offer_message: o?.message ?? null, offer_approved_at: o?.approved_at ?? null, offer_sent_at: o?.sent_at ?? null, offer_status: o?.status ?? null,
       offer_volume_kg: o?.volume_kg ?? null, offer_price_per_kg: o?.price_per_kg ?? null };
   });
 }
@@ -131,7 +132,7 @@ export async function drafPenawaranProspek(farmerId: string | number, id: number
 }
 
 // Mengisi draf yang masih berlaku, atau membuat penawaran baru. Tanpa `nilai`, angka draf lama dipakai.
-async function tulisPenawaran(farmerId: string | number, id: number, raw: string, status: "persetujuan" | "disetujui", nilai?: unknown) {
+async function tulisPenawaran(farmerId: string | number, id: number, raw: string, status: "persetujuan" | "disetujui", nilai?: unknown, offerId?: number) {
   const pesan = z.string().trim().min(1).max(1000).safeParse(raw);
   if (!pesan.success) return { ok: false as const, galat: "Pesan kosong atau terlalu panjang." };
   const angka = nilai === undefined ? null : Nilai.safeParse(nilai);
@@ -142,9 +143,11 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
   if (!p) return { ok: false as const, galat: "Pembeli tidak ditemukan atau tidak berminat." };
   // Persetujuan belum berarti terkirim: sent_at baru diisi lewat tandaiTerkirimProspek.
   const isi = { message: pesan.data, status, approved_at: status === "disetujui" ? new Date().toISOString() : null, sent_at: null };
+  // Satu pembeli bisa punya penawaran untuk beberapa komoditas: sentuh satu saja.
+  const [kolom, isiKolom] = offerId ? ["id", offerId] as const : ["commodity", p.commodity] as const;
   if (!angka) {
     const { data: d } = await db.from("prospect_offers").select("need_date")
-      .eq("prospect_id", id).eq("farmer_id", farmerId).eq("is_current", true).eq("status", "persetujuan").maybeSingle();
+      .eq("prospect_id", id).eq(kolom, isiKolom).eq("farmer_id", farmerId).eq("is_current", true).eq("status", "persetujuan").maybeSingle();
     if (d?.need_date && d.need_date < hariIni())
       return { ok: false as const, galat: "Tanggal penawaran sudah lewat. Susun ulang di Jaringan Pembeli." };
   }
@@ -153,12 +156,14 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
     // Angka baru berarti pesan disusun ulang, jadi tanggalnya ikut disegarkan.
     .update(angka ? { ...isi, ...angka.data, need_date: tanggalButuh(p) } : isi)
     .eq("prospect_id", id)
+    .eq(kolom, isiKolom)
     .eq("farmer_id", farmerId)
     .eq("is_current", true)
     .eq("status", "persetujuan")
     .select("id");
   if (error) return gagal;
   if (data?.length) return { ok: true as const };
+  if (offerId) return { ok: false as const, galat: "Penawaran sudah berubah. Muat ulang halaman." };
   const n = angka ?? Nilai.safeParse(tanggalButuh(p) ? p : {});
   if (!n.success) return { ok: false as const, galat: "Buka Buat Penawaran di Jaringan Pembeli, lalu isi volume dan harga." };
   // Sudah disetujui atau sepakat: indeks unik menolak baris kedua.
@@ -168,12 +173,12 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
   return baru.error ? gagal : { ok: true as const };
 }
 
-export async function setujuiPenawaranProspek(farmerId: string | number, id: number, raw: string, nilai?: unknown) {
-  return tulisPenawaran(farmerId, id, raw, "disetujui", nilai);
+export async function setujuiPenawaranProspek(farmerId: string | number, id: number, raw: string, nilai?: unknown, offerId?: number) {
+  return tulisPenawaran(farmerId, id, raw, "disetujui", nilai, offerId);
 }
 
-export async function simpanDrafProspek(farmerId: string | number, id: number, raw: string, nilai?: unknown) {
-  return tulisPenawaran(farmerId, id, raw, "persetujuan", nilai);
+export async function simpanDrafProspek(farmerId: string | number, id: number, raw: string, nilai?: unknown, offerId?: number) {
+  return tulisPenawaran(farmerId, id, raw, "persetujuan", nilai, offerId);
 }
 
 // Petani sendiri yang mengirim lewat WhatsApp/email lalu menandainya di sini.

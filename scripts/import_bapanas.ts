@@ -13,19 +13,19 @@ type Baris = { date: string; province: string; city: string; commodity: string; 
 
 // Nama Bapanas -> kandidat nama WFP. Yang tidak ada di sini disimpan dengan nama aslinya.
 const PETA: Record<string, string[]> = {
-  "Cabai Merah Keriting": ["Chili (red, curly)"],
-  "Cabai Merah Besar": ["Chili (red, large)"],
-  "Cabai Rawit Merah": ["Chili (bird's eye, red)"],
-  "Bawang Merah": ["Onions (shallot, medium)", "Onions (shallot)"],
-  "Bawang Putih Bonggol": ["Garlic (medium)", "Garlic"],
-  "Telur Ayam Ras": ["Eggs (broiler)", "Eggs"],
-  "Daging Ayam Ras": ["Meat (chicken, broiler)", "Meat (chicken)"],
-  "Daging Sapi Murni": ["Meat (beef, first quality)", "Meat (beef)"],
-  "Gula Konsumsi": ["Sugar (local)", "Sugar"],
-  "Minyak Goreng Curah": ["Oil (vegetable, bulk)"],
-  "Minyak Goreng Kemasan": ["Oil (vegetable, packaged)"],
-  "Beras Premium": ["Rice (high quality)", "Rice"],
-  "Beras Medium": ["Rice (medium quality)"],
+  "Cabai Merah Keriting": ["Cabai Merah Keriting"],
+  "Cabai Merah Besar": ["Cabai Merah Besar"],
+  "Cabai Rawit Merah": ["Cabai Rawit Merah"],
+  "Bawang Merah": ["Bawang Merah Ukuran Sedang", "Bawang Merah"],
+  "Bawang Putih Bonggol": ["Bawang Putih Ukuran Sedang", "Bawang Putih"],
+  "Telur Ayam Ras": ["Telur Ayam Ras", "Telur"],
+  "Daging Ayam Ras": ["Daging Ayam Ras", "Daging Ayam"],
+  "Daging Sapi Murni": ["Daging Sapi Kualitas 1", "Daging Sapi"],
+  "Gula Konsumsi": ["Gula Lokal", "Gula"],
+  "Minyak Goreng Curah": ["Minyak Goreng Curah"],
+  "Minyak Goreng Kemasan": ["Minyak Goreng Kemasan"],
+  "Beras Premium": ["Beras Kualitas Tinggi", "Beras"],
+  "Beras Medium": ["Beras Kualitas Medium"],
 };
 const LEWATI = new Set(["Jagung Tk Peternak"]); // harga peternak, bukan eceran
 

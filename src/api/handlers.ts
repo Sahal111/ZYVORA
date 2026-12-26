@@ -198,6 +198,9 @@ export function createApi(deps: ApiDeps) {
         const msg = e instanceof Error ? e.message : "";
         if (msg.startsWith("Persetujuan sudah diputuskan"))
           return fail(409, msg);
+        // Data lama: penawaran sudah diubah tanpa lewat approvals.
+        if (msg.includes("offer_changed_before_decision"))
+          return fail(409, "Penawaran sudah berubah. Cek halaman Penawaran.");
         throw e;
       }
       if (b.decision === "reject")

@@ -16,6 +16,12 @@ export const NAMA_TOOL: Record<string, string> = {
 };
 
 export const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
+// Rupiah bulat saja: "12500" atau "12.500". Desimal ditolak, bukan dibuang (dulu 12.500,50 jadi 1250050).
+export function bacaHarga(teks: string) {
+  const t = teks.trim().replace(/^rp\s*/i, "");
+  const n = /^(\d+|\d{1,3}(\.\d{3})+)$/.test(t) ? Number(t.replace(/\./g, "")) : 0;
+  return n > 0 ? n : null;
+}
 export const kg = (n: number) => Number(n).toLocaleString("id-ID") + " kg";
 export const huruf = (s: string) => s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 

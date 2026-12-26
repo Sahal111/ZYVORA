@@ -15,6 +15,7 @@
  * Jika memasukkan gagal di tengah, baris baru dibatalkan dan data lama tetap utuh.
  * Memerlukan SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY di .env (hanya untuk non-dry-run).
  */
+import { indonesia } from "../src/lib/komoditas";
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
@@ -119,7 +120,7 @@ for (const r of rows) {
     marketKey: key,
     admin1,
     admin2,
-    commodity: (r.commodity ?? "").trim(),
+    commodity: indonesia((r.commodity ?? "").trim()),
     level,
     price_idr: price,
     unit: (r.unit ?? "KG").trim() || "KG",
@@ -137,7 +138,7 @@ console.log(`Rentang tanggal     : ${dates[0]} s.d. ${dates[dates.length - 1]}`)
 
 // Cek kewajaran: rata-rata cabai merah keriting per kota pada bulan terakhir
 const sample = obs.filter(
-  (o) => o.commodity === "Chili (red, curly)" && o.obs_date === dates[dates.length - 1],
+  (o) => o.commodity === "Cabai Merah Keriting" && o.obs_date === dates[dates.length - 1],
 );
 const byCity = new Map<string, number[]>();
 for (const o of sample) byCity.set(o.admin2, [...(byCity.get(o.admin2) ?? []), o.price_idr]);

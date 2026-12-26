@@ -4,6 +4,21 @@
 
 ## [Belum dirilis] — 2026-12-26
 
+### Halaman Penawaran memakai jalur persetujuan agen
+
+- Setujui/tolak draf agen di Penawaran dan Jaringan Pembeli sekarang tercatat di `approvals` (`src/agent/dariHalaman.ts`).
+- Volume draf agen tidak bisa diubah dan draf agen tidak bisa disimpan ulang.
+- Diuji lokal dengan Supabase dan model tiruan. Belum diuji di browser.
+
+## [Belum dirilis] — 2026-12-26
+
+### Status run saat masih ada persetujuan tertunda
+
+- `src/agent/runner.ts`: saat runner berhenti menunggu, status run diset `awaiting_approval`. Sebelumnya, bila satu dari dua draf disetujui, run tetap `running`.
+- Diuji lokal: 185 uji lulus, `npx tsc --noEmit` bersih. Belum diuji di browser atau dengan Supabase nyata.
+
+## [Belum dirilis] — 2026-12-26
+
 ### Kalender jadwal mengikuti bulan berjalan
 
 - Kalender, form jadwal panen, dan label tanggal di `src/lib/jadwal.ts` serta `src/components/JadwalPengiriman.tsx` tidak lagi terkunci Desember 2026: bulan bisa digeser, jumlah hari mengikuti bulan, dan tanggal default memakai hari ini (Asia/Jakarta).

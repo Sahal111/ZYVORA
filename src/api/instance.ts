@@ -6,22 +6,27 @@ import { createApi } from "./handlers";
 
 // Rakitan API tunggal untuk route Next.js (T-017) dan server lokal `npm run api`.
 // Model dibuat per permintaan supaya tanggal di instruksi sistem selalu hari ini.
-function buildApi() {
+// Juga dipakai halaman Penawaran untuk melanjutkan run setelah keputusan petani.
+export function modelAgen() {
   const apiKey = process.env.GEMINI_API_KEY;
   const primary = process.env.GEMINI_MODEL;
   if (!apiKey || !primary)
     throw new Error("GEMINI_API_KEY dan GEMINI_MODEL belum diisi di .env");
   const fallback = process.env.GEMINI_FALLBACK_MODEL;
+  return () =>
+    geminiModel({
+      apiKey,
+      models: fallback ? [primary, fallback] : [primary],
+      system: systemPrompt(),
+      thinking: process.env.GEMINI_THINKING as ThinkingLevel | undefined,
+    });
+}
+
+function buildApi() {
   return createApi({
     dailyRunLimit: Number(process.env.DAILY_RUN_LIMIT) || undefined,
     farmer: farmerFromRequest,
-    model: () =>
-      geminiModel({
-        apiKey,
-        models: fallback ? [primary, fallback] : [primary],
-        system: systemPrompt(),
-        thinking: process.env.GEMINI_THINKING as ThinkingLevel | undefined,
-      }),
+    model: modelAgen(),
   });
 }
 

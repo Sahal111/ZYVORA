@@ -2,6 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { cariProspek, drafPenawaranProspek, simpanDrafProspek, simpanKontakProspek, ubahPenawaranProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, konfirmasiKebutuhanProspek, tambahProspek, ubahStatusProspek } from "@/lib/prospek";
+import { drafAgen, setujuiDrafAgen } from "@/agent/dariHalaman";
+import { decideApproval } from "@/agent/approvals";
+import { modelAgen } from "@/api/instance";
 import { requireFarmer } from "../../session";
 
 export async function simpanProspek(form: FormData) {
@@ -45,10 +48,13 @@ function segarkan() {
 }
 
 // Dipanggil hanya dari tombol persetujuan petani. Belum mengirim pesan.
-export async function setujuiPenawaran(id: number, pesan: string, nilai?: { volume_kg: string; price_per_kg: string }) {
+export async function setujuiPenawaran(id: number, pesan: string, nilai?: { volume_kg: string; price_per_kg: string }, offerId?: number) {
   const petani = await requireFarmer();
-  const hasil = await setujuiPenawaranProspek(petani.id, Number(id), String(pesan), nilai);
-  if (hasil.ok) segarkan();
+  const draf = await drafAgen(petani.id, offerId ? { id: Number(offerId) } : { prospect_id: Number(id) });
+  const hasil = draf
+    ? await setujuiDrafAgen(petani.id, draf, String(pesan), nilai, modelAgen())
+    : await setujuiPenawaranProspek(petani.id, Number(id), String(pesan), nilai, offerId && Number(offerId));
+  if (hasil.ok || draf) segarkan();
   return hasil;
 }
 
@@ -60,16 +66,23 @@ export async function tandaiTerkirim(id: number) {
   return hasil;
 }
 
-export async function simpanDrafPenawaran(id: number, pesan: string, nilai?: { volume_kg: string; price_per_kg: string }) {
+export async function simpanDrafPenawaran(id: number, pesan: string, nilai?: { volume_kg: string; price_per_kg: string }, offerId?: number) {
   const petani = await requireFarmer();
-  const hasil = await simpanDrafProspek(petani.id, Number(id), String(pesan), nilai);
+  // Menyimpan ulang draf agen membuat isinya beda dari yang dimintakan persetujuan.
+  if (await drafAgen(petani.id, offerId ? { id: Number(offerId) } : { prospect_id: Number(id) }))
+    return { ok: false as const, galat: "Draf agen tidak bisa disimpan ulang. Langsung setujui atau tolak." };
+  const hasil = await simpanDrafProspek(petani.id, Number(id), String(pesan), nilai, offerId && Number(offerId));
   if (hasil.ok) segarkan();
   return hasil;
 }
 
 export async function ubahPenawaran(id: number, ke: string, balasan?: FormData) {
   const petani = await requireFarmer();
-  const hasil = await ubahPenawaranProspek(petani.id, Number(id), String(ke), balasan && Object.fromEntries(balasan));
+  const draf = ke === "ditolak" ? await drafAgen(petani.id, { id: Number(id) }) : null;
+  // Sama seperti menolak di kartu agen: penawaran dan run ikut ditolak.
+  const hasil = draf
+    ? await decideApproval(draf.approval.id, { decision: "reject" }).then(() => ({ ok: true as const }))
+    : await ubahPenawaranProspek(petani.id, Number(id), String(ke), balasan && Object.fromEntries(balasan));
   if (hasil.ok) segarkan();
   return hasil;
 }

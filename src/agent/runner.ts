@@ -92,7 +92,7 @@ function replay(input: string, steps: Step[]) {
 
 async function finish(
   runId: string,
-  status: "completed" | "failed",
+  status: "completed" | "failed" | "awaiting_approval",
   error?: string,
 ) {
   const { error: e } = await getSupabase()
@@ -199,8 +199,10 @@ export async function runAgent(
             );
           }
         }
-        if (waiting.length)
-          return { status: "awaiting_approval", approvalIds: waiting }; // status run sudah diatur gerbang
+        if (waiting.length) {
+          await finish(runId, "awaiting_approval");
+          return { status: "awaiting_approval", approvalIds: waiting };
+        }
         continue;
       }
 

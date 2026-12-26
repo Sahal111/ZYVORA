@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { huruf, kg, PILL, rp, WARNA, type Persetujuan } from "./sambung";
 
 function DaftarPeringkat({ p }: { p: any }) {
@@ -50,10 +50,11 @@ type Props = {
   putuskan: (isiBody: object) => void;
   sesuaikan: () => void;
   disematkan: boolean;
+  keluaran: ReactNode;
   setDisematkan: (v: boolean) => void;
 };
 
-export function PanelAnalitik({ peringkat: p, stokKg, persetujuan, bisaPutus, putuskan, sesuaikan, disematkan, setDisematkan }: Props) {
+export function PanelAnalitik({ peringkat: p, stokKg, persetujuan, bisaPutus, putuskan, sesuaikan, disematkan, setDisematkan, keluaran }: Props) {
   const top = p?.ranking.slice(0, 3) ?? [];
   const gayaTombol: CSSProperties = { opacity: bisaPutus ? 1 : 0.45, cursor: bisaPutus ? "pointer" : "not-allowed" };
   const maskot = useRef<HTMLButtonElement>(null);
@@ -238,7 +239,7 @@ export function PanelAnalitik({ peringkat: p, stokKg, persetujuan, bisaPutus, pu
             </div>
           </div>
         </section>
-        <section id="persetujuan-card" className="rounded-[20px] bg-[#252C24]/85 backdrop-blur-md border border-white/30 ring-1 ring-[#252C24]/20 p-4 shadow-[0_14px_34px_-8px_rgba(37,44,36,0.32)] text-white flex flex-col gap-3">
+        <section id="persetujuan-card" className={`${persetujuan.aktif ? "order-first " : ""}rounded-[20px] bg-[#252C24]/85 backdrop-blur-md border border-white/30 ring-1 ring-[#252C24]/20 p-4 shadow-[0_14px_34px_-8px_rgba(37,44,36,0.32)] text-white flex flex-col gap-3`}>
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full px-3 py-0.5 bg-[#374631]/80 border border-white/25 text-[10px] font-semibold uppercase tracking-wider text-white">
               Persetujuan Draf
@@ -251,6 +252,7 @@ export function PanelAnalitik({ peringkat: p, stokKg, persetujuan, bisaPutus, pu
             <BarisDraf baris={persetujuan.baris} />
           </div>
           <div className="pt-2 border-t border-white/15 flex flex-col gap-2">
+            {keluaran}
             <div className="grid grid-cols-3 gap-1.5">
               <button type="button" data-approval-action="approved" className="approval-action-btn rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white py-1.5 text-[11px] font-semibold transition-colors" onClick={() => putuskan({ decision: "approve" })} disabled={!bisaPutus} style={gayaTombol}>
                 Setujui

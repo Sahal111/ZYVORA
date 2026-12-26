@@ -7,7 +7,7 @@ import { getWeatherForecast } from "../agent/tools/weather";
 import { listLocations } from "./profile";
 import { getSupabase } from "./supabase";
 
-const UTAMA = ["Chili (bird's eye, red)", "Shallots", "Tomatoes", "Chili (red, curly)", "Potatoes"];
+const UTAMA = ["Cabai Rawit Merah", "Bawang Merah", "Tomat", "Cabai Merah Keriting", "Kentang"];
 
 export function pilihKomoditas(punyaPetani: string[], tersedia: string[], maks = 5) {
   return [...new Set([...punyaPetani, ...UTAMA, ...tersedia])]

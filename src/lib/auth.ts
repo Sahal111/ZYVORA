@@ -79,10 +79,16 @@ function punyaSandi(user: {
   ].some((p) => p === "email" || p === "phone");
 }
 
+// Supabase tidak terjangkau bukan berarti token tidak sah: lempar galat, jangan anggap keluar.
+function pastikanTerjangkau(error: { name: string; message: string } | null) {
+  if (error?.name === "AuthRetryableFetchError") throw new Error(`Supabase tidak terjangkau: ${error.message}`);
+}
+
 // Akun yang sah walau belum punya profil petani (dipakai halaman profil). null = token tidak sah.
 export async function userFromToken(token: string | undefined | null) {
   if (!token) return null;
   const { data, error } = await getSupabase().auth.getUser(token);
+  pastikanTerjangkau(error);
   if (error || !data.user) return null;
   const surel = data.user.email ?? "";
   const phone = nomorDariSurel(surel) || (data.user.phone ? `0${data.user.phone.replace(/^\+?62/, "")}` : "");
@@ -102,6 +108,7 @@ export async function farmerFromToken(
   if (!token) return null;
   const db = getSupabase();
   const { data: u, error } = await db.auth.getUser(token);
+  pastikanTerjangkau(error);
   if (error || !u.user) return null;
   const { data: f, error: e2 } = await db
     .from("farmers")

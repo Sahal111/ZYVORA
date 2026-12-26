@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bacaPersetujuan, bersihkanJawaban, ekstrakPeringkat } from "./sambung";
+import { bacaPersetujuan, bersihkanJawaban, ekstrakPeringkat, bacaHarga } from "./sambung";
 
 describe("bersihkanJawaban", () => {
   it("membuang markdown tebal, miring, dan butir bintang", () => {
@@ -42,4 +42,9 @@ it("status ditandai terkirim tidak lagi menyebut belum terkirim", () => {
   const offers = [{ status: "terkirim", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
   const p = bacaPersetujuan({ approvals: [{ id: "x", status: "approved", params }], offers });
   expect(p.umpan).toBe("Penawaran ditandai terkirim oleh petani.");
+});
+
+it("harga: menerima rupiah bulat dan menolak desimal atau teks", () => {
+  for (const t of ["12500", "12.500", "Rp 12.500", " 12500 "]) expect(bacaHarga(t)).toBe(12500);
+  for (const t of ["12.500,50", "12500.50", "12,500", "12.50", "0", "-5", "12rb", ""]) expect(bacaHarga(t)).toBeNull();
 });

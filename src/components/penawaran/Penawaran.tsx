@@ -101,7 +101,7 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
   async function pindah(o: Offer, status: Status) {
     if (status === "negosiasi") return setDibalas(o);
     const r =
-      status === "disetujui" ? await setujuiPenawaran(o.prospek, o.pesan)
+      status === "disetujui" ? await setujuiPenawaran(o.prospek, o.pesan, undefined, o.nomor)
       : status === "terkirim" ? await tandaiTerkirim(o.nomor)
       : await ubahPenawaran(o.nomor, status);
     setGalat(r.ok ? "" : ("galat" in r && typeof r.galat === "string" ? r.galat : "Gagal menyimpan perubahan."));

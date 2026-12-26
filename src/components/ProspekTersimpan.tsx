@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { tautanEmail, tautanWa } from "@/lib/kontak";
 import { cariDiInternet, drafPenawaran, setujuiPenawaran, simpanDrafPenawaran, simpanKontak, konfirmasiKebutuhan, ubahStatus } from "@/app/dasbor/jaringan-pembeli/actions";
 
-export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_message: string | null; offer_approved_at: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; offer_volume_kg: number | null; offer_price_per_kg: number | null; phone: string | null; email: string | null };
+export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_id: number | null; offer_message: string | null; offer_approved_at: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; offer_volume_kg: number | null; offer_price_per_kg: number | null; phone: string | null; email: string | null };
 
 export function CariProspek() {
   const [komoditas, setKomoditas] = useState("");
@@ -209,7 +209,7 @@ function FormPenawaran({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           mulai(async () => {
-            const r = await setujuiPenawaran(p.id, pesan, nilai);
+            const r = await setujuiPenawaran(p.id, pesan, nilai, p.offer_status === "persetujuan" ? p.offer_id ?? undefined : undefined);
             if (r.ok) tutup();
             else setGalat(r.galat);
           });
@@ -241,7 +241,7 @@ function FormPenawaran({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
             className="rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-2 font-semibold text-[#121315]">Batal</button>
           <button type="button" disabled={sibuk} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 font-semibold text-[#121315] disabled:opacity-50"
             onClick={() => mulai(async () => {
-              const r = await simpanDrafPenawaran(p.id, pesan, nilai);
+              const r = await simpanDrafPenawaran(p.id, pesan, nilai, p.offer_status === "persetujuan" ? p.offer_id ?? undefined : undefined);
               if (r.ok) tutup();
               else setGalat(r.galat);
             })}>Simpan Draf</button>

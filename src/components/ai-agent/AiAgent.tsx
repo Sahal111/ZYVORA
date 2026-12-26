@@ -5,12 +5,14 @@ import { aktivitas, DIAM, type Kejadian } from "./aktivitas";
 import { PanelAnalitik } from "./PanelAnalitik";
 import { Peta, type DataPeta } from "./Peta";
 import {
+  bacaHarga,
   bacaPersetujuan,
   BELUM_ADA_DRAF,
   bersihkanJawaban,
   ekstrakPeringkat,
   NAMA_TOOL,
   panggil,
+  rp,
   type OpsiSambung,
 } from "./sambung";
 import "./ai-agent.css";
@@ -85,6 +87,8 @@ export function AiAgent({
 
   async function jalan(kerja: () => Promise<string>) {
     if (sibuk) return;
+    // Jawaban agen ada di panel yang tersembunyi di layar lebar: buka. Petani tetap bisa menutupnya.
+    setDisematkan(true);
     lapor({ type: "mulai" });
     setSibuk(true);
     setJawaban("");
@@ -107,7 +111,8 @@ export function AiAgent({
       lapor({ type: "selesai", status: r.run.status });
       const p = ekstrakPeringkat(r.steps);
       if (p && p.ranking.length) setPeringkat(p);
-      setPersetujuan(bacaPersetujuan(r));
+      const draf = bacaPersetujuan(r);
+      setPersetujuan(draf);
       const pesan = [...r.steps]
         .reverse()
         .find((s: any) => s.kind === "message" && s.text)?.text;
@@ -156,12 +161,11 @@ export function AiAgent({
   };
   const sesuaikan = () => {
     if (!aktif) return;
-    const v = Number(
-      (
-        window.prompt("Harga baru (Rp per kg)", String(aktif.harga)) ?? ""
-      ).replace(/\D/g, ""),
-    );
-    if (v > 0) putuskan({ decision: "edit", pricePerKg: v });
+    const isi = window.prompt("Harga baru (Rp per kg, tanpa desimal)", String(Math.round(aktif.harga)));
+    if (isi === null) return;
+    const v = bacaHarga(isi);
+    if (v === null) return window.alert("Harga harus angka bulat, contoh 12500 atau 12.500. Tidak ada yang diubah.");
+    if (window.confirm(`Setujui draf dengan harga ${rp(v)}/kg?`)) putuskan({ decision: "edit", pricePerKg: v });
   };
 
   return (
@@ -368,16 +372,24 @@ export function AiAgent({
                         ),
                     )}
                   </div>
-                  {status !== null && (
+                </section>
+              </section>
+            </div>
+            <PanelAnalitik
+              peringkat={peringkat}
+              stokKg={stokKg}
+              persetujuan={persetujuan}
+              keluaran={
+                  status !== null && (
                     <div
                       role="status"
                       aria-live="polite"
-                      className="relative z-10 flex flex-col gap-1 border-t border-white/45 pt-2"
+                      className="flex flex-col gap-1 rounded-2xl bg-white/95 p-3"
                     >
                       <p className="m-0 text-[11px] font-medium text-[#3F4142]">
                         {status}
                       </p>
-                      <p className="m-0 max-h-56 overflow-y-auto whitespace-pre-line text-xs leading-5 text-[#121315]">
+                      <p className="m-0 max-h-44 overflow-y-auto whitespace-pre-line text-xs leading-5 text-[#121315]">
                         {jawaban}
                       </p>
                       {/* Tautan, bukan window.open otomatis: browser memblokir jendela yang dibuka setelah menunggu server. */}
@@ -419,14 +431,8 @@ export function AiAgent({
                         {langkah}
                       </p>
                     </div>
-                  )}
-                </section>
-              </section>
-            </div>
-            <PanelAnalitik
-              peringkat={peringkat}
-              stokKg={stokKg}
-              persetujuan={persetujuan}
+                  )
+              }
               bisaPutus={bisaPutus}
               putuskan={putuskan}
               sesuaikan={sesuaikan}

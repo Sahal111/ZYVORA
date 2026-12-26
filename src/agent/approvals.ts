@@ -72,7 +72,7 @@ async function setRunStatus(runId: string, status: string) {
 export type Decision =
   | { decision: "approve" }
   | { decision: "reject" }
-  | { decision: "edit"; pricePerKg: number };
+  | { decision: "edit"; pricePerKg: number; message?: string }; // message hanya dari halaman Penawaran; API membuangnya
 
 // Dipanggil route handler /api/approvals/:id (T-016) atas keputusan petani.
 // "edit" mengubah harga di penawaran dan hash persetujuan, jadi yang disetujui = yang akan dikirim.
@@ -100,7 +100,7 @@ export async function decideApproval(id: string, d: Decision) {
       throw new Error("pricePerKg harus angka positif");
     // Harga ada di dalam pesan, jadi pesannya disusun ulang.
     const baru = { ...a.params, pricePerKg: d.pricePerKg };
-    const params = { ...baru, message: pesanPenawaran(baru) };
+    const params = { ...baru, message: d.message ?? pesanPenawaran(baru) };
     patch = {
       status: "edited",
       params_hash: hashParams(params),

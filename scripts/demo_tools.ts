@@ -5,7 +5,7 @@ import { getPriceSnapshot, getPriceTrend } from "../src/agent/tools/prices";
 import { getFarmer, getFarmerMinPrice, farmerIdByName, getSettings, listBuyers } from "../src/agent/tools/context";
 import { rankDestinations } from "../src/lib/pricing";
 
-const COMMODITY = "Chili (red, curly)";
+const COMMODITY = "Cabai Merah Keriting";
 const DESTINATIONS = ["KOTA BANDUNG", "KOTA JAKARTA TIMUR", "KOTA BOGOR"];
 const LOCAL = "KOTA TASIKMALAYA";
 const VOLUME_KG = 2000;
