@@ -337,23 +337,12 @@ export async function getProfile(userId: string) {
     .eq("farmer_id", f.id)
     .order("created_at", { ascending: true });
   if (e3) throw new Error(e3.message);
-  const { data: runs, error: e4 } = await db
-    .from("agent_runs")
-    .select("id")
-    .eq("user_id", userId);
-  if (e4) throw new Error(e4.message);
-  const runIds = (runs ?? []).map((r) => r.id as string);
-  let approvedAgreements = 0;
-  if (runIds.length) {
-    // ponytail: hitungan membaca baris; pindah ke count/head atau RPC bila >1000 baris per akun.
-    const { data: approvals, error: e5 } = await db
-      .from("approvals")
+    const { data: deals, error: e4 } = await db
+      .from("prospect_offers")
       .select("id")
-      .in("run_id", runIds)
-      .in("status", ["approved", "edited"]);
-    if (e5) throw new Error(e5.message);
-    approvedAgreements = approvals?.length ?? 0;
-  }
+      .eq("farmer_id", f.id)
+      .eq("status", "kesepakatan");
+    if (e4) throw new Error(e4.message);
   const settings = settingsSchema.safeParse(f.settings);
   return {
     name: f.name as string,
@@ -371,11 +360,12 @@ export async function getProfile(userId: string) {
       mainCommodity: (f.main_commodity ?? "") as string,
       desc: (f.farm_desc ?? "") as string,
     },
-    approvedAgreements,
+    approvedAgreements: deals?.length ?? 0,
     settings: settings.success ? settings.data : null,
     crops: (crops ?? []).map((c) => ({
       commodity: c.commodity as string,
-      estVolumeKg: c.est_volume_kg == null ? undefined : Number(c.est_volume_kg),
+      estVolumeKg:
+        c.est_volume_kg == null ? undefined : Number(c.est_volume_kg),
       minPriceIdr: Number(c.min_price_idr),
       active: c.active !== false,
       variety: (c.variety ?? "") as string,

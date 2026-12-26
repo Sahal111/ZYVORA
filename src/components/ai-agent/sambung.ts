@@ -68,7 +68,7 @@ export const BELUM_ADA_DRAF: Persetujuan = {
 export function bacaPersetujuan(r: any): Persetujuan {
   const a = r.approvals.find((x: any) => x.status === "pending") ?? r.approvals[r.approvals.length - 1];
   if (!a) return BELUM_ADA_DRAF;
-  const p = a.params;
+    const p = a.decided_params ?? a.params;
   const baris: Persetujuan["baris"] = [
     [p.buyerName, kg(p.volumeKg)],
     [p.commodity, rp(p.pricePerKg) + "/kg"],
@@ -87,7 +87,11 @@ export function bacaPersetujuan(r: any): Persetujuan {
     };
   }
   const tolak = a.status === "rejected";
-  const o = r.offers.find((x: any) => x.status === "disetujui" || x.status === "terkirim");
+    const o = r.offers.find(
+      (x: any) =>
+        Number(x.id) === Number(p.offerId) &&
+        (x.status === "disetujui" || x.status === "terkirim"),
+    );
   const kontak = o?.buyer_prospects;
   return {
     label: tolak ? "Ditolak" : a.status === "edited" ? "Disesuaikan" : "Draf Disetujui",

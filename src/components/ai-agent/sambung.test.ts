@@ -23,23 +23,23 @@ describe("ekstrakPeringkat", () => {
 });
 
 it("kartu persetujuan membaca nama parameter dari server", () => {
-  const params = { buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
+  const params = { offerId: 1, buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
   const p = bacaPersetujuan({ approvals: [{ id: "x", status: "pending", params }], offers: [] });
   expect(p.aktif?.harga).toBe(5000);
   expect(p.baris?.[0]).toEqual(["Toko A", "100 kg"]);
 });
 
 it("setelah disetujui memberi tautan WhatsApp ke pembeli", () => {
-  const params = { buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
-  const offers = [{ status: "disetujui", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
+  const params = { offerId: 1, buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
+  const offers = [{ id: 1, status: "disetujui", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
   const p = bacaPersetujuan({ approvals: [{ id: "x", status: "approved", params }], offers });
   expect(p.kirim).toEqual({ wa: "https://wa.me/628123456789?text=halo", surel: null });
   expect(p.umpan).toContain("belum terkirim");
 });
 
 it("status ditandai terkirim tidak lagi menyebut belum terkirim", () => {
-  const params = { buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
-  const offers = [{ status: "terkirim", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
+  const params = { offerId: 1, buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
+  const offers = [{ id: 1, status: "terkirim", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
   const p = bacaPersetujuan({ approvals: [{ id: "x", status: "approved", params }], offers });
   expect(p.umpan).toBe("Penawaran ditandai terkirim oleh petani.");
 });
@@ -47,4 +47,36 @@ it("status ditandai terkirim tidak lagi menyebut belum terkirim", () => {
 it("harga: menerima rupiah bulat dan menolak desimal atau teks", () => {
   for (const t of ["12500", "12.500", "Rp 12.500", " 12500 "]) expect(bacaHarga(t)).toBe(12500);
   for (const t of ["12.500,50", "12500.50", "12,500", "12.50", "0", "-5", "12rb", ""]) expect(bacaHarga(t)).toBeNull();
+});
+
+it("harga disesuaikan: tampil harga baru dan penawaran yang cocok", () => {
+  const params = {
+    offerId: 2,
+    buyerName: "Toko A",
+    commodity: "Cabai",
+    volumeKg: 100,
+    pricePerKg: 5000,
+    farmerMinPrice: 4000,
+  };
+  const offers = [
+    { id: 1, status: "disetujui", message: "lain" },
+    {
+      id: 2,
+      status: "disetujui",
+      message: "benar",
+      buyer_prospects: { phone: "08123456789" },
+    },
+  ];
+  const p = bacaPersetujuan({
+    approvals: [
+      {
+        status: "edited",
+        params,
+        decided_params: { ...params, pricePerKg: 6000 },
+      },
+    ],
+    offers,
+  });
+  expect(p.baris?.[1][1]).toBe("Rp6.000/kg");
+  expect(p.kirim?.wa).toContain("benar");
 });

@@ -102,26 +102,20 @@ describe("getProfile", () => {
     expect(await getProfile("22222222-2222-4222-8222-222222222222")).toBeNull();
   });
 
-  it("menghitung kesepakatan dari approvals milik pengguna berstatus approved/edited saja", async () => {
-    const U2 = "22222222-2222-4222-8222-222222222222";
-    await saveProfile(U1, ok);
-    await saveProfile(U2, { ...ok, name: "Siti Aminah" });
-    t.agent_runs = [
-      { id: "run-a", user_id: U1 },
-      { id: "run-b", user_id: U1 },
-      { id: "run-c", user_id: U2 },
-    ];
-    t.approvals = [
-      { id: "a1", run_id: "run-a", status: "approved" },
-      { id: "a2", run_id: "run-a", status: "edited" },
-      { id: "a3", run_id: "run-a", status: "pending" },
-      { id: "a4", run_id: "run-a", status: "rejected" },
-      { id: "a5", run_id: "run-b", status: "approved" },
-      { id: "a6", run_id: "run-c", status: "approved" },
-    ];
-    expect((await getProfile(U1))?.approvedAgreements).toBe(3);
-    expect((await getProfile(U2))?.approvedAgreements).toBe(1);
-  });
+    it("menghitung penawaran berstatus kesepakatan milik akun itu saja", async () => {
+      const U2 = "22222222-2222-4222-8222-222222222222";
+      await saveProfile(U1, ok);
+      await saveProfile(U2, { ...ok, name: "Siti Aminah" });
+      const [a, b] = t.farmers.slice(-2).map((f) => f.id);
+      t.prospect_offers = [
+        { id: 1, farmer_id: a, status: "kesepakatan" },
+        { id: 2, farmer_id: a, status: "disetujui" },
+        { id: 3, farmer_id: b, status: "kesepakatan" },
+        { id: 4, farmer_id: b, status: "kesepakatan" },
+      ];
+      expect((await getProfile(U1))?.approvedAgreements).toBe(1);
+      expect((await getProfile(U2))?.approvedAgreements).toBe(2);
+    });
 });
 
 describe("pengaturan", () => {
