@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { aktivitas, DIAM, type Kejadian } from "./aktivitas";
 import { PanelAnalitik } from "./PanelAnalitik";
 import { Peta, type DataPeta } from "./Peta";
 import {
@@ -46,6 +47,10 @@ export function AiAgent({
   const [jawaban, setJawaban] = useState("");
   const [langkah, setLangkah] = useState("");
   const mati = useRef(false);
+  const [kegiatan, setKegiatan] = useState(DIAM);
+  const lapor = (e: Kejadian) => {
+    if (!mati.current) setKegiatan((k) => aktivitas(k, e));
+  };
 
   useEffect(() => {
     mati.current = false;
@@ -80,6 +85,7 @@ export function AiAgent({
 
   async function jalan(kerja: () => Promise<string>) {
     if (sibuk) return;
+    lapor({ type: "mulai" });
     setSibuk(true);
     setJawaban("");
     setLangkah("");
@@ -98,6 +104,7 @@ export function AiAgent({
       const r = await panggil(`/api/runs/${runId}`);
       clearInterval(t);
       if (mati.current) return;
+      lapor({ type: "selesai", status: r.run.status });
       const p = ekstrakPeringkat(r.steps);
       if (p && p.ranking.length) setPeringkat(p);
       setPersetujuan(bacaPersetujuan(r));
@@ -120,6 +127,7 @@ export function AiAgent({
       setLangkah(ok.length ? "Langkah agen: " + ok.join(" → ") : "");
     } catch (e) {
       clearInterval(t);
+      lapor({ type: "selesai", status: "failed" });
       if (!mati.current)
         setStatus(e instanceof Error ? e.message : "Terjadi galat.");
     } finally {
@@ -134,7 +142,7 @@ export function AiAgent({
     setPeringkat(null);
     setPersetujuan(BELUM_ADA_DRAF);
     void jalan(
-      async () => (await panggil("/api/runs", { inputText: isi })).runId,
+      async () => (await panggil("/api/runs", { inputText: isi }, lapor)).runId,
     );
   };
 
@@ -143,7 +151,7 @@ export function AiAgent({
   const putuskan = (isiBody: object) => {
     if (!aktif) return;
     void jalan(
-      async () => (await panggil(`/api/approvals/${aktif.id}`, isiBody)).runId,
+      async () => (await panggil(`/api/approvals/${aktif.id}`, isiBody, lapor)).runId,
     );
   };
   const sesuaikan = () => {
@@ -266,7 +274,7 @@ export function AiAgent({
                     </div>
                   </div>
                 </div>
-                <Peta data={peta} />
+                <Peta data={peta} kegiatan={kegiatan} />
                 <section
                   aria-label="Instruksi Cepat Petani"
                   className="relative z-30 w-full max-w-[540px] xl:max-w-[600px] mx-auto rounded-[20px] bg-[#252C24]/15 backdrop-blur-md border border-white/60 ring-1 ring-[#252C24]/10 p-4 overflow-hidden shadow-[0_8px_28px_rgba(30,36,34,0.12)] hover:bg-[#252C24]/20 hover:border-white/80 hover:shadow-[0_14px_36px_rgba(30,36,34,0.16)] transition-all flex flex-col gap-3"

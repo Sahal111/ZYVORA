@@ -2,6 +2,7 @@ import { z } from "zod";
 import { decideApproval } from "../agent/approvals";
 import {
   runAgent,
+  type AgentEvent,
   type Model,
   type RunOutcome,
 } from "../agent/runner";
@@ -34,6 +35,38 @@ async function body<T>(req: Request, schema: z.ZodType<T>) {
   return parsed.success ? parsed.data : null;
 }
 
+// Klien yang meminta NDJSON menerima kejadian run satu per baris, ditutup dengan baris "hasil".
+// Klien lain tetap menerima satu JSON seperti biasa.
+async function balas(
+  req: Request,
+  kerja: (lapor?: (e: AgentEvent) => void) => Promise<object>,
+) {
+  if (!req.headers.get("accept")?.includes("application/x-ndjson"))
+    return json(await kerja());
+  const enc = new TextEncoder();
+  const isi = new ReadableStream({
+    async start(c) {
+      const kirim = (e: object) => {
+        try {
+          c.enqueue(enc.encode(JSON.stringify(e) + "\n"));
+        } catch {} // klien sudah pergi; run tetap diselesaikan
+      };
+      try {
+        kirim({ ...(await kerja(kirim)), type: "hasil" });
+      } catch (e) {
+        console.error(e);
+        kirim({ type: "galat", error: "Terjadi galat di server" });
+      }
+      try {
+        c.close();
+      } catch {}
+    },
+  });
+  return new Response(isi, {
+    headers: { "content-type": "application/x-ndjson", "cache-control": "no-store, no-transform" },
+  });
+}
+
 // Galat tak terduga dicatat di server; klien hanya menerima pesan umum.
 function serverError(e: unknown) {
   console.error(e);
@@ -61,8 +94,11 @@ export function createApi(deps: ApiDeps) {
       if (error) throw new Error(error.message);
       if (!runId)
         return fail(429, `Batas ${limit} pertanyaan per hari sudah tercapai. Coba lagi besok.`);
-      const out = await runAgent(runId as string, farmer.id, deps.model());
-      return json({ runId, ...out });
+      return await balas(req, async (lapor) => {
+        lapor?.({ type: "run", runId: runId as string });
+        const out = await runAgent(runId as string, farmer.id, deps.model(), lapor);
+        return { runId, ...out };
+      });
     } catch (e) {
       return serverError(e);
     }
@@ -166,12 +202,10 @@ export function createApi(deps: ApiDeps) {
       }
       if (b.decision === "reject")
         return json({ runId: a.run_id, status: "rejected" });
-      const out: RunOutcome = await runAgent(
-        a.run_id,
-        farmer.id,
-        deps.model(),
-      );
-      return json({ runId: a.run_id, ...out });
+      return await balas(req, async (lapor) => {
+        const out: RunOutcome = await runAgent(a.run_id, farmer.id, deps.model(), lapor);
+        return { runId: a.run_id, ...out };
+      });
     } catch (e) {
       return serverError(e);
     }

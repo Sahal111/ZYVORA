@@ -325,3 +325,20 @@ describe("sesi dan kepemilikan (T-032)", () => {
     expect(JSON.stringify(view)).not.toContain("user-1");
   });
 });
+
+describe("POST /api/runs dengan NDJSON", () => {
+  it("mengalirkan kejadian tool yang nyata, ditutup baris hasil", async () => {
+    const a = api([() => call("get_farmer_profile", {}), () => say("Siap.")]);
+    const res = await a.postRun(
+      new Request("http://x/api", {
+        method: "POST",
+        headers: { accept: "application/x-ndjson" },
+        body: JSON.stringify({ inputText: "halo" }),
+      }),
+    );
+    const baris = (await res.text()).trim().split("\n").map((b) => JSON.parse(b));
+    expect(baris.map((b) => b.type)).toEqual(["run", "model", "tool", "tool_result", "model", "hasil"]);
+    expect(baris.at(-1)).toMatchObject({ status: "completed", text: "Siap." });
+    expect(JSON.stringify(baris)).not.toContain("rahasia");
+  });
+});

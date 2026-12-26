@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { Aktivitas } from "./aktivitas";
 import { buatDunia, X, Z } from "./dunia";
+import { buatEfek } from "./efek";
 import { huruf, kg, rp } from "./sambung";
 
 export type TitikPeta = {
@@ -21,6 +23,7 @@ export type DataPeta = {
   lahan: { lat: number; lng: number; desa: string } | null;
   titik: TitikPeta[];
   tanpaLokasi: number;
+  kota: Record<string, { lat: number; lng: number }>;
 };
 
 const STATUS: Record<string, [string, string]> = {
@@ -30,7 +33,10 @@ const STATUS: Record<string, [string, string]> = {
   tidak_berminat: ["Tidak berminat", "#C62828"],
 };
 
-export function Peta({ data }: { data: DataPeta }) {
+export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }) {
+  const lapisan = useRef<HTMLDivElement>(null);
+  const efek = useRef<ReturnType<typeof buatEfek> | null>(null);
+  const kini = useRef(kegiatan);
   const wadah = useRef<HTMLDivElement>(null);
   const pin = useRef<T.Object3D[]>([]);
   const [mati, setMati] = useState<string[]>([]);
@@ -80,7 +86,7 @@ export function Peta({ data }: { data: DataPeta }) {
       matahari,
       new T.HemisphereLight("#eef5ff", "#6b6250", 1.5),
     );
-    const { permukaan, batas, teks, waktu } = buatDunia(dunia);
+    const { permukaan, batas, teks, waktu, layarKapal } = buatDunia(dunia);
 
     const lahan = data.lahan;
     const semua = [
@@ -162,6 +168,15 @@ export function Peta({ data }: { data: DataPeta }) {
       })
       .flat();
 
+    // Sorotan hanya untuk koordinat yang memang ada di data.
+    efek.current = buatEfek(dunia, lapisan.current!, (k) => {
+      if ("lahan" in k) return lahan && posisi(lahan);
+      if ("kota" in k) return data.kota[k.kota] ? posisi(data.kota[k.kota]) : null;
+      const t = data.titik.find((x) => x.id === k.prospek);
+      return t ? posisi(t) : null;
+    });
+    efek.current.atur(kini.current);
+
     const sinar = new T.Raycaster();
     const klik = (e: MouseEvent) => {
       const b = r.domElement.getBoundingClientRect();
@@ -208,12 +223,18 @@ export function Peta({ data }: { data: DataPeta }) {
     ukur.observe(el);
     const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
     r.setAnimationLoop((ms) => {
-      if (!diam) waktu.value = ms / 1000;
+      if (!diam) {
+        waktu.value = ms / 1000;
+        layarKapal(ms / 1000);
+      }
+      efek.current?.gambar(ms / 1000, kamera, !diam);
       kendali.update();
       r.render(dunia, kamera);
     });
     return () => {
       r.setAnimationLoop(null);
+      efek.current?.buang();
+      efek.current = null;
       ukur.disconnect();
       kendali.dispose();
       dunia.traverse((o) => {
@@ -231,6 +252,11 @@ export function Peta({ data }: { data: DataPeta }) {
       r.domElement.remove();
     };
   }, [data]);
+
+  useEffect(() => {
+    kini.current = kegiatan;
+    efek.current?.atur(kegiatan);
+  }, [kegiatan]);
 
   useEffect(() => {
     pin.current.forEach((o) => (o.visible = !mati.includes(o.userData.status)));
@@ -251,6 +277,15 @@ export function Peta({ data }: { data: DataPeta }) {
           className="w-full cursor-grab overflow-hidden rounded-[20px] bg-[#F5F4F0] active:cursor-grabbing"
           style={{ height: 660 }}
         />
+        <div ref={lapisan} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" />
+        {kegiatan.teks && (
+          <p
+            role="status"
+            className={`pointer-events-none absolute right-3 top-3 m-0 max-w-[260px] rounded-2xl border-l-4 bg-white/90 px-3 py-2 text-[11px] font-medium text-[#121315] shadow-lg ${kegiatan.fase === "gagal" ? "border-[#C62828]" : kegiatan.fase === "menunggu" ? "border-[#D98E04]" : "border-[#57A530]"}`}
+          >
+            {kegiatan.teks}
+          </p>
+        )}
         {info && (
           <button
             type="button"

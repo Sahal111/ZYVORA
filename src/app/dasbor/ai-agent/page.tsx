@@ -2,6 +2,7 @@ import { z } from "zod";
 import { AiAgent } from "@/components/ai-agent/AiAgent";
 import { getFarmer, getFarmerProfile } from "@/agent/tools/context";
 import { daftarProspek } from "@/lib/prospek";
+import { getSupabase } from "@/lib/supabase";
 import { requireFarmer } from "../../session";
 
 export const metadata = { title: "AI Agent | AgriTrade Agent" };
@@ -25,9 +26,24 @@ async function lokasiLahan(farmerId: string) {
   }
 }
 
+// Titik kota = rata-rata koordinat pasarnya (data WFP). Gagal = peta tanpa sorotan kota.
+async function titikKota() {
+  const { data, error } = await getSupabase().from("markets").select("admin2,latitude,longitude");
+  if (error) console.error("titik kota:", error.message);
+  const kumpul: Record<string, { lat: number; lng: number; n: number }> = {};
+  for (const m of data ?? []) {
+    if (!m.admin2 || m.latitude == null || m.longitude == null) continue;
+    const k = (kumpul[m.admin2] ??= { lat: 0, lng: 0, n: 0 });
+    k.n++;
+    k.lat += (Number(m.latitude) - k.lat) / k.n;
+    k.lng += (Number(m.longitude) - k.lng) / k.n;
+  }
+  return kumpul;
+}
+
 export default async function Halaman() {
   const petani = await requireFarmer();
-  const [profil, prospek, lahan] = await Promise.all([getFarmerProfile(petani.id), daftarProspek(petani.id), lokasiLahan(petani.id)]);
+  const [profil, prospek, lahan, kotaPasar] = await Promise.all([getFarmerProfile(petani.id), daftarProspek(petani.id), lokasiLahan(petani.id), titikKota()]);
   const titik = prospek.flatMap((p) => (p.lat == null || p.lng == null ? [] : [{ id: p.id, name: p.name, location: p.location, commodity: p.commodity, volume_kg: p.volume_kg, price_per_kg: p.price_per_kg, status: p.status, lat: p.lat, lng: p.lng }]));
   // Saran pertanyaan dari komoditas yang diisi petani sendiri di profil.
   const saran = profil.crops.slice(0, 2).map((c) => ({
@@ -37,5 +53,5 @@ export default async function Halaman() {
       : `Harga ${c.commodity} hari ini dan tren minggu ini?`,
   }));
   const stokKg = profil.crops.reduce((n, c) => n + (c.estVolumeKg ?? 0), 0) || null;
-  return <AiAgent kota={huruf(petani.admin2)} saran={saran} stokKg={stokKg} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length }} />;
+  return <AiAgent kota={huruf(petani.admin2)} saran={saran} stokKg={stokKg} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
 }

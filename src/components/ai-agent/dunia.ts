@@ -321,8 +321,20 @@ export function buatDunia(dunia: T.Scene) {
 
   // ---- benda berulang ----
   const o = new T.Object3D();
-  const banyak = (g: T.BufferGeometry, data: Benda[], bayang = true) => {
-    const m = new T.InstancedMesh(g, bahan({ flatShading: true }), data.length);
+  const banyak = (g: T.BufferGeometry, data: Benda[], bayang = true, goyang = false) => {
+    const mat = bahan({ flatShading: true });
+    if (goyang) {
+      // angin halus: puncak bergeser sedikit, pangkal diam
+      mat.onBeforeCompile = (s) => {
+        s.uniforms.uWaktu = waktu;
+        s.vertexShader = "uniform float uWaktu;\n" + s.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\ntransformed.x += sin(uWaktu * 1.4 + instanceMatrix[3].x * 9. + instanceMatrix[3].z * 7.) * .07 * position.y;",
+        );
+      };
+      mat.customProgramCacheKey = () => "goyang";
+    }
+    const m = new T.InstancedMesh(g, mat, data.length);
     data.forEach(([x, y, z, sx, sy, sz, putar, warna], i) => {
       o.position.set(x, y, z);
       o.scale.set(sx, sy, sz);
@@ -332,6 +344,7 @@ export function buatDunia(dunia: T.Scene) {
       m.setColorAt(i, warna ? w.set(warna) : w.setScalar(0.7 + hash(z, x) * 0.6));
     });
     taruh(m, bayang);
+    return m;
   };
 
   // permukiman, kota, jalan
@@ -426,10 +439,12 @@ export function buatDunia(dunia: T.Scene) {
       else if (r > 0.72) semak.push([x, y, z, s * 0.55, s * 0.4, s * 0.55, undefined, hijau]);
     }
   const tajuk = (r: number, x: number, y: number, z: number, hex: string) => bagian(new T.IcosahedronGeometry(r, 0).translate(x, y, z), hex);
-  banyak(gabung(tajuk(1, 0, 1.1, 0, "#ffffff"), tajuk(0.7, 0.65, 0.8, 0.2, "#d8d8d8"), tajuk(0.65, -0.5, 0.85, -0.4, "#eeeeee")), rimbun);
+  banyak(gabung(tajuk(1, 0, 1.1, 0, "#ffffff"), tajuk(0.7, 0.65, 0.8, 0.2, "#d8d8d8"), tajuk(0.65, -0.5, 0.85, -0.4, "#eeeeee")), rimbun, true, true);
   banyak(
     gabung(bagian(new T.ConeGeometry(0.9, 1.7, 6).translate(0, 1, 0), "#1f4d2a"), bagian(new T.ConeGeometry(0.65, 1.4, 6).translate(0, 1.85, 0), "#2c6135")),
     cemara,
+    true,
+    true,
   );
   banyak(
     gabung(
@@ -437,6 +452,8 @@ export function buatDunia(dunia: T.Scene) {
       ...[0, 1, 2, 3, 4].map((i) => bagian(new T.ConeGeometry(0.28, 1.5, 3).rotateZ(-1.85).translate(0.65, 2.15, 0).rotateY(i * 1.26), "#4f8f2c")),
     ),
     palem,
+    true,
+    true,
   );
   banyak(tajuk(1, 0, 0.6, 0, "#ffffff"), semak, false);
 
@@ -459,7 +476,7 @@ export function buatDunia(dunia: T.Scene) {
     if (ambil(lautAsli, x, z) > 0.9 && ambil(keDarat, x, z) > 0.3 && kapal.every(([a, , b]) => Math.hypot(a - x, b - z) > 0.6))
       kapal.push([x, 0, z, s, s, s, (hash(i, 10) - 0.5) * 1.6, "#ffffff"]);
   }
-  banyak(
+  const armada = banyak(
     gabung(
       kotak(0.2, 0.04, 0.065, 0, 0.02, 0, "#a83a32"),
       bagian(new T.ConeGeometry(0.046, 0.08, 4).rotateZ(-Math.PI / 2).rotateX(Math.PI / 4).scale(1, 0.62, 1).translate(0.14, 0.02, 0), "#a83a32"),
@@ -472,6 +489,29 @@ export function buatDunia(dunia: T.Scene) {
     kapal,
     false,
   );
+
+  // Kapal maju-mundur pendek searah haluan; jaraknya dipangkas sampai seluruh lintasan tetap di laut.
+  const jelajah = kapal.map(([x, , z, , , , p = 0]) => {
+    let j = 0.35;
+    const aman = () => [-1, -0.5, 0.5, 1].every((s) => {
+      const a = x + Math.cos(p) * j * s, b = z - Math.sin(p) * j * s;
+      return ambil(lautAsli, a, b) > 0.9 && ambil(keDarat, a, b) > 0.2;
+    });
+    while (j > 0.02 && !aman()) j -= 0.05;
+    return Math.max(j, 0);
+  });
+  const layarKapal = (t: number) => {
+    kapal.forEach(([x, , z, s, , , p = 0], i) => {
+      const fase = t * 0.09 + i * 1.7, geser = Math.sin(fase) * jelajah[i];
+      o.position.set(x + Math.cos(p) * geser, Math.sin(t * 1.6 + i) * 0.006, z - Math.sin(p) * geser);
+      // haluan berbalik mulus di ujung lintasan
+      o.rotation.set(Math.sin(t * 1.3 + i) * 0.06, p + Math.PI * (0.5 - 0.5 * Math.tanh(Math.cos(fase) * 6)), 0);
+      o.scale.setScalar(s);
+      o.updateMatrix();
+      armada.setMatrixAt(i, o.matrix);
+    });
+    armada.instanceMatrix.needsUpdate = true;
+  };
 
   // bayangan kontak lembut di bawah lempeng
   const c = document.createElement("canvas");
@@ -490,5 +530,5 @@ export function buatDunia(dunia: T.Scene) {
 
   const batas = new T.Box3();
   LAUT.forEach(([a, b]) => batas.expandByPoint(new T.Vector3(X(a), -1.2, Z(b))).expandByPoint(new T.Vector3(X(a), 0.6, Z(b))));
-  return { permukaan, batas, teks, waktu };
+  return { permukaan, batas, teks, waktu, layarKapal };
 }

@@ -63,6 +63,7 @@
 | 2026-12-24 | opencode (deepseek-v4.1-flash-free) | Nilai awal preferensi Pengaturan: `src/components/Pengaturan.tsx`, `src/app/dasbor/pengaturan/page.tsx`, `CHANGELOG.md`, `TASKS.md` | Perbaikan kode, dokumentasi | (isi nama) |
 | 2026-12-24 | opencode (deepseek-v4.1-flash-free) | Nomor telepon Pengaturan dari profil: `src/app/dasbor/pengaturan/page.tsx`, `CHANGELOG.md`, `TASKS.md` | Perbaikan kode, dokumentasi | (isi nama) |
 | 2026-12-26 | Claude (Claude Sonnet 5.6) | Visual peta 3D: `src/components/ai-agent/Peta.tsx`, `dunia.ts`, `CHANGELOG.md` | Pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-26 | Claude (Claude Sonnet 5.6) | Visualisasi aktivitas agen di peta 3D: event run NDJSON (`src/agent/runner.ts`, `src/api/handlers.ts`), `src/components/ai-agent/`, `src/app/dasbor/ai-agent/page.tsx` | Pembuatan kode, pengujian | (isi nama) |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.

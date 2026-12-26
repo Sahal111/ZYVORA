@@ -12,6 +12,14 @@ export type RunOutcome =
   | { status: "awaiting_approval"; approvalIds: string[] }
   | { status: "failed"; error: string };
 
+// Kejadian nyata selama run, untuk tampilan langsung. Audit tetap di agent_steps.
+export type AgentEvent =
+  | { type: "run"; runId: string }
+  | { type: "model" }
+  | { type: "tool"; id: number; name: string; args: unknown }
+  | { type: "tool_result"; id: number; name: string; output?: unknown; error?: string }
+  | { type: "approval"; id: number; name: string };
+
 type Step = { seq: number; kind: string; result: any };
 
 export async function createRun(inputText: string, userId?: string) {
@@ -105,7 +113,14 @@ export async function runAgent(
   runId: string,
   farmerId: string,
   model: Model,
+  onEvent?: (e: AgentEvent) => void,
 ): Promise<RunOutcome> {
+  // Tampilan yang gagal (mis. klien menutup halaman) tidak boleh menggagalkan run.
+  const lapor = (e: AgentEvent) => {
+    try {
+      onEvent?.(e);
+    } catch {}
+  };
   const db = getSupabase();
   const { data: run, error } = await db
     .from("agent_runs")
@@ -145,12 +160,16 @@ export async function runAgent(
 
       if (st.pending.length) {
         const results = await Promise.all(
-          st.pending.map(async ({ call }) => {
+          st.pending.map(async ({ call, index: id }) => {
+            const name = call.name ?? "";
+            lapor({ type: "tool", id, name, args: call.args });
             const t0 = Date.now();
-            return {
-              r: await callTool(call.name ?? "", call.args, ctx),
-              ms: Date.now() - t0,
-            };
+            const r = await callTool(name, call.args, ctx);
+            const ms = Date.now() - t0;
+            if (r.ok) lapor({ type: "tool_result", id, name, output: r.result });
+            else if (r.awaitingApprovalId) lapor({ type: "approval", id, name });
+            else lapor({ type: "tool_result", id, name, error: r.error });
+            return { r, ms };
           }),
         );
         const waiting: string[] = [];
@@ -193,6 +212,7 @@ export async function runAgent(
       if (st.modelCalls >= MAX_MODEL_CALLS)
         throw new Error(`Melebihi batas ${MAX_MODEL_CALLS} panggilan model`);
 
+      lapor({ type: "model" });
       const t0 = Date.now();
       const content = await model(st.history);
       await addStep("message", content, { latency_ms: Date.now() - t0 });

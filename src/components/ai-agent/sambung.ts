@@ -99,15 +99,36 @@ export function bacaPersetujuan(r: any): Persetujuan {
   };
 }
 
-export async function panggil(url: string, isiBody?: unknown) {
+// Dengan onEvent, server mengalirkan NDJSON: tiap kejadian diteruskan, baris "hasil" dikembalikan.
+export async function panggil(url: string, isiBody?: unknown, onEvent?: (e: any) => void) {
   const res = await fetch(url, {
     method: isiBody ? "POST" : "GET",
-    headers: isiBody ? { "content-type": "application/json" } : undefined,
+    headers: {
+      ...(isiBody ? { "content-type": "application/json" } : {}),
+      ...(onEvent ? { accept: "application/x-ndjson" } : {}),
+    },
     body: isiBody ? JSON.stringify(isiBody) : undefined,
   });
   if (res.status === 401) {
     window.location.href = "/masuk";
     throw new Error("Sesi berakhir. Masuk lagi.");
+  }
+  if (onEvent && res.body && res.headers.get("content-type")?.includes("ndjson")) {
+    const baca = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let sisa = "";
+    for (;;) {
+      const { value, done } = await baca.read();
+      if (done) break;
+      const baris = (sisa + value).split("\n");
+      sisa = baris.pop()!;
+      for (const b of baris) {
+        const e = JSON.parse(b);
+        if (e.type === "hasil") return e;
+        if (e.type === "galat") throw new Error(e.error);
+        onEvent(e);
+      }
+    }
+    throw new Error("Koneksi terputus sebelum agen selesai.");
   }
   const d = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(d.error ?? "Permintaan gagal.");

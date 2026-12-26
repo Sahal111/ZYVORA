@@ -1,0 +1,113 @@
+import { z } from "zod";
+import { hariIni } from "./prospek";
+import { getSupabase } from "./supabase";
+
+export const STATUS_LOT = ["perencanaan", "menunggu", "siap", "selesai"] as const;
+export const MUTU = ["Grade A", "Grade A/B", "Grade B", "Estimasi Mutu"] as const;
+export type StatusLot = (typeof STATUS_LOT)[number];
+
+export type Lot = {
+  id: number;
+  commodity: string;
+  location: string;
+  status: StatusLot;
+  grade: string;
+  volume_kg: number;
+  harvest_date: string;
+  actual_date: string | null;
+};
+export type Kesepakatan = { commodity: string; volume: number; buyer: string };
+export type LotTampil = Lot & { dialokasikan: number; pembeli: string[] };
+
+const dipetik = (s: StatusLot) => s === "siap" || s === "selesai";
+
+// Alokasi diturunkan dari kesepakatan per komoditas: lot selesai menyerapnya lebih dulu
+// (sudah dikirim), lalu lot siap, masing-masing dari yang paling lama dipetik.
+export function alokasikan(lots: Lot[], sepakat: Kesepakatan[]): LotTampil[] {
+  const sisa = sepakat.map((k) => ({ ...k }));
+  const hasil: LotTampil[] = lots.map((l) => ({ ...l, dialokasikan: 0, pembeli: [] }));
+  const urut = hasil
+    .filter((l) => dipetik(l.status))
+    .sort((a, b) =>
+      Number(b.status === "selesai") - Number(a.status === "selesai") ||
+      (a.actual_date ?? "").localeCompare(b.actual_date ?? "") ||
+      a.id - b.id);
+  const sama = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  for (const lot of urut)
+    for (const k of sisa) {
+      const ambil = Math.min(k.volume, lot.volume_kg - lot.dialokasikan);
+      if (ambil <= 0 || !sama(k.commodity, lot.commodity)) continue;
+      k.volume -= ambil;
+      lot.dialokasikan += ambil;
+      if (!lot.pembeli.includes(k.buyer)) lot.pembeli.push(k.buyer);
+    }
+  return hasil;
+}
+
+export function ringkasPanen(lots: LotTampil[]) {
+  const jumlah = (d: LotTampil[], f: (l: LotTampil) => number) => d.reduce((n, l) => n + f(l), 0);
+  const siap = lots.filter((l) => l.status === "siap");
+  const belum = lots.filter((l) => !dipetik(l.status));
+  return {
+    siap: jumlah(siap, (l) => l.volume_kg),
+    bebas: jumlah(siap, (l) => l.volume_kg - l.dialokasikan),
+    dialokasikan: jumlah(siap, (l) => l.dialokasikan),
+    pembeli: new Set(siap.flatMap((l) => l.pembeli)).size,
+    estimasi: jumlah(belum, (l) => l.volume_kg),
+    komoditas: new Set([...siap, ...belum].map((l) => l.commodity.toLowerCase())).size,
+  };
+}
+
+export async function muatPanen(farmerId: string) {
+  const db = getSupabase();
+  const [lot, sepakat] = await Promise.all([
+    db.from("harvest_lots").select("id,commodity,location,status,grade,volume_kg,harvest_date,actual_date").eq("farmer_id", farmerId).order("harvest_date", { ascending: true }),
+    db.from("prospect_offers").select("commodity,volume_kg,buyer_prospects(name)").eq("farmer_id", farmerId).eq("status", "kesepakatan").order("id"),
+  ]);
+  const galat = lot.error ?? sepakat.error;
+  if (galat) throw new Error(galat.message);
+  return alokasikan(
+    (lot.data ?? []).map((l: any) => ({ ...l, id: Number(l.id), volume_kg: Number(l.volume_kg) })),
+    (sepakat.data ?? []).map((o: any) => ({ commodity: o.commodity, volume: Number(o.volume_kg), buyer: o.buyer_prospects?.name ?? "-" })),
+  );
+}
+
+const Baru = z
+  .object({
+    commodity: z.string().trim().min(1).max(80),
+    location: z.string().trim().min(1).max(120),
+    status: z.enum(STATUS_LOT),
+    grade: z.enum(MUTU),
+    volume_kg: z.coerce.number().positive().max(100000),
+    harvest_date: z.iso.date(),
+  })
+  .refine((l) => !dipetik(l.status) || l.harvest_date <= hariIni(), "Hasil yang sudah dipetik tidak bisa bertanggal di masa depan.");
+
+export async function tambahLot(farmerId: string, raw: unknown) {
+  const p = Baru.safeParse(raw);
+  if (!p.success)
+    return { ok: false as const, galat: p.error.issues.find((i) => i.code === "custom")?.message ?? "Isian belum lengkap atau tidak sah." };
+  const { error } = await getSupabase().from("harvest_lots").insert({
+    ...p.data,
+    farmer_id: farmerId,
+    actual_date: dipetik(p.data.status) ? p.data.harvest_date : null,
+  });
+  if (error) console.error("tambah lot:", error.message);
+  return error ? { ok: false as const, galat: "Gagal menyimpan." } : { ok: true as const };
+}
+
+export async function ubahStatusLot(farmerId: string, id: number, raw: string) {
+  const s = z.enum(STATUS_LOT).safeParse(raw);
+  const gagal = { ok: false as const, galat: "Gagal mengubah status." };
+  if (!s.success) return gagal;
+  const db = getSupabase();
+  // Filter farmer_id wajib: server memakai service role, jadi RLS tidak melindungi.
+  const { data: lama } = await db.from("harvest_lots").select("actual_date").eq("id", id).eq("farmer_id", farmerId).maybeSingle();
+  if (!lama) return gagal;
+  const { error } = await db
+    .from("harvest_lots")
+    .update({ status: s.data, actual_date: dipetik(s.data) ? (lama.actual_date ?? hariIni()) : null })
+    .eq("id", id)
+    .eq("farmer_id", farmerId);
+  return error ? gagal : { ok: true as const };
+}
