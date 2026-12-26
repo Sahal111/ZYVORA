@@ -135,13 +135,29 @@ export function geserBulan(bulanTahun: string, langkah: number): string {
 
 export type Kesepakatan = { id: number; buyer: string; commodity: string; volume: number; needDate: string | null };
 
+export const idKesepakatan = (id: number) => `#OFF-${String(id).padStart(4, "0")}`;
+
+// Persiapan dan pengiriman milik kesepakatan yang sudah dibatalkan dibuang dari jadwal.
+function buangBatal(data: DataJadwal, sepakat: Kesepakatan[]): DataJadwal {
+  const berlaku = new Set(sepakat.map((k) => idKesepakatan(k.id)));
+  const batal = (x: { dealId: string }) => x.dealId.startsWith("#OFF-") && !berlaku.has(x.dealId);
+  const hilang = new Set([...data.prepOrders, ...data.activeShipments].filter(batal).map((x) => x.id));
+  return {
+    ...data,
+    prepOrders: data.prepOrders.filter((x) => !batal(x)),
+    activeShipments: data.activeShipments.filter((x) => !batal(x)),
+    calendarEvents: data.calendarEvents.filter((e) => !hilang.has(e.refId)),
+  };
+}
+
 // Kesepakatan yang belum ada di jadwal menjadi persiapan pesanan.
-export function gabungKesepakatan(data: DataJadwal, sepakat: Kesepakatan[]): DataJadwal {
+export function gabungKesepakatan(simpanan: DataJadwal, sepakat: Kesepakatan[]): DataJadwal {
+  const data = buangBatal(simpanan, sepakat);
   const ada = new Set([...data.prepOrders, ...data.activeShipments, ...data.historyShipments].map((x) => x.dealId));
   // isiStok di sini juga membetulkan data tersimpan yang sudah tercentang semua.
   const hasil = { ...data, prepOrders: data.prepOrders.map(isiStok), calendarEvents: [...data.calendarEvents] };
   for (const k of sepakat) {
-    const dealId = `#OFF-${String(k.id).padStart(4, "0")}`;
+    const dealId = idKesepakatan(k.id);
     if (ada.has(dealId)) continue;
     const id = `ORD-${String(k.id).padStart(4, "0")}`;
     hasil.prepOrders.push({
@@ -226,6 +242,17 @@ export function kirimPesanan(data: DataJadwal, id: string, tanggal: string, angk
       e.refType === "persiapan" && e.refId === id
         ? { ...e, day: Number(tanggal.slice(8, 10)), dateLabel: labelTanggal(tanggal), title: `Pengiriman ${order.dealId}`, type: "Pengiriman", status: kirim.status, refType: "pengiriman", refId: shipmentId }
         : e,
+    ),
+  };
+}
+
+export function tandaiTiba(data: DataJadwal, id: string, tanggal: string): DataJadwal {
+  return {
+    ...data,
+    activeShipments: data.activeShipments.map((s) =>
+      s.id === id && s.status === "Dalam perjalanan"
+        ? { ...s, status: "Tiba di tujuan", timeline: [...s.timeline, { time: labelTanggal(tanggal, true), text: "Tiba di tujuan" }] }
+        : s,
     ),
   };
 }

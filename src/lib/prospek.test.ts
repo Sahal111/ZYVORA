@@ -182,3 +182,15 @@ it("jatah susun pesan habis: pakai templat tanpa memanggil Gemini", async () => 
   expect(r).toMatchObject({ ok: true, catatan: expect.stringContaining("Batas 20") });
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("kesepakatan bisa dibatalkan, kecuali pengirimannya sudah selesai", async () => {
+  const jadwal = (dealId: string) => {
+    const q: any = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { data: { historyShipments: [{ dealId }] } }, error: null }) };
+    return q;
+  };
+  const tawar: any = { update: () => tawar, eq: () => tawar, in: () => tawar, select: async () => ({ data: [{ id: 3 }], error: null }) };
+  from.mockReturnValueOnce(jadwal("#OFF-0009")).mockReturnValueOnce(tawar);
+  expect(await ubahPenawaranProspek(1, 3, "ditolak")).toEqual({ ok: true });
+  from.mockReturnValueOnce(jadwal("#OFF-0003"));
+  expect((await ubahPenawaranProspek(1, 3, "ditolak")).ok).toBe(false);
+});

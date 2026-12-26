@@ -59,7 +59,12 @@ function Tindakan({ o, onPindah, onTutup }: { o: Offer; onTutup: () => void; onP
       </>
     );
   return (
-    <button type="button" className="rounded-full bg-light-on-surface text-white px-md py-sm text-xs font-semibold" onClick={onTutup}>Tutup</button>
+    <>
+      {o.status === "kesepakatan" && (
+        <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Batalkan Kesepakatan</button>
+      )}
+      <button type="button" className="rounded-full bg-light-on-surface text-white px-md py-sm text-xs font-semibold" onClick={onTutup}>Tutup</button>
+    </>
   );
 }
 

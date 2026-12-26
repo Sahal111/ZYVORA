@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
+import { idKesepakatan } from "./jadwal";
 import { getSupabase } from "./supabase";
 
 const Lat = z.number().min(-90).max(90);
@@ -187,7 +188,7 @@ export async function tandaiTerkirimProspek(farmerId: string | number, id: numbe
 const ASAL: Record<string, string[]> = {
   negosiasi: ["disetujui", "terkirim", "negosiasi"], // negosiasi ulang: catat balasan terbaru
   kesepakatan: ["terkirim", "negosiasi"],
-  ditolak: ["persetujuan", "disetujui", "terkirim", "negosiasi"],
+  ditolak: ["persetujuan", "disetujui", "terkirim", "negosiasi", "kesepakatan"], // dari kesepakatan = batal
 };
 
 const Balasan = z.object({
@@ -203,6 +204,14 @@ export async function ubahPenawaranProspek(farmerId: string | number, id: number
   if (b && !b.success) return { ok: false as const, galat: "Isi balasan pembeli; harga tawar harus lebih dari 0." };
   const s = ke === "kesepakatan" ? Sepakat.safeParse(balasan) : null;
   if (s && !s.success) return { ok: false as const, galat: "Isi tanggal kirim (hari ini atau sesudahnya)." };
+  if (ke === "ditolak") {
+    // Barang yang sudah diterima pembeli tidak bisa dibatalkan: riwayat dan stok harus tetap cocok.
+    const j = await getSupabase().from("farmer_schedules").select("data").eq("farmer_id", farmerId).maybeSingle();
+    if (j.error) return { ok: false as const, galat: "Gagal memeriksa jadwal. Coba lagi." };
+    const riwayat: { dealId?: string }[] = (j.data?.data as { historyShipments?: { dealId?: string }[] } | undefined)?.historyShipments ?? [];
+    if (riwayat.some((r) => r.dealId === idKesepakatan(id)))
+      return { ok: false as const, galat: "Pengiriman sudah selesai, kesepakatan tidak bisa dibatalkan." };
+  }
   const { data, error } = await getSupabase()
     .from("prospect_offers")
     .update({ status: ke, ...b?.data, ...s?.data })

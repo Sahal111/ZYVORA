@@ -79,7 +79,7 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
   const maksBanding = Math.max(1, ...d.banding.map((b) => b.harga));
   const ongkosTeks = data.ongkos.length
     ? data.ongkos.slice(0, 3).map((o) => `${kota(o.wilayah)} ${perKg(o.perKg)}`).join(" · ")
-    : "Belum ada data pembeli";
+    : "Belum ada wilayah";
 
   return (
     <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">

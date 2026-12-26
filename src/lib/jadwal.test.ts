@@ -7,6 +7,8 @@ import {
   statusPersiapan,
   gabungPanen,
   ubahBuktiPengiriman,
+  tandaiTiba,
+  gabungKesepakatan,
   type DataJadwal,
 } from "./jadwal";
 
@@ -129,4 +131,20 @@ it("alur kirim sampai riwayat, tanpa membuat ulang pesanan", async () => {
   d = gabungKesepakatan(d, k);
   expect([d.prepOrders.length, d.activeShipments.length, d.historyShipments.length]).toEqual([0, 0, 1]);
   expect(buatDetail(d, `${d.calendarEvents[0].refType}:${d.calendarEvents[0].refId}`)?.pesanan.kesepakatan).toBe("#OFF-0009");
+});
+
+it("tandaiTiba: hanya pengiriman yang sedang berjalan yang menjadi Tiba di tujuan", () => {
+  const data = { harvestSchedules: [], prepOrders: [], activeShipments: [{ id: "a", status: "Dalam perjalanan", timeline: [] }, { id: "b", status: "Diterima pembeli", timeline: [] }] } as unknown as DataJadwal;
+  const hasil = ["a", "b"].reduce((d, id) => tandaiTiba(d, id, "2026-12-27"), data);
+  expect(hasil.activeShipments.map((s) => s.status)).toEqual(["Tiba di tujuan", "Diterima pembeli"]);
+  expect(hitungKpi(hasil).tungguKonfirmasi).toBe(1);
+});
+
+it("kesepakatan yang dibatalkan hilang dari persiapan, pengiriman, dan kalender; riwayat tetap", () => {
+  const sepakat = [{ id: 1, buyer: "A", commodity: "Cabai", volume: 10, needDate: "2026-12-30" }];
+  const kosong = { calendarEvents: [], harvestSchedules: [], prepOrders: [], activeShipments: [], historyShipments: [] } as DataJadwal;
+  const ada = gabungKesepakatan(kosong, sepakat);
+  const batal = gabungKesepakatan({ ...ada, historyShipments: [{ dealId: "#OFF-0009" } as DataJadwal["historyShipments"][number]] }, []);
+  expect([batal.prepOrders, batal.calendarEvents]).toEqual([[], []]);
+  expect(batal.historyShipments).toHaveLength(1);
 });

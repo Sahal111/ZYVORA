@@ -24,21 +24,6 @@ beforeAll(() => {
     level: "retail",
     price_idr: price,
   });
-  const buyer = (
-    id: number,
-    name: string,
-    admin2: string,
-    min: number,
-    max: number,
-    transport: number,
-  ) => ({
-    id,
-    name,
-    admin2,
-    min_volume_kg: min,
-    max_volume_kg: max,
-    transport_cost_per_kg: transport,
-  });
   setSupabaseForTests(
     fakeSupabase({
       price_observations: [
@@ -54,10 +39,10 @@ beforeAll(() => {
           min_price_idr: 60000,
         },
       ],
-      buyers: [
-        buyer(1, "A", "KOTA BANDUNG", 200, 5000, 800),
-        buyer(2, "B", "KOTA BANDUNG", 20, 200, 400), // tidak muat 2000 kg
-        buyer(3, "C", "KOTA BOGOR", 20, 300, 1200), // tidak muat 2000 kg
+      markets: [
+        { admin1: "JAWA BARAT", admin2: "TASIKMALAYA" },
+        { admin1: "JAWA BARAT", admin2: "KOTA BANDUNG" },
+        { admin1: "JAWA BARAT", admin2: "KOTA BOGOR" },
       ],
       farmers: [
         {
@@ -145,19 +130,16 @@ describe("estimate_net_return", () => {
       suggestedPrice: number;
       belowMin: boolean;
     }[];
-    noBuyerFitsVolume: string[];
   };
 
-  it("ongkos dari pembeli yang muat volume saja; kota tanpa pembeli muat dilaporkan", async () => {
+  it("semua kota berharga diperingkat tanpa tabel pembeli, dengan ongkos perkiraan", async () => {
     const r = await callTool("estimate_net_return", args);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    const out = r.result as Out;
-    expect(out.ranking).toHaveLength(1);
-    expect(out.ranking[0].admin2).toBe("KOTA BANDUNG");
-    expect(out.ranking[0].transportPerKg).toBe(800); // bukan rata-rata 600 dengan pembeli B
-    expect(out.ranking[0].netPerKg).toBeCloseTo(94000 * 0.8 * 0.95 - 800, 6); // 70.640
-    expect(out.noBuyerFitsVolume).toEqual(["KOTA BOGOR"]);
+    const { ranking } = r.result as Out;
+    expect(ranking.map((x) => x.admin2)).toEqual(["KOTA BANDUNG", "KOTA BOGOR"]);
+    expect(ranking[0].transportPerKg).toBe(1000); // seprovinsi
+    expect(ranking[0].netPerKg).toBeCloseTo(94000 * 0.8 * 0.95 - 1000, 6);
   });
   it("harga minimal diambil dari petani sesi, bukan dari model", async () => {
     const r = await callTool("estimate_net_return", args, {

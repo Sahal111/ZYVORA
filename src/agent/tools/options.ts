@@ -1,3 +1,4 @@
+import { listLocations } from "../../lib/profile";
 import { getSupabase } from "../../lib/supabase";
 
 // Komoditas yang punya data harga (fungsi SQL list_price_commodities, migrasi 0006).
@@ -7,17 +8,9 @@ export async function knownCommodities(): Promise<string[]> {
   return (data ?? []) as string[];
 }
 
-// Wilayah yang dikenal sistem: tempat buyer dan tempat petani.
+// Wilayah yang dikenal sistem: semua kabupaten/kota yang punya pasar di data harga.
 export async function knownRegions(): Promise<string[]> {
-  const db = getSupabase();
-  const [b, f] = await Promise.all([
-    db.from("buyers").select("admin2"),
-    db.from("farmers").select("admin2"),
-  ]);
-  if (b.error) throw new Error(b.error.message);
-  if (f.error) throw new Error(f.error.message);
-  const all = [...(b.data ?? []), ...(f.data ?? [])].map((r) => r.admin2);
-  return [...new Set(all.filter(Boolean))].sort() as string[];
+  return [...new Set((await listLocations()).map((l) => l.admin2))].sort();
 }
 
 const show = (xs: string[]) => xs.slice(0, 40).join(" | ");

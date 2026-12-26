@@ -1,22 +1,7 @@
 import { getSupabase } from "../../lib/supabase";
 import { DEFAULT_SETTINGS, type Settings } from "../../lib/pricing";
-import { knownRegions } from "./options";
+import { listLocations } from "../../lib/profile";
 import { muatPanen, stokBebas } from "../../lib/panen";
-
-// ---------- TOOL: list_buyers ----------
-export async function listBuyers(input: { admin2List: string[]; volumeKg: number }) {
-  const { data, error } = await getSupabase()
-    .from("buyers")
-    .select("id,name,type,admin2,min_volume_kg,max_volume_kg,transport_cost_per_kg")
-    .in("admin2", input.admin2List)
-    .order("admin2", { ascending: true })
-    .order("name", { ascending: true });
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((b) => ({
-    ...b,
-    fitsVolume: Number(b.min_volume_kg) <= input.volumeKg && input.volumeKg <= Number(b.max_volume_kg),
-  }));
-}
 
 // Parameter asumsi dari tabel app_settings (jatuh ke nilai bawaan jika kosong).
 export async function getSettings(): Promise<Settings> {
@@ -67,7 +52,7 @@ export async function getFarmerMinPrice(farmerId: string, commodity: string) {
 }
 
 export async function getFarmerProfile(farmerId: string) {
-  const [farmer, cropsRes, landsRes, regions, lots] = await Promise.all([
+  const [farmer, cropsRes, landsRes, lokasi, lots] = await Promise.all([
     getFarmer(farmerId),
     getSupabase()
       .from("farmer_crops")
@@ -78,7 +63,7 @@ export async function getFarmerProfile(farmerId: string) {
       .select("name,location,area_ha,commodity,ownership,coords,notes")
       .eq("farmer_id", farmerId)
       .order("created_at", { ascending: true }),
-    knownRegions(),
+    listLocations(),
     muatPanen(farmerId),
   ]);
   // Komoditas yang dicatat di Data Panen memakai stok nyata; sisanya perkiraan dari profil.
@@ -103,7 +88,10 @@ export async function getFarmerProfile(farmerId: string) {
       notes: l.notes ?? "",
     })),
     legacyMinPriceIdr: farmer.min_price_idr,
-    destinationRegions: regions,
+    // Tujuan yang wajar: kabupaten/kota seprovinsi. Wilayah lain tetap sah bila petani menyebutnya.
+    destinationRegions: lokasi
+      .filter((l) => l.admin1 === lokasi.find((x) => x.admin2 === farmer.admin2)?.admin1)
+      .map((l) => l.admin2),
   };
 }
 

@@ -77,6 +77,10 @@
 | 2026-12-26 | Claude (Claude Sonnet 5.6) | Hapus login nomor HP dan OTP: `src/app/masuk/`, `src/lib/auth.ts`, halaman profil dan pengaturan, uji, `CHANGELOG.md` | Refactoring, pembuatan kode | (isi nama) |
 | 2026-12-26 | Claude (Claude Sonnet 5.6) | Perbarui status proyek: `AGENTS.md`, `README.md` | Dokumentasi | (isi nama) |
 
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | Peringkat kota tanpa pembeli dummy, hapus halaman privasi: `src/agent/`, `src/lib/`, `src/app/`, uji, dokumen | Debugging, pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | Filter dan status pengiriman, teks landing, menu ganda: `src/components/`, `src/lib/jadwal.ts`, `src/app/`, uji | Debugging, pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | Batalkan kesepakatan: `src/lib/`, `src/components/penawaran/`, aksi Jaringan Pembeli, uji | Pembuatan kode, dokumentasi | (isi nama) |
+
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.
 - **Jenis bantuan:** salah satu atau gabungan: brainstorming, dokumentasi, debugging, refactoring, pembuatan kode, riset.

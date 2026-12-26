@@ -4,7 +4,6 @@ import { parse } from "csv-parse/sync";
 import { fakeSupabase } from "../../test/fakeSupabase";
 import { setSupabaseForTests } from "../../lib/supabase";
 import { getPriceSnapshot, getPriceTrend } from "./prices";
-import { listBuyers } from "./context";
 
 beforeAll(() => {
   const csv: Record<string, string>[] = parse(readFileSync("data/cabai_2024.csv"), { columns: true, skip_empty_lines: true });
@@ -13,11 +12,7 @@ beforeAll(() => {
     id: ++id, obs_date: r.date, admin2: r.admin2, commodity: r.commodity,
     level: r.pricetype.toLowerCase(), price_idr: Number(r.price),
   }));
-  const buyers = [
-    { id: 1, name: "A", admin2: "KOTA BANDUNG", min_volume_kg: 200, max_volume_kg: 5000, transport_cost_per_kg: 800 },
-    { id: 2, name: "B", admin2: "KOTA BANDUNG", min_volume_kg: 20, max_volume_kg: 200, transport_cost_per_kg: 800 },
-  ];
-  setSupabaseForTests(fakeSupabase({ price_observations, buyers }));
+  setSupabaseForTests(fakeSupabase({ price_observations }));
 });
 
 describe("get_price_snapshot (data nyata cabai_2024.csv)", () => {
@@ -63,13 +58,5 @@ describe("get_price_trend (data nyata)", () => {
     const r = await getPriceTrend({ commodity: "Chili (red)", months: 6 });
     expect(r.series[0].month).toBe("2024-01");
     expect(r.series.length).toBe(5);
-  });
-});
-
-describe("list_buyers", () => {
-  it("menandai pembeli yang muat volume", async () => {
-    const r = await listBuyers({ admin2List: ["KOTA BANDUNG"], volumeKg: 2000 });
-    expect(r.find((b) => b.name === "A")!.fitsVolume).toBe(true);
-    expect(r.find((b) => b.name === "B")!.fitsVolume).toBe(false);
   });
 });

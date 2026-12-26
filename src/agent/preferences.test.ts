@@ -52,6 +52,7 @@ beforeEach(() => {
         transport_cost_per_kg: 900,
       },
     ],
+    markets: [{ id: 1, admin1: "JAWA BARAT", admin2: "KOTA BOGOR" }],
     price_observations: [{ id: 1, commodity: COMMODITY }],
     approvals: [],
   };

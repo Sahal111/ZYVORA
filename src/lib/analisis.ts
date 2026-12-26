@@ -5,6 +5,7 @@ import { getFarmerProfile, getSettings } from "../agent/tools/context";
 import { getPriceSnapshot, getPriceTrend } from "../agent/tools/prices";
 import { getWeatherForecast } from "../agent/tools/weather";
 import { listLocations } from "./profile";
+import { ongkosPerKg } from "./pricing";
 import { getSupabase } from "./supabase";
 
 const UTAMA = ["Cabai Rawit Merah", "Bawang Merah", "Tomat", "Cabai Merah Keriting", "Kentang"];
@@ -112,30 +113,22 @@ export async function ambilRiwayat(farmerId: string) {
 }
 
 export async function ambilAnalisis(farmerId: string) {
-  const [profil, tersedia, lokasi, settings, pembeli, riwayat, cuaca] = await Promise.all([
+  const [profil, tersedia, lokasi, settings, riwayat, cuaca] = await Promise.all([
     getFarmerProfile(farmerId),
     knownCommodities(),
     listLocations(),
     getSettings(),
-    getSupabase().from("buyers").select("admin2,transport_cost_per_kg"),
     ambilRiwayat(farmerId),
     getWeatherForecast({ days: 1 }, farmerId).catch(() => null),
   ]);
-  if (pembeli.error) throw new Error(pembeli.error.message);
   const asal = profil.admin2;
   const provinsi = lokasi.find((l) => l.admin2 === asal)?.admin1;
   const calon = [
     ...new Set([
       asal,
-      ...(pembeli.data ?? []).map((b) => String(b.admin2)),
       ...lokasi.filter((l) => l.admin1 === provinsi).map((l) => l.admin2),
     ]),
   ].slice(0, 15);
-  const ongkos = new Map<string, number[]>();
-  for (const b of pembeli.data ?? []) {
-    if (b.transport_cost_per_kg == null) continue;
-    ongkos.set(b.admin2, [...(ongkos.get(b.admin2) ?? []), Number(b.transport_cost_per_kg)]);
-  }
   // Satu komoditas per giliran: puluhan kueri sekaligus kena statement timeout di Supabase.
   const daftar = [];
   for (const k of pilihKomoditas(profil.crops.map((c) => c.commodity), tersedia))
@@ -144,10 +137,7 @@ export async function ambilAnalisis(farmerId: string) {
   return {
     asal,
     komoditas: daftar,
-    ongkos: [...ongkos].map(([wilayah, v]) => ({
-      wilayah,
-      perKg: Math.round(v.reduce((a, b) => a + b, 0) / v.length),
-    })),
+    ongkos: calon.map((wilayah) => ({ wilayah, perKg: ongkosPerKg(asal, wilayah, lokasi) })),
     cuaca: hari
       ? {
           lokasi: cuaca.location,

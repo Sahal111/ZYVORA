@@ -20,7 +20,6 @@ export type MasukState = {
   info?: string;
   surel?: string;
   nama?: string;
-  setuju?: boolean;
 };
 
 const Surel = z.string().trim().toLowerCase().pipe(z.email());
@@ -65,7 +64,7 @@ export async function daftar(
 ): Promise<MasukState> {
   const teks = (k: string) => String(data.get(k) ?? "");
   const nama = teks("nama").trim();
-  const isian = { nama, surel: teks("surel"), setuju: data.get("setuju") === "on" };
+  const isian = { nama, surel: teks("surel") };
   const sandi = teks("sandi");
   const surel = Surel.safeParse(isian.surel);
   const galat =
@@ -77,12 +76,10 @@ export async function daftar(
           ? "Kata sandi minimal 8 karakter."
           : sandi !== teks("konfirmasi")
             ? "Konfirmasi kata sandi tidak cocok."
-            : !isian.setuju
-              ? "Mohon setujui Ketentuan & Privasi terlebih dahulu."
-              : "";
+            : "";
   if (galat || !surel.success) return { ...isian, galat };
 
-  const meta = { full_name: nama, terms_accepted_at: new Date().toISOString() };
+  const meta = { full_name: nama };
   const hasil = await signUp(surel.data, sandi, meta);
   if (!hasil.ok)
     return { ...isian, galat: hasil.weak ? "Kata sandi terlalu lemah." : "Pendaftaran gagal. Coba lagi nanti." };

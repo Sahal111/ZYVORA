@@ -103,8 +103,7 @@ export const TOOLS = [
     name: "estimate_net_return",
     description:
       "Peringkat kota tujuan menurut estimasi pendapatan bersih petani per kg dan harga usulan. INDIKATIF: memakai asumsi " +
-      "susut, faktor grosir, dan ongkos angkut pembeli yang muat volume. Harga dan ongkos diambil server; jangan dikarang. " +
-      "noBuyerFitsVolume = kota tanpa pembeli yang muat volume (tidak diperingkat).",
+      "susut, faktor grosir, dan ongkos angkut perkiraan. Harga dan ongkos diambil server; jangan dikarang. ",
     risk: "low",
     schema: z.object({
       commodity,

@@ -112,7 +112,7 @@ Keluaran `npm run demo` (data Nov 2026, harga minimal petani demo Rp50.000, volu
 4. KOTA JAKARTA TIMUR   net Rp48.717/kg | usulan Rp50.000/kg  [PERINGATAN: di bawah harga minimal petani]
 ```
 
-Angka "net" dan "usulan" bersifat **indikatif** dan memakai **ASUMSI** (susut 5%, faktor grosir 0,8, ongkos angkut dummy). Harga sumber adalah harga **eceran**, bukan harga yang diterima petani.
+Angka "net" dan "usulan" bersifat **indikatif** dan memakai **ASUMSI** (susut 5%, faktor grosir 0,8, ongkos angkut: sekota Rp300, seprovinsi Rp1.000, luar provinsi Rp2.000). Harga sumber adalah harga **eceran**, bukan harga yang diterima petani.
 
 ## 8. Kredensial demo
 

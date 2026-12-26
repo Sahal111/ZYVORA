@@ -8,18 +8,6 @@ insert into farmers (name, admin2, adm4_code, min_price_idr)
 values ('Pak Dedi (dummy)', 'TASIKMALAYA', '32.06.24.2002', 50000)   -- harga minimal: ASUMSI; adm4_code Desa Singaparna terverifikasi BMKG
 on conflict (name) do nothing;
 
--- Pembeli dummy. transport_cost_per_kg adalah ASUMSI (tampilkan sebagai asumsi di UI).
-insert into buyers (name, type, admin2, min_volume_kg, max_volume_kg, transport_cost_per_kg) values
-  ('Pasar Induk Segar Priangan (dummy)', 'pasar_induk', 'KOTA BANDUNG',       200, 5000,  800),
-  ('Katering Sinar Pagi (dummy)',        'katering',    'KOTA BANDUNG',        50,  500,  800),
-  ('Warung Sambal Jaya (dummy)',         'restoran',    'KOTA BANDUNG',        20,  200,  800),
-  ('Pasar Induk Nusantara Timur (dummy)','pasar_induk', 'KOTA JAKARTA TIMUR', 500, 8000, 1500),
-  ('Katering Rasa Ibu (dummy)',          'katering',    'KOTA JAKARTA TIMUR', 100, 1000, 1500),
-  ('Grosir Cabai Bogor Makmur (dummy)',  'pasar_induk', 'KOTA BOGOR',         200, 3000, 1200),
-  ('Restoran Pedas Mantap (dummy)',      'restoran',    'KOTA BOGOR',          20,  300, 1200),
-  ('Koperasi Tani Sejahtera (dummy)',    'pasar_induk', 'KOTA TASIKMALAYA',   100, 2000,  300)
-on conflict (name) do nothing;
-
 -- Parameter asumsi (bisa diubah dari halaman Pengaturan). Lihat PROJECT.md bagian 8.5.
 insert into app_settings (key, value, note) values
   ('shrinkage_pct',    '0.05', 'ASUMSI: susut bobot 5%'),

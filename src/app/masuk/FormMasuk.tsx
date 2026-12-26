@@ -103,21 +103,7 @@ export function FormMasuk({ baru }: { baru: boolean }) {
         autoComplete={baru ? "new-password" : "current-password"}
         minLength={baru ? 8 : undefined}
       />
-      {baru && (
-        <>
-          <KolomSandi name="konfirmasi" label="Konfirmasi kata sandi" autoComplete="new-password" />
-          <label className="flex items-center gap-2 px-1 text-xs">
-            <input
-              name="setuju"
-              type="checkbox"
-              required
-              defaultChecked={state.setuju}
-              className="size-4 accent-[#2E4A36]"
-            />
-            <span>Saya menyetujui <Link href="/privasi" target="_blank" className="underline">Ketentuan &amp; Privasi</Link></span>
-          </label>
-        </>
-      )}
+      {baru && <KolomSandi name="konfirmasi" label="Konfirmasi kata sandi" autoComplete="new-password" />}
 
       {!baru && (
         <Link

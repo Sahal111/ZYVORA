@@ -15,6 +15,14 @@ export const DEFAULT_SETTINGS: Settings = {
   roundTo: 500,
 };
 
+// shortcut: ongkos per kg hanya dibedakan sekota / seprovinsi / luar provinsi (ASUMSI); pakai jarak dari markets.latitude bila perlu lebih teliti.
+export function ongkosPerKg(asal: string, tujuan: string, lokasi: { admin1: string; admin2: string }[]) {
+  if (asal === tujuan) return 300;
+  const provinsi = (a: string) => lokasi.find((l) => l.admin2 === a)?.admin1;
+  const p = provinsi(asal);
+  return p && p === provinsi(tujuan) ? 1000 : 2000;
+}
+
 export function roundToNearest(value: number, step: number): number {
   return Math.round(value / step) * step;
 }

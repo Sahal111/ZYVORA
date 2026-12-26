@@ -4,6 +4,23 @@
 
 ## [Belum dirilis] — 2026-12-27
 
+### Batalkan kesepakatan
+
+- Kesepakatan bisa dibatalkan dari detail penawaran selama pengirimannya belum selesai; stok, jadwal, dan Laporan ikut menyesuaikan.
+
+### Filter, status pengiriman, klaim landing, dan menu
+
+- Filter Riwayat Pengiriman diisi dari data petani; status yang tidak pernah terjadi dihapus.
+- Tombol "Sudah Tiba" pada pengiriman yang sedang berjalan.
+- Klaim landing disamakan dengan kemampuan (cuaca 3 hari, sumber harga WFP dan Bapanas).
+- Menu HP ganda, kode tak terpakai, dan variabel email keluar di `.env.example` dihapus.
+
+### Peringkat kota tidak lagi memakai pembeli dummy
+
+- `estimate_net_return`, Analisis Pasar, dan daftar wilayah agen memakai wilayah dari data harga, bukan tabel `buyers`.
+- Ongkos angkut ASUMSI per kg: sekota Rp300, seprovinsi Rp1.000, luar provinsi Rp2.000.
+- Halaman `/privasi` dan persetujuannya di form daftar dihapus.
+
 ### Sambungan antar fitur dan pembersihan data contoh
 
 - Beranda: grafik stok per komoditas dan tren harga 12 bulan dari data akun; panel contoh dihapus.
@@ -11,7 +28,7 @@
 - Jadwal panen dibaca dari Data Panen; form "Buat Jadwal" dihapus; biaya dan angkutan diisi saat kirim.
 - "Sepakat" meminta tanggal kirim; form "Catat Kebutuhan" dihapus.
 - Stok yang dilihat AI Agent mengikuti Data Panen; lot panen bisa dihapus.
-- Sesi disegarkan otomatis (`src/proxy.ts`); halaman `/privasi` ditambahkan.
+- Sesi disegarkan otomatis (`src/proxy.ts`).
 - Dihapus: tab Integrasi, form dukungan, OTP, bagian harga contoh di landing, komponen tak terpakai.
 - Belum diuji di browser atau dengan Supabase nyata. Peringkat kota masih memakai tabel `buyers`.
 

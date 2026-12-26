@@ -33,10 +33,9 @@ export async function drafPenawaran(id: number, nilai: { volume_kg: string; pric
   return drafPenawaranProspek(petani.id, Number(id), petani.name.replace(/\s*\(.*\)$/, ""), nilai);
 }
 
-// Penawaran tampil di dua halaman.
 function segarkan() {
-  revalidatePath("/dasbor/jaringan-pembeli");
-  revalidatePath("/dasbor/penawaran");
+  // Status penawaran juga dipakai Beranda, Data Panen, Jadwal, dan Laporan.
+  revalidatePath("/dasbor", "layout");
 }
 
 // Keputusan bisa sudah diambil di tab lain: tampilkan pesan, jangan galat 500.

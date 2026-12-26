@@ -48,18 +48,6 @@ function rapikan(s: string) {
   return s.toLowerCase().replace(/(^|\s|\()\S/g, (c) => c.toUpperCase());
 }
 
-const MENU_MOBILE = [
-  ["Dashboard", "/dasbor"],
-  ["Data Panen", "/dasbor/data-panen"],
-  ["Jaringan Pembeli", "/dasbor/jaringan-pembeli"],
-  ["Analisis Pasar", "/dasbor/analisis-pasar"],
-  ["AI Agent", "/dasbor/ai-agent"],
-  ["Penawaran", "/dasbor/penawaran"],
-  ["Jadwal & Pengiriman", "/dasbor/jadwal-pengiriman"],
-  ["Laporan", "/dasbor/laporan"],
-  ["Pengaturan", "/dasbor/pengaturan"],
-  ["Profil Petani", "/profil"],
-];
 
 const KARTU =
   "relative rounded-[20px] bg-gradient-to-b from-white to-[#F7F8F7]/35 border border-[#EFEFEF] p-5 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.03)] flex flex-col justify-between gap-3";
@@ -110,7 +98,6 @@ function Jam() {
 }
 
 export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
-  const [bukaMenu, setBukaMenu] = useState(false);
 
   const [demo, setDemo] = useState<Pengaturan>(() => gabungPengaturan({ privasi: { lokasi: true } }, settings));
   const [simpan, setSimpan] = useState<"idle" | "menyimpan" | "tersimpan" | "gagal">("idle");
@@ -154,15 +141,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
           className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-4 pb-4 border-b border-[#EFEFEF]"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              aria-label="Buka menu navigasi"
-              aria-expanded={bukaMenu}
-              onClick={() => setBukaMenu((b) => !b)}
-              className="lg:hidden w-10 h-10 rounded-full bg-white border border-[#EFEFEF] inline-flex items-center justify-center text-[#121315] shrink-0"
-            >
-              <I n="menu" size={18} />
-            </button>
             <div className="flex flex-col gap-1 min-w-0">
               <h1 className="font-rubik text-[26px] leading-[34px] font-bold text-[#121315] m-0 xl:whitespace-nowrap">
                 Pengaturan
@@ -205,26 +183,6 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
             </div>
           </div>
         </header>
-
-        {bukaMenu && (
-          <div
-            id="mobile-nav-drawer"
-            className="lg:hidden rounded-[20px] bg-[#121315] p-4 text-white flex flex-col gap-2"
-          >
-            <div className="flex flex-wrap gap-2">
-              {MENU_MOBILE.map(([label, href]) => (
-                <Link
-                  key={label}
-                  href={href}
-                  onClick={() => setBukaMenu(false)}
-                  className={`px-3 py-2 rounded-full text-xs font-semibold ${href === "/dasbor/pengaturan" ? "bg-[#3F7F20] text-white" : "bg-white/10 text-white"}`}
-                >
-                  {label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
 
         {(
           <div className="flex flex-col gap-4">

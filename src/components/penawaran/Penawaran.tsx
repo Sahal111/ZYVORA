@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode, useTransition } from "react";
 import { setujuiPenawaran, tandaiTerkirim, ubahPenawaran } from "@/app/dasbor/jaringan-pembeli/actions";
 import { type Offer, type Status, type Tab } from "./data";
@@ -12,13 +11,6 @@ import { TabelPenawaran } from "./TabelPenawaran";
 import { IkonCentangBulat, IkonJam, IkonKirimJudul, IkonMenu, IkonPerisai, IkonPesanJudul } from "./ikon";
 import "./penawaran.css";
 
-const MENU_HP = [
-  ["Dashboard", "/dasbor"],
-  ["Data Panen", "/dasbor/data-panen"],
-  ["Jaringan Pembeli", "/dasbor/jaringan-pembeli"],
-  ["Analisis Pasar", "/dasbor/analisis-pasar"],
-  ["AI Agent", "/dasbor/ai-agent"],
-];
 
 const PIL = "inline-flex items-center gap-sm rounded-full bg-white border border-line p-1.5 pr-lg shadow-[0_2px_12px_rgba(18,19,21,0.04)] shrink-0";
 
@@ -126,7 +118,6 @@ function FormSepakat({ o, tutup }: { o: Offer; tutup: () => void }) {
 export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: string }) {
   const [tab, setTab] = useState<Tab>("semua");
   const [idDetail, setIdDetail] = useState<string | null>(null);
-  const [menuTerbuka, setMenuTerbuka] = useState(false);
   const [galat, setGalat] = useState("");
   const [dibalas, setDibalas] = useState<Offer | null>(null);
   const [disepakati, setDisepakati] = useState<Offer | null>(null);
@@ -134,7 +125,7 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
   async function pindah(o: Offer, status: Status) {
     if (status === "negosiasi") return setDibalas(o);
     if (status === "kesepakatan") return setDisepakati(o);
-    if (status === "ditolak" && !window.confirm(`Tolak penawaran ${o.komoditas} untuk ${o.pembeli}?`)) return;
+    if (status === "ditolak" && !window.confirm(`${o.status === "kesepakatan" ? "Batalkan kesepakatan" : "Tolak penawaran"} ${o.komoditas} untuk ${o.pembeli}?`)) return;
     const r =
       status === "disetujui" ? await setujuiPenawaran(o.prospek, o.pesan, undefined, o.nomor)
       : status === "terkirim" ? await tandaiTerkirim(o.nomor)
@@ -152,9 +143,6 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
         <div className="flex-1 px-lg sm:px-2xl py-xl flex flex-col gap-lg max-w-[1440px] w-full mx-auto">
           <header id="workspace-header" className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-lg pb-lg border-b border-line">
             <div className="flex items-center gap-md min-w-0">
-              <button type="button" onClick={() => setMenuTerbuka((v) => !v)} aria-label="Buka menu navigasi" className="lg:hidden w-10 h-10 rounded-full bg-light-surface border border-line inline-flex items-center justify-center text-light-on-surface shrink-0">
-                <IkonMenu />
-              </button>
               <div className="flex flex-col gap-xs min-w-0">
                 <div className="flex flex-wrap items-center gap-sm">
                   <h1 className="font-headline text-headline-section-mobile text-light-on-surface m-0 xl:whitespace-nowrap">Penawaran</h1>
@@ -174,15 +162,6 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
               </div>
             </div>
           </header>
-
-          <div hidden={!menuTerbuka} className="lg:hidden rounded-card bg-light-on-surface p-lg text-light-on-primary flex flex-col gap-sm">
-            <div className="flex flex-wrap gap-sm">
-              {MENU_HP.map(([label, href]) => (
-                <Link key={href} href={href} className="px-md py-sm rounded-full bg-white/10 text-xs font-semibold text-white">{label}</Link>
-              ))}
-              <a href="#workspace-header" className="px-md py-sm rounded-full bg-light-primary text-xs font-semibold text-white">Penawaran</a>
-            </div>
-          </div>
 
           <Ringkasan daftar={daftar} />
           <TabKategori aktif={tab} daftar={daftar} onPilih={setTab} />

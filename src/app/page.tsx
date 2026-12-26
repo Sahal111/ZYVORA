@@ -367,7 +367,7 @@ const TANYA = [
   [
     "Buyer Network",
     "Dari mana calon pembeli diperoleh?",
-    "AgriTrade Agent dirancang untuk menemukan calon pembeli melalui informasi bisnis yang tersedia secara publik serta pembeli yang bergabung ke platform. Informasi calon pembeli selanjutnya dinilai dan diperiksa sebelum digunakan dalam proses pencocokan.",
+    "AgriTrade Agent dirancang untuk menemukan calon pembeli melalui informasi bisnis yang tersedia secara publik. Informasi calon pembeli selanjutnya dinilai dan diperiksa sebelum digunakan dalam proses pencocokan.",
   ],
   [
     "Buyer Network",
@@ -520,15 +520,15 @@ export default function Beranda() {
               </div>
               <ul className="m-0 list-none divide-y divide-white/10 p-0 text-xs">
                 <li className="flex justify-between gap-2 py-1.5">
-                  1. Cek Harga Bapanas &amp; PIHPS
+                  1. Cek Harga Pasar
                   <span className="rounded-full bg-white/15 px-2 font-semibold">
                     Selesai
                   </span>
                 </li>
                 <li className="flex justify-between gap-2 py-1.5">
-                  2. Cocokkan Kapasitas Pembeli
+                  2. Periksa Calon Pembeli
                   <span className="rounded-full bg-white/15 px-2 font-semibold">
-                    3 Mitra
+                    3 Calon
                   </span>
                 </li>
                 <li className="flex justify-between gap-2 py-1.5">
@@ -958,9 +958,9 @@ export default function Beranda() {
               >
                 <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0 text-center font-semibold text-[#252C24]">
                   {[
-                    "Harga Bapanas",
-                    "Serap Mitra",
-                    "Cuaca 7 Hari",
+                    "Harga Pasar",
+                    "Calon Pembeli",
+                    "Cuaca 3 Hari",
                     "Biaya Kirim",
                   ].map((t) => (
                     <li key={t} className="rounded-lg bg-white py-1">
@@ -982,7 +982,7 @@ export default function Beranda() {
                     <span className="block uppercase opacity-75">
                       Validasi Akhir
                     </span>
-                    <b>Margin &amp; Rute Optimal</b>
+                    <b>Margin &amp; Tujuan Terbaik</b>
                   </div>
                   <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#252C24]">
                     Siap Disetujui
@@ -1182,7 +1182,6 @@ export default function Beranda() {
               <a href="#ai-agent-showcase">Simulasi AI Agent</a>
               <a href="#faq">FAQ</a>
               <a href="#cta">Kontak</a>
-              <Link href="/privasi">Kebijakan Privasi</Link>
             </div>
           </div>
 
@@ -1191,8 +1190,7 @@ export default function Beranda() {
               © 2026 ZYVORA · AgriTrade Agent. Tech League 2026, GDGoC IPB.
             </p>
             <p className="m-0">
-              Prakiraan cuaca: BMKG.Harga: WFP, BPS, PIHPS Bank Indonesia, Badan
-              Pangan Nasional.
+              Prakiraan cuaca: BMKG.Harga: WFP dan Badan Pangan Nasional.
             </p>
           </div>
         </div>

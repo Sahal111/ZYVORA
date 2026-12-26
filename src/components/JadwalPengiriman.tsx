@@ -9,6 +9,7 @@ import {
   hitungKpi,
   kirimPesanan,
   selesaikanPengiriman,
+  tandaiTiba,
   perbaruiTahapanPersiapan,
   ubahBuktiPengiriman,
   type DataJadwal,
@@ -70,24 +71,11 @@ function badgeClass(status: string) {
   if (["Dalam perjalanan", "Sedang dipanen", "Dalam persiapan"].includes(status)) {
     return `${dasar} bg-[#121315] text-white border border-[#121315]`;
   }
-  if (["Bermasalah", "Dibatalkan"].includes(status)) {
+  if (status === "Bermasalah") {
     return `${dasar} bg-[#C62828]/10 border border-[#C62828]/25 text-[#C62828]`;
   }
   return `${dasar} bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142]`;
 }
-
-const MENU_MOBILE = [
-  ["Dashboard", "/dasbor"],
-  ["Data Panen", "/dasbor/data-panen"],
-  ["Jaringan Pembeli", "/dasbor/jaringan-pembeli"],
-  ["Analisis Pasar", "/dasbor/analisis-pasar"],
-  ["AI Agent", "/dasbor/ai-agent"],
-  ["Penawaran", "/dasbor/penawaran"],
-  ["Jadwal & Pengiriman", "/dasbor/jadwal-pengiriman"],
-  ["Laporan", "/dasbor/laporan"],
-  ["Pengaturan", "/dasbor/pengaturan"],
-  ["Profil Petani", "/profil"],
-];
 
 const TABS: [TabId, string, string][] = [
   ["kalender", "Kalender", "Kalender — Semua jadwal"],
@@ -180,7 +168,6 @@ function BagianDetail({ judul, ikon, gelap, children }: { judul: string; ikon: s
 
 export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
   const [tab, setTab] = useState<TabId>("kalender");
-  const [bukaMenu, setBukaMenu] = useState(false);
   const [data, setData] = useState<DataJadwal>(awal);
   const [gagalSimpan, setGagalSimpan] = useState(false);
 
@@ -192,7 +179,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
   const [panenStatus, setPanenStatus] = useState("all");
   const [persiapanStatus, setPersiapanStatus] = useState("all");
   const [pengirimanStatus, setPengirimanStatus] = useState("all");
-  const [riwayatFilter, setRiwayatFilter] = useState({ periode: "all", komoditas: "all", pembeli: "all", status: "all" });
+  const [riwayatFilter, setRiwayatFilter] = useState({ periode: "all", komoditas: "all", pembeli: "all" });
   const [detailRef, setDetailRef] = useState<string | null>(null);
   useEffect(() => {
     if (data === awal) return; // belum ada perubahan dari petani
@@ -263,8 +250,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
     (r) =>
       (riwayatFilter.periode === "all" || r.period === riwayatFilter.periode) &&
       (riwayatFilter.komoditas === "all" || r.commodity === riwayatFilter.komoditas) &&
-      (riwayatFilter.pembeli === "all" || r.buyer === riwayatFilter.pembeli) &&
-      (riwayatFilter.status === "all" || r.status === riwayatFilter.status),
+      (riwayatFilter.pembeli === "all" || r.buyer === riwayatFilter.pembeli),
   );
   const totalBiaya = riwayatRows.reduce((sum, r) => sum + r.cost, 0);
 
@@ -277,15 +263,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
       <div className="flex-1 px-4 sm:px-6 py-5 flex flex-col gap-4 max-w-[1440px] w-full mx-auto">
         <header id="workspace-header" className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-4 pb-4 border-b border-[#EFEFEF]">
           <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              aria-label="Buka menu navigasi"
-              aria-expanded={bukaMenu}
-              onClick={() => setBukaMenu((b) => !b)}
-              className="lg:hidden w-10 h-10 rounded-full bg-white border border-[#EFEFEF] inline-flex items-center justify-center text-[#121315] shrink-0"
-            >
-              <I n="menu" size={18} />
-            </button>
             <div className="flex flex-col gap-1 min-w-0">
               <h1 className="font-rubik text-[26px] leading-[34px] font-bold text-[#121315] m-0 xl:whitespace-nowrap">Jadwal &amp; Pengiriman</h1>
               <p className="text-[14px] leading-5 text-[#3F4142] m-0 text-balance">
@@ -309,23 +286,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
             </div>
           </div>
         </header>
-
-        {bukaMenu && (
-          <div id="mobile-nav-drawer" className="lg:hidden rounded-[20px] bg-[#121315] p-4 text-white flex flex-col gap-2">
-            <div className="flex flex-wrap gap-2">
-              {MENU_MOBILE.map(([label, href]) => (
-                <Link
-                  key={label}
-                  href={href}
-                  onClick={() => setBukaMenu(false)}
-                  className={`px-3 py-2 rounded-full text-xs font-semibold ${href === "/dasbor/jadwal-pengiriman" ? "bg-[#3F7F20] text-white" : "bg-white/10 text-white"}`}
-                >
-                  {label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
 
         <section id="jadwal-ringkasan" aria-label="Ringkasan Jadwal dan Pengiriman" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           {daftarKpi.map((k) => (
@@ -567,8 +527,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                       <option value="Direncanakan">Direncanakan</option>
                       <option value="Mendekati jadwal">Mendekati jadwal</option>
                       <option value="Selesai dipanen">Selesai dipanen</option>
-                      <option value="Tertunda">Tertunda</option>
-                      <option value="Dibatalkan">Dibatalkan</option>
                     </select>
                   </div>
                 </div>
@@ -637,7 +595,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                     <option value="Dalam persiapan">Dalam persiapan</option>
                     <option value="Sebagian siap">Sebagian siap</option>
                     <option value="Siap dikirim">Siap dikirim</option>
-                    <option value="Tertunda">Tertunda</option>
                   </select>
                 </div>
               </div>
@@ -728,9 +685,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                   <span className="text-[11px] font-semibold text-[#3F4142]">Status:</span>
                   <select id="pengiriman-status-filter" aria-label="Filter status pengiriman" value={pengirimanStatus} onChange={(e) => setPengirimanStatus(e.target.value)} className={SELECT}>
                     <option value="all">Semua Status</option>
-                    <option value="Dijadwalkan">Dijadwalkan</option>
-                    <option value="Menunggu persiapan">Menunggu persiapan</option>
-                    <option value="Siap dikirim">Siap dikirim</option>
                     <option value="Dalam perjalanan">Dalam perjalanan</option>
                     <option value="Tiba di tujuan">Tiba di tujuan</option>
                     <option value="Diterima pembeli">Diterima pembeli</option>
@@ -785,6 +739,15 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                       </div>
                       <div className="pt-2 border-t border-[#EFEFEF] flex items-center justify-between gap-2">
                         <span className="text-[11px] text-[#3F4142]">Kesepakatan {s.dealId}</span>
+                        {s.status === "Dalam perjalanan" && (
+                          <button
+                            type="button"
+                            onClick={() => setData((d) => tandaiTiba(d, s.id, tanggalJakarta()))}
+                            className="ml-auto rounded-full border border-[#EFEFEF] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#121315]"
+                          >
+                            Sudah Tiba
+                          </button>
+                        )}
                         {s.status === "Diterima pembeli" && (
                           <button
                             type="button"
@@ -817,36 +780,21 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                     <span className="text-[11px] font-semibold text-[#3F4142]">Periode:</span>
                     <select aria-label="Filter periode" value={riwayatFilter.periode} onChange={(e) => ubahFilterRiwayat("periode", e.target.value)} className={SELECT}>
                       <option value="all">Semua Periode</option>
-                      <option value="Des 2026">Desember 2026</option>
-                      <option value="Nov 2026">November 2026</option>
+                      {[...new Set(data.historyShipments.map((r) => r.period))].map((v) => <option key={v} value={v}>{v}</option>)}
                     </select>
                   </div>
                   <div className={PIL_FILTER}>
                     <span className="text-[11px] font-semibold text-[#3F4142]">Komoditas:</span>
                     <select aria-label="Filter komoditas" value={riwayatFilter.komoditas} onChange={(e) => ubahFilterRiwayat("komoditas", e.target.value)} className={SELECT}>
                       <option value="all">Semua Komoditas</option>
-                      <option value="Cabai Rawit Merah">Cabai Rawit Merah</option>
-                      <option value="Kentang Granola">Kentang Granola</option>
-                      <option value="Tomat Sayur">Tomat Sayur</option>
-                      <option value="Bawang Merah">Bawang Merah</option>
+                      {[...new Set(data.historyShipments.map((r) => r.commodity))].map((v) => <option key={v} value={v}>{v}</option>)}
                     </select>
                   </div>
                   <div className={PIL_FILTER}>
                     <span className="text-[11px] font-semibold text-[#3F4142]">Pembeli:</span>
                     <select aria-label="Filter pembeli" value={riwayatFilter.pembeli} onChange={(e) => ubahFilterRiwayat("pembeli", e.target.value)} className={SELECT}>
                       <option value="all">Semua Pembeli</option>
-                      <option value="PT Segar Nusantara">PT Segar Nusantara</option>
-                      <option value="Distributor A · Pasar Induk Caringin">Distributor A</option>
-                      <option value="CV Tani Makmur">CV Tani Makmur</option>
-                      <option value="UD Berkah Bumi">UD Berkah Bumi</option>
-                    </select>
-                  </div>
-                  <div className={PIL_FILTER}>
-                    <span className="text-[11px] font-semibold text-[#3F4142]">Status:</span>
-                    <select aria-label="Filter status riwayat" value={riwayatFilter.status} onChange={(e) => ubahFilterRiwayat("status", e.target.value)} className={SELECT}>
-                      <option value="all">Semua Status</option>
-                      <option value="Diterima pembeli">Diterima pembeli</option>
-                      <option value="Dibatalkan">Dibatalkan</option>
+                      {[...new Set(data.historyShipments.map((r) => r.buyer))].map((v) => <option key={v} value={v}>{v}</option>)}
                     </select>
                   </div>
                 </div>

@@ -2,8 +2,9 @@
 // Jalankan: npx tsx scripts/demo_tools.ts
 import "dotenv/config";
 import { getPriceSnapshot, getPriceTrend } from "../src/agent/tools/prices";
-import { getFarmer, getFarmerMinPrice, farmerIdByName, getSettings, listBuyers } from "../src/agent/tools/context";
-import { rankDestinations } from "../src/lib/pricing";
+import { getFarmer, getFarmerMinPrice, farmerIdByName, getSettings } from "../src/agent/tools/context";
+import { listLocations } from "../src/lib/profile";
+import { ongkosPerKg, rankDestinations } from "../src/lib/pricing";
 
 const COMMODITY = "Cabai Merah Keriting";
 const DESTINATIONS = ["KOTA BANDUNG", "KOTA JAKARTA TIMUR", "KOTA BOGOR"];
@@ -29,23 +30,14 @@ async function main() {
   }
 
   const cities = [...DESTINATIONS, LOCAL];
-  const [snap, buyers] = await Promise.all([
-    getPriceSnapshot({ commodity: COMMODITY, admin2List: cities }),
-    listBuyers({ admin2List: cities, volumeKg: VOLUME_KG }),
-  ]);
+  const [snap, lokasi] = await Promise.all([getPriceSnapshot({ commodity: COMMODITY, admin2List: cities }), listLocations()]);
   console.log(`Harga eceran terbaru (${snap.date}):`);
   for (const p of snap.prices) console.log(`  ${p.admin2.padEnd(20)} ${rp(p.avgPrice)}  (${p.marketCount} pasar)`);
   if (snap.missing.length) console.log(`  tidak ada data: ${snap.missing.join(", ")}`);
 
-  const dests = snap.prices.map((p) => {
-    const inCity = buyers.filter((b) => b.admin2 === p.admin2);
-    const transport = inCity.length
-      ? inCity.reduce((a, b) => a + Number(b.transport_cost_per_kg), 0) / inCity.length
-      : 0;
-    return { admin2: p.admin2, retailPrice: p.avgPrice, transportPerKg: transport };
-  });
+  const dests = snap.prices.map((p) => ({ admin2: p.admin2, retailPrice: p.avgPrice, transportPerKg: ongkosPerKg(LOCAL, p.admin2, lokasi) }));
 
-  console.log("\nPeringkat kota tujuan (INDIKATIF, memakai ASUMSI susut/faktor grosir/ongkos dummy):");
+  console.log("\nPeringkat kota tujuan (INDIKATIF, memakai ASUMSI susut/faktor grosir/ongkos perkiraan):");
   const ranked = rankDestinations(dests, minPrice, settings);
   ranked.forEach((r, i) => {
     console.log(
@@ -54,10 +46,6 @@ async function main() {
     );
   });
 
-  console.log(`\nPembeli yang muat ${VOLUME_KG} kg:`);
-  const fits = buyers.filter((b) => b.fitsVolume);
-  if (!fits.length) console.log("  (tidak ada pembeli tunggal yang muat; agen perlu memecah volume)");
-  for (const b of fits) console.log(`  - ${b.name} (${b.admin2})`);
 }
 
 main().catch((e) => {

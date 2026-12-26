@@ -1,39 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { keluar } from "../masuk/actions";
-import { requireFarmer } from "../session";
 import { MenuDasbor } from "@/components/MenuDasbor";
 import { currentFarmer, requireUser } from "../session";
 
 export const metadata = { title: "Dasbor | AgriTrade Agent" };
-
-const MENU = [
-  ["Dashboard", "M3 11l9-8 9 8v10h-6v-6H9v6H3z"],
-  ["Data Panen", "M5 19C5 9 11 4 20 4c0 10-6 15-15 15zM5 19l7-7"],
-  [
-    "Jaringan Pembeli",
-    "M3 21v-2a5 5 0 0 1 10 0v2M4 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M16 4a4 4 0 0 1 0 7M21 21v-2a5 5 0 0 0-3-4.500",
-  ],
-  ["Analisis Pasar", "M4 4v16h16M7 15l4-5 3 3 5-6"],
-  [
-    "AI Agent",
-    "M12 4v4M12 16v4M4 12h4M16 12h4M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
-  ],
-  ["Penawaran", "M3 3h8l10 10-8 8L3 11zM7.500 7.500h.01"],
-  [
-    "Jadwal & Pengiriman",
-    "M2 6h11v10H2zM13 10h4l4 3v3h-8M5 18a1.500 1.500 0 1 0 3 0M15 18a1.500 1.500 0 1 0 3 0",
-  ],
-  ["Laporan", "M6 3h8l4 4v14H6zM14 3v4h4"],
-  [
-    "Pengaturan",
-    "M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
-  ],
-  [
-    "Profil Petani",
-    "M4 21v-1a8 8 0 0 1 16 0v1M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
-  ],
-];
 
 export default async function DasborLayout({
   children,
