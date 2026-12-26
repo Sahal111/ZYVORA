@@ -3,10 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { keluar } from "@/app/masuk/actions";
 import { PilihKomoditas } from "@/components/PilihKomoditas";
-import { simpanLahan, simpanProfil, simpanUsaha, ubahAktifKomoditas, ubahSandi } from "@/app/profil/actions";
+import {
+  simpanLahan,
+  simpanProfil,
+  simpanUsaha,
+  ubahAktifKomoditas,
+  ubahSandi,
+} from "@/app/profil/actions";
 import { MenuDasbor } from "@/components/MenuDasbor";
 
 type ProfilData = {
@@ -25,7 +37,16 @@ type ProfilData = {
     mainCommodity: string;
     desc: string;
   };
-  crops: { commodity: string; estVolumeKg?: number; minPriceIdr: number; active: boolean; variety: string; area: string; cycle: string; grade: string }[];
+  crops: {
+    commodity: string;
+    estVolumeKg?: number;
+    minPriceIdr: number;
+    active: boolean;
+    variety: string;
+    area: string;
+    cycle: string;
+    grade: string;
+  }[];
   lands: Lahan[];
   approvedAgreements: number;
 };
@@ -59,28 +80,117 @@ const DETAIL = [
 ] as const;
 
 const IKON: Record<string, ReactNode> = {
-  edit: <><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></>,
-  gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></>,
-  daun: <><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></>,
-  user: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>,
+  edit: (
+    <>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+    </>
+  ),
+  gear: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </>
+  ),
+  daun: (
+    <>
+      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+    </>
+  ),
+  user: (
+    <>
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </>
+  ),
   shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
-  info: <><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></>,
-  clock: <><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></>,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="16" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12.01" y2="8" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="12 7 12 12 15 14" />
+    </>
+  ),
   cloud: <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />,
-  calendar: <><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></>,
+  calendar: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </>
+  ),
   check: <polyline points="20 6 9 17 4 12" />,
-  pin: <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></>,
+  pin: (
+    <>
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </>
+  ),
   koin: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />,
-  lock: <><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>,
-  plus: <><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>,
-  keluar: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></>,
-  tutup: <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>,
-  menu: <><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></>,
+  lock: (
+    <>
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </>
+  ),
+  plus: (
+    <>
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </>
+  ),
+  keluar: (
+    <>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </>
+  ),
+  tutup: (
+    <>
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </>
+  ),
+  menu: (
+    <>
+      <line x1="4" y1="6" x2="20" y2="6" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="18" x2="20" y2="18" />
+    </>
+  ),
 };
 
-function I({ n, size = 14, className = "" }: { n: string; size?: number; className?: string }) {
+function I({
+  n,
+  size = 14,
+  className = "",
+}: {
+  n: string;
+  size?: number;
+  className?: string;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
       {IKON[n]}
     </svg>
   );
@@ -90,10 +200,13 @@ function rapikan(s: string) {
   return s.toLowerCase().replace(/(^|\s|\()\S/g, (c) => c.toUpperCase());
 }
 
-const KARTU = "relative rounded-[20px] bg-gradient-to-b from-white to-[#F7F8F7]/35 border border-[#EFEFEF] p-5 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.03)] flex flex-col gap-3";
-const KOLOM = "rounded-2xl bg-white border border-[#EFEFEF] px-3 py-2 text-xs font-normal";
+const KARTU =
+  "relative rounded-[20px] bg-gradient-to-b from-white to-[#F7F8F7]/35 border border-[#EFEFEF] p-5 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.03)] flex flex-col gap-3";
+const KOLOM =
+  "rounded-2xl bg-white border border-[#EFEFEF] px-3 py-2 text-xs font-normal";
 const LABEL = "flex flex-col gap-1 font-semibold";
-const KUTIPAN = "rounded-2xl bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex flex-col gap-0.5";
+const KUTIPAN =
+  "rounded-2xl bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex flex-col gap-0.5";
 
 const MENU_MOBILE = [
   ["Dashboard", "/dasbor"],
@@ -136,18 +249,30 @@ function Jam() {
   }, []);
   return (
     <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#EFEFEF] p-1.5 pr-4 shadow-[0_2px_12px_rgba(18,19,21,0.04)] shrink-0">
-      <span className="w-8 h-8 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+      <span
+        className="w-8 h-8 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0"
+        aria-hidden="true"
+      >
         <I n="clock" size={14} className="stroke-[2.1]" />
       </span>
       <div className="flex flex-col leading-tight">
-        <span className="font-bold text-[#121315] tabular-nums text-xs">{waktu?.[0] ?? "--:--:--"}</span>
+        <span className="font-bold text-[#121315] tabular-nums text-xs">
+          {waktu?.[0] ?? "--:--:--"}
+        </span>
         <span className="text-[11px] text-[#3F4142]">{waktu?.[1] ?? ""}</span>
       </div>
     </div>
   );
 }
 
-export function ProfilPetani({ akun, hasPassword, profil, lokasi, komoditas, cuaca }: Props) {
+export function ProfilPetani({
+  akun,
+  hasPassword,
+  profil,
+  lokasi,
+  komoditas,
+  cuaca,
+}: Props) {
   const router = useRouter();
   const [tab, setTab] = useState("identitas");
   const [bukaMenu, setBukaMenu] = useState(false);
@@ -165,7 +290,10 @@ export function ProfilPetani({ akun, hasPassword, profil, lokasi, komoditas, cua
   const admin2 = profil?.admin2 ?? "";
   const email = akun.email;
   const telepon = profil?.phone;
-  const totalLuas = (profil?.lands ?? []).reduce((acc, l) => acc + Number(l.area || 0), 0);
+  const totalLuas = (profil?.lands ?? []).reduce(
+    (acc, l) => acc + Number(l.area || 0),
+    0,
+  );
 
   const barisKomoditas = (profil?.crops ?? []).map((c) => ({
     id: c.commodity,
@@ -1346,7 +1474,10 @@ function FormProfilModal({
   const [galat, setGalat] = useState<string[]>([]);
   const [menunggu, setMenunggu] = useState(false);
   const [baris, setBaris] = useState(() =>
-    (profil?.crops.length ? profil.crops : [undefined]).map((c, id) => ({ id, c })),
+    (profil?.crops.length ? profil.crops : [undefined]).map((c, id) => ({
+      id,
+      c,
+    })),
   );
   const nomor = useRef(baris.length);
   const [provinsi, setProvinsi] = useState(profil?.admin1 ?? "");
@@ -1376,11 +1507,27 @@ function FormProfilModal({
       <div className="rounded-2xl bg-white/75 border border-white/90 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className={LABEL}>
           Nama Lengkap
-          <input name="name" required minLength={2} maxLength={80} autoComplete="name" defaultValue={profil?.name ?? akun.name} className={KOLOM} />
+          <input
+            name="name"
+            required
+            minLength={2}
+            maxLength={80}
+            autoComplete="name"
+            defaultValue={profil?.name ?? akun.name}
+            className={KOLOM}
+          />
         </label>
         <label className={LABEL}>
           Nomor Telepon
-          <input name="phone" type="tel" required autoComplete="tel" placeholder="08xxxxxxxxxx" defaultValue={profil?.phone} className={KOLOM} />
+          <input
+            name="phone"
+            type="tel"
+            required
+            autoComplete="tel"
+            placeholder="08xxxxxxxxxx"
+            defaultValue={profil?.phone}
+            className={KOLOM}
+          />
         </label>
         <label className={LABEL}>
           Provinsi
@@ -1393,65 +1540,141 @@ function FormProfilModal({
             }}
             className={KOLOM}
           >
-            <option value="" disabled>Pilih provinsi</option>
-            {daftarProvinsi.map((p) => <option key={p} value={p}>{rapikan(p)}</option>)}
+            <option value="" disabled>
+              Pilih provinsi
+            </option>
+            {daftarProvinsi.map((p) => (
+              <option key={p} value={p}>
+                {rapikan(p)}
+              </option>
+            ))}
           </select>
         </label>
         <label className={LABEL}>
           Kabupaten/Kota
-          <select required value={kota} onChange={(e) => setKota(e.target.value)} className={KOLOM} disabled={!provinsi}>
-            <option value="" disabled>Pilih kabupaten/kota</option>
-            {lokasi.filter((l) => l.admin1 === provinsi).map((l) => (
-              <option key={l.admin2} value={l.admin2}>{rapikan(l.admin2)}</option>
-            ))}
+          <select
+            required
+            value={kota}
+            onChange={(e) => setKota(e.target.value)}
+            className={KOLOM}
+            disabled={!provinsi}
+          >
+            <option value="" disabled>
+              Pilih kabupaten/kota
+            </option>
+            {lokasi
+              .filter((l) => l.admin1 === provinsi)
+              .map((l) => (
+                <option key={l.admin2} value={l.admin2}>
+                  {rapikan(l.admin2)}
+                </option>
+              ))}
           </select>
         </label>
-        <input type="hidden" name="lokasi" value={provinsi && kota ? `${provinsi}|${kota}` : ""} />
+        <input
+          type="hidden"
+          name="lokasi"
+          value={provinsi && kota ? `${provinsi}|${kota}` : ""}
+        />
         <label className={LABEL}>
           Desa
-          <input name="village" required minLength={2} maxLength={80} defaultValue={profil?.village} className={KOLOM} />
+          <input
+            name="village"
+            required
+            minLength={2}
+            maxLength={80}
+            defaultValue={profil?.village}
+            className={KOLOM}
+          />
         </label>
         <label className={LABEL}>
           Kode wilayah BMKG (opsional)
-          <input name="adm4Code" placeholder="32.06.24.2002" pattern="\d{2}\.\d{2}\.\d{2}\.\d{4}" defaultValue={profil?.adm4Code} className={KOLOM} />
+          <input
+            name="adm4Code"
+            placeholder="32.06.24.2002"
+            pattern="\d{2}\.\d{2}\.\d{2}\.\d{4}"
+            defaultValue={profil?.adm4Code}
+            className={KOLOM}
+          />
         </label>
       </div>
 
       <fieldset className="rounded-2xl bg-white/75 border border-white/90 p-3 flex flex-col gap-2 border-0">
-        <legend className="px-1 text-xs font-semibold text-[#121315]">Hasil panen</legend>
+        <legend className="px-1 text-xs font-semibold text-[#121315]">
+          Hasil panen
+        </legend>
         {baris.map(({ id, c }) => (
-          <div key={id} className="flex flex-col gap-2 rounded-2xl border border-[#EFEFEF] bg-white/60 p-3">
+          <div
+            key={id}
+            className="flex flex-col gap-2 rounded-2xl border border-[#EFEFEF] bg-white/60 p-3"
+          >
             <label className={LABEL}>
               Komoditas
-              <PilihKomoditas daftar={komoditas} nilai={c?.commodity} required className={KOLOM} />
+              <PilihKomoditas
+                daftar={komoditas}
+                nilai={c?.commodity}
+                required
+                className={KOLOM}
+              />
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className={LABEL}>
                 Perkiraan volume (kg, opsional)
-                <input name="volume" type="number" min="0.1" step="any" defaultValue={c?.estVolumeKg} className={KOLOM} />
+                <input
+                  name="volume"
+                  type="number"
+                  min="0.1"
+                  step="any"
+                  defaultValue={c?.estVolumeKg}
+                  className={KOLOM}
+                />
               </label>
               <label className={LABEL}>
                 Harga minimal (Rp/kg)
-                <input name="min" type="number" required min="1" step="1" defaultValue={c?.minPriceIdr} className={KOLOM} />
+                <input
+                  name="min"
+                  type="number"
+                  required
+                  min="1"
+                  step="1"
+                  defaultValue={c?.minPriceIdr}
+                  className={KOLOM}
+                />
               </label>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {DETAIL.map(([nama, label, contoh]) => (
                 <label key={nama} className={LABEL}>
                   {label} (opsional)
-                  <input name={nama} maxLength={60} placeholder={contoh} defaultValue={c?.[nama]} className={KOLOM} />
+                  <input
+                    name={nama}
+                    maxLength={60}
+                    placeholder={contoh}
+                    defaultValue={c?.[nama]}
+                    className={KOLOM}
+                  />
                 </label>
               ))}
             </div>
             {baris.length > 1 && (
-              <button type="button" onClick={() => setBaris(baris.filter((b) => b.id !== id))} className="self-end text-[11px] font-semibold underline">
+              <button
+                type="button"
+                onClick={() => setBaris(baris.filter((b) => b.id !== id))}
+                className="self-end text-[11px] font-semibold underline"
+              >
                 Hapus
               </button>
             )}
           </div>
         ))}
         {baris.length < 10 && (
-          <button type="button" onClick={() => setBaris([...baris, { id: nomor.current++, c: undefined }])} className="rounded-full border border-[#EFEFEF] py-2 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() =>
+              setBaris([...baris, { id: nomor.current++, c: undefined }])
+            }
+            className="rounded-full border border-[#EFEFEF] py-2 text-xs font-semibold"
+          >
             + Tambah komoditas
           </button>
         )}
@@ -1459,20 +1682,41 @@ function FormProfilModal({
 
       {!profil && (
         <label className="flex items-start gap-2 text-xs">
-          <input name="consent" type="checkbox" required className="mt-1 size-4" />
-          Saya setuju data ini disimpan dan dipakai untuk membantu penjualan panen saya.
+          <input
+            name="consent"
+            type="checkbox"
+            required
+            className="mt-1 size-4"
+          />
+          Saya setuju data ini disimpan dan dipakai untuk membantu penjualan
+          panen saya.
         </label>
       )}
 
       {galat.length > 0 && (
-        <ul role="alert" className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs">
-          {galat.map((g) => <li key={g}>{g}</li>)}
+        <ul
+          role="alert"
+          className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs"
+        >
+          {galat.map((g) => (
+            <li key={g}>{g}</li>
+          ))}
         </ul>
       )}
 
       <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-        <button type="button" onClick={onClose} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" disabled={menunggu} className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          disabled={menunggu}
+          className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60"
+        >
           {menunggu ? "Menyimpan…" : "Simpan Perubahan"}
         </button>
       </div>
@@ -1516,22 +1760,102 @@ function FormUsahaModal({
   return (
     <form onSubmit={kirim} className="flex flex-col gap-3">
       <div className="rounded-2xl bg-white/75 border border-white/90 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className={LABEL}>Nama Usaha<input name="name" required minLength={2} maxLength={80} defaultValue={farm.name} className={KOLOM} /></label>
-        <label className={LABEL}>Pengelolaan<input name="type" required minLength={2} maxLength={60} defaultValue={farm.type} className={KOLOM} /></label>
-        <label className={LABEL}>Jabatan Kelompok Tani<input name="role" maxLength={80} defaultValue={farm.role} className={KOLOM} /></label>
-        <label className={LABEL}>Tahun Mulai Bertani<input name="since" type="number" min="1900" max={tahunIni} step="1" inputMode="numeric" defaultValue={farm.since} className={KOLOM} /></label>
-        <label className={LABEL}>Bidang &amp; Skala Usaha<input name="scale" maxLength={100} defaultValue={farm.scale} className={KOLOM} /></label>
-        <label className={LABEL}>Komoditas Utama<PilihKomoditas name="mainCommodity" daftar={komoditas} nilai={farm.mainCommodity} className={KOLOM} /></label>
-        <label className={`${LABEL} sm:col-span-2`}>Deskripsi<textarea name="desc" rows={2} maxLength={500} defaultValue={farm.desc} className={KOLOM} /></label>
+        <label className={LABEL}>
+          Nama Usaha
+          <input
+            name="name"
+            required
+            minLength={2}
+            maxLength={80}
+            defaultValue={farm.name}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Pengelolaan
+          <input
+            name="type"
+            required
+            minLength={2}
+            maxLength={60}
+            defaultValue={farm.type}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Jabatan Kelompok Tani
+          <input
+            name="role"
+            maxLength={80}
+            defaultValue={farm.role}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Tahun Mulai Bertani
+          <input
+            name="since"
+            type="number"
+            min="1900"
+            max={tahunIni}
+            step="1"
+            inputMode="numeric"
+            defaultValue={farm.since}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Bidang &amp; Skala Usaha
+          <input
+            name="scale"
+            maxLength={100}
+            defaultValue={farm.scale}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Komoditas Utama
+          <PilihKomoditas
+            name="mainCommodity"
+            daftar={komoditas}
+            nilai={farm.mainCommodity}
+            className={KOLOM}
+          />
+        </label>
+        <label className={`${LABEL} sm:col-span-2`}>
+          Deskripsi
+          <textarea
+            name="desc"
+            rows={2}
+            maxLength={500}
+            defaultValue={farm.desc}
+            className={KOLOM}
+          />
+        </label>
       </div>
       {galat.length > 0 && (
-        <ul role="alert" className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs">
-          {galat.map((g) => <li key={g}>{g}</li>)}
+        <ul
+          role="alert"
+          className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs"
+        >
+          {galat.map((g) => (
+            <li key={g}>{g}</li>
+          ))}
         </ul>
       )}
       <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-        <button type="button" onClick={onClose} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" disabled={menunggu} className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          disabled={menunggu}
+          className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60"
+        >
           {menunggu ? "Menyimpan…" : "Simpan Perubahan"}
         </button>
       </div>
@@ -1578,22 +1902,110 @@ function FormLahanModal({
     <form onSubmit={kirim} className="flex flex-col gap-3">
       <input type="hidden" name="id" defaultValue={lahan?.id ?? ""} />
       <div className="rounded-2xl bg-white/75 border border-white/90 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className={LABEL}>Nama Lahan<input name="name" type="text" defaultValue={lahan?.name ?? ""} placeholder="cth. Lahan Keempat" required minLength={2} maxLength={80} className={KOLOM} /></label>
-        <label className={LABEL}>Lokasi Lahan<input name="location" type="text" defaultValue={lahan?.location ?? defaultLokasi} required minLength={2} maxLength={100} className={KOLOM} /></label>
-        <label className={LABEL}>Luas Lahan (ha)<input name="area" type="number" step="0.01" min="0.01" defaultValue={lahan?.area ?? 0.5} required className={KOLOM} /></label>
-        <label className={LABEL}>Komoditas Ditanam<PilihKomoditas daftar={komoditas} nilai={lahan?.commodity ?? defaultKomoditas} required className={KOLOM} /></label>
-        <label className={LABEL}>Koordinat (Opsional)<input name="coords" type="text" defaultValue={lahan?.coords ?? ""} placeholder="cth. -7.36, 107.78" maxLength={80} className={KOLOM} /></label>
-        <label className={LABEL}>Status Pengelolaan<input name="ownership" type="text" defaultValue={lahan?.ownership ?? "Milik Sendiri"} required minLength={2} maxLength={60} className={KOLOM} /></label>
-        <label className={`${LABEL} sm:col-span-2`}>Catatan<input name="notes" type="text" defaultValue={lahan?.notes ?? ""} placeholder="cth. Irigasi teknis stabil" maxLength={300} className={KOLOM} /></label>
+        <label className={LABEL}>
+          Nama Lahan
+          <input
+            name="name"
+            type="text"
+            defaultValue={lahan?.name ?? ""}
+            placeholder="cth. Lahan Keempat"
+            required
+            minLength={2}
+            maxLength={80}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Lokasi Lahan
+          <input
+            name="location"
+            type="text"
+            defaultValue={lahan?.location ?? defaultLokasi}
+            required
+            minLength={2}
+            maxLength={100}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Luas Lahan (ha)
+          <input
+            name="area"
+            type="number"
+            step="0.01"
+            min="0.01"
+            defaultValue={lahan?.area ?? 0.5}
+            required
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Komoditas Ditanam
+          <PilihKomoditas
+            daftar={komoditas}
+            nilai={lahan?.commodity ?? defaultKomoditas}
+            required
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Koordinat (Opsional)
+          <input
+            name="coords"
+            type="text"
+            defaultValue={lahan?.coords ?? ""}
+            placeholder="cth. -7.36, 107.78"
+            maxLength={80}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Status Pengelolaan
+          <input
+            name="ownership"
+            type="text"
+            defaultValue={lahan?.ownership ?? "Milik Sendiri"}
+            required
+            minLength={2}
+            maxLength={60}
+            className={KOLOM}
+          />
+        </label>
+        <label className={`${LABEL} sm:col-span-2`}>
+          Catatan
+          <input
+            name="notes"
+            type="text"
+            defaultValue={lahan?.notes ?? ""}
+            placeholder="cth. Irigasi teknis stabil"
+            maxLength={300}
+            className={KOLOM}
+          />
+        </label>
       </div>
       {galat.length > 0 && (
-        <ul role="alert" className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs">
-          {galat.map((g) => <li key={g}>{g}</li>)}
+        <ul
+          role="alert"
+          className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs"
+        >
+          {galat.map((g) => (
+            <li key={g}>{g}</li>
+          ))}
         </ul>
       )}
       <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-        <button type="button" onClick={onClose} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" disabled={menunggu} className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          disabled={menunggu}
+          className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60"
+        >
           {menunggu ? "Menyimpan…" : "Simpan Lahan"}
         </button>
       </div>
@@ -1662,19 +2074,62 @@ function FormKomoditasModal({
           <PilihKomoditas daftar={komoditas} required className={KOLOM} />
         </label>
         {DETAIL.map(([nama, label, contoh]) => (
-          <label key={nama} className={LABEL}>{label} (opsional)<input name={nama} maxLength={60} placeholder={contoh} className={KOLOM} /></label>
+          <label key={nama} className={LABEL}>
+            {label} (opsional)
+            <input
+              name={nama}
+              maxLength={60}
+              placeholder={contoh}
+              className={KOLOM}
+            />
+          </label>
         ))}
-        <label className={LABEL}>Perkiraan volume (kg, opsional)<input name="volume" type="number" min="0.1" step="any" className={KOLOM} /></label>
-        <label className={`${LABEL} sm:col-span-2`}>Harga minimal (Rp/kg)<input name="min" type="number" required min="1" step="1" placeholder="cth. 25000" className={KOLOM} /></label>
+        <label className={LABEL}>
+          Perkiraan volume (kg, opsional)
+          <input
+            name="volume"
+            type="number"
+            min="0.1"
+            step="any"
+            className={KOLOM}
+          />
+        </label>
+        <label className={`${LABEL} sm:col-span-2`}>
+          Harga minimal (Rp/kg)
+          <input
+            name="min"
+            type="number"
+            required
+            min="1"
+            step="1"
+            placeholder="cth. 25000"
+            className={KOLOM}
+          />
+        </label>
       </div>
       {galat.length > 0 && (
-        <ul role="alert" className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs">
-          {galat.map((g) => <li key={g}>{g}</li>)}
+        <ul
+          role="alert"
+          className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs"
+        >
+          {galat.map((g) => (
+            <li key={g}>{g}</li>
+          ))}
         </ul>
       )}
       <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-        <button type="button" onClick={onClose} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" disabled={menunggu} className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          disabled={menunggu}
+          className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60"
+        >
           {menunggu ? "Menyimpan…" : "Tambah Komoditas"}
         </button>
       </div>
@@ -1722,15 +2177,70 @@ function FormSandiModal({ onClose }: { onClose: () => void }) {
   return (
     <form onSubmit={kirim} className="flex flex-col gap-3">
       <div className="rounded-2xl bg-white/75 border border-white/90 p-3 flex flex-col gap-3">
-        <label className={LABEL}>Kata Sandi Saat Ini<input name="lama" type="password" autoComplete="current-password" required className={KOLOM} /></label>
-        <label className={LABEL}>Kata Sandi Baru<input name="baru" type="password" autoComplete="new-password" required minLength={8} className={KOLOM} /></label>
-        <label className={LABEL}>Konfirmasi Kata Sandi Baru<input name="konfirmasi" type="password" autoComplete="new-password" required minLength={8} className={KOLOM} /></label>
+        <label className={LABEL}>
+          Kata Sandi Saat Ini
+          <input
+            name="lama"
+            type="password"
+            autoComplete="current-password"
+            required
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Kata Sandi Baru
+          <input
+            name="baru"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Konfirmasi Kata Sandi Baru
+          <input
+            name="konfirmasi"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            className={KOLOM}
+          />
+        </label>
       </div>
-      {galat && <p role="alert" className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs">{galat}</p>}
-      {info && <p role="status" className="m-0 rounded-2xl bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-3 text-xs">{info}</p>}
+      {galat && (
+        <p
+          role="alert"
+          className="m-0 rounded-2xl bg-[#FCEBC2] px-4 py-3 text-xs"
+        >
+          {galat}
+        </p>
+      )}
+      {info && (
+        <p
+          role="status"
+          className="m-0 rounded-2xl bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-3 text-xs"
+        >
+          {info}
+        </p>
+      )}
       <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]/80">
-        <button type="button" onClick={onClose} className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" disabled={menunggu} className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60">{menunggu ? "Memperbarui…" : "Perbarui Sandi"}</button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs font-semibold"
+        >
+          Batal
+        </button>
+        <button
+          type="submit"
+          disabled={menunggu}
+          className="rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-5 py-2 text-xs font-semibold disabled:opacity-60"
+        >
+          {menunggu ? "Memperbarui…" : "Perbarui Sandi"}
+        </button>
       </div>
     </form>
   );
