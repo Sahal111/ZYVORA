@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buatDataJadwalAwal,
   buatDetail,
+  geserBulan,
   hitungKpi,
   perbaruiTahapanPersiapan,
   statusPersiapan,
@@ -67,6 +68,20 @@ describe("jadwal pengiriman", () => {
     expect(hitungKpi(hasil.data).panenMendatang).toBe(5);
   });
 
+  it("menerima jadwal di bulan lain dan menggeser bulan", () => {
+    const hasil = tambahJadwalPanen(buatDataJadwalAwal(), {
+      komoditas: "Beras",
+      lokasi: "Sukamaju — Blok A",
+      tanggal: "2027-01-05",
+      volume: 200,
+    });
+    expect(hasil.day).toBe(5);
+    expect(hasil.data.harvestSchedules[0]?.estDate).toBe("5 Jan 2027");
+    expect(hasil.data.calendarEvents.at(-1)?.dateLabel).toBe("5 Januari 2027");
+    expect(geserBulan("2026-12", 1)).toBe("2027-01");
+    expect(geserBulan("2027-01", -1)).toBe("2026-12");
+  });
+
   it("menyusun detail pengiriman lengkap dengan bukti dan riwayat status", () => {
     const detail = buatDetail(buatDataJadwalAwal(), "pengiriman:SHP-0012");
     expect(detail?.title).toBe("Pengiriman #SHP-0012");
@@ -89,4 +104,6 @@ it("kesepakatan masuk persiapan sekali saja", async () => {
   expect(satu.prepOrders[0]).toMatchObject({ dealId: "#OFF-0009", totalVol: 50 });
   expect(satu.calendarEvents[0].day).toBe(25);
   expect(gabungKesepakatan(satu, k).prepOrders).toHaveLength(1);
+  const januari = gabungKesepakatan(kosong, [{ ...k[0], id: 10, needDate: "2027-01-10" }]);
+  expect(januari.calendarEvents[0].dateLabel).toBe("10 Januari 2027");
 });

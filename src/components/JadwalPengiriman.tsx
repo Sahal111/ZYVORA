@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
+  NAMA_BULAN,
   buatDetail,
+  geserBulan,
   hitungKpi,
   perbaruiTahapanPersiapan,
   tambahJadwalPanen,
@@ -103,6 +105,10 @@ const INPUT = "rounded-[16px] bg-white/90 border border-[#EFEFEF]/90 px-3 py-2 t
 const TH = "py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]";
 const TD = "py-3 px-3 text-xs";
 
+function tanggalJakarta() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+}
+
 function Jam() {
   const [waktu, setWaktu] = useState<[string, string] | null>(null);
   useEffect(() => {
@@ -177,7 +183,9 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
   const [data, setData] = useState<DataJadwal>(awal);
   const [gagalSimpan, setGagalSimpan] = useState(false);
 
-  const [selectedDay, setSelectedDay] = useState(24);
+  const [hariIni] = useState(tanggalJakarta);
+  const [bulanTahun, setBulanTahun] = useState(() => hariIni.slice(0, 7));
+  const [selectedDay, setSelectedDay] = useState(() => Number(hariIni.slice(8, 10)));
   const [jenisKalender, setJenisKalender] = useState<FilterKalender>("all");
   const [panenCari, setPanenCari] = useState("");
   const [panenStatus, setPanenStatus] = useState("all");
@@ -186,7 +194,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
   const [riwayatFilter, setRiwayatFilter] = useState({ periode: "all", komoditas: "all", pembeli: "all", status: "all" });
   const [detailRef, setDetailRef] = useState<string | null>(null);
   const [bukaBuat, setBukaBuat] = useState(false);
-  const [formBuat, setFormBuat] = useState({ komoditas: "", lokasi: "", tanggal: "2026-12-29", volume: "350" });
+  const [formBuat, setFormBuat] = useState({ komoditas: "", lokasi: "", tanggal: hariIni, volume: "350" });
 
   useEffect(() => {
     if (data === awal) return; // belum ada perubahan dari petani
@@ -235,7 +243,18 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
     { label: "Bermasalah", nilai: kpi.bermasalah, satuan: "kendala", ikon: "alert", gelap: true, radial: "radial-gradient(130px circle at 90% 12%, rgba(198,40,40,0.22), transparent 70%)" },
   ];
 
-  const acaraHariIni = data.calendarEvents.filter((e) => e.day === selectedDay && (jenisKalender === "all" || e.type === jenisKalender));
+  const [tahun, bulan] = bulanTahun.split("-").map(Number);
+  const namaBulan = `${NAMA_BULAN[bulan - 1]} ${tahun}`;
+  const pindahBulan = (langkah: number) => {
+    setBulanTahun((b) => geserBulan(b, langkah));
+    setSelectedDay(1);
+  };
+  const hariPertama = (new Date(Date.UTC(tahun, bulan - 1, 1)).getUTCDay() + 6) % 7;
+  const jumlahHari = new Date(Date.UTC(tahun, bulan, 0)).getUTCDate();
+  const acaraBulanIni = data.calendarEvents.filter(
+    (e) => e.dateLabel.endsWith(` ${namaBulan}`) && (jenisKalender === "all" || e.type === jenisKalender),
+  );
+  const acaraHariIni = acaraBulanIni.filter((e) => e.day === selectedDay);
 
   const q = panenCari.trim().toLowerCase();
   const panenRows = data.harvestSchedules.filter(
@@ -255,7 +274,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
   const bukaForm = () => {
     const komoditas = profil?.crops[0]?.commodity ?? "";
     const lokasiLahan = profil?.village ? `${rapikan(profil.village)} — Blok B` : profil?.admin2 ? `${rapikan(profil.admin2)} — Blok B` : "Garut — Blok B";
-    setFormBuat({ komoditas, lokasi: lokasiLahan, tanggal: "2026-12-29", volume: "350" });
+    setFormBuat({ komoditas, lokasi: lokasiLahan, tanggal: hariIni, volume: "350" });
     setBukaBuat(true);
   };
 
@@ -267,6 +286,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
     if (!komoditas || !lokasiLahan || !formBuat.tanggal || !Number.isFinite(volume) || volume < 10) return;
     const hasil = tambahJadwalPanen(data, { komoditas, lokasi: lokasiLahan, tanggal: formBuat.tanggal, volume });
     setData(hasil.data);
+    setBulanTahun(formBuat.tanggal.slice(0, 7));
     setSelectedDay(hasil.day);
     setBukaBuat(false);
   };
@@ -449,7 +469,9 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                   })}
                 </div>
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#121315]">
-                  <span>Desember 2026</span>
+                  <button type="button" aria-label="Bulan sebelumnya" onClick={() => pindahBulan(-1)} className="w-6 h-6 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] hover:border-[#57A530]">‹</button>
+                  <span id="cal-month-label">{namaBulan}</span>
+                  <button type="button" aria-label="Bulan berikutnya" onClick={() => pindahBulan(1)} className="w-6 h-6 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] hover:border-[#57A530]">›</button>
                 </div>
               </div>
 
@@ -459,9 +481,11 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                     <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
                   </div>
                   <div id="calendar-grid" className="grid grid-cols-7 gap-1">
-                    <div className="h-14" />
-                    {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => {
-                      const jumlah = data.calendarEvents.filter((e) => e.day === d && (jenisKalender === "all" || e.type === jenisKalender)).length;
+                    {Array.from({ length: hariPertama }, (_, i) => (
+                      <div key={`kosong-${i}`} className="h-14" />
+                    ))}
+                    {Array.from({ length: jumlahHari }, (_, i) => i + 1).map((d) => {
+                      const jumlah = acaraBulanIni.filter((e) => e.day === d).length;
                       const dipilih = d === selectedDay;
                       return (
                         <button
@@ -494,7 +518,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EFEFEF]">
                     <div className="flex flex-col">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F7F20]">Agenda Tanggal Terpilih</span>
-                      <h2 id="selected-date-label" className="font-rubik font-bold text-lg text-[#121315] m-0">{selectedDay} Desember 2026</h2>
+                      <h2 id="selected-date-label" className="font-rubik font-bold text-lg text-[#121315] m-0">{selectedDay} {namaBulan}</h2>
                     </div>
                     <span id="selected-date-count" className="rounded-full bg-white border border-[#EFEFEF] px-2.5 py-1 text-xs font-bold text-[#121315] tabular-nums">{acaraHariIni.length} aktivitas</span>
                   </div>
@@ -1140,8 +1164,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                   <input
                     type="date"
                     required
-                    min="2026-12-01"
-                    max="2026-12-31"
                     value={formBuat.tanggal}
                     onChange={(e) => setFormBuat((f) => ({ ...f, tanggal: e.target.value }))}
                     className={INPUT}

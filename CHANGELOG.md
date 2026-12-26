@@ -4,6 +4,13 @@
 
 ## [Belum dirilis] — 2026-12-26
 
+### Kalender jadwal mengikuti bulan berjalan
+
+- Kalender, form jadwal panen, dan label tanggal di `src/lib/jadwal.ts` serta `src/components/JadwalPengiriman.tsx` tidak lagi terkunci Desember 2026: bulan bisa digeser, jumlah hari mengikuti bulan, dan tanggal default memakai hari ini (Asia/Jakarta).
+- Diuji lokal: 184 uji lulus, `npx tsc --noEmit` bersih. Belum diuji interaksi UI di browser.
+
+## [Belum dirilis] — 2026-12-26
+
 ### Visual diorama peta 3D
 
 - Geometri peta dipindah ke `src/components/ai-agent/dunia.ts`: tebing berlapis, relief dan gunung, air ber-shader, vegetasi, permukiman, pelabuhan, jembatan, kapal, bayangan kontak. Kamera menyesuaikan ukuran layar. Penanda, filter, dan rute tetap memakai data yang sama.

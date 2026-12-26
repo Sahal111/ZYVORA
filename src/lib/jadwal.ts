@@ -118,6 +118,23 @@ export type InputJadwal = {
   volume: number;
 };
 
+export const NAMA_BULAN = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+const BULAN_SINGKAT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+export function labelTanggal(tanggal: string, singkat = false): string {
+  const [tahun, bulan, hari] = tanggal.split("-").map(Number);
+  return `${hari} ${(singkat ? BULAN_SINGKAT : NAMA_BULAN)[bulan - 1]} ${tahun}`;
+}
+
+export function geserBulan(bulanTahun: string, langkah: number): string {
+  const [tahun, bulan] = bulanTahun.split("-").map(Number);
+  const tanggal = new Date(Date.UTC(tahun, bulan - 1 + langkah, 1));
+  return `${tanggal.getUTCFullYear()}-${String(tanggal.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
 const DATA_AWAL: DataJadwal = {
   calendarEvents: [
     { id: "CAL-01", day: 24, dateLabel: "24 Desember 2026", title: "Pengiriman #SHP-0012 Berangkat", commodity: "Cabai Rawit Merah", volume: "500 kg", location: "Garut -> Bandung", type: "Pengiriman", status: "Dalam perjalanan", refType: "pengiriman", refId: "SHP-0012" },
@@ -312,11 +329,10 @@ export function gabungKesepakatan(data: DataJadwal, sepakat: Kesepakatan[]): Dat
       sortir: "-", packing: "-", storage: "-", deadline: k.needDate ?? "-", status: "Belum dimulai",
       steps: ["Panen", "Sortir", "Timbang", "Kemas", "Siap muat"].map((label) => ({ label, done: false })),
     });
-    // Kalender di halaman baru mencakup Desember 2026.
-    if (k.needDate?.startsWith("2026-12")) {
+    if (k.needDate) {
       const day = Number(k.needDate.slice(8, 10));
       hasil.calendarEvents.push({
-        id: `CAL-${id}`, day, dateLabel: `${day} Desember 2026`, title: `Persiapan ${dealId}`, commodity: k.commodity,
+        id: `CAL-${id}`, day, dateLabel: labelTanggal(k.needDate), title: `Persiapan ${dealId}`, commodity: k.commodity,
         volume: `${k.volume} kg`, location: k.buyer, type: "Persiapan", status: "Belum dimulai", refType: "persiapan", refId: id,
       });
     }
@@ -379,7 +395,7 @@ export function tambahJadwalPanen(data: DataJadwal, input: InputJadwal): { data:
           commodity: input.komoditas,
           location: input.lokasi,
           area: "0,5 ha",
-          estDate: `${day} Des 2026`,
+          estDate: labelTanggal(input.tanggal, true),
           estVol: `${input.volume} kg`,
           actDate: "—",
           actVol: "—",
@@ -392,7 +408,7 @@ export function tambahJadwalPanen(data: DataJadwal, input: InputJadwal): { data:
         {
           id: calId,
           day,
-          dateLabel: `${day} Desember 2026`,
+          dateLabel: labelTanggal(input.tanggal),
           title: `Panen ${input.komoditas}`,
           commodity: input.komoditas,
           volume: `${input.volume} kg`,
