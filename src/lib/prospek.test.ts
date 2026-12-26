@@ -21,6 +21,18 @@ it("menyimpan hasil Google Maps dan melewati yang tanpa nama", async () => {
   expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ name: "Grosir A", type: "Usaha" }), expect.anything());
 });
 
+it("menyimpan koordinat yang sah dari Google Maps dan membuang yang tidak sah", async () => {
+  vi.stubEnv("APIFY_TOKEN", "x");
+  upsert.mockClear();
+  const q: any = { eq: () => q, is: async () => ({ error: null }) };
+  update.mockReturnValueOnce(q);
+  vi.stubGlobal("fetch", async () => Response.json([{ title: "A", location: { lat: -6.9, lng: 107.6 } }, { title: "B", location: { lat: 999, lng: 1 } }]));
+  await cariProspek(1, "Kota Bandung", "Cabai");
+  expect(update).toHaveBeenCalledWith({ lat: -6.9, lng: 107.6 });
+  expect(upsert).toHaveBeenLastCalledWith(expect.objectContaining({ name: "B", lat: null, lng: null }), expect.anything());
+  update.mockClear();
+});
+
 it("tidak memanggil Apify bila jatah habis atau pengecekan jatah gagal", async () => {
   vi.stubEnv("APIFY_TOKEN", "x");
   const fetch = vi.fn();

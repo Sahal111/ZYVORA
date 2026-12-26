@@ -2,6 +2,10 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { getSupabase } from "./supabase";
 
+const Lat = z.number().min(-90).max(90);
+const Lng = z.number().min(-180).max(180);
+const Titik = z.object({ lat: Lat, lng: Lng });
+
 const Prospek = z.object({
   name: z.string().trim().min(1).max(120),
   type: z.string().trim().min(1).max(60),
@@ -9,6 +13,8 @@ const Prospek = z.object({
   commodity: z.string().trim().min(1).max(80),
   volume_kg: z.coerce.number().positive().nullable().catch(null),
   source: z.string().trim().min(1).max(80),
+  lat: Lat.nullable().catch(null),
+  lng: Lng.nullable().catch(null),
 });
 
 export const hariIni = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -16,7 +22,7 @@ export const hariIni = () => new Date().toLocaleDateString("en-CA", { timeZone: 
 export async function daftarProspek(farmerId: string | number) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,approved_at,sent_at,is_current,reply_message,counter_price)")
+    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,lat,lng,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,approved_at,sent_at,is_current,reply_message,counter_price)")
     .eq("farmer_id", farmerId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
@@ -252,7 +258,7 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
     if (jatah.error) throw new Error(jatah.error.message);
     if (!jatah.data) return { ok: false as const, galat: `Batas ${BATAS_CARI_HARIAN} pencarian per hari sudah tercapai. Coba lagi besok.` };
     // fields: hanya kolom yang dipakai, supaya respons tetap kecil.
-    const res = await fetch("https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?fields=title,address,city,categoryName,phone", {
+    const res = await fetch("https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?fields=title,address,city,categoryName,phone,location", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       // maxCrawledPlacesPerSearch membatasi biaya: Apify menagih per tempat.
@@ -272,6 +278,7 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
     let n = 0;
     for (const x of Array.isArray(hasil) ? hasil.slice(0, 5) : []) {
       const lokasi = String(x.address || x.city || wilayah).slice(0, 120).trim();
+      const titik = Titik.safeParse(x.location);
       const r = await tambahProspek(farmerId, {
         name: x.title,
         type: x.categoryName || "Usaha",
@@ -279,12 +286,17 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
         commodity: komoditas,
         volume_kg: null,
         source: "Google Maps (Apify)",
+        ...titik.data,
       });
       if (r.ok) n++;
       // Nomor usaha dari Google Maps; hanya mengisi yang masih kosong, termasuk prospek lama.
       if (r.ok && x.phone)
         await getSupabase().from("buyer_prospects").update({ phone: String(x.phone).slice(0, 30) })
           .eq("farmer_id", farmerId).eq("name", String(x.title).trim()).eq("location", lokasi).is("phone", null);
+      // Prospek lama yang belum punya koordinat ikut dilengkapi.
+      if (r.ok && titik.success)
+        await getSupabase().from("buyer_prospects").update(titik.data)
+          .eq("farmer_id", farmerId).eq("name", String(x.title).trim()).eq("location", lokasi).is("lat", null);
     }
     return n ? { ok: true as const } : { ok: false as const, galat: "Tidak ada calon pembeli ditemukan." };
   } catch (e) {

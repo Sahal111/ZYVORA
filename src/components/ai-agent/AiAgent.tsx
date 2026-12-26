@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PanelAnalitik } from "./PanelAnalitik";
-import { Peta } from "./Peta";
+import { Peta, type DataPeta } from "./Peta";
 import { bacaPersetujuan, BELUM_ADA_DRAF, bersihkanJawaban, ekstrakPeringkat, NAMA_TOOL, panggil, type OpsiSambung } from "./sambung";
 import "./ai-agent.css";
 
@@ -11,11 +11,10 @@ const SARAN_HARGA = {"label": "Cek Harga Acuan", "teks": "Evaluasi harga acuan p
 const GAYA_AWAL = ["bg-[#121315] text-white text-[11px] font-semibold transition-all", "bg-white/55 hover:bg-white/80 border border-white/75 text-[#121315] text-[11px] font-medium transition-all", "bg-white/55 hover:bg-white/80 border border-white/75 text-[#121315] text-[11px] font-medium transition-all"];
 const GAYA_PRESET = ["bg-white hover:bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] hover:text-[#121315] text-[11px] font-medium transition-all", "bg-[#121315] text-white text-[11px] font-semibold transition-all"];
 
-export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
+export function AiAgent({ kota, saran, stokKg, peta }: OpsiSambung & { peta: DataPeta }) {
   const [jam, setJam] = useState<[string, string] | null>(null);
   const [teks, setTeks] = useState(saran[0]?.teks ?? "");
   const [dipilih, setDipilih] = useState<number | null>(null);
-  const [tahap, setTahap] = useState<number | null>(null); // null = tampilan awal (tahap 5)
   const [disematkan, setDisematkan] = useState(false);
   const [peringkat, setPeringkat] = useState<any>(null);
   const [persetujuan, setPersetujuan] = useState(BELUM_ADA_DRAF);
@@ -24,7 +23,6 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
   const [jawaban, setJawaban] = useState("");
   const [langkah, setLangkah] = useState("");
   const mati = useRef(false);
-  const jeda = useRef<number[]>([]);
 
   useEffect(() => {
     mati.current = false;
@@ -40,7 +38,6 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
     return () => {
       mati.current = true;
       clearInterval(t);
-      jeda.current.forEach(clearTimeout);
     };
   }, []);
 
@@ -85,9 +82,6 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
   }
 
   const kirim = () => {
-    // animasi tahap peta
-    setTahap(2);
-    jeda.current.push(...[3, 4, 5].map((n, i) => window.setTimeout(() => setTahap(n), 450 * (i + 1))));
     const isi = teks.trim();
     if (!isi) return;
     setPeringkat(null);
@@ -120,7 +114,7 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
                   </h1>
                 </div>
                 <p className="text-[14px] leading-5 text-[#3F4142] m-0">
-                  {"Pemetaan lahan, pencocokan pembeli & rute distribusi."}
+                  {"Pemetaan lahan & pencocokan pembeli."}
                 </p>
               </div>
             </div>
@@ -172,42 +166,13 @@ export function AiAgent({ kota, saran, stokKg }: OpsiSambung) {
                     </span>
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
                       <h2 className=" font-bold text-base text-[#121315] m-0">
-                        {"Peta Distribusi & Jaringan Pembeli"}
+                        {"Peta Lahan & Calon Pembeli"}
                       </h2>
-                      <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#3F4142] shrink-0">
-                        Jawa Barat
-                      </span>
                     </div>
                   </div>
-                  <div className="inline-flex flex-wrap items-center gap-1 text-[11px]">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#3F7F20]/35 px-3 py-1 font-semibold text-[#3F7F20] shadow-[0_2px_8px_rgba(63,127,32,0.08)]">
-                      <span className="w-2 h-2 rounded-full bg-[#57A530] shrink-0" aria-hidden="true" />
-                      <span>
-                        Pembeli Aktif (Top 3)
-                      </span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#EFEFEF] px-3 py-1 font-semibold text-[#121315] shadow-[0_2px_8px_rgba(18,19,21,0.04)]">
-                      <span className="w-2 h-2 rounded-full bg-[#252C24] shrink-0" aria-hidden="true" />
-                      <span>
-                        Terverifikasi
-                      </span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#EFEFEF] px-3 py-1 font-semibold text-[#121315] shadow-[0_2px_8px_rgba(18,19,21,0.04)]">
-                      <span className="w-2 h-2 rounded-full bg-[#121315] shrink-0" aria-hidden="true" />
-                      <span>
-                        Lahan Petani
-                      </span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#EFEFEF] px-3 py-1 font-medium text-[#3F4142] shadow-[0_2px_8px_rgba(18,19,21,0.04)]">
-                      <span className="w-2 h-2 rounded-full border-[1.5px] border-[#121315] bg-white shrink-0" aria-hidden="true" />
-                      <span>
-                        Prospek
-                      </span>
-                    </span>
-                  </div>
                 </div>
-                <Peta tahap={tahap} setTahap={setTahap} bukaPanel={() => setDisematkan(true)} />
-                <section aria-label="Instruksi Cepat Petani" className="relative z-30 w-full max-w-[540px] xl:max-w-[600px] mx-auto md:-mt-24 rounded-[20px] bg-[#252C24]/15 backdrop-blur-md border border-white/60 ring-1 ring-[#252C24]/10 p-4 overflow-hidden shadow-[0_8px_28px_rgba(30,36,34,0.12)] hover:bg-[#252C24]/20 hover:border-white/80 hover:shadow-[0_14px_36px_rgba(30,36,34,0.16)] transition-all flex flex-col gap-3">
+                <Peta data={peta} />
+                <section aria-label="Instruksi Cepat Petani" className="relative z-30 w-full max-w-[540px] xl:max-w-[600px] mx-auto rounded-[20px] bg-[#252C24]/15 backdrop-blur-md border border-white/60 ring-1 ring-[#252C24]/10 p-4 overflow-hidden shadow-[0_8px_28px_rgba(30,36,34,0.12)] hover:bg-[#252C24]/20 hover:border-white/80 hover:shadow-[0_14px_36px_rgba(30,36,34,0.16)] transition-all flex flex-col gap-3">
                   <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(240px_circle_at_96%_6%,rgba(255,255,255,0.35),transparent_70%)]" aria-hidden="true" />
                   <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
