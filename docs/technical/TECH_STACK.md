@@ -26,6 +26,8 @@
 | `vitest` 4.1.12 | dev | Pengujian | MIT |
 | `@google/genai` 3.12.0 | runtime | Klien Gemini (function calling) | Apache-2.0* |
 | zod 4.6.7 | runtime | Validasi argumen tool | MIT |
+| three 0.188.0 | runtime | Pulau 3D di halaman AI Agent | MIT |
+| @types/three 0.188.0 | dev | Tipe TypeScript untuk three | MIT |
 | `next` 16.5.3 | runtime | UI (route handler API belum dibuat) | MIT* |
 | nodemailer (versi diisi saat dipasang) | runtime | Kirim email lewat SMTP Gmail (DEC-040); diganti Resend saat ada domain | MIT (verifikasi di package.json) |
 | `react`, `react-dom` 19.3.1 | runtime | UI | MIT* |

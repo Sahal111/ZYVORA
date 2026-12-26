@@ -2,6 +2,12 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2026-12-26
+
+### Pulau 3D di halaman AI Agent
+
+- Peta pulau 3D (Three.js) dengan titik dan rute **data contoh**; peta asli tetap ada di bawahnya.
+
 ## [Belum dirilis] — 2026-12-25
 
 ### OTP SMS untuk pendaftaran nomor HP
