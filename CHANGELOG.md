@@ -4,6 +4,14 @@
 
 ## [Belum dirilis] — 2026-12-26
 
+### Visual diorama peta 3D
+
+- Geometri peta dipindah ke `src/components/ai-agent/dunia.ts`: tebing berlapis, relief dan gunung, air ber-shader, vegetasi, permukiman, pelabuhan, jembatan, kapal, bayangan kontak. Kamera menyesuaikan ukuran layar. Penanda, filter, dan rute tetap memakai data yang sama.
+- Skala utara-selatan diregangkan dan pantai dilebarkan demi tampilan; pulau karang kecil, permukiman, jembatan, dan kapal hanya hiasan.
+- Diuji lokal: 177 uji lulus, `npx tsc --noEmit` bersih, klik penanda dan filter diperiksa di Chromium dengan data uji. Belum diuji dengan Supabase nyata dan GPU desktop.
+
+## [Belum dirilis] — 2026-12-26
+
 ### Pulau 3D di halaman AI Agent
 
 - Peta pulau 3D (Three.js) dengan titik dan rute **data contoh**; peta asli tetap ada di bawahnya.

@@ -62,6 +62,7 @@
 | 2026-12-24 | opencode (deepseek-v4.1-flash-free) | Agen membaca pengaturan petani: `src/lib/settings.ts`, `src/lib/settings.test.ts`, `src/agent/tools/context.ts`, `src/agent/tools/offers.ts`, `src/agent/registry.ts`, `src/agent/prompt.ts`, `src/agent/preferences.test.ts`, dokumen | Perbaikan kode, pengujian, dokumentasi | (isi nama) |
 | 2026-12-24 | opencode (deepseek-v4.1-flash-free) | Nilai awal preferensi Pengaturan: `src/components/Pengaturan.tsx`, `src/app/dasbor/pengaturan/page.tsx`, `CHANGELOG.md`, `TASKS.md` | Perbaikan kode, dokumentasi | (isi nama) |
 | 2026-12-24 | opencode (deepseek-v4.1-flash-free) | Nomor telepon Pengaturan dari profil: `src/app/dasbor/pengaturan/page.tsx`, `CHANGELOG.md`, `TASKS.md` | Perbaikan kode, dokumentasi | (isi nama) |
+| 2026-12-26 | Claude (Claude Sonnet 5.6) | Visual peta 3D: `src/components/ai-agent/Peta.tsx`, `dunia.ts`, `CHANGELOG.md` | Pembuatan kode, dokumentasi | (isi nama) |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.
