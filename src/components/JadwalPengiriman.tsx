@@ -7,6 +7,8 @@ import {
   buatDetail,
   geserBulan,
   hitungKpi,
+  kirimPesanan,
+  selesaikanPengiriman,
   perbaruiTahapanPersiapan,
   tambahJadwalPanen,
   ubahBuktiPengiriman,
@@ -721,6 +723,15 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                         </div>
                         <div className="pt-2 border-t border-[#EFEFEF] flex items-center justify-between gap-2">
                           <span className="text-[11px] text-[#3F4142]">{o.packing}</span>
+                          {o.steps.every((s) => s.done) && (
+                            <button
+                              type="button"
+                              onClick={() => setData((d) => kirimPesanan(d, o.id, tanggalJakarta()))}
+                              className="ml-auto rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3.5 py-1 text-[11px] font-semibold"
+                            >
+                              Kirim
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => setDetailRef(`persiapan:${o.id}`)}
@@ -805,6 +816,15 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                       </div>
                       <div className="pt-2 border-t border-[#EFEFEF] flex items-center justify-between gap-2">
                         <span className="text-[11px] text-[#3F4142]">Kesepakatan {s.dealId}</span>
+                        {s.status === "Diterima pembeli" && (
+                          <button
+                            type="button"
+                            onClick={() => setData((d) => selesaikanPengiriman(d, s.id, tanggalJakarta()))}
+                            className="ml-auto rounded-full bg-[#57A530] hover:bg-[#3F7F20] text-white px-3.5 py-1.5 text-[11px] font-semibold"
+                          >
+                            Selesai
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => setDetailRef(`pengiriman:${s.id}`)}
@@ -899,7 +919,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                             <td className={`${TD} font-semibold tabular-nums`}>{r.volume}</td>
                             <td className={`${TD} tabular-nums text-[#3F4142]`}>{r.shipDate}</td>
                             <td className={`${TD} tabular-nums text-[#3F4142]`}>{r.recvDate}</td>
-                            <td className={`${TD} font-semibold tabular-nums`}>Rp{r.cost.toLocaleString("id-ID")}</td>
+                            <td className={`${TD} font-semibold tabular-nums`}>{r.cost ? `Rp${r.cost.toLocaleString("id-ID")}` : "-"}</td>
                             <td className={TD}><span className={badgeClass(r.status)}>{r.status}</span></td>
                             <td className={`${TD} text-[#3F4142]`}>{r.proof}</td>
                             <td className={`${TD} px-4 text-right`}>
@@ -921,67 +941,6 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
             </section>
           )}
 
-          <section id="alur-pemenuhan" aria-label="Alur Pemenuhan Hasil Panen" className="relative rounded-[20px] bg-gradient-to-br from-white via-white to-[#F7F8F7]/90 border border-[#EFEFEF] p-4 flex flex-col gap-3 overflow-hidden shadow-[0_4px_18px_rgba(18,19,21,0.04)]">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(240px_circle_at_96%_10%,rgba(87,165,48,0.09),transparent_72%)]" aria-hidden="true" />
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-8 h-8 rounded-full bg-[#57A530]/10 border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                  <I n="pulse" size={15} className="stroke-[2.1]" />
-                </span>
-                <div className="flex flex-col min-w-0">
-                  <h2 className="font-rubik font-bold text-sm sm:text-base text-[#121315] m-0 leading-tight">Alur Pemenuhan Hasil Panen (Contoh Alokasi Cabai 1.000 kg)</h2>
-                  <p className="text-[11px] text-[#3F4142] m-0 leading-snug">Menjaga pemisahan fungsi antar menu agar stok panen, kesepakatan, distribusi, dan laporan tetap sinkron.</p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#252C24] text-white px-3 py-1 text-[10px] font-semibold tabular-nums shrink-0 shadow-[0_3px_10px_rgba(37,44,36,0.14)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#57A530]" aria-hidden="true" />
-                Sisa belum dialokasikan: 500 kg
-              </span>
-            </div>
-            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              <Link href="/dasbor/data-panen" className="group rounded-[16px] bg-white border border-[#EFEFEF] p-3 hover:border-[#57A530]/45 hover:shadow-[0_4px_14px_rgba(18,19,21,0.05)] transition-all flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="inline-flex items-center rounded-full bg-[#57A530]/5 border border-[#57A530]/25 px-2 py-0.5 text-[10px] font-bold text-[#3F7F20]">01 · Data Panen</span>
-                  <span className="w-3.5 h-3.5 text-[#3F4142] group-hover:text-[#3F7F20] transition-colors shrink-0"><I n="chevron" size={14} className="stroke-[2.2]" /></span>
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-rubik font-bold text-sm text-[#121315]">Total 1.000 kg</span>
-                  <span className="text-[11px] text-[#3F4142] leading-snug">Mencatat estimasi &amp; hasil aktual panen.</span>
-                </div>
-              </Link>
-              <Link href="/dasbor/penawaran" className="group rounded-[16px] bg-white border border-[#EFEFEF] p-3 hover:border-[#57A530]/45 hover:shadow-[0_4px_14px_rgba(18,19,21,0.05)] transition-all flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="inline-flex items-center rounded-full bg-[#57A530]/5 border border-[#57A530]/25 px-2 py-0.5 text-[10px] font-bold text-[#3F7F20]">02 · Penawaran</span>
-                  <span className="w-3.5 h-3.5 text-[#3F4142] group-hover:text-[#3F7F20] transition-colors shrink-0"><I n="chevron" size={14} className="stroke-[2.2]" /></span>
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-rubik font-bold text-sm text-[#121315]">Kesepakatan 500 kg</span>
-                  <span className="text-[11px] text-[#3F4142] leading-snug">Menyepakati komoditas, volume &amp; harga.</span>
-                </div>
-              </Link>
-              <div className="relative rounded-[16px] bg-[#252C24] text-white border border-[#252C24] p-3 overflow-hidden shadow-[0_6px_18px_rgba(37,44,36,0.18)] flex flex-col justify-between gap-2">
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(140px_circle_at_92%_12%,rgba(87,165,48,0.22),transparent_70%)]" aria-hidden="true" />
-                <div className="relative z-10 flex items-center justify-between gap-1">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white"><span className="w-1.5 h-1.5 rounded-full bg-[#57A530]" aria-hidden="true" />03 · Jadwal &amp; Pengiriman</span>
-                  <span className="inline-flex items-center rounded-full bg-[#3F7F20] text-white px-2 py-0.5 text-[10px] font-semibold">Aktif</span>
-                </div>
-                <div className="relative z-10 flex flex-col gap-0.5">
-                  <span className="font-rubik font-bold text-sm text-white">Persiapan &amp; Kirim 500 kg</span>
-                  <span className="text-[11px] text-white/80 leading-snug">Mengatur sortir, kemas, &amp; serah terima.</span>
-                </div>
-              </div>
-              <div className="rounded-[16px] bg-[#F7F8F7]/75 border border-[#EFEFEF] p-3 flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="inline-flex items-center rounded-full bg-white border border-[#EFEFEF] px-2 py-0.5 text-[10px] font-bold text-[#3F4142]">04 · Laporan</span>
-                  <span className="w-3.5 h-3.5 text-[#3F4142] shrink-0"><I n="file" size={14} /></span>
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-rubik font-bold text-sm text-[#121315]">Rekap &amp; Bukti</span>
-                  <span className="text-[11px] text-[#3F4142] leading-snug">Merekap pemenuhan &amp; biaya distribusi.</span>
-                </div>
-              </div>
-            </div>
-          </section>
         </main>
       </div>
 

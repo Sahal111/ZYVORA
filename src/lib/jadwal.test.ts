@@ -107,3 +107,21 @@ it("kesepakatan masuk persiapan sekali saja", async () => {
   const januari = gabungKesepakatan(kosong, [{ ...k[0], id: 10, needDate: "2027-01-10" }]);
   expect(januari.calendarEvents[0].dateLabel).toBe("10 Januari 2027");
 });
+
+it("alur kirim sampai riwayat, tanpa membuat ulang pesanan", async () => {
+  const { gabungKesepakatan, kirimPesanan, selesaikanPengiriman } = await import("./jadwal");
+  const kosong = { calendarEvents: [], harvestSchedules: [], prepOrders: [], activeShipments: [], historyShipments: [] };
+  const k = [{ id: 9, buyer: "tes F", commodity: "beras", volume: 50, needDate: "2026-12-28" }];
+  let d = gabungKesepakatan(kosong, k);
+  expect(kirimPesanan(d, "ORD-0009", "2026-12-26").activeShipments).toHaveLength(0);
+  for (let i = 0; i < 5; i++) d = perbaruiTahapanPersiapan(d, "ORD-0009", i, true);
+  expect(d.prepOrders[0]).toMatchObject({ readyVol: 50, pendingVol: 0 });
+  expect(perbaruiTahapanPersiapan(d, "ORD-0009", 0, false).prepOrders[0]).toMatchObject({ readyVol: 0, pendingVol: 50 });
+  d = kirimPesanan(d, "ORD-0009", "2026-12-26");
+  d = ubahBuktiPengiriman(d, "SHP-0009", "handoverProof", true);
+  d = ubahBuktiPengiriman(d, "SHP-0009", "buyerConfirm", true);
+  d = selesaikanPengiriman(d, "SHP-0009", "2026-12-27");
+  d = gabungKesepakatan(d, k);
+  expect([d.prepOrders.length, d.activeShipments.length, d.historyShipments.length]).toEqual([0, 0, 1]);
+  expect(buatDetail(d, `${d.calendarEvents[0].refType}:${d.calendarEvents[0].refId}`)?.pesanan.kesepakatan).toBe("#OFF-0009");
+});

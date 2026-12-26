@@ -37,7 +37,8 @@ export function AiAgent({
   saran,
   stokKg,
   peta,
-}: OpsiSambung & { peta: DataPeta }) {
+  runMenunggu,
+}: OpsiSambung & { peta: DataPeta; runMenunggu: string | null }) {
   const [jam, setJam] = useState<[string, string] | null>(null);
   const [teks, setTeks] = useState(saran[0]?.teks ?? "");
   const [dipilih, setDipilih] = useState<number | null>(null);
@@ -140,6 +141,11 @@ export function AiAgent({
       if (!mati.current) setSibuk(false);
     }
   }
+
+  useEffect(() => {
+    if (runMenunggu) void jalan(async () => runMenunggu);
+    // Sekali saat halaman dibuka.
+  }, []);
 
   const kirim = () => {
     const isi = teks.trim();

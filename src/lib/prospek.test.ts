@@ -176,3 +176,16 @@ it("penawaran wajib punya volume dan harga positif, dan pesan tanpa tanggal teta
   const pesan = pesanPenawaran({ buyerName: "A", farmerName: "B", commodity: "Beras", volumeKg: 10, pricePerKg: 12000, needDate: null });
   expect(pesan).toContain("/kg. Apakah");
 });
+
+it("jatah susun pesan habis: pakai templat tanpa memanggil Gemini", async () => {
+  vi.stubEnv("GEMINI_API_KEY", "x");
+  vi.stubEnv("GEMINI_MODEL", "x");
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const q: any = { select: () => q, eq: () => q, neq: () => q, maybeSingle: async () => ({ data: { name: "A", commodity: "Beras", status: "berminat", need_date: null } }) };
+  from.mockReturnValueOnce(q);
+  rpc.mockResolvedValueOnce({ data: false, error: null });
+  const r = await drafPenawaranProspek(1, 7, "Budi", { volume_kg: "10", price_per_kg: "12000" });
+  expect(r).toMatchObject({ ok: true, catatan: expect.stringContaining("Batas 20") });
+  expect(fetch).not.toHaveBeenCalled();
+});

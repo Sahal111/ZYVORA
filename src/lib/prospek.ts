@@ -105,6 +105,9 @@ async function prospekDitawari(farmerId: string | number, id: number) {
   return data;
 }
 
+// Melindungi kuota Gemini dari satu akun; panggilan yang gagal tetap dihitung.
+const BATAS_SUSUN_HARIAN = 20;
+
 // Draf saja, tidak disimpan. Petani membaca dan mengubahnya sebelum menyetujui.
 export async function drafPenawaranProspek(farmerId: string | number, id: number, petani: string, nilai: unknown) {
   const n = Nilai.safeParse(nilai);
@@ -118,6 +121,11 @@ export async function drafPenawaranProspek(farmerId: string | number, id: number
   const { GEMINI_API_KEY: apiKey, GEMINI_MODEL: model } = process.env;
   if (!apiKey || !model) return { ok: true as const, draf: cadangan };
   try {
+    // Gagal cek jatah = jangan panggil Gemini.
+    const jatah = await getSupabase().rpc("claim_offer_draft", { p_farmer_id: farmerId, p_limit: BATAS_SUSUN_HARIAN });
+    if (jatah.error) throw new Error(jatah.error.message);
+    if (!jatah.data)
+      return { ok: true as const, draf: cadangan, catatan: `Batas ${BATAS_SUSUN_HARIAN} susunan AI per hari sudah tercapai. Pesan ini dari templat.` };
     const res = await new GoogleGenAI({ apiKey }).models.generateContent({
       model,
       contents:

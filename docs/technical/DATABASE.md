@@ -1,7 +1,7 @@
 # DATABASE.md
 
 > Terakhir diperbarui: 25 Desember 2026.
-> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0028`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
+> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0033`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
 ## 1. Engine dan akses
@@ -49,6 +49,8 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 ### Agen (belum ditulis oleh kode)
 
 **`prospect_searches`** (migrasi `0028`): `id`, `farmer_id`, `created_at`; RLS aktif. RPC `claim_prospect_search(p_farmer_id, p_limit)` (hanya `service_role`) mencatat satu pencarian Apify jika jatah hari WIB itu masih ada, lalu mengembalikan `true`; selain itu `false`.
+
+**`offer_draft_calls`** (migrasi `0033`): `id`, `farmer_id`, `created_at`; RLS aktif. RPC `claim_offer_draft(p_farmer_id, p_limit)` (hanya `service_role`) membatasi panggilan Gemini untuk "Susun Pesan" per hari WIB.
 
 **`agent_runs`**: `id` (uuid PK), `user_id`, `input_text` (not null), `parsed` (jsonb), `status` (CHECK in `running|awaiting_approval|completed|rejected|failed`), `error`, `created_at`, `updated_at`. Index `(user_id, created_at desc)` (migrasi `0027`). RPC `create_run_daily_limit(p_user_id, p_input_text, p_limit)` (migrasi `0027`, hanya `service_role`) mengunci per akun + hari WIB dengan advisory lock, menghitung run hari itu, lalu membuat run hanya jika masih di bawah batas; mengembalikan `NULL` bila batas tercapai.
 

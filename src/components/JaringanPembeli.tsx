@@ -16,7 +16,6 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
   const jumlah = (s: string) => prospek.filter((p) => p.status === s).length;
   const ditinjau = jumlah("perlu_ditinjau");
   const berminat = jumlah("berminat");
-  const aktif = jumlah("aktif");
   const nonaktif = jumlah("tidak_berminat");
   const total = prospek.length;
   const adaYangTampil = prospek.some((p) => tampil(tabProspek(p.status), teksProspek(p)));
@@ -86,54 +85,11 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
         </div>
       </header>
 
-      {/* Row 1: 4 Summary KPI Cards */}
+      {/* Row 1: 3 Summary KPI Cards */}
       <section
         aria-label="Ringkasan Jaringan Pembeli"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        className="grid grid-cols-1 sm:grid-cols-3 gap-4"
       >
-        {/* KPI 1: Pembeli Aktif */}
-        <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.04)] hover:border-[#57A530]/50 transition-all">
-          <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(87,165,48,0.09),transparent_72%)]"
-            aria-hidden="true"
-          ></div>
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#3F4142]">
-              Pembeli Aktif
-            </span>
-            <span
-              className="w-8 h-8 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </span>
-          </div>
-          <div className="relative z-10 flex flex-col gap-1">
-            <p className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0">
-              {aktif} Mitra
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="inline-flex items-center rounded-full bg-[#57A530]/5 border border-[#57A530]/25 text-[#3F7F20] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
-                Terkonfirmasi
-              </span>
-              <span className="text-xs text-[#3F4142] whitespace-nowrap">
-                Masih berlaku
-              </span>
-            </div>
-          </div>
-        </article>
-
         {/* KPI 2: Berminat */}
         <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.04)] hover:border-[#57A530]/50 transition-all">
           <div
@@ -409,22 +365,6 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 {total} Entitas
               </span>
             </div>
-            <div className="flex items-center gap-4 text-[11px] text-[#3F4142]">
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="w-2 h-2 rounded-full bg-[#57A530]"
-                  aria-hidden="true"
-                ></span>
-                <span>Aktif Terkonfirmasi</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="w-2 h-2 rounded-full bg-[#121315]/40"
-                  aria-hidden="true"
-                ></span>
-                <span>Prospek / Belum Aktif</span>
-              </span>
-            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -459,15 +399,6 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "berminat" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
               >
                 Berminat ({berminat})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={status === "aktif"}
-                onClick={() => setStatus("aktif")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "aktif" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
-              >
-                Aktif ({aktif})
               </button>
               <button
                 type="button"
@@ -566,7 +497,6 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
             dari temuan internet &amp; registrasi platform
           </span>
           <span className="tabular-nums">
-            <strong className="text-[#3F7F20] font-semibold">{aktif} Aktif</strong> ·{" "}
             <strong className="text-[#121315] font-semibold">
               {berminat} Berminat
             </strong>{" "}

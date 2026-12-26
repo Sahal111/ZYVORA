@@ -25,7 +25,7 @@ export type AcaraKalender = {
   location: string;
   type: JenisKalender;
   status: string;
-  refType: "panen" | "persiapan" | "pengiriman";
+  refType: "panen" | "persiapan" | "pengiriman" | "riwayat";
   refId: string;
 };
 
@@ -90,6 +90,10 @@ export type RiwayatPengiriman = {
   cost: number;
   status: string;
   proof: string;
+  dealId?: string;
+  origin?: string;
+  transport?: string;
+  docs?: DokumenBukti;
 };
 
 export type DataJadwal = {
@@ -318,8 +322,9 @@ export type Kesepakatan = { id: number; buyer: string; commodity: string; volume
 
 // Kesepakatan yang belum ada di jadwal menjadi persiapan pesanan.
 export function gabungKesepakatan(data: DataJadwal, sepakat: Kesepakatan[]): DataJadwal {
-  const ada = new Set([...data.prepOrders, ...data.activeShipments].map((x) => x.dealId));
-  const hasil = { ...data, prepOrders: [...data.prepOrders], calendarEvents: [...data.calendarEvents] };
+  const ada = new Set([...data.prepOrders, ...data.activeShipments, ...data.historyShipments].map((x) => x.dealId));
+  // isiStok di sini juga membetulkan data tersimpan yang sudah tercentang semua.
+  const hasil = { ...data, prepOrders: data.prepOrders.map(isiStok), calendarEvents: [...data.calendarEvents] };
   for (const k of sepakat) {
     const dealId = `#OFF-${String(k.id).padStart(4, "0")}`;
     if (ada.has(dealId)) continue;
@@ -338,6 +343,11 @@ export function gabungKesepakatan(data: DataJadwal, sepakat: Kesepakatan[]): Dat
     }
   }
   return hasil;
+}
+
+function isiStok(order: PersiapanPesanan): PersiapanPesanan {
+  if (!order.steps.every((s) => s.done)) return order;
+  return { ...order, readyVol: order.totalVol, pendingVol: 0 };
 }
 
 export function statusPersiapan(jumlahSelesai: number): string {
@@ -365,7 +375,8 @@ export function perbaruiTahapanPersiapan(data: DataJadwal, id: string, indeks: n
     prepOrders: data.prepOrders.map((order) => {
       if (order.id !== id) return order;
       const steps = order.steps.map((step, i) => (i === indeks ? { ...step, done: selesai } : step));
-      return { ...order, steps, status: statusPersiapan(steps.filter((s) => s.done).length) };
+      const status = statusPersiapan(steps.filter((s) => s.done).length);
+      return isiStok({ ...order, steps, status, readyVol: 0, pendingVol: order.totalVol });
     }),
   };
 }
@@ -378,6 +389,50 @@ export function ubahBuktiPengiriman(data: DataJadwal, id: string, kunci: KunciBu
       const docs = { ...s.docs, [kunci]: nilai };
       return { ...s, docs, status: docs.handoverProof && docs.buyerConfirm ? "Diterima pembeli" : s.status };
     }),
+  };
+}
+
+export function kirimPesanan(data: DataJadwal, id: string, tanggal: string): DataJadwal {
+  const order = data.prepOrders.find((o) => o.id === id);
+  if (!order || !order.steps.every((s) => s.done)) return data;
+  const shipmentId = id.replace("ORD", "SHP");
+  const kirim: PengirimanAktif = {
+    id: shipmentId, dealId: order.dealId, buyer: order.buyer, commodity: order.commodity, volume: `${order.totalVol} kg`,
+    origin: order.storage, destination: order.buyer, departDate: labelTanggal(tanggal, true), etaDate: "-", transport: "-", cost: "-",
+    status: "Dalam perjalanan",
+    docs: { prePhoto: false, loadPhoto: false, handoverProof: false, buyerConfirm: false },
+    timeline: [{ time: labelTanggal(tanggal, true), text: "Dikirim oleh petani" }],
+  };
+  return {
+    ...data,
+    prepOrders: data.prepOrders.filter((o) => o.id !== id),
+    activeShipments: [kirim, ...data.activeShipments],
+    calendarEvents: data.calendarEvents.map((e) =>
+      e.refType === "persiapan" && e.refId === id
+        ? { ...e, day: Number(tanggal.slice(8, 10)), dateLabel: labelTanggal(tanggal), title: `Pengiriman ${order.dealId}`, type: "Pengiriman", status: kirim.status, refType: "pengiriman", refId: shipmentId }
+        : e,
+    ),
+  };
+}
+
+export function selesaikanPengiriman(data: DataJadwal, id: string, tanggal: string): DataJadwal {
+  const s = data.activeShipments.find((x) => x.id === id);
+  if (!s || s.status !== "Diterima pembeli") return data;
+  const [, bulan, tahun] = labelTanggal(tanggal, true).split(" ");
+  const arsip: RiwayatPengiriman = {
+    id: s.id, dealId: s.dealId, period: `${bulan} ${tahun}`, buyer: s.buyer, commodity: s.commodity, volume: s.volume,
+    shipDate: s.departDate, recvDate: labelTanggal(tanggal, true), cost: Number(s.cost.replace(/\D/g, "")), status: s.status,
+    proof: "Serah terima & konfirmasi pembeli", origin: s.origin, transport: s.transport, docs: s.docs,
+  };
+  return {
+    ...data,
+    activeShipments: data.activeShipments.filter((x) => x.id !== id),
+    historyShipments: [arsip, ...data.historyShipments],
+    calendarEvents: data.calendarEvents.map((e) =>
+      e.refType === "pengiriman" && e.refId === id
+        ? { ...e, day: Number(tanggal.slice(8, 10)), dateLabel: labelTanggal(tanggal), title: `Diterima ${s.dealId}`, type: "Penerimaan", status: s.status, refType: "riwayat" }
+        : e,
+    ),
   };
 }
 
@@ -487,10 +542,10 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
       ...dasar,
       title: `Arsip Pengiriman #${r.id}`,
       eyebrow: `Status Akhir: ${r.status}`,
-      pesanan: { kesepakatan: r.id, pembeli: r.buyer, komoditas: r.commodity, volume: r.volume },
+      pesanan: { kesepakatan: r.dealId ?? r.id, pembeli: r.buyer, komoditas: r.commodity, volume: r.volume },
       jadwal: { panen: "Selesai", persiapan: "Selesai", pengambilan: r.shipDate, pengiriman: `${r.shipDate} -> ${r.recvDate}` },
-      distribusi: { asal: "Garut, Jawa Barat", tujuan: r.buyer, transport: "Armada Terverifikasi", biaya: `Rp${r.cost.toLocaleString("id-ID")}` },
-      docs: { prePhoto: true, loadPhoto: true, handoverProof: r.status === "Diterima pembeli", buyerConfirm: r.status === "Diterima pembeli" },
+      distribusi: { asal: r.origin ?? "-", tujuan: r.buyer, transport: r.transport ?? "-", biaya: r.cost ? `Rp${r.cost.toLocaleString("id-ID")}` : "-" },
+      docs: r.docs ?? { prePhoto: true, loadPhoto: true, handoverProof: r.status === "Diterima pembeli", buyerConfirm: r.status === "Diterima pembeli" },
     };
   }
 

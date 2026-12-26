@@ -4,6 +4,30 @@
 
 ## [Belum dirilis] — 2026-12-26
 
+### Draf menunggu dibuka lagi, batas harian "Susun Pesan"
+
+- Halaman AI Agent memuat run terakhir berstatus `awaiting_approval` saat dibuka.
+- "Susun Pesan" dibatasi 20 panggilan Gemini per petani per hari WIB (migrasi `0033`, **harus dijalankan di Supabase**). Lewat batas, pesan diisi templat.
+- Diuji lokal dengan `npm test` dan `npx tsc --noEmit`. Belum diuji di browser atau dengan Supabase nyata.
+
+## [Belum dirilis] — 2026-12-26
+
+### Hapus contoh angka dan status "Aktif"
+
+- Bagian "Alur Pemenuhan" (angka contoh tetap) dihapus dari halaman Jadwal.
+- KPI, tab, dan legenda "Aktif" dihapus dari Jaringan Pembeli karena belum ada konfirmasi pembeli.
+- Diuji lokal dengan `npm test` dan `npx tsc --noEmit`. Belum diuji di browser.
+
+## [Belum dirilis] — 2026-12-26
+
+### Alur Jadwal sampai Riwayat, dan stok siap
+
+- Pesanan yang semua tahapnya dicentang punya tombol "Kirim"; pengiriman berstatus "Diterima pembeli" punya tombol "Selesai" yang memindahkannya ke Riwayat.
+- "Sudah Siap" terisi penuh saat semua tahap selesai.
+- Diuji lokal dengan `npm test` dan `npx tsc --noEmit`. Belum diuji di browser atau dengan Supabase nyata.
+
+## [Belum dirilis] — 2026-12-26
+
 ### Halaman Penawaran memakai jalur persetujuan agen
 
 - Setujui/tolak draf agen di Penawaran dan Jaringan Pembeli sekarang tercatat di `approvals` (`src/agent/dariHalaman.ts`).

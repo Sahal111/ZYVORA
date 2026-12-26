@@ -38,7 +38,6 @@ const ABU = "bg-[#F7F8F7] border-[#EFEFEF] text-[#3F4142]";
 const STATUS: Record<string, [string, string, string, string]> = {
   perlu_ditinjau: ["ditinjau", "Perlu Ditinjau", ABU, "bg-[#121315]"],
   berminat: ["berminat", "Berminat", HIJAU, "bg-[#57A530]"],
-  aktif: ["aktif", "Aktif", HIJAU, "bg-[#57A530]"],
   tidak_berminat: ["nonaktif", "Tidak Berminat", ABU, "bg-[#3F4142]/40"],
 };
 const tombolPutih = "rounded-full bg-white border border-[#EFEFEF] px-3 py-1 text-[11px] font-semibold text-[#121315] hover:border-[#57A530] disabled:opacity-40 disabled:hover:border-[#EFEFEF] transition-colors";
@@ -126,12 +125,12 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
       </td>
       <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
         <div className="inline-flex items-center gap-1">
-          {p.status !== "aktif" && tombol("berminat", "Berminat")}
+          {tombol("berminat", "Berminat")}
           {tombol("tidak_berminat", "Tidak")}
-          {(p.status === "berminat" || p.status === "aktif") && (
+          {p.status === "berminat" && (
             <button type="button" onClick={() => setBuka(true)}
               className={tombolPutih}>
-              {p.status === "aktif" ? "Ubah" : "Catat Kebutuhan"}
+              Catat Kebutuhan
             </button>
           )}
           {wa && <a className={tombolGelap} href={wa} target="_blank" rel="noreferrer">{disetujui ? "WhatsApp" : "Chat WA"}</a>}
@@ -231,7 +230,7 @@ function FormPenawaran({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
           onClick={() => mulai(async () => {
             const r = await drafPenawaran(p.id, nilai);
             if (r.ok) setPesan(r.draf);
-            setGalat(r.ok ? "" : r.galat);
+            setGalat(r.ok ? r.catatan ?? "" : r.galat);
           })}>{sibuk ? "Memproses…" : "Susun Pesan"}</button>
         <textarea value={pesan} onChange={(e) => setPesan(e.target.value)} aria-label="Isi penawaran" required maxLength={1000} rows={8}
           className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs leading-relaxed" />
