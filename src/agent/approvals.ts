@@ -76,6 +76,7 @@ export type Decision =
 
 // Dipanggil route handler /api/approvals/:id (T-016) atas keputusan petani.
 // "edit" mengubah harga di penawaran dan hash persetujuan, jadi yang disetujui = yang akan dikirim.
+// Hasil true = run berstatus 'running' dan pemanggil wajib melanjutkannya dengan runAgent.
 export async function decideApproval(id: string, d: Decision) {
   const db = getSupabase();
   const { data: a, error } = await db
@@ -92,7 +93,10 @@ export async function decideApproval(id: string, d: Decision) {
   let edited: { price_per_kg: number; message: string } | null = null;
   if (d.decision === "reject") {
     patch = { status: "rejected" };
-    runStatus = "rejected";
+    // Persetujuan lain di run yang sama masih menunggu: run jangan dimatikan.
+    const lain = await db.from("approvals").select("id").eq("run_id", a.run_id).eq("status", "pending");
+    if (lain.error) throw new Error(lain.error.message);
+    if (!(lain.data ?? []).some((x) => x.id !== id)) runStatus = "rejected";
   } else if (d.decision === "approve") {
     patch = { status: "approved", decided_params: a.params };
   } else {
@@ -123,4 +127,5 @@ export async function decideApproval(id: string, d: Decision) {
   if (e?.message.includes("approval_already_decided"))
     throw new Error("Persetujuan sudah diputuskan oleh proses lain");
   if (e) throw new Error(e.message);
+  return runStatus === "running";
 }

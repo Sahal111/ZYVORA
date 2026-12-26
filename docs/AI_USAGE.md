@@ -6,6 +6,7 @@
 
 | Tanggal | Alat | Bagian yang dibantu | Jenis bantuan | Ditinjau oleh |
 |---|---|---|---|---|
+| 2026-12-26 | Claude (Claude Sonnet 5.6) | Penolakan persetujuan, penutupan penawaran per komoditas (`0034`), galat draf agen, cache jadwal; tes dan dokumentasi | Verifikasi audit, perbaikan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-26 | opencode (deepseek-v4.1-flash-free) | Kalender jadwal tidak terkunci Desember: `src/lib/jadwal.ts`, `src/components/JadwalPengiriman.tsx`, `src/lib/jadwal.test.ts`, `CHANGELOG.md` | Perbaikan kode, pengujian, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-26 | Claude (Claude Sonnet 5.6) | Pulau 3D di halaman AI Agent: `PetaPulau.tsx`, `AiAgent.tsx`, `ai-agent.css`, dependensi `three` | Pembuatan kode, dokumentasi | (isi nama dan verifikasi) |
 | 2026-12-26 | Claude (Claude Sonnet 5.6) | Pulau 3D di halaman AI Agent: `PetaPulau.tsx`, `AiAgent.tsx`, `ai-agent.css`, dependensi `three` | Pembuatan kode, dokumentasi | (isi nama dan verifikasi) |

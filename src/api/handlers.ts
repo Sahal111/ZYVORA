@@ -192,8 +192,9 @@ export function createApi(deps: ApiDeps) {
       if (owner?.error) throw new Error(owner.error.message);
       if (!a || owner?.data?.user_id !== farmer.userId)
         return fail(404, "Persetujuan tidak ditemukan");
+      let lanjut: boolean;
       try {
-        await decideApproval(id, b);
+        lanjut = await decideApproval(id, b);
       } catch (e) {
         const msg = e instanceof Error ? e.message : "";
         if (msg.startsWith("Persetujuan sudah diputuskan"))
@@ -203,7 +204,7 @@ export function createApi(deps: ApiDeps) {
           return fail(409, "Penawaran sudah berubah. Cek halaman Penawaran.");
         throw e;
       }
-      if (b.decision === "reject")
+      if (!lanjut)
         return json({ runId: a.run_id, status: "rejected" });
       return await balas(req, async (lapor) => {
         const out: RunOutcome = await runAgent(a.run_id, farmer.id, deps.model(), lapor);

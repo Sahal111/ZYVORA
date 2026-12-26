@@ -57,3 +57,13 @@ export async function setujuiDrafAgen(
     ? { ok: true }
     : { ok: false, galat: "Keputusan tercatat, tetapi penawaran gagal disetujui. Periksa di halaman AI Agent." };
 }
+
+// Tolak dari halaman = tolak di kartu agen. Bila masih ada persetujuan lain, run dilanjutkan sampai menunggu lagi.
+export async function tolakDrafAgen(
+  farmerId: string,
+  draf: NonNullable<Awaited<ReturnType<typeof drafAgen>>>,
+  model: () => Model,
+) {
+  if (await decideApproval(draf.approval.id, { decision: "reject" }))
+    await runAgent(draf.offer.run_id, farmerId, model());
+}

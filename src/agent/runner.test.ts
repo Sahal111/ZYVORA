@@ -145,6 +145,34 @@ describe("runAgent", () => {
     expect(t.agent_runs[0].status).toBe("awaiting_approval");
   });
 
+  it("dua persetujuan dalam satu run: menolak satu tidak mematikan yang lain", async () => {
+    t.buyer_prospects.push({ ...t.buyer_prospects[0], id: 2, name: "Pasar Induk B" });
+    const runId = await createRun("kirim dua penawaran");
+    const two = (name: string, args: Record<string, unknown>[]): Content => ({
+      role: "model",
+      parts: args.map((a) => ({ functionCall: { name, args: a } })),
+    });
+    const { model } = scripted([
+      () => two("create_offer_draft", [draftArgs, { ...draftArgs, prospectId: 2 }]),
+      (h) =>
+        two(
+          "send_offer",
+          h.at(-1)!.parts!.map((p) => ({
+            offerId: (p.functionResponse!.response as any).output.offerId,
+          })),
+        ),
+      () => say("selesai"),
+    ]);
+    const first = await runAgent(runId, FID, model);
+    const [a, b] = (first as { approvalIds: string[] }).approvalIds;
+
+    expect(await decideApproval(a, { decision: "reject" })).toBe(true);
+    expect(await runAgent(runId, FID, model)).toEqual({ status: "awaiting_approval", approvalIds: [b] });
+    expect(await decideApproval(b, { decision: "approve" })).toBe(true);
+    expect((await runAgent(runId, FID, model)).status).toBe("completed");
+    expect(t.prospect_offers.map((o) => o.status).sort()).toEqual(["disetujui", "ditolak"]);
+  });
+
   it("giliran model disimpan utuh dan dikirim balik apa adanya (termasuk thought signature)", async () => {
     const runId = await createRun("kirim penawaran");
     const { model, seen } = offerFlow();

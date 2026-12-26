@@ -82,8 +82,7 @@ async function main() {
         : { decision: b === "approve" ? "approve" : "reject" };
     if (b !== "approve" && b !== "reject" && b !== "edit")
       throw new Error("keputusan harus approve, reject, atau edit");
-    await decideApproval(a, d);
-    if (d.decision === "reject")
+    if (!(await decideApproval(a, d)))
       return console.log("Ditolak. Run berstatus rejected.");
     await show(data.run_id, await runAgent(data.run_id, await farmerIdByName(FARMER_NAME), model()));
   } else {

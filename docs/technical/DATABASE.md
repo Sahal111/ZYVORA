@@ -1,7 +1,7 @@
 # DATABASE.md
 
 > Terakhir diperbarui: 25 Desember 2026.
-> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0033`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
+> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0034`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
 
 ## 1. Engine dan akses

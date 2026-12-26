@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cariProspek, drafPenawaranProspek, simpanDrafProspek, simpanKontakProspek, ubahPenawaranProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, konfirmasiKebutuhanProspek, tambahProspek, ubahStatusProspek } from "@/lib/prospek";
-import { drafAgen, setujuiDrafAgen } from "@/agent/dariHalaman";
-import { decideApproval } from "@/agent/approvals";
+import { drafAgen, setujuiDrafAgen, tolakDrafAgen } from "@/agent/dariHalaman";
 import { modelAgen } from "@/api/instance";
 import { requireFarmer } from "../../session";
 
@@ -47,12 +46,18 @@ function segarkan() {
   revalidatePath("/dasbor/penawaran");
 }
 
+// Keputusan bisa sudah diambil di tab lain: tampilkan pesan, jangan galat 500.
+function gagalAgen(e: unknown) {
+  console.error("draf agen:", e);
+  return { ok: false as const, galat: "Keputusan gagal diproses. Muat ulang halaman, lalu periksa statusnya." };
+}
+
 // Dipanggil hanya dari tombol persetujuan petani. Belum mengirim pesan.
 export async function setujuiPenawaran(id: number, pesan: string, nilai?: { volume_kg: string; price_per_kg: string }, offerId?: number) {
   const petani = await requireFarmer();
   const draf = await drafAgen(petani.id, offerId ? { id: Number(offerId) } : { prospect_id: Number(id) });
   const hasil = draf
-    ? await setujuiDrafAgen(petani.id, draf, String(pesan), nilai, modelAgen())
+    ? await setujuiDrafAgen(petani.id, draf, String(pesan), nilai, modelAgen()).catch(gagalAgen)
     : await setujuiPenawaranProspek(petani.id, Number(id), String(pesan), nilai, offerId && Number(offerId));
   if (hasil.ok || draf) segarkan();
   return hasil;
@@ -81,9 +86,9 @@ export async function ubahPenawaran(id: number, ke: string, balasan?: FormData) 
   const draf = ke === "ditolak" ? await drafAgen(petani.id, { id: Number(id) }) : null;
   // Sama seperti menolak di kartu agen: penawaran dan run ikut ditolak.
   const hasil = draf
-    ? await decideApproval(draf.approval.id, { decision: "reject" }).then(() => ({ ok: true as const }))
+    ? await tolakDrafAgen(petani.id, draf, modelAgen()).then(() => ({ ok: true as const }), gagalAgen)
     : await ubahPenawaranProspek(petani.id, Number(id), String(ke), balasan && Object.fromEntries(balasan));
-  if (hasil.ok) segarkan();
+  if (hasil.ok || draf) segarkan();
   return hasil;
 }
 

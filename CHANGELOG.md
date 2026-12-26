@@ -4,6 +4,16 @@
 
 ## [Belum dirilis] — 2026-12-26
 
+### Persetujuan agen, penutupan penawaran, dan jadwal
+
+- Mengubah catatan kebutuhan hanya menutup penawaran komoditas pembeli itu (migrasi `0034`, **harus dijalankan di Supabase**).
+- Menolak satu persetujuan tidak lagi mematikan run yang masih punya persetujuan lain.
+- Galat keputusan draf agen tampil sebagai pesan, bukan galat 500.
+- Simpan jadwal menyegarkan cache halaman, supaya tombol Back tidak menampilkan data lama.
+- Diuji dengan `npm test`, `npx tsc --noEmit`, dan migrasi `0001`–`0034` di PGlite. Belum diuji di browser atau Supabase nyata.
+
+## [Belum dirilis] — 2026-12-26
+
 ### Login hanya email dan Google
 
 - Masuk dan daftar dengan nomor HP serta OTP SMS dihapus. Akun lama yang dibuat dengan nomor HP tidak bisa masuk lagi. Nomor telepon di profil petani tetap ada sebagai kontak.

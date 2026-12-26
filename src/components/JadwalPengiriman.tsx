@@ -201,7 +201,8 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
   useEffect(() => {
     if (data === awal) return; // belum ada perubahan dari petani
     simpanJadwalPetani(data).then((r) => setGagalSimpan(!r.ok), () => setGagalSimpan(true));
-  }, [data, awal]);
+    // Hanya perubahan `data` yang disimpan: `awal` ikut berganti setelah revalidatePath dan akan memicu simpan berulang.
+  }, [data]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
