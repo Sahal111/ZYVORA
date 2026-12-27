@@ -13,7 +13,7 @@ const FITUR = [
 const PILAR = [
   {
     judul: "Transparansi Harga",
-    isi: "Harga produsen, grosir, dan eceran dipisah agar margin lebih akurat.",
+    isi: "Harga eceran per wilayah jadi dasar hitungan. Angka perkiraan diberi label asumsi.",
     ikon: "M22 12h-4l-3 9L9 3l-3 9H2",
   },
   {
@@ -361,8 +361,8 @@ const TANYA = [
   ],
   [
     "Simulasi",
-    "Bagaimana cara mencoba simulasi AI Agent?",
-    "Pengunjung dapat mencoba simulasi perencanaan penjualan melalui bagian demonstrasi AI Agent. Simulasi memperlihatkan bagaimana sistem menerima informasi panen, menyusun tahapan analisis, dan menyajikan hasil untuk ditinjau. Seluruh aktivitas dalam demonstrasi menggunakan skenario simulasi.",
+    "Bagaimana cara mencoba AI Agent?",
+    "Bagian demonstrasi di halaman ini hanya contoh tampilan dengan data simulasi. Untuk mencoba AI Agent, daftar atau masuk ke akun, lalu buka menu AI Agent.",
   ],
   [
     "Buyer Network",
@@ -1001,7 +1001,6 @@ export default function Beranda() {
           </div>
         </section>
 
-
         <section
           id="faq"
           className="relative flex flex-col justify-center overflow-hidden border-t border-[#EFEFEF] bg-white py-24 font-rubik text-[#252C24] md:py-28 lg:min-h-screen lg:py-32"
@@ -1086,14 +1085,14 @@ export default function Beranda() {
           <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px]">
             <Judul
               judul="Mulai Kenali Cara Kerja AgriTrade Agent"
-              isi="Jelajahi simulasi perencanaan penjualan hasil panen dan pelajari bagaimana analisis harga pasar, informasi calon pembeli, serta estimasi biaya dapat digunakan sebagai bahan pertimbangan sebelum menjual hasil panen."
+              isi="Lihat contoh perencanaan penjualan hasil panen dan pelajari bagaimana analisis harga pasar, informasi calon pembeli, serta estimasi biaya dapat digunakan sebagai bahan pertimbangan sebelum menjual hasil panen."
             />
             <div className="mx-auto flex w-full max-w-sm flex-col gap-2 rounded-[20px] border border-white/75 bg-white/55 p-3 text-center text-sm font-semibold shadow-md backdrop-blur-md sm:w-fit sm:max-w-none sm:flex-row sm:rounded-full sm:p-2">
               <a
                 href="#ai-agent-showcase"
                 className="rounded-full bg-[#3F7F20] px-6 py-3 text-white hover:bg-[#4A9128]"
               >
-                Coba Simulasi →
+                Lihat Contoh →
               </a>
               <a
                 href="#cara-kerja"
@@ -1179,9 +1178,9 @@ export default function Beranda() {
               informasi yang tersedia.
             </p>
             <div className="flex flex-wrap gap-4 font-medium">
-              <a href="#ai-agent-showcase">Simulasi AI Agent</a>
+              <a href="#ai-agent-showcase">Contoh AI Agent</a>
               <a href="#faq">FAQ</a>
-              <a href="#cta">Kontak</a>
+              {/* <a href="#cta">Kontak</a> */}
             </div>
           </div>
 

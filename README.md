@@ -2,7 +2,7 @@
 
 Agen AI yang membantu petani memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
 
-> **Status: dalam pengembangan.** Agen dan gerbang persetujuan tersambung ke web. Halaman AI Agent, Analisis Pasar, Data Panen, Jaringan Pembeli, Penawaran, dan Jadwal & Pengiriman memakai data akun. Beranda dasbor dan Laporan masih menampilkan **data contoh**; deployment belum diverifikasi. Lihat [status per fitur](docs/development/TASKS.md).
+> **Status: dalam pengembangan.** Agen dan gerbang persetujuan tersambung ke web. Halaman AI Agent, Analisis Pasar, Data Panen, Jaringan Pembeli, Penawaran, dan Jadwal & Pengiriman memakai data akun. Beranda Beranda dasbor dan Laporan juga memakai data akun; deployment belum diverifikasi. Lihat [status per fitur](docs/development/TASKS.md).
 >
 > Karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tema: *Agentic Era: Human-AI Collaboration in the Digital Economy*.
 
@@ -86,7 +86,7 @@ npm run import -- data/wfp_food_prices_idn.csv --retrieved=2026-12-24   # datase
 ```bash
 npm test                 
 npm run api              # handler HTTP di 127.0.0.1:3001; wajib header Authorization: Bearer <token>, tanpa itu 401
-npm run dev              # UI Next.js; /masuk, /masuk?daftar=1, dan /profil memakai Supabase Auth sungguhan; beranda /dasbor dan Laporan masih data contoh
+npm run dev              # UI Next.js; /masuk, /masuk?daftar=1, dan /profil memakai Supabase Auth sungguhan; beranda /dasbor dan Laporan memakai data akun
 npx tsc --noEmit         # cek tipe, harus tanpa keluaran
 npm run demo             # menjalankan tool terhadap database Supabase
 npm run agent -- ask "..."                      # agen sungguhan (Gemini + Supabase), menulis data dummy

@@ -1,7 +1,7 @@
 # API.md
 
 > Terakhir diperbarui: 25 Desember 2026.
-> **API HTTP ada sebagai handler (T-016), tetapi belum ada server produksi.** Handler di \src/api/handlers.ts`dipasang di Next.js pada T-017; hari ini bisa dicoba lewat`npm run api` (127.0.0.1:3001). Dokumen ini memuat: (A) kontrak fungsi tool, (B) endpoint HTTP yang sudah ada, dan (C) endpoint yang masih direncanakan.`
+> **API HTTP ada sebagai handler (T-016), dan sudah dipasang sebagai route Next.js; deployment belum diverifikasi.** Handler di \src/api/handlers.ts`dipasang di Next.js pada T-017; hari ini bisa dicoba lewat`npm run api` (127.0.0.1:3001). Dokumen ini memuat: (A) kontrak fungsi tool, (B) endpoint HTTP yang sudah ada, dan (C) endpoint yang masih direncanakan.`
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATABASE.md](DATABASE.md)
 
 ## A. Fungsi tool AKTUAL (TypeScript, dipanggil langsung)
@@ -104,12 +104,12 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk 
 
 ## B. Endpoint HTTP AKTUAL (T-016)
 
-Handler: `src/api/handlers.ts` (`createApi({ farmerName, model })`). Identitas petani dan model diberikan server; body tidak pernah menentukan petani (DEC-023). Semua balasan JSON. Galat tak terduga dicatat di server dan klien hanya menerima `{"error":"Terjadi galat di server"}` (500).
+Handler: `src/api/handlers.ts` (`createApi({ farmer, model, dailyRunLimit })`). Identitas petani dan model diberikan server; body tidak pernah menentukan petani (DEC-023). Semua balasan JSON. Galat tak terduga dicatat di server dan klien hanya menerima `{"error":"Terjadi galat di server"}` (500).
 
 | Method | Path                 | Body                                                                                                             | Balasan sukses                                                                                                                               |
 | ------ | -------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | POST   | `/api/runs`          | `{ "inputText": string }` (1 sampai 1000 karakter)                                                               | `200 { runId, status: "completed", text }`, `{ runId, status: "awaiting_approval", approvalIds }`, atau `{ runId, status: "failed", error }` |
-| GET    | `/api/runs/:id`      |                                                                                                                  | `200 { run, steps, offers, approvals, outbox }`                                                                                              |
+| GET    | `/api/runs/:id`      |                                                                                                                  | `200 { run, steps, offers, approvals }`                                                                                              |
 | POST   | `/api/approvals/:id` | `{ "decision": "approve" }`, `{ "decision": "reject" }`, atau `{ "decision": "edit", "pricePerKg": number > 0 }` | `200 { runId, status: "rejected" }` untuk reject; selain itu run dilanjutkan dan balasannya sama seperti `POST /api/runs`                    |
 
 `steps` memuat `seq`, `kind`, `latency_ms`. Untuk `message`: `text` dan `toolCalls` (nama tool); isi giliran model (termasuk thought signature) tidak dikirim. Untuk `tool_result` dan `approval`: `tool_name`, `args`, dan `result`. UI harus membaca angka dari `tool_result`, bukan dari teks model (DEC-008).
