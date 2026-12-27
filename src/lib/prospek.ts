@@ -155,7 +155,7 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
       return { ok: false as const, galat: "Tanggal penawaran sudah lewat. Susun ulang di Jaringan Pembeli." };
   }
   const volume = angka?.data.volume_kg ?? draf?.volume_kg;
-  if (menyetujui && volume) {
+  if (volume) {
     const kurang = await cekStok(farmerId, draf?.commodity ?? p.commodity, Number(volume));
     if (kurang) return { ok: false as const, galat: kurang };
   }

@@ -1,5 +1,6 @@
 import { getSupabase } from "../../lib/supabase";
-import { DEFAULT_SETTINGS, detectSpike, type MonthlyPoint } from "../../lib/pricing";
+import { knownCommodities, knownRegions } from "./options";
+import { dataUsang, DEFAULT_SETTINGS, detectSpike, type MonthlyPoint } from "../../lib/pricing";
 
 export type Level = "retail" | "wholesale" | "producer";
 
@@ -86,9 +87,25 @@ export async function getPriceSnapshot(input: {
     date: c.date,
     avgPrice: Math.round(mean(c.v)),
     marketCount: c.v.length,
+    usang: dataUsang(c.date),
   }));
   const missing = input.admin2List.filter((a) => !byCity.has(a));
-  return { date, level, prices, missing };
+  return { date, level, prices, missing, usang: dataUsang(date) };
+}
+
+// Untuk agen: "BOGOR" dan "KOTA BOGOR" sering tertukar, dan sumber berbeda memakai nama komoditas berbeda
+// ("Beras" vs "Beras Kualitas Medium"), jadi keduanya ikut diperiksa.
+export async function cariHarga(input: { commodity: string; admin2List: string[] }) {
+  const [wilayah, komoditas] = await Promise.all([knownRegions(), knownCommodities()]);
+  const admin2List = [...new Set(input.admin2List.flatMap((a) => [a, a.startsWith("KOTA ") ? a.slice(5) : `KOTA ${a}`]))]
+    .filter((a) => wilayah.includes(a));
+  const [utama, ...varian] = await Promise.all(
+    [input.commodity, ...komoditas.filter((k) => k.startsWith(`${input.commodity} `))].map(async (commodity) => ({
+      commodity,
+      ...(await getPriceSnapshot({ commodity, admin2List })),
+    })),
+  );
+  return { ...utama, varianLain: varian.filter((v) => v.date) };
 }
 
 function startMonth(latest: string, months: number): string {
@@ -150,5 +167,7 @@ export async function getPriceTrend(input: {
     series,
     input.threshold ?? DEFAULT_SETTINGS.spikeThreshold,
   );
-  return { commodity: input.commodity, level, series, spike };
+  // Bulanan, jadi umurnya dihitung dari tengah bulan terakhir (sama dengan Beranda).
+  const akhir = series.at(-1);
+  return { commodity: input.commodity, level, series, spike, usang: !!akhir && dataUsang(`${akhir.month}-15`) };
 }

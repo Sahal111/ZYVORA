@@ -41,12 +41,16 @@ export default async function Halaman() {
   if (riwayat.error) console.error("riwayat:", riwayat.error.message);
   const titik = prospek.flatMap((p) => (p.lat == null || p.lng == null ? [] : [{ id: p.id, name: p.name, location: p.location, commodity: p.commodity, volume_kg: p.volume_kg, price_per_kg: p.price_per_kg, status: p.status, lat: p.lat, lng: p.lng }]));
   // Saran pertanyaan dari komoditas yang diisi petani sendiri di profil.
-  const saran = profil.crops.slice(0, 2).map((c) => ({
-    label: c.commodity,
-    teks: c.estVolumeKg
-      ? `Harga ${c.commodity} terbaru dan jual ${c.estVolumeKg} kg ke mana?`
-      : `Harga ${c.commodity} terbaru dan trennya?`,
-  }));
-  const stok = Object.fromEntries(profil.crops.map((c) => [c.commodity, c.estVolumeKg]));
+  const saran = profil.crops.slice(0, 2).map((c) => {
+    // Untuk bertanya peringkat harga, perkiraan masih berguna saat belum ada stok.
+    const volume = c.stokSiapJualKg || c.perkiraanProfilKg;
+    return {
+      label: c.commodity,
+      teks: volume
+        ? `Harga ${c.commodity} terbaru dan jual ${volume} kg ke mana?`
+        : `Harga ${c.commodity} terbaru dan trennya?`,
+    };
+  });
+  const stok = Object.fromEntries(profil.crops.map((c) => [c.commodity, c.stokSiapJualKg]));
   return <AiAgent riwayat={riwayat.data ?? []} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} saran={saran} stok={stok} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
 }

@@ -72,6 +72,22 @@ const offerFlow = () =>
   ]);
 
 describe("runAgent", () => {
+  it("jawaban lanjutan membawa percakapan sebelumnya milik petani yang sama saja", async () => {
+    const lama = (id: string, user_id: string, input_text: string, menit: number) => ({
+      id, user_id, input_text, status: "completed", created_at: new Date(Date.now() - menit * 60_000).toISOString(),
+    });
+    t.agent_runs = [
+      lama("a", "u1", "tawarkan ke Toko", 5),
+      lama("b", "u2", "milik orang lain", 4),
+      lama("c", "u1", "sudah basi", 90),
+      { ...lama("d", "u1", "yang kedua saja", 0), status: "running" },
+    ];
+    t.agent_steps = [{ run_id: "a", seq: 1, kind: "message", result: say("Toko A atau Toko B?") }];
+    const { model, seen } = scripted([() => say("Baik.")]);
+    await runAgent("d", FID, model);
+    expect(seen[0].map((c) => c.parts![0].text)).toEqual(["tawarkan ke Toko", "Toko A atau Toko B?", "yang kedua saja"]);
+  });
+
   it("menjawab tanpa tool: selesai dan tercatat", async () => {
     const runId = await createRun("halo");
     const { model } = scripted([() => say("Halo, Pak.")]);

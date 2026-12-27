@@ -38,7 +38,7 @@ export function bersihkanJawaban(t: string) {
 export function lengkapiJawaban(teks: string, p: any) {
   if (!teks.endsWith(":") || !p?.ranking.length) return teks;
   const baris = p.ranking.slice(0, 3).map((r: any) => `• ${huruf(r.admin2)}: ${rp(r.netPerKg)}/kg`);
-  return `${teks}\n${baris.join("\n")}\nINDIKATIF, memakai ASUMSI. Data harga per ${p.priceDate}.`;
+  return `${teks}\n${baris.join("\n")}\nINDIKATIF, memakai ASUMSI. Data harga per ${p.priceDate}.${p.usang ? " DATA LAMA, jangan dipakai sebagai harga sekarang." : ""}`;
 }
 
 export function ekstrakPeringkat(steps: any[]) {
@@ -60,6 +60,8 @@ export type Persetujuan = {
   umpan: string;
   baris: [kiri: string, kanan: string][] | null;
   aktif: { id: string; harga: number } | null;
+  // Isi pesan yang disetujui; ikut di-hash di server, jadi wajib terlihat.
+  pesan?: string;
   // Terisi setelah disetujui: tautan kirim. Keduanya null = kontak pembeli belum diisi.
   kirim?: { wa: string | null; surel: string | null };
 };
@@ -90,6 +92,7 @@ export function bacaPersetujuan(r: any): Persetujuan {
           ? "Perhatian: harga di bawah harga minimal Anda. Tidak ada yang dikirim sebelum Anda menyetujui."
           : "Tidak ada yang dikirim sebelum Anda menyetujui.",
       baris,
+      pesan: p.message,
       aktif: { id: a.id, harga: Number(p.pricePerKg) },
     };
   }
@@ -111,6 +114,7 @@ export function bacaPersetujuan(r: any): Persetujuan {
           : "Penawaran disetujui, tetapi belum terkirim. Kirim lewat WhatsApp atau email."
         : "Keputusan Anda dicatat.",
     baris,
+    pesan: p.message,
     aktif: null,
     kirim: o && { wa: tautanWa(kontak?.phone, o.message), surel: tautanEmail(kontak?.email, o.message) },
   };

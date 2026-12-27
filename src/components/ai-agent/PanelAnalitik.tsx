@@ -95,6 +95,7 @@ export function PanelAnalitik({ peringkat: p, stok, persetujuan, bisaPutus, putu
             <DaftarPeringkat p={p} />
           </div>
           {p?.priceDate && <p className="m-0 text-[10px] text-[#3F4142]">{`Data harga per ${p.oldestPriceDate && p.oldestPriceDate !== p.priceDate ? `${p.oldestPriceDate} s.d. ` : ""}${p.priceDate}`}</p>}
+          {p?.usang && <p className="m-0 text-[10px] font-semibold text-[#C62828]">Data harga LAMA (lebih dari 62 hari). Jangan dipakai sebagai harga sekarang.</p>}
           {p && <p className="m-0 text-[10px] text-[#3F4142]">INDIKATIF: harga per kg dan usulan memakai ASUMSI susut, faktor grosir, dan ongkos angkut.</p>}
           <div className="grid grid-cols-3 gap-1 pt-2 border-t border-white/45 text-center">
             {[
@@ -122,6 +123,12 @@ export function PanelAnalitik({ peringkat: p, stok, persetujuan, bisaPutus, putu
           <div className="flex flex-col divide-y divide-white/15 text-xs">
             <BarisDraf baris={persetujuan.baris} />
           </div>
+          {persetujuan.pesan && (
+            <div className="text-[11px] text-white">
+              <div className="text-[10px] text-white/80 mb-1">Isi pesan</div>
+              <p className="m-0 whitespace-pre-wrap break-words">{persetujuan.pesan}</p>
+            </div>
+          )}
           <div className="pt-2 border-t border-white/15 flex flex-col gap-2">
             {keluaran}
             <div className="grid grid-cols-3 gap-1.5">

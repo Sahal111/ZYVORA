@@ -27,11 +27,11 @@ Semua path relatif terhadap `src/`, kecuali `supabase/`, `docs/`, `package.json`
 
 **Lima hal yang harus dibereskan dulu**
 
-1. Harga berumur 2,5 tahun bisa dipakai memeringkat kota tanpa peringatan (BUG-01).
+1. ✅ SELESAI: Harga berumur 2,5 tahun bisa dipakai memeringkat kota tanpa peringatan (BUG-01).
 2. ✅ SELESAI: Persetujuan bisa macet selamanya dan tidak bisa ditolak (BUG-02, direproduksi).
-3. Petani tanpa catatan Data Panen bisa dibuatkan draf, tetapi tidak pernah bisa menyetujuinya (BUG-03, direproduksi).
-4. Kartu persetujuan tidak menampilkan isi pesan yang disetujui (BUG-04).
-5. Agen lupa pertanyaan sebelumnya (BUG-05).
+3. ✅ SELESAI: Petani tanpa catatan Data Panen bisa dibuatkan draf, tetapi tidak pernah bisa menyetujuinya (BUG-03, direproduksi).
+4. ✅ SELESAI: Kartu persetujuan tidak menampilkan isi pesan yang disetujui (BUG-04).
+5. ✅ SELESAI: Agen lupa pertanyaan sebelumnya (BUG-05).
 
 Jumlah: **5 HIGH, 12 MEDIUM, 8 LOW, 3 INFO**.
 
@@ -385,7 +385,8 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 
 ## 20. Daftar Seluruh Temuan
 
-### BUG-01 · HIGH · Harga bertahun-tahun dipakai seperti harga berlaku · Confirmed
+### BUG-01 · HIGH · Harga bertahun-tahun dipakai seperti harga berlaku · Confirmed · ✅ SELESAI
+- **Status (28 Des 2026):** ✅ tool harga, tren, dan peringkat memberi tanda `usang` (lebih dari 62 hari); prompt melarang usulan harga dari data itu; panel AI Agent menampilkan peringatan. Diuji di `tools.test.ts`; belum diuji dengan Gemini nyata. Larangan usulan bergantung pada prompt, bukan dipaksa di kode.
 - **Modul / komponen / kategori:** AI Agent / `get_price_snapshot`, `estimate_net_return` / Business Logic
 - **Lokasi:** `agent/tools/prices.ts:53`, `agent/tools/ranking.ts:31`
 - **Aktual:** tool mengambil tanggal terbaru yang ada, berapa pun umurnya. Tidak ada tanda basi. `dataUsang` hanya dipakai Beranda dan Analisis Pasar.
@@ -406,7 +407,8 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** PostgreSQL 16 lokal: `ERROR: offer_changed_before_decision`, approval `pending`, run `awaiting_approval`.
 - **Perbaikan terkecil:** migrasi baru: bila `p_status = 'rejected'`, terima penawaran yang sudah `ditolak`.
 
-### BUG-03 · HIGH · Draf dibuat, tetapi tidak pernah bisa disetujui · Confirmed (direproduksi)
+### BUG-03 · HIGH · Draf dibuat, tetapi tidak pernah bisa disetujui · Confirmed (direproduksi) · ✅ SELESAI
+- **Status (27 Des 2026):** ✅ `cekStok` dipasang di `createOfferDraft` dan saat menyimpan draf manual (`lib/prospek.ts`). Profil untuk agen kini memisahkan `stokSiapJualKg` (stok nyata) dari `perkiraanProfilKg`. Diuji di `gate.test.ts` dan `registry.test.ts`; belum diuji manual.
 - **Modul / komponen / kategori:** Stok / `cekStok` vs `getFarmerProfile` / Business Logic
 - **Lokasi:** `agent/tools/context.ts:110`, `lib/panen.ts:141`
 - **Aktual:** tanpa lot, agen memakai perkiraan profil sebagai `estVolumeKg`; saat setuju, stok dianggap 0.
@@ -416,7 +418,8 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** "Stok siap jual Beras hanya 0 kg, penawaran 90.000 kg."
 - **Perbaikan terkecil:** panggil `cekStok` di `createOfferDraft` agar agen langsung menyuruh mencatat panen.
 
-### BUG-04 · HIGH · Petani menyetujui pesan yang tidak ditampilkan · Confirmed (kode), tampilan Partially Verified
+### BUG-04 · HIGH · Petani menyetujui pesan yang tidak ditampilkan · Confirmed (kode), tampilan Partially Verified · ✅ SELESAI
+- **Status (27 Des 2026):** ✅ kartu persetujuan menampilkan isi pesan. Diuji di `sambung.test.ts`; tampilan belum diuji manual.
 - **Modul / komponen / kategori:** AI Agent / kartu Persetujuan / Frontend
 - **Lokasi:** `components/ai-agent/sambung.ts:79`, `components/ai-agent/PanelAnalitik.tsx:32`
 - **Aktual:** kartu hanya menampilkan pembeli, volume, komoditas, harga, harga minimal. `message` ikut di-hash tetapi tidak dirender.
@@ -426,7 +429,8 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** array `baris` berisi 3 entri.
 - **Perbaikan terkecil:** tampilkan `p.message` di bawah tiga baris itu.
 
-### BUG-05 · HIGH · Agen tidak ingat pertanyaan sebelumnya · Confirmed
+### BUG-05 · HIGH · Agen tidak ingat pertanyaan sebelumnya · Confirmed · ✅ SELESAI
+- **Status (28 Des 2026):** ✅ agen menerima tanya-jawab maksimal 3 run dalam 30 menit terakhir milik petani yang sama. Diuji di `runner.test.ts`; belum diuji dengan Gemini nyata. Masih berlaku: `send_offer` hanya untuk draf dari run yang sama.
 - **Modul / komponen / kategori:** AI Agent / `replay` / AI Agent
 - **Lokasi:** `agent/runner.ts:51`, `api/handlers.ts:25`
 - **Aktual:** riwayat model hanya berisi input run itu. API hanya menerima `inputText`.
@@ -437,6 +441,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Perbaikan terkecil:** sertakan input dan jawaban akhir beberapa run terakhir milik petani.
 
 ### BUG-07 · MEDIUM · Draf agen tidak dibatasi stok maupun komoditas pembeli · Confirmed (direproduksi)
+- **Status (27 Des 2026):** sebagian. Batas stok sudah ada (lewat BUG-03); pencocokan komoditas pembeli belum.
 - **Modul / komponen / kategori:** AI Agent / `createOfferDraft` / Business Logic
 - **Lokasi:** `agent/tools/offers.ts:56`
 - **Aktual:** draf 90.000 kg Beras ke pembeli Cabai, stok 0, berhasil (`ok: true`).
@@ -636,6 +641,16 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** dua `jar.delete`.
 - **Perbaikan terkecil:** panggil `auth.admin.signOut(token)` sebelum menghapus cookie.
 
+### BUG-27 · HIGH · Agen beralih ke pembeli lain bila pembeli yang disebut tidak punya kontak · Confirmed (uji manual) · ✅ SELESAI
+- **Status (28 Des 2026):** ✅ `list_buyers` kini juga mengembalikan `tidakBisaDitawari` beserta alasannya. Diuji di `gate.test.ts`; belum diuji dengan Gemini nyata.
+- **Aktual:** petani menyebut "test bug 3" (tanpa kontak), agen menjawab soal "test 7".
+- **Akar masalah:** pembeli tanpa kontak disaring dari hasil tool, jadi model tidak tahu pembeli itu ada.
+
+### BUG-28 · HIGH · Harga "tidak tersedia" padahal ada di kota atau jenis lain · Confirmed (uji manual) · ✅ SELESAI
+- **Status (28 Des 2026):** ✅ `get_price_snapshot` memeriksa kabupaten dan kota bernama sama serta jenis lain komoditas. Diuji di `tools.test.ts`; belum diuji dengan Gemini nyata.
+- **Aktual:** "Harga Beras di Bogor" dijawab tidak tersedia; agen hanya mencari `BOGOR` + `Beras`.
+- **Akar masalah:** pencocokan nama wilayah dan komoditas harus persis.
+
 ### INFO
 - **INFO-01:** gerbang persetujuan, pengikatan hash, dan pemeriksaan kepemilikan adalah bagian terkuat. Pertahankan.
 - **INFO-02:** cache analisis di memori (`lib/analisis.ts:62`) tidak pernah membuang entri lama. Aman pada beban ini.
@@ -660,8 +675,8 @@ Memori percakapan; pencarian pembeli oleh agen; pencocokan kebutuhan; verifikasi
 ## 23. Flow yang Terputus
 
 1. ✅ SELESAI: Penawaran ditutup trigger → approval menggantung (BUG-02).
-2. Draf tanpa stok → tidak bisa disetujui (BUG-03).
-3. Agen bertanya balik → jawaban kehilangan konteks (BUG-05).
+2. ✅ SELESAI: Draf tanpa stok → tidak bisa disetujui (BUG-03).
+3. ✅ SELESAI: Agen bertanya balik → jawaban kehilangan konteks (BUG-05).
 4. Catatan Analisis Pasar → tidak dipakai agen.
 5. Run terhenti → tidak pernah dilanjutkan (BUG-10).
 
@@ -682,8 +697,8 @@ Memori percakapan; pencarian pembeli oleh agen; pencocokan kebutuhan; verifikasi
 
 | Prioritas | Temuan |
 |---|---|
-| 1 Fundamental | BUG-02 ✅ SELESAI, 03, 01 |
-| 2 Fungsi inti | BUG-04, 05, 07, 10, 11 |
+| 1 Fundamental | BUG-02 ✅ SELESAI, 03 ✅ SELESAI, 01 ✅ SELESAI |
+| 2 Fungsi inti | BUG-04 ✅ SELESAI, 05 ✅ SELESAI, 07, 10, 11 |
 | 3 Integrasi dan konsistensi | BUG-08, 09, 13, 15 |
 | 4 UI/UX | BUG-12, 14, 16, 17, 18, 19, 20, 21, 22, 23 |
 | 5 Hardening | BUG-26, 24, 25, tes SQL, CSP |

@@ -1,4 +1,4 @@
-import { ongkosPerKg, rankDestinations } from "../../lib/pricing";
+import { dataUsang, ongkosPerKg, rankDestinations } from "../../lib/pricing";
 import { listLocations } from "../../lib/profile";
 import { getFarmer, getFarmerMinPrice, getSettings } from "./context";
 import { getPriceSnapshot } from "./prices";
@@ -24,8 +24,12 @@ export async function estimateNetReturn(
     transportPerKg: ongkosPerKg(farmer.admin2, p.admin2, [...lokasi, { admin1: farmer.admin1, admin2: farmer.admin2 }]),
   }));
 
+  // Satu kota berdata lama sudah cukup untuk memperingatkan.
+  const usang = snap.prices.some((p) => dataUsang(p.date));
+
   return {
     commodity: input.commodity,
+    usang,
     priceDate: snap.date,
     // Tanggal tiap kota bisa berbeda (sampai 62 hari).
     oldestPriceDate: snap.prices.map((x) => x.date).sort()[0] ?? snap.date,

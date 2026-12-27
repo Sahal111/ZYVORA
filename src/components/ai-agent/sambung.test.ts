@@ -29,6 +29,11 @@ it("kartu persetujuan membaca nama parameter dari server", () => {
   expect(p.baris?.[0]).toEqual(["Toko A", "100 kg"]);
 });
 
+it("kartu persetujuan menampilkan isi pesan yang disetujui", () => {
+  const params = { offerId: 1, buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000, message: "Halo Toko A" };
+  expect(bacaPersetujuan({ approvals: [{ id: "x", status: "pending", params }], offers: [] }).pesan).toBe("Halo Toko A");
+});
+
 it("setelah disetujui memberi tautan WhatsApp ke pembeli", () => {
   const params = { offerId: 1, buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
   const offers = [{ id: 1, status: "disetujui", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];

@@ -2,7 +2,31 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2026-12-28
+
+### Harga lama ditandai
+
+- Data harga lebih dari 62 hari diberi tanda di hasil tool agen dan di panel AI Agent (BUG-01).
+
+### Harga dicari juga di kota dan jenis komoditas terkait
+
+- "Bogor" memeriksa kabupaten dan kota; jenis lain komoditas ikut dilaporkan (BUG-28).
+
+### Agen ingat percakapan singkat
+
+- Jawaban lanjutan memakai tanya-jawab maksimal 3 run dalam 30 menit terakhir (BUG-05).
+
+### Agen tidak lagi mengganti pembeli yang disebut petani
+
+- Pembeli tanpa kontak atau tidak berminat dijelaskan alasannya, bukan diganti pembeli lain (BUG-27).
+
 ## [Belum dirilis] — 2026-12-27
+
+### Draf dicek stoknya dan isi pesan terlihat sebelum disetujui
+
+- Draf penawaran (agen dan manual) ditolak bila stok siap jual kurang (BUG-03).
+- Agen dan panel AI Agent tidak lagi menyebut perkiraan profil sebagai stok (BUG-03).
+- Kartu persetujuan AI Agent menampilkan isi pesan (BUG-04).
 
 ### Persetujuan tidak lagi macet (perlu migrasi `0039`)
 

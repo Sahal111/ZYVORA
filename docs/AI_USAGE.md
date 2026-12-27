@@ -91,6 +91,11 @@
 
 | 2026-12-27 | Claude (Claude Sonnet 5.6) | `riwayatPanen` di `get_farmer_profile`: `context.ts`, `prompt.ts`, `registry.ts`, uji | Debugging, pembuatan kode | (isi nama) |
 | 2026-12-27 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-02: migrasi `0039`, `fakeSupabase.ts`, uji | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-03 dan BUG-04: `offers.ts`, `prospek.ts`, `sambung.ts`, `PanelAnalitik.tsx`, uji | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-27: `offers.ts`, `registry.ts`, `prompt.ts`, uji | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-05: `runner.ts`, `prompt.ts`, `fakeSupabase.ts`, uji | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-28: `prices.ts`, `registry.ts`, uji | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-01: `prices.ts`, `ranking.ts`, `prompt.ts`, panel AI Agent, uji | Debugging, pembuatan kode | (isi nama) |
 
 ## Cara mengisi
 

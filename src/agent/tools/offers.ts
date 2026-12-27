@@ -31,11 +31,17 @@ export async function listOfferableBuyers(farmerId: string) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
     .select(KOLOM)
-    .eq("farmer_id", farmerId)
-    .neq("status", "tidak_berminat");
+    .eq("farmer_id", farmerId);
   if (error) throw new Error(error.message);
+  const bisa = (p: { status: string; phone: string | null; email: string | null }) =>
+    p.status !== "tidak_berminat" && Boolean(p.phone || p.email);
   return {
-    buyers: (data ?? []).filter((p) => p.phone || p.email).map((p) => {
+    // Ikut dikirim supaya model tahu pembeli yang disebut petani ada, dan tidak menggantinya dengan yang lain.
+    tidakBisaDitawari: (data ?? []).filter((p) => !bisa(p)).map((p) => ({
+      name: p.name as string,
+      alasan: p.status === "tidak_berminat" ? "tidak berminat" : "belum ada kontak",
+    })),
+    buyers: (data ?? []).filter(bisa).map((p) => {
       const needDate = tanggalButuh(p);
       return {
         prospectId: p.id,
@@ -65,6 +71,9 @@ export async function createOfferDraft(
 ) {
   const buyer = await pembeliMilik(farmerId, input.prospectId);
   const minPrice = await getFarmerMinPrice(farmerId, input.commodity);
+  // Aturan stok yang sama dengan saat disetujui, supaya tidak ada draf yang mustahil disetujui.
+  const kurang = await cekStok(farmerId, input.commodity, input.volumeKg);
+  if (kurang) throw new Error(kurang);
   const farmer = await getFarmer(farmerId);
   const { data, error } = await getSupabase()
     .from("prospect_offers")

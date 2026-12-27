@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getPriceSnapshot, getPriceTrend } from "./tools/prices";
+import { cariHarga, getPriceTrend } from "./tools/prices";
 import { getFarmerProfile, getSettings } from "./tools/context";
 import { assertKnownOptions } from "./tools/options";
 import { estimateNetReturn } from "./tools/ranking";
@@ -54,7 +54,7 @@ export const TOOLS = [
     name: "get_farmer_profile",
     description:
       "Profil petani sesi: nama, lokasi, komoditas yang ditanam beserta volume dan harga minimalnya, daftar petak lahan (luas, komoditas, pengelolaan, catatan), dan daftar wilayah tujuan yang sah. " +
-      "estVolumeKg = volume yang bisa dijual (stok siap dan bebas dari Data Panen bila komoditas dicatat di sana). perkiraanProfilKg = perkiraan di profil, BUKAN stok; bila berbeda, sebutkan keduanya. " +
+      "stokSiapJualKg = satu-satunya stok yang bisa dijual (lot siap dan bebas di Data Panen; 0 = belum ada). perkiraanProfilKg = perkiraan di profil, BUKAN stok. " +
       "penanaman = tanggal tanam per lahan. jadwalPanen = panen yang belum dikonfirmasi dipetik, dari Data Panen. riwayatPanen = panen yang sudah dipetik musim ini, hariSetelahTanam = lama dari tanam. belumDipanenKg = perkiraan dikurangi sudahDipanenKg. " +
       "Panggil ini lebih dulu bila perlu tahu komoditas atau wilayah yang benar, atau kapan tanam dan panen.",
     risk: "low",
@@ -64,10 +64,11 @@ export const TOOLS = [
   defineTool({
     name: "get_price_snapshot",
     description:
-      "Harga eceran terbaru (Rp/kg) per kota, rata-rata semua pasar di kota itu. Kota tanpa data masuk 'missing'.",
+      "Harga eceran terbaru (Rp/kg) per kota, rata-rata semua pasar di kota itu. Kota tanpa data masuk 'missing'. Kabupaten dan kota bernama sama diperiksa sekaligus. " +
+      "varianLain = harga jenis lain dari komoditas itu (mis. Beras Kualitas Medium); sebutkan bila tanggalnya lebih baru atau komoditas utama kosong.",
     risk: "low",
     schema: z.object({ commodity, admin2List: regions }),
-    run: (a) => getPriceSnapshot(a),
+    run: (a) => cariHarga(a),
   }),
   defineTool({
     name: "get_price_trend",
@@ -93,7 +94,7 @@ export const TOOLS = [
     name: "list_buyers",
     description:
       "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). volumeKg, pricePerKg, needDate null = belum diketahui. " +
-      "Kosong = belum ada calon pembeli berkontak.",
+      "buyers kosong = belum ada calon pembeli berkontak. tidakBisaDitawari = pembeli milik petani yang tidak bisa dibuatkan draf, beserta alasannya.",
     risk: "low",
     schema: z.object({}),
     run: (_a, ctx) => listOfferableBuyers(ctx.farmerId),

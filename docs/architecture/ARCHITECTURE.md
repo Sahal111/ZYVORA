@@ -200,3 +200,5 @@ Dibungkus skema zod + registri risiko di src/agent/registry.ts.
 - Approval terikat ke `agent_runs` (`run_id NOT NULL`), belum bisa dipakai aksi non-agen (O-9).
 - `sendOffer` belum transaksional.
 - Belum ada lapisan service/domain, adapter discovery, atau outreach.
+
+**Memori percakapan:** `runAgent` menyertakan teks tanya-jawab maksimal 3 run dalam 30 menit terakhir milik petani yang sama.

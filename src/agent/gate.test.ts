@@ -221,6 +221,12 @@ describe("create_offer_draft", () => {
     expect(t.prospect_offers[1]).toMatchObject({ run_id: RUN, status: "persetujuan", price_per_kg: 40000 });
     expect(t.prospect_offers[1].message).toContain("40.000");
   });
+  it("stok tidak cukup: ditolak sebelum draf ditulis", async () => {
+    t.harvest_lots = [];
+    const r = await callTool("create_offer_draft", args, ctx);
+    expect(r.ok).toBe(false);
+    expect(t.prospect_offers).toHaveLength(1);
+  });
   it("pembeli tidak ada: galat, tidak menulis apa pun", async () => {
     const r = await callTool(
       "create_offer_draft",
@@ -238,6 +244,14 @@ describe("create_offer_draft", () => {
         })
       ).ok,
     ).toBe(false);
+  });
+});
+
+describe("list_buyers", () => {
+  it("pembeli tanpa kontak tetap dikenali, dengan alasannya", async () => {
+    t.buyer_prospects.push({ id: 2, farmer_id: FID, name: "test bug 3", status: "berminat", phone: null, email: null });
+    const r = await callTool("list_buyers", {}, ctx);
+    expect(r).toMatchObject({ result: { buyers: [{ name: "Pasar Induk A" }], tidakBisaDitawari: [{ name: "test bug 3", alasan: "belum ada kontak" }] } });
   });
 });
 

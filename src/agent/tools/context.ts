@@ -78,7 +78,7 @@ export async function getFarmerProfile(farmerId: string) {
       listLocations(),
       muatPanen(farmerId),
     ]);
-  // Komoditas yang dicatat di Data Panen memakai stok nyata; sisanya perkiraan dari profil.
+  // Stok hanya dari Data Panen, sama dengan cekStok; perkiraan profil bukan stok.
   const stok = stokBebas(lots);
   if (cropsRes.error) throw new Error(cropsRes.error.message);
   if (landsRes.error) throw new Error(landsRes.error.message);
@@ -98,7 +98,6 @@ export async function getFarmerProfile(farmerId: string) {
     crops: (cropsRes.data ?? [])
       .filter((c) => c.active !== false)
       .map((c) => {
-        const nyata = stok.get(String(c.commodity).trim().toLowerCase());
         const perkiraan =
           c.est_volume_kg == null ? null : Number(c.est_volume_kg);
         const sudah = dipanen.get(String(c.commodity).trim().toLowerCase()) ?? 0;
@@ -107,10 +106,8 @@ export async function getFarmerProfile(farmerId: string) {
           sudahDipanenKg: sudah,
           belumDipanenKg:
             perkiraan === null ? null : Math.max(0, perkiraan - sudah),
-          estVolumeKg: nyata ?? perkiraan,
-          // Hanya bila stok nyata menggantikan perkiraan, supaya agen bisa menjelaskan bedanya.
-          ...(nyata !== undefined &&
-            perkiraan !== null && { perkiraanProfilKg: perkiraan }),
+          stokSiapJualKg: stok.get(String(c.commodity).trim().toLowerCase()) ?? 0,
+          perkiraanProfilKg: perkiraan,
           minPriceIdr: Number(c.min_price_idr),
         };
       }),

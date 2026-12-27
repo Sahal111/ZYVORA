@@ -195,7 +195,7 @@ it("G3: agen menerima stok nyata beserta perkiraan profil", async () => {
   ];
   t.harvest_lots[0].status = "menunggu";
   expect((await getFarmerProfile(FID)).crops[0]).toMatchObject({
-    estVolumeKg: 0,
+    stokSiapJualKg: 0,
     perkiraanProfilKg: 1800,
   });
 });

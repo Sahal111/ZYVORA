@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { fakeSupabase } from "../../test/fakeSupabase";
 import { setSupabaseForTests } from "../../lib/supabase";
-import { getPriceSnapshot, getPriceTrend } from "./prices";
+import { cariHarga, getPriceSnapshot, getPriceTrend } from "./prices";
 
 beforeAll(() => {
   const csv: Record<string, string>[] = parse(readFileSync("src/test/fixtures/cabai_2024.csv"), { columns: true, skip_empty_lines: true });
@@ -59,4 +59,26 @@ describe("get_price_trend (data nyata)", () => {
     expect(r.series[0].month).toBe("2024-01");
     expect(r.series.length).toBe(5);
   });
+});
+
+describe("cariHarga", () => {
+  it('"BOGOR" ikut memeriksa KOTA BOGOR dan jenis lain komoditasnya', async () => {
+    const o = (id: number, admin2: string, commodity: string, obs_date: string) => ({ id, admin2, commodity, obs_date, level: "retail", price_idr: 100 });
+    setSupabaseForTests(fakeSupabase({
+      markets: [{ admin1: "JAWA BARAT", admin2: "BOGOR" }, { admin1: "JAWA BARAT", admin2: "KOTA BOGOR" }],
+      price_observations: [o(1, "KOTA BOGOR", "Beras", "2024-05-15"), o(2, "BOGOR", "Beras Kualitas Medium", "2026-12-24")],
+    }));
+    const r = await cariHarga({ commodity: "Beras", admin2List: ["BOGOR"] });
+    expect(r.prices.map((p) => p.admin2)).toEqual(["KOTA BOGOR"]);
+    expect(r.varianLain).toMatchObject([{ commodity: "Beras Kualitas Medium", date: "2026-12-24" }]);
+  });
+});
+
+it("harga lebih dari 62 hari ditandai usang", async () => {
+  setSupabaseForTests(fakeSupabase({
+    price_observations: [{ id: 1, admin2: "KOTA BOGOR", commodity: "Beras", obs_date: "2024-05-15", level: "retail", price_idr: 100 }],
+  }));
+  const r = await getPriceSnapshot({ commodity: "Beras", admin2List: ["KOTA BOGOR"] });
+  expect(r).toMatchObject({ usang: true, prices: [{ usang: true }] });
+  expect(await getPriceTrend({ commodity: "Beras" })).toMatchObject({ usang: true });
 });

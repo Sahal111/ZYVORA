@@ -47,8 +47,8 @@ const textOf = (c: Content) =>
 // State run ada di database (agent_steps), bukan di memori, supaya run bisa berhenti menunggu
 // persetujuan dan dilanjutkan oleh proses lain. Fungsi ini menyusun ulang riwayat percakapan dari catatan itu
 // dan mencari panggilan tool dari giliran model terakhir yang belum punya hasil.
-function replay(input: string, steps: Step[]) {
-  const history: Content[] = [{ role: "user", parts: [{ text: input }] }];
+function replay(input: string, steps: Step[], sebelum: Content[]) {
+  const history: Content[] = [...sebelum, { role: "user", parts: [{ text: input }] }];
   let modelCalls = 0;
   let last: Content | null = null;
   let calls: FunctionCall[] = [];
@@ -90,6 +90,41 @@ function replay(input: string, steps: Step[]) {
   };
 }
 
+// Memori percakapan: pertanyaan dan jawaban run sebelumnya milik petani yang sama, sebagai teks saja.
+// Dibatasi 3 run dalam 30 menit supaya angka lama tidak ikut terbawa. Dipatok ke waktu run ini, jadi sama saat dilanjutkan.
+async function percakapanSebelumnya(userId: string | null | undefined, sampai: string): Promise<Content[]> {
+  if (!userId) return [];
+  const db = getSupabase();
+  const { data: runs, error } = await db
+    .from("agent_runs")
+    .select("id,input_text,status")
+    .eq("user_id", userId)
+    .gte("created_at", new Date(Date.parse(sampai) - 30 * 60_000).toISOString())
+    .lt("created_at", sampai)
+    .order("created_at", { ascending: false })
+    .limit(3);
+  if (error) throw new Error(error.message);
+  if (!runs?.length) return [];
+  const { data: pesan, error: e } = await db
+    .from("agent_steps")
+    .select("run_id,seq,result")
+    .in("run_id", runs.map((r) => r.id))
+    .eq("kind", "message")
+    .order("seq", { ascending: true });
+  if (e) throw new Error(e.message);
+  return [...runs].reverse().flatMap((r): Content[] => {
+    const jawaban = (pesan ?? [])
+      .filter((p) => p.run_id === r.id)
+      .map((p) => textOf(p.result as Content))
+      .filter(Boolean)
+      .at(-1);
+    return [
+      { role: "user", parts: [{ text: r.input_text }] },
+      { role: "model", parts: [{ text: jawaban ?? `(Tanpa jawaban; status: ${r.status}.)` }] },
+    ];
+  });
+}
+
 async function finish(
   runId: string,
   status: "completed" | "failed" | "awaiting_approval",
@@ -124,7 +159,7 @@ export async function runAgent(
   const db = getSupabase();
   const { data: run, error } = await db
     .from("agent_runs")
-    .select("input_text,status")
+    .select("input_text,status,user_id,created_at")
     .eq("id", runId)
     .single();
   if (error) throw new Error(error.message);
@@ -155,8 +190,9 @@ export async function runAgent(
   }
 
   try {
+    const sebelum = await percakapanSebelumnya(run.user_id, run.created_at);
     while (true) {
-      const st = replay(run.input_text, steps);
+      const st = replay(run.input_text, steps, sebelum);
 
       if (st.pending.length) {
         const results = await Promise.all(
