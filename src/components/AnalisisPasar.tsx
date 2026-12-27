@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { simpan, type SimpanState } from "@/app/dasbor/analisis-pasar/actions";
 import type { Analisis, Titik } from "@/lib/analisis";
+import { dataUsang } from "@/lib/pricing";
 
 const rp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
 const perKg = (n: number) => rp(n) + "/kg";
@@ -112,6 +113,12 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
             </button>
           </div>
         </header>
+
+        {dataUsang(`${akhir.bulan}-15`) && (
+          <p role="status" className="m-0 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+            <strong>Data lama.</strong> Harga bulanan terakhir untuk {d.nama} adalah {bulan(akhir.bulan)}, jangan dipakai sebagai harga saat ini.
+          </p>
+        )}
 
         {/* Mobile Navigation Drawer */}
         

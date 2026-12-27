@@ -62,6 +62,8 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 **`outbox`** (pengiriman SIMULASI): `id` (bigint identity PK), `offer_id` (FK → `offers`, cascade), `channel`, `payload` (jsonb), `sent_at`. Kolom offer_id unik (index outbox_offer_id_uniq, migrasi 0002): satu penawaran, satu pengiriman.
 
+Keunikan `buyer_prospects`: `(farmer_id, name, location, commodity)` (migrasi `0036`, menggantikan kunci tanpa komoditas dari `0016`).
+
 **`prospect_offers`** (migrasi `0020`, `0023`, `0026`; dipakai jalur prospek/agen): `id` (bigint identity PK), `farmer_id` (FK → `farmers`), `prospect_id` (FK → `buyer_prospects`), `commodity`, `volume_kg`, `price_per_kg`, `need_date`, `message`, `reply_message`, `counter_price`, `status` (CHECK in `persetujuan|disetujui|terkirim|negosiasi|kesepakatan|ditolak`), `approved_at`, `sent_at`, `is_current` (default true), `created_at`. Index unik parsial `(prospect_id, commodity) where is_current and status not in ('ditolak','kesepakatan')` (migrasi `0035`). `disetujui` + `approved_at` mencatat persetujuan; `terkirim` + `sent_at` hanya diisi lewat aksi manual petani (`tandaiTerkirimProspek`). Migrasi `0026` mengembalikan baris `terkirim` lama (yang belum pernah dikirim) menjadi `disetujui`.
 
 ## 4. ERD

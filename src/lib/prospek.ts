@@ -44,9 +44,9 @@ export async function tambahProspek(farmerId: string | number, raw: unknown) {
   if (!p.success) return { ok: false as const, galat: "Isian belum lengkap." };
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .upsert({ ...p.data, farmer_id: farmerId }, { onConflict: "farmer_id,name,location", ignoreDuplicates: true })
+    .upsert({ ...p.data, farmer_id: farmerId }, { onConflict: "farmer_id,name,location,commodity", ignoreDuplicates: true })
     .select("id");
-  // baru=false: nama dan lokasi sudah ada, tidak ada yang ditulis.
+  // baru=false: nama, lokasi, dan komoditas sudah ada, tidak ada yang ditulis.
   return error ? { ok: false as const, galat: error.message } : { ok: true as const, baru: !!data?.length };
 }
 
@@ -56,8 +56,9 @@ export async function ubahStatusProspek(farmerId: string | number, id: number, r
   const status = Status.safeParse(raw);
   if (!status.success) return { ok: false as const };
   // Filter farmer_id wajib: server memakai service role, jadi RLS tidak melindungi.
-  const { error } = await getSupabase().from("buyer_prospects").update({ status: status.data }).eq("id", id).eq("farmer_id", farmerId);
-  return { ok: !error };
+  const { data, error } = await getSupabase().from("buyer_prospects").update({ status: status.data }).eq("id", id).eq("farmer_id", farmerId).select("id");
+  // Nol baris = prospek sudah tidak ada atau bukan milik petani ini.
+  return { ok: !error && !!data?.length };
 }
 
 // Belum ada jalur konfirmasi buyer, jadi kebutuhan yang diinput petani tidak dipakai agen.

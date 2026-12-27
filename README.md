@@ -66,7 +66,14 @@ cp .env.example .env              # lalu isi nilainya
 
 Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan semua berkas di `supabase/migrations/` berurutan, lalu `supabase/seed.sql`. Panduan langkah demi langkah: [STARTER.md](STARTER.md).
 
-Impor data harga:
+Impor data harga. Dataset penuh ada dalam bentuk terkompres:
+```bash
+gunzip -k data/wfp_food_prices_idn.csv.gz
+npm run import -- data/wfp_food_prices_idn.csv --retrieved=2026-12-24
+```
+**Perhatian:** setiap impor **mengganti semua data WFP** di database. Mengimpor `cabai_2024.csv` sesudahnya menyisakan cabai saja.
+
+Perintah lain:
 ```bash
 npm run import -- data/cabai_2024.csv --dry-run                 # uji tanpa menulis
 npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguhan
@@ -145,7 +152,7 @@ Proyek tim dua orang untuk lomba. Aturan kerja (termasuk untuk AI Agent): [AGENT
 
 - **Lisensi proyek:** belum ditentukan (**UNKNOWN**). Tambahkan berkas `LICENSE` sebelum repo dipublikasikan.
 - **Atribusi data:**
-  - Harga pangan: World Food Programme (WFP) melalui HDX, bersumber dari BPS dan PIHPS Bank Indonesia. Lisensi dataset: **NEEDS VERIFICATION** (cek halaman dataset HDX).
+  - Harga pangan: World Food Programme (WFP) melalui HDX, bersumber dari BPS dan PIHPS Bank Indonesia. Lisensi: **CC BY-IGO** ([halaman dataset HDX](https://data.humdata.org/dataset/wfp-food-prices-for-indonesia)).
   - Prakiraan cuaca: **BMKG** (wajib dicantumkan di aplikasi).
   - Data petani nyata diisi sendiri oleh petani yang mendaftar dan disimpan dengan persetujuan (consent_at); petani demo, pembeli, dan transaksi masih sintetis buatan tim.
 - Lisensi dependensi: [TECH_STACK.md](docs/technical/TECH_STACK.md).

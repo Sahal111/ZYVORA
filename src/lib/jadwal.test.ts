@@ -125,6 +125,7 @@ it("alur kirim sampai riwayat, tanpa membuat ulang pesanan", async () => {
   expect(d.prepOrders[0]).toMatchObject({ readyVol: 50, pendingVol: 0 });
   expect(perbaruiTahapanPersiapan(d, "ORD-0009", 0, false).prepOrders[0]).toMatchObject({ readyVol: 0, pendingVol: 50 });
   d = kirimPesanan(d, "ORD-0009", "2026-12-26");
+  d = tandaiTiba(d, "SHP-0009", "2026-12-27");
   d = ubahBuktiPengiriman(d, "SHP-0009", "handoverProof", true);
   d = ubahBuktiPengiriman(d, "SHP-0009", "buyerConfirm", true);
   d = selesaikanPengiriman(d, "SHP-0009", "2026-12-27");
@@ -133,8 +134,18 @@ it("alur kirim sampai riwayat, tanpa membuat ulang pesanan", async () => {
   expect(buatDetail(d, `${d.calendarEvents[0].refType}:${d.calendarEvents[0].refId}`)?.pesanan.kesepakatan).toBe("#OFF-0009");
 });
 
+it("G9: centang bukti dilepas menurunkan status, dan tidak bisa loncat tanpa Tiba", () => {
+  const centang = (d: DataJadwal, nilai: boolean) => ubahBuktiPengiriman(ubahBuktiPengiriman(d, "SHP-0012", "handoverProof", nilai), "SHP-0012", "buyerConfirm", nilai);
+  const status = (d: DataJadwal) => d.activeShipments.find((s) => s.id === "SHP-0012")?.status;
+  let d = centang(buatData(), true);
+  expect(status(d)).toBe("Dalam perjalanan");
+  d = tandaiTiba(d, "SHP-0012", "2026-12-27");
+  expect(status(d)).toBe("Diterima pembeli");
+  expect(status(ubahBuktiPengiriman(d, "SHP-0012", "buyerConfirm", false))).toBe("Tiba di tujuan");
+});
+
 it("tandaiTiba: hanya pengiriman yang sedang berjalan yang menjadi Tiba di tujuan", () => {
-  const data = { harvestSchedules: [], prepOrders: [], activeShipments: [{ id: "a", status: "Dalam perjalanan", timeline: [] }, { id: "b", status: "Diterima pembeli", timeline: [] }] } as unknown as DataJadwal;
+  const data = { harvestSchedules: [], prepOrders: [], activeShipments: [{ id: "a", status: "Dalam perjalanan", timeline: [], docs: {} }, { id: "b", status: "Diterima pembeli", timeline: [] }] } as unknown as DataJadwal;
   const hasil = ["a", "b"].reduce((d, id) => tandaiTiba(d, id, "2026-12-27"), data);
   expect(hasil.activeShipments.map((s) => s.status)).toEqual(["Tiba di tujuan", "Diterima pembeli"]);
   expect(hitungKpi(hasil).tungguKonfirmasi).toBe(1);

@@ -8,7 +8,8 @@ import { listLocations } from "./profile";
 import { ongkosPerKg } from "./pricing";
 import { getSupabase } from "./supabase";
 
-const UTAMA = ["Cabai Rawit Merah", "Bawang Merah", "Tomat", "Cabai Merah Keriting", "Kentang"];
+// Nama WFP yang datanya masih diperbarui; nama lama (mis. "Bawang Merah") berhenti di Mei 2024.
+const UTAMA = ["Cabai Merah Keriting", "Cabai Merah Besar", "Bawang Merah Ukuran Sedang", "Bawang Putih Ukuran Sedang", "Beras Kualitas Medium"];
 
 export function pilihKomoditas(punyaPetani: string[], tersedia: string[], maks = 5) {
   return [...new Set([...punyaPetani, ...UTAMA, ...tersedia])]

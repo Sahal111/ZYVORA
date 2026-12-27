@@ -212,13 +212,20 @@ export function perbaruiTahapanPersiapan(data: DataJadwal, id: string, indeks: n
   };
 }
 
+// Status dihitung ulang dari bukti "tiba" dan centang, jadi bisa naik maupun turun.
+function statusPengiriman(s: PengirimanAktif): string {
+  if (!["Dalam perjalanan", "Tiba di tujuan", "Diterima pembeli"].includes(s.status)) return s.status;
+  if (s.status !== "Tiba di tujuan" && !s.timeline.some((t) => t.text === "Tiba di tujuan")) return "Dalam perjalanan";
+  return s.docs.handoverProof && s.docs.buyerConfirm ? "Diterima pembeli" : "Tiba di tujuan";
+}
+
 export function ubahBuktiPengiriman(data: DataJadwal, id: string, kunci: KunciBukti, nilai: boolean): DataJadwal {
   return {
     ...data,
     activeShipments: data.activeShipments.map((s) => {
       if (s.id !== id) return s;
-      const docs = { ...s.docs, [kunci]: nilai };
-      return { ...s, docs, status: docs.handoverProof && docs.buyerConfirm ? "Diterima pembeli" : s.status };
+      const baru = { ...s, docs: { ...s.docs, [kunci]: nilai } };
+      return { ...baru, status: statusPengiriman(baru) };
     }),
   };
 }
@@ -250,11 +257,12 @@ export function kirimPesanan(data: DataJadwal, id: string, tanggal: string, angk
 export function tandaiTiba(data: DataJadwal, id: string, tanggal: string): DataJadwal {
   return {
     ...data,
-    activeShipments: data.activeShipments.map((s) =>
-      s.id === id && s.status === "Dalam perjalanan"
-        ? { ...s, status: "Tiba di tujuan", timeline: [...s.timeline, { time: labelTanggal(tanggal, true), text: "Tiba di tujuan" }] }
-        : s,
-    ),
+    activeShipments: data.activeShipments.map((s) => {
+      if (s.id !== id || s.status !== "Dalam perjalanan") return s;
+      const tiba = { ...s, status: "Tiba di tujuan", timeline: [...s.timeline, { time: labelTanggal(tanggal, true), text: "Tiba di tujuan" }] };
+      // Bukti bisa sudah dicentang sebelum barang ditandai tiba.
+      return { ...tiba, status: statusPengiriman(tiba) };
+    }),
   };
 }
 

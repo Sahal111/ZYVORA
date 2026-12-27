@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getPriceTrend } from "@/agent/tools/prices";
 import { getFarmerProfile } from "@/agent/tools/context";
 import { muatPanen, ringkasPanen } from "@/lib/panen";
+import { dataUsang } from "@/lib/pricing";
 import { daftarProspek, hariIni } from "@/lib/prospek";
 import { currentFarmer, requireUser } from "../session";
 import { GrafikHarga, GrafikStok, type BarisStok } from "./Grafik";
@@ -56,6 +57,7 @@ export default async function Dasbor() {
   }
   const stok = [...perKomoditas.values()].filter((b) => b.bebas + b.dialokasikan + b.belum > 0);
   const harga = petani ? await trenHarga(petani.id, petani.admin2, lots[0]?.commodity) : null;
+  const hargaUsang = !!harga && dataUsang(`${harga.seri[harga.seri.length - 1].month}-15`);
   const jumlah = (status: string) => tawaran.filter((o) => o.status === status).length;
   const tugas = [
     [jumlah("persetujuan"), "penawaran menunggu persetujuan", "/dasbor/penawaran"],
@@ -95,7 +97,7 @@ export default async function Dasbor() {
     [
       "Referensi Pasar",
       harga ? `Rp${harga.seri[harga.seri.length - 1].price.toLocaleString("id-ID")}` : "-",
-      harga ? "Eceran/kg" : "Belum ada data",
+      harga ? (hargaUsang ? "Eceran/kg · data lama" : "Eceran/kg") : "Belum ada data",
       harga?.komoditas ?? "-",
       "↗",
     ],
@@ -202,6 +204,11 @@ export default async function Dasbor() {
             </div>
             <Link href="/dasbor/analisis-pasar" className="text-xs font-semibold text-[#3F7F20]">Analisis Pasar</Link>
           </div>
+          {hargaUsang && (
+            <p role="status" className="m-0 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <strong>Data lama.</strong> Harga terakhir berumur lebih dari 62 hari, jangan dipakai sebagai harga saat ini.
+            </p>
+          )}
           {harga ? <GrafikHarga seri={harga.seri} /> : <p className="m-0 text-sm text-[#3F4142]">Belum ada data harga. Isi komoditas di Profil atau Data Panen.</p>}
         </section>
       </div>

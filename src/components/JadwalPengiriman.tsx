@@ -964,7 +964,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                 <BagianDetail judul="Riwayat Perubahan Status" ikon="clock" gelap>
                   <ul className="flex flex-col gap-2 m-0 p-0 list-none">
                     {detail.timeline.map((t) => (
-                      <li key={t.time} className="flex items-center gap-2 text-xs rounded-lg bg-[#F7F8F7]/55 px-2.5 py-1.5">
+                      <li key={`${t.time}-${t.text}`} className="flex items-center gap-2 text-xs rounded-lg bg-[#F7F8F7]/55 px-2.5 py-1.5">
                         <span className="w-2 h-2 rounded-full bg-[#57A530] shrink-0" aria-hidden="true" />
                         <span className="text-[#3F4142] tabular-nums font-medium shrink-0">{t.time}</span>
                         <span className="text-[#121315] font-medium">{t.text}</span>

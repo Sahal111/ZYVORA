@@ -30,6 +30,11 @@ export function roundToNearest(value: number, step: number): number {
 // ---------- Deteksi lonjakan ----------
 export type MonthlyPoint = { month: string; price: number }; // month: "2026-11"
 
+// Data lebih tua dari 62 hari tidak boleh tampil seolah harga yang berlaku.
+export function dataUsang(tanggal: string, sekarang = Date.now()) {
+  return sekarang - Date.parse(tanggal) > 62 * 86_400_000;
+}
+
 export type SpikeResult =
   | { status: "insufficient_data"; points: number }
   | {

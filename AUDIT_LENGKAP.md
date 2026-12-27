@@ -189,13 +189,13 @@ Semua baris bertanda **Diuji** sudah direproduksi.
 | **G6** Dua tab saling menimpa (Diuji) | Medium | `lib/jadwalDb.ts` `simpanJadwalDb` | Perubahan tab pertama hilang | Tolak simpan bila `updated_at` berubah | ✅
 | **G7** Alokasi hilang diam-diam (Diuji) | Medium | `lib/panen.ts` `ubahStatusLot` | Lot "dialokasikan" bisa jadi "perencanaan"; alokasi 0, kesepakatan tetap ada | Tolak perubahan atau minta konfirmasi | ✅
 | **G8** Batal saat barang di jalan (Diuji) | Medium | `lib/prospek.ts` `ubahPenawaranProspek` | Hanya riwayat yang menghalangi; pengiriman aktif lenyap | Tolak batal bila ada pengiriman aktif | ✅
-| **G9** "Diterima pembeli" tidak bisa ditarik (Diuji) | Medium | `lib/jadwal.ts` `ubahBuktiPengiriman` | Centang dilepas, status tetap; bisa loncat tanpa "Tiba" | Hitung ulang status dari centang |
-| **G10** Pembeli ganda ditolak | Low | `lib/prospek.ts` `tambahProspek` | Nama + lokasi sama, komoditas lain: muncul "sudah ada" | Izinkan atau tawarkan ubah komoditas |
-| **G11** Sukses palsu (Diuji) | Low | `lib/prospek.ts` `ubahStatusProspek` | `ok:true` tanpa perubahan | Periksa jumlah baris |
+| **G9** "Diterima pembeli" tidak bisa ditarik (Diuji) | Medium | `lib/jadwal.ts` `ubahBuktiPengiriman` | Centang dilepas, status tetap; bisa loncat tanpa "Tiba" | Hitung ulang status dari centang | ✅
+| **G10** Pembeli ganda ditolak | Low | `lib/prospek.ts` `tambahProspek` | Nama + lokasi sama, komoditas lain: muncul "sudah ada" | Izinkan atau tawarkan ubah komoditas | ✅
+| **G11** Sukses palsu (Diuji) | Low | `lib/prospek.ts` `ubahStatusProspek` | `ok:true` tanpa perubahan | Periksa jumlah baris | ✅
 | **G12** Tombol Keluar terpotong (Diuji) | Medium | `app/dasbor/layout.tsx` | Layar tinggi 768 px | Hapus `lg:min-h-[900px]` | ✅
 | **G13** Teks profil keliru (Diuji) | Medium | `components/profil/ProfilPetani.tsx` | Menunjuk fitur yang tidak ada | Hapus kalimat | ✅
 | **G14** Angka asumsi tanpa label | High (penilaian lomba) | `components/ai-agent/PanelAnalitik.tsx` | Melanggar aturan `AGENTS.md`: asumsi harus diberi label | Tambah label ASUMSI/INDIKATIF | ✅
-| **G15** Data lama tanpa peringatan (Diuji) | Medium | `app/dasbor/page.tsx`, `AnalisisPasar.tsx` | Data 15 Januari 2024 tampil seperti data berlaku | Peringatan bila umur data > 62 hari |
+| **G15** Data lama tanpa peringatan (Diuji) | Medium | `app/dasbor/page.tsx`, `AnalisisPasar.tsx` | Data 15 Januari 2024 tampil seperti data berlaku | Peringatan bila umur data > 62 hari | ✅
 
 ### Kualitas kode
 - Tidak ada lint, skrip `typecheck`, atau CI (`.github` kosong/tidak ada).

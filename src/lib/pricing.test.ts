@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ongkosPerKg, DEFAULT_SETTINGS, detectSpike, rankDestinations, roundToNearest } from "./pricing";
+import { ongkosPerKg, DEFAULT_SETTINGS, detectSpike, rankDestinations, roundToNearest, dataUsang } from "./pricing";
 
 describe("roundToNearest", () => {
   it("membulatkan ke kelipatan 500", () => {
@@ -89,4 +89,11 @@ describe("rankDestinations", () => {
 it("ongkosPerKg: sekota, seprovinsi, luar provinsi atau tidak dikenal", () => {
   const l = [{ admin1: "A", admin2: "x" }, { admin1: "A", admin2: "y" }, { admin1: "B", admin2: "z" }];
   expect([ongkosPerKg("x", "x", l), ongkosPerKg("x", "y", l), ongkosPerKg("x", "z", l), ongkosPerKg("?", "y", l)]).toEqual([300, 1000, 2000, 2000]);
+});
+
+it("G15: data dianggap usang setelah lebih dari 62 hari", () => {
+  const sekarang = Date.parse("2026-12-27");
+  expect(dataUsang("2026-10-26", sekarang)).toBe(false); // 62 hari
+  expect(dataUsang("2026-10-25", sekarang)).toBe(true);
+  expect(dataUsang("2024-01-15", sekarang)).toBe(true);
 });

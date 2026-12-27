@@ -4,7 +4,8 @@ vi.mock("./panen", () => ({ cekStok: async () => null }));
 
 const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: null }) }));
 const eq = vi.fn();
-const update = vi.fn(() => ({ eq: (...a: unknown[]) => (eq(...a), { eq: async (...b: unknown[]) => (eq(...b), { error: null }) }) }));
+const baris = vi.fn(async () => ({ data: [{ id: 7 }], error: null }));
+const update = vi.fn(() => ({ eq: (...a: unknown[]) => (eq(...a), { eq: (...b: unknown[]) => (eq(...b), { select: baris }) }) }));
 const from = vi.fn((_t: string) => ({ upsert, update }));
 const rpc = vi.fn(async (): Promise<{ data: boolean | null; error: { message: string } | null }> => ({ data: true, error: null }));
 vi.mock("./supabase", () => ({ getSupabase: () => ({ from, rpc }) }));
@@ -63,6 +64,9 @@ it("mengubah status hanya milik petani itu dan menolak status lain", async () =>
   expect(update).not.toHaveBeenCalled();
   expect(await ubahStatusProspek(1, 7, "berminat")).toEqual({ ok: true });
   expect(eq.mock.calls).toEqual([["id", 7], ["farmer_id", 1]]);
+  // G11: tidak ada baris yang berubah bukan sukses.
+  baris.mockResolvedValueOnce({ data: [], error: null });
+  expect(await ubahStatusProspek(1, 999, "berminat")).toEqual({ ok: false });
 });
 
 
@@ -147,6 +151,8 @@ it("prospek ganda ditandai bukan baru", async () => {
   upsert.mockReturnValueOnce({ select: async () => ({ data: [], error: null }) });
   const isi = { name: "A", type: "Grosir", location: "Bogor", commodity: "Cabai", volume_kg: "1", source: "x" };
   expect(await tambahProspek(1, isi)).toEqual({ ok: true, baru: false });
+  // Harus sama dengan indeks unik di migrasi 0036, atau Postgres menolak upsert.
+  expect((upsert.mock.lastCall as unknown[] | undefined)?.[1]).toMatchObject({ onConflict: "farmer_id,name,location,commodity" });
 });
 
 it("negosiasi menyimpan balasan dan harga tawar, dan menolak tanpa balasan", async () => {

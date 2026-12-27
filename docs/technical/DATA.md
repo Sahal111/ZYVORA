@@ -13,11 +13,15 @@
 | **BMKG** Prakiraan Cuaca Terbuka                                                                                                                                                                                                 | Cuaca 3 hari, kelurahan/desa, JSON, update 2x/hari, 60 permintaan/menit/IP, atribusi wajib  | Dipakai (tool cuaca)                                                                   |
 | Petani, pembeli, kontrak                                                                                                                                                                                                         | Data sintetis                                                                               | `supabase/seed.sql`                                                            |
 
-**Atribusi wajib** (README, proposal, UI): WFP (HDX), BPS, PIHPS Bank Indonesia, BMKG (jika dipakai), Badan Pangan Nasional (jika dipakai). Lisensi dataset HDX: **NEEDS VERIFICATION** (tidak ada di berkas metadata; cek halaman dataset).
+**Atribusi wajib** (README, proposal, UI): WFP (HDX), BPS, PIHPS Bank Indonesia, BMKG (jika dipakai), Badan Pangan Nasional (jika dipakai). Lisensi dataset HDX: **CC BY-IGO** (halaman dataset).
 
 ## 2. Cara membuat `data/cabai_2024.csv`
 
 Dari `wfp_food_prices_idn.csv` (±50 MB, **tidak di-commit**): baris header + baris yang mengandung "chili" dengan tanggal ≥ 2024-01-01 (disaring dengan `head`/`grep`/`awk` pada Terminal). Hasil: 3.451 baris data, ±521 KB.
+
+Berkas penuh disimpan di repo sebagai `data/wfp_food_prices_idn.csv.gz` (dibuat dengan `gzip -9 -k`; buka dengan `gunzip -k`). Impor mengganti semua baris `wfp_hdx`, jadi impor berkas penuh, bukan subset cabai.
+
+Sebagian nama komoditas lama (mis. `Bawang Merah`, `Cabai Rawit Merah`) berhenti di 15 Mei 2024.
 
 ## 3. Fakta terverifikasi tentang isi berkas
 

@@ -9,7 +9,7 @@ import { requireFarmer } from "../../session";
 export async function simpanProspek(form: FormData) {
   const petani = await requireFarmer();
   const hasil = await tambahProspek(petani.id, Object.fromEntries(form));
-  if (hasil.ok && !hasil.baru) return { ok: false as const, galat: "Prospek dengan nama dan lokasi ini sudah ada." };
+  if (hasil.ok && !hasil.baru) return { ok: false as const, galat: "Prospek dengan nama, lokasi, dan komoditas ini sudah ada." };
   if (hasil.ok) revalidatePath("/dasbor/jaringan-pembeli");
   return hasil;
 }

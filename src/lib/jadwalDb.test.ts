@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { fakeSupabase } from "../test/fakeSupabase";
-import { kirimPesanan, perbaruiTahapanPersiapan, selesaikanPengiriman, ubahBuktiPengiriman } from "./jadwal";
+import { kirimPesanan, perbaruiTahapanPersiapan, selesaikanPengiriman, tandaiTiba, ubahBuktiPengiriman } from "./jadwal";
 import { muatJadwal, simpanJadwalDb } from "./jadwalDb";
 import { setSupabaseForTests } from "./supabase";
 
@@ -22,6 +22,7 @@ it("G5: data buatan aplikasi diterima di tiap tahap, baris cacat ditolak", async
   d = kirimPesanan(d, "ORD-0001", "2026-12-27", { transport: "Pikap", biaya: 1000 });
   let r = await simpanJadwalDb("f", d, null);
   expect(r.ok).toBe(true);
+  d = tandaiTiba(d, "SHP-0001", "2026-12-28");
   d = ubahBuktiPengiriman(ubahBuktiPengiriman(d, "SHP-0001", "handoverProof", true), "SHP-0001", "buyerConfirm", true);
   d = selesaikanPengiriman(d, "SHP-0001", "2026-12-28");
   expect(d.historyShipments).toHaveLength(1);

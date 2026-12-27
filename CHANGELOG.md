@@ -4,6 +4,28 @@
 
 ## [Belum dirilis] — 2026-12-27
 
+### Komoditas utama dan data penuh
+
+- Analisis Pasar mengutamakan nama komoditas yang datanya masih diperbarui.
+- README dan DATA.md: cara impor dataset penuh terkompres dan lisensi CC BY-IGO.
+
+### Peringatan data harga lama (G15)
+
+- Beranda dasbor dan Analisis Pasar memberi peringatan bila harga bulanan terakhir berumur lebih dari 62 hari.
+
+### Sukses palsu ubah status prospek (G11)
+
+- Ubah status prospek yang tidak mengenai satu baris pun sekarang tampil "Gagal menyimpan.".
+
+### Pembeli sama, komoditas lain (G10)
+
+- Pembeli dengan nama dan lokasi sama bisa dicatat lagi untuk komoditas berbeda. **Butuh migrasi `0036`.**
+
+### Status bukti pengiriman (G9)
+
+- Melepas centang bukti menurunkan status dari "Diterima pembeli" kembali ke "Tiba di tujuan".
+- Status "Diterima pembeli" hanya bisa dicapai setelah pengiriman ditandai tiba.
+
 ### Alokasi dan batal kesepakatan (G7, G8)
 
 - Di Data Panen, lot siap yang habis dialokasikan otomatis tampil Selesai; kembali Siap Dijual bila kesepakatan batal.
