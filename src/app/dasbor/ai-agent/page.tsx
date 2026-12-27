@@ -37,14 +37,16 @@ export default async function Halaman() {
   // Draf yang masih menunggu keputusan dibuka lagi setelah pindah halaman atau refresh.
   const menunggu = await getSupabase().from("agent_runs").select("id").eq("user_id", petani.userId).eq("status", "awaiting_approval").order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (menunggu.error) console.error("run menunggu:", menunggu.error.message);
+  const riwayat = await getSupabase().from("agent_runs").select("id,input_text").eq("user_id", petani.userId).order("created_at", { ascending: false }).limit(5);
+  if (riwayat.error) console.error("riwayat:", riwayat.error.message);
   const titik = prospek.flatMap((p) => (p.lat == null || p.lng == null ? [] : [{ id: p.id, name: p.name, location: p.location, commodity: p.commodity, volume_kg: p.volume_kg, price_per_kg: p.price_per_kg, status: p.status, lat: p.lat, lng: p.lng }]));
   // Saran pertanyaan dari komoditas yang diisi petani sendiri di profil.
   const saran = profil.crops.slice(0, 2).map((c) => ({
     label: c.commodity,
     teks: c.estVolumeKg
-      ? `Harga ${c.commodity} hari ini dan jual ${c.estVolumeKg} kg ke mana?`
-      : `Harga ${c.commodity} hari ini dan tren minggu ini?`,
+      ? `Harga ${c.commodity} terbaru dan jual ${c.estVolumeKg} kg ke mana?`
+      : `Harga ${c.commodity} terbaru dan trennya?`,
   }));
-  const stokKg = profil.crops.reduce((n, c) => n + (c.estVolumeKg ?? 0), 0) || null;
-  return <AiAgent runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} saran={saran} stokKg={stokKg} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
+  const stok = Object.fromEntries(profil.crops.map((c) => [c.commodity, c.estVolumeKg]));
+  return <AiAgent riwayat={riwayat.data ?? []} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} saran={saran} stok={stok} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
 }

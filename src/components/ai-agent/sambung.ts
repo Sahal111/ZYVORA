@@ -2,7 +2,7 @@
 import { tautanEmail, tautanWa } from "../../lib/kontak";
 
 export type Saran = { label: string; teks: string };
-export type OpsiSambung = { kota: string; saran: Saran[]; stokKg: number | null };
+export type OpsiSambung = { kota: string; saran: Saran[]; stok: Record<string, number | null> };
 
 export const NAMA_TOOL: Record<string, string> = {
   get_farmer_profile: "profil petani",
@@ -32,6 +32,13 @@ export function bersihkanJawaban(t: string) {
     .replace(/^\s*\*\s+/gm, "• ")
     .replace(/\*([^*\n]+)\*/g, "$1")
     .trim();
+}
+
+// Model kadang berhenti di "berikut perbandingannya:" tanpa daftar; daftarnya disusun dari hasil tool.
+export function lengkapiJawaban(teks: string, p: any) {
+  if (!teks.endsWith(":") || !p?.ranking.length) return teks;
+  const baris = p.ranking.slice(0, 3).map((r: any) => `• ${huruf(r.admin2)}: ${rp(r.netPerKg)}/kg`);
+  return `${teks}\n${baris.join("\n")}\nINDIKATIF, memakai ASUMSI. Data harga per ${p.priceDate}.`;
 }
 
 export function ekstrakPeringkat(steps: any[]) {

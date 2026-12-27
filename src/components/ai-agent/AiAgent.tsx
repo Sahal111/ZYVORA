@@ -9,6 +9,7 @@ import {
   bacaPersetujuan,
   BELUM_ADA_DRAF,
   bersihkanJawaban,
+  lengkapiJawaban,
   ekstrakPeringkat,
   NAMA_TOOL,
   panggil,
@@ -19,7 +20,7 @@ import "./ai-agent.css";
 
 const SARAN_HARGA = {
   label: "Cek Harga Acuan",
-  teks: "Evaluasi harga acuan produsen, grosir, dan eceran komoditas hortikultura hari ini.",
+  teks: "Evaluasi harga acuan produsen, grosir, dan eceran komoditas hortikultura dari data terbaru.",
 };
 // kelas tombol saran sebelum ada yang diklik (per posisi), lalu [tidak dipilih, dipilih]
 const GAYA_AWAL = [
@@ -35,10 +36,11 @@ const GAYA_PRESET = [
 export function AiAgent({
   kota,
   saran,
-  stokKg,
+  stok,
   peta,
   runMenunggu,
-}: OpsiSambung & { peta: DataPeta; runMenunggu: string | null }) {
+  riwayat,
+}: OpsiSambung & { peta: DataPeta; runMenunggu: string | null; riwayat: { id: string; input_text: string }[] }) {
   const [jam, setJam] = useState<[string, string] | null>(null);
   const [teks, setTeks] = useState(saran[0]?.teks ?? "");
   const [dipilih, setDipilih] = useState<number | null>(null);
@@ -50,6 +52,7 @@ export function AiAgent({
   const [jawaban, setJawaban] = useState("");
   const [langkah, setLangkah] = useState("");
   const mati = useRef(false);
+  const [daftarRiwayat, setDaftarRiwayat] = useState(riwayat);
   const [kegiatan, setKegiatan] = useState(DIAM);
   const lapor = (e: Kejadian) => {
     if (!mati.current) setKegiatan((k) => aktivitas(k, e));
@@ -117,7 +120,7 @@ export function AiAgent({
       const pesan = [...r.steps]
         .reverse()
         .find((s: any) => s.kind === "message" && s.text)?.text;
-      setJawaban(pesan ? bersihkanJawaban(pesan) : "");
+      setJawaban(pesan ? lengkapiJawaban(bersihkanJawaban(pesan), p) : "");
       setStatus(
         r.run.status === "failed"
           ? `Run gagal: ${r.run.error ?? "alasan tidak tercatat"}. Coba tanya lagi.`
@@ -147,14 +150,25 @@ export function AiAgent({
     // Sekali saat halaman dibuka.
   }, []);
 
+  const bersihkan = () => {
+    setPeringkat(null);
+    setPersetujuan(BELUM_ADA_DRAF);
+  };
   const kirim = () => {
     const isi = teks.trim();
     if (!isi) return;
-    setPeringkat(null);
-    setPersetujuan(BELUM_ADA_DRAF);
-    void jalan(
-      async () => (await panggil("/api/runs", { inputText: isi }, lapor)).runId,
-    );
+    bersihkan();
+    void jalan(async () => {
+      const id: string = (await panggil("/api/runs", { inputText: isi }, lapor)).runId;
+      setDaftarRiwayat((r) => [{ id, input_text: isi }, ...r].slice(0, 5));
+      return id;
+    });
+  };
+  const bukaRiwayat = (r: { id: string; input_text: string }) => {
+    if (sibuk) return;
+    setTeks(r.input_text);
+    bersihkan();
+    void jalan(async () => r.id);
   };
 
   const { aktif } = persetujuan;
@@ -383,24 +397,38 @@ export function AiAgent({
                         ),
                     )}
                   </div>
+                  {daftarRiwayat.length > 0 && (
+                    <details className="relative z-10 text-[11px] text-[#121315]">
+                      <summary className="cursor-pointer font-medium">Riwayat pertanyaan</summary>
+                      <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
+                        {daftarRiwayat.map((r) => (
+                          <li key={r.id}>
+                            <button type="button" disabled={sibuk} onClick={() => bukaRiwayat(r)} className="w-full truncate rounded-full bg-white/70 px-3 py-1 text-left hover:bg-white">
+                              {r.input_text}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </section>
               </section>
             </div>
             <PanelAnalitik
               peringkat={peringkat}
-              stokKg={stokKg}
+              stok={stok}
               persetujuan={persetujuan}
               keluaran={
                   status !== null && (
                     <div
                       role="status"
                       aria-live="polite"
-                      className="flex flex-col gap-1 rounded-2xl bg-white/95 p-3"
+                                            className="flex flex-col gap-2 rounded-2xl bg-white/95 p-3"
                     >
                       <p className="m-0 text-[11px] font-medium text-[#3F4142]">
                         {status}
                       </p>
-                      <p className="m-0 max-h-44 overflow-y-auto whitespace-pre-line text-xs leading-5 text-[#121315]">
+                      <p className="m-0 whitespace-pre-line text-xs leading-5 text-[#121315]">
                         {jawaban}
                       </p>
                       {/* Tautan, bukan window.open otomatis: browser memblokir jendela yang dibuka setelah menunggu server. */}

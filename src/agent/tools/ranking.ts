@@ -25,7 +25,10 @@ export async function estimateNetReturn(
   }));
 
   return {
+    commodity: input.commodity,
     priceDate: snap.date,
+    // Tanggal tiap kota bisa berbeda (sampai 62 hari).
+    oldestPriceDate: snap.prices.map((x) => x.date).sort()[0] ?? snap.date,
     volumeKg: input.volumeKg,
     farmerMinPrice: minPrice,
     ranking: rankDestinations(destinations, minPrice, settings),

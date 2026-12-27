@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bacaPersetujuan, bersihkanJawaban, ekstrakPeringkat, bacaHarga } from "./sambung";
+import { bacaPersetujuan, bersihkanJawaban, lengkapiJawaban, ekstrakPeringkat, bacaHarga } from "./sambung";
 
 describe("bersihkanJawaban", () => {
   it("membuang markdown tebal, miring, dan butir bintang", () => {
@@ -79,4 +79,13 @@ it("harga disesuaikan: tampil harga baru dan penawaran yang cocok", () => {
   });
   expect(p.baris?.[1][1]).toBe("Rp6.000/kg");
   expect(p.kirim?.wa).toContain("benar");
+});
+
+describe("lengkapiJawaban", () => {
+  const p = { priceDate: "2026-11-15", ranking: [{ admin2: "KOTA SORONG", netPerKg: 67400 }] };
+  it("menambah daftar hanya bila jawaban berhenti di titik dua", () => {
+    expect(lengkapiJawaban("Berikut perbandingannya:", p)).toContain("• Kota Sorong: Rp67.400/kg");
+    expect(lengkapiJawaban("Selesai.", p)).toBe("Selesai.");
+    expect(lengkapiJawaban("Berikut:", null)).toBe("Berikut:");
+  });
 });
