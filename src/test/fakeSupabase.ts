@@ -14,6 +14,7 @@ class Query implements PromiseLike<{ data: any; error: any }> {
   private write:
     | { kind: "insert"; rows: Row[] }
     | { kind: "update"; patch: Row }
+    | { kind: "delete" }
     | { kind: "upsert"; row: Row }
     | null = null;
   constructor(
@@ -30,6 +31,10 @@ class Query implements PromiseLike<{ data: any; error: any }> {
   }
   upsert(row: Row) {
     this.write = { kind: "upsert", row };
+    return this;
+  }
+  delete() {
+    this.write = { kind: "delete" };
     return this;
   }
   update(patch: Row) {
@@ -123,11 +128,16 @@ class Query implements PromiseLike<{ data: any; error: any }> {
       else this.rows.push({ ...row });
       return this.result([]);
     }
-    if (this.write?.kind === "update") {
-      const hit = this.rows.filter((r) => this.filters.every((f) => f(r)));
-      for (const r of hit) Object.assign(r, this.write.patch);
-      return this.result(hit);
-    }
+        if (this.write?.kind === "delete") {
+          const hit = this.rows.filter((r) => this.filters.every((f) => f(r)));
+          for (const r of hit) this.rows.splice(this.rows.indexOf(r), 1);
+          return this.result(hit);
+        }
+        if (this.write?.kind === "update") {
+          const hit = this.rows.filter((r) => this.filters.every((f) => f(r)));
+          for (const r of hit) Object.assign(r, this.write.patch);
+          return this.result(hit);
+        }
     let out = this.rows.filter((r) => this.filters.every((f) => f(r)));
     for (const o of [...this.orderBy].reverse()) {
       out = [...out].sort(

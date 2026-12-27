@@ -1,5 +1,18 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { drafPenawaranProspek, pesanPenawaran, cariProspek, daftarProspek, tambahProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, simpanKontakProspek, tanggalButuh, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
+import {
+  drafPenawaranProspek,
+  pesanPenawaran,
+  cariProspek,
+  daftarProspek,
+  tambahProspek,
+  setujuiPenawaranProspek,
+  tandaiTerkirimProspek,
+  simpanKontakProspek,
+  hapusProspek,
+  tanggalButuh,
+  ubahPenawaranProspek,
+  ubahStatusProspek,
+} from "./prospek";
 vi.mock("./panen", () => ({ cekStok: async () => null }));
 
 const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: null }) }));
@@ -213,4 +226,14 @@ it("penawaran yang sudah sepakat tidak menghalangi penawaran baru", async () => 
   const [p] = await daftarProspek(1);
   expect(p).toMatchObject({ offer_status: null, offer_approved_at: null });
   expect(p.prospect_offers).toHaveLength(1);
+});
+
+it("tidak menghapus pembeli yang sudah punya penawaran", async () => {
+  const q: any = {
+    select: () => q,
+    eq: () => q,
+    maybeSingle: async () => ({ data: { prospect_offers: [{ id: 1 }] } }),
+  };
+  from.mockReturnValueOnce(q);
+  expect((await hapusProspek(1, 7)).ok).toBe(false);
 });

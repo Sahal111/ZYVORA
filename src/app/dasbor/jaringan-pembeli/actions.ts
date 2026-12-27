@@ -1,7 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cariProspek, drafPenawaranProspek, simpanDrafProspek, simpanKontakProspek, ubahPenawaranProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, tambahProspek, ubahStatusProspek } from "@/lib/prospek";
+import {
+  cariProspek,
+  drafPenawaranProspek,
+  simpanDrafProspek,
+  simpanKontakProspek,
+  ubahPenawaranProspek,
+  setujuiPenawaranProspek,
+  tandaiTerkirimProspek,
+  tambahProspek,
+  ubahStatusProspek,
+  hapusProspek,
+} from "@/lib/prospek";
 import { drafAgen, setujuiDrafAgen, tolakDrafAgen } from "@/agent/dariHalaman";
 import { modelAgen } from "@/api/instance";
 import { requireFarmer } from "../../session";
@@ -28,9 +39,24 @@ export async function ubahStatus(id: number, status: string) {
   return hasil;
 }
 
-export async function drafPenawaran(id: number, nilai: { volume_kg: string; price_per_kg: string }) {
+export async function hapusPembeli(id: number) {
   const petani = await requireFarmer();
-  return drafPenawaranProspek(petani.id, Number(id), petani.name.replace(/\s*\(.*\)$/, ""), nilai);
+  const hasil = await hapusProspek(petani.id, Number(id));
+  if (hasil.ok) segarkan();
+  return hasil;
+}
+
+export async function drafPenawaran(
+  id: number,
+  nilai: { volume_kg: string; price_per_kg: string },
+) {
+  const petani = await requireFarmer();
+  return drafPenawaranProspek(
+    petani.id,
+    Number(id),
+    petani.name.replace(/\s*\(.*\)$/, ""),
+    nilai,
+  );
 }
 
 function segarkan() {

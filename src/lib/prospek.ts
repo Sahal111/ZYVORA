@@ -61,6 +61,16 @@ export async function ubahStatusProspek(farmerId: string | number, id: number, r
   return { ok: !error && !!data?.length };
 }
 
+export async function hapusProspek(farmerId: string | number, id: number) {
+  const db = getSupabase();
+  const { data } = await db.from("buyer_prospects").select("prospect_offers(id)").eq("id", id).eq("farmer_id", farmerId).maybeSingle();
+  if (!data) return { ok: false as const, galat: "Pembeli tidak ditemukan." };
+  // Penghapusan ikut menghapus penawaran (on delete cascade), jadi riwayat jual harus dijaga di sini.
+  if (data.prospect_offers.length) return { ok: false as const, galat: "Sudah punya penawaran, tidak bisa dihapus." };
+  const { error } = await db.from("buyer_prospects").delete().eq("id", id).eq("farmer_id", farmerId);
+  return error ? { ok: false as const, galat: "Gagal menghapus." } : { ok: true as const };
+}
+
 // Belum ada jalur konfirmasi buyer, jadi kebutuhan yang diinput petani tidak dipakai agen.
 export const tanggalButuh = (_p: { status: string; need_date: string | null }) => null;
 

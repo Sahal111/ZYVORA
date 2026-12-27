@@ -333,6 +333,17 @@ export async function saveLand(userId: string, raw: unknown): Promise<LandSaveRe
   return { ok: true, landId: data.id as string };
 }
 
+export async function hapusLand(userId: string, id: string) {
+  const db = getSupabase();
+  const { data: f, error } = await db.from("farmers").select("id").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!f) return false;
+  // Filter farmer_id wajib: server memakai service role.
+  const { data, error: e2 } = await db.from("farmer_lands").delete().eq("id", id).eq("farmer_id", f.id).select("id");
+  if (e2) throw new Error(e2.message);
+  return !!data?.length;
+}
+
 // Untuk mengisi formulir saat petani mengubah profil. Nomor telepon hanya dikembalikan ke pemiliknya sendiri.
 export async function getProfile(userId: string) {
   const db = getSupabase();

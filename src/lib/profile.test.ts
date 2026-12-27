@@ -2,7 +2,21 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { setSupabaseForTests } from "./supabase";
 import { fakeSupabase } from "../test/fakeSupabase";
 import { getFarmerMinPrice, getFarmerProfile } from "../agent/tools/context";
-import { farmFromForm, farmSchema, getProfile, landFromForm, landSchema, saveFarmProfile, saveLand, saveProfile, saveSettings, profileFromForm, profileSchema, setCropActive } from "./profile";
+import {
+  farmFromForm,
+  farmSchema,
+  getProfile,
+  landFromForm,
+  landSchema,
+  saveFarmProfile,
+  saveLand,
+  hapusLand,
+  saveProfile,
+  saveSettings,
+  profileFromForm,
+  profileSchema,
+  setCropActive,
+} from "./profile";
 
 const U1 = "11111111-1111-4111-8111-111111111111";
 type Tables = Record<string, Record<string, any>[]>;
@@ -229,31 +243,53 @@ describe("data lahan", () => {
     expect((await getProfile(U2))?.lands[0].name).toBe("Lahan Utama");
   });
 
-  it("menolak simpan tanpa profil dan isian tidak sah; formulir dipetakan", async () => {
-    expect(await saveLand("33333333-3333-4333-8333-333333333333", lahan)).toEqual({
-      ok: false,
-      errors: [expect.stringMatching(/Lengkapi Informasi Pribadi/)],
-    });
-    await saveProfile(U1, ok);
-    for (const bad of [
-      { areaHa: 0 },
-      { areaHa: -1 },
-      { name: "" },
-      { location: "" },
-      { commodity: "" },
-      { ownership: "" },
-      { id: "L1" },
-    ]) {
-      expect((await saveLand(U1, { ...lahan, ...bad })).ok).toBe(false);
-    }
-    expect(t.farmer_lands).toBeUndefined();
+   it("menghapus lahan sendiri saja", async () => {
+     await saveProfile(U1, ok);
+     const r = await saveLand(U1, lahan);
+     if (!r.ok) throw new Error("gagal simpan");
+     const U2 = "22222222-2222-4222-8222-222222222222";
+     await saveProfile(U2, ok);
+     expect(await hapusLand(U2, r.landId)).toBe(false);
+     expect(await hapusLand(U1, r.landId)).toBe(true);
+     expect(t.farmer_lands).toHaveLength(0);
+   });
 
-    const d = new FormData();
-    for (const [k, v] of [["name", "Lahan Dua"], ["location", "TASIKMALAYA"], ["area", "0.75"], ["commodity", "Onions (shallot)"], ["ownership", "Sewa Garap"], ["coords", ""], ["notes", ""]]) d.append(k, v);
-    const mapped = landFromForm(d);
-    expect(mapped).toMatchObject({ id: undefined, areaHa: 0.75, coords: "" });
-    expect(landSchema.safeParse(mapped).success).toBe(true);
-  });
+   it("menolak simpan tanpa profil dan isian tidak sah; formulir dipetakan", async () => {
+     expect(
+       await saveLand("33333333-3333-4333-8333-333333333333", lahan),
+     ).toEqual({
+       ok: false,
+       errors: [expect.stringMatching(/Lengkapi Informasi Pribadi/)],
+     });
+     await saveProfile(U1, ok);
+     for (const bad of [
+       { areaHa: 0 },
+       { areaHa: -1 },
+       { name: "" },
+       { location: "" },
+       { commodity: "" },
+       { ownership: "" },
+       { id: "L1" },
+     ]) {
+       expect((await saveLand(U1, { ...lahan, ...bad })).ok).toBe(false);
+     }
+     expect(t.farmer_lands).toBeUndefined();
+
+     const d = new FormData();
+     for (const [k, v] of [
+       ["name", "Lahan Dua"],
+       ["location", "TASIKMALAYA"],
+       ["area", "0.75"],
+       ["commodity", "Onions (shallot)"],
+       ["ownership", "Sewa Garap"],
+       ["coords", ""],
+       ["notes", ""],
+     ])
+       d.append(k, v);
+     const mapped = landFromForm(d);
+     expect(mapped).toMatchObject({ id: undefined, areaHa: 0.75, coords: "" });
+     expect(landSchema.safeParse(mapped).success).toBe(true);
+   });
 });
 
 describe("informasi usaha tani", () => {

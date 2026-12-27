@@ -15,6 +15,7 @@ import { PilihDesa } from "./PilihDesa";
 import { PilihKomoditas } from "@/components/PilihKomoditas";
 import {
   simpanLahan,
+  hapusLahan,
   simpanProfil,
   simpanUsaha,
   ubahAktifKomoditas,
@@ -1081,6 +1082,17 @@ export function ProfilPetani({
                         <I n="edit" size={12} className="stroke-[2.1]" />
                         <span>Kelola Lahan</span>
                       </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!window.confirm(`Hapus ${l.name}?`)) return;
+                          const ok = await hapusLahan(l.id).catch(() => false);
+                          if (!ok) window.alert("Gagal menghapus lahan.");
+                        }}
+                        className="self-center text-xs font-semibold text-red-700 hover:underline"
+                      >
+                        Hapus Lahan
+                      </button>
                     </article>
                   ))}
                 </div>
@@ -1095,9 +1107,9 @@ export function ProfilPetani({
                     <strong className="text-[#121315]">
                       Konteks Lahan AI:
                     </strong>{" "}
-                    Data luas dan komoditas tiap petak membantu AI Agent
-                    memperkirakan kapasitas suplai dan ongkos angkut dari titik
-                    kebun.
+                    Data luas dan komoditas tiap petak dibaca AI Agent sebagai
+                    informasi tambahan. Stok jual tetap diambil dari Data Panen
+                    atau perkiraan di profil.
                   </span>
                 </div>
               </section>

@@ -2,7 +2,15 @@
 
 import { useState, useTransition } from "react";
 import { tautanEmail, tautanWa } from "@/lib/kontak";
-import { cariDiInternet, drafPenawaran, setujuiPenawaran, simpanDrafPenawaran, simpanKontak, ubahStatus } from "@/app/dasbor/jaringan-pembeli/actions";
+import {
+  cariDiInternet,
+  drafPenawaran,
+  setujuiPenawaran,
+  simpanDrafPenawaran,
+  simpanKontak,
+  ubahStatus,
+  hapusPembeli,
+} from "@/app/dasbor/jaringan-pembeli/actions";
 
 export type ItemProspek = { id: number; name: string; type: string; location: string; commodity: string; volume_kg: number | null; source: string; status: string; need_date: string | null; price_per_kg: number | null; offer_id: number | null; offer_message: string | null; offer_approved_at: string | null; offer_sent_at: string | null; offer_status: string | null; kedaluwarsa: boolean; offer_volume_kg: number | null; offer_price_per_kg: number | null; phone: string | null; email: string | null };
 
@@ -67,16 +75,31 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
   );
 
   return (
-    <tr hidden={!tampil(tab, teksProspek(p))} className="group hover:bg-[#F7F8F7]/45 transition-colors">
+    <tr
+      hidden={!tampil(tab, teksProspek(p))}
+      className="group hover:bg-[#F7F8F7]/45 transition-colors"
+    >
       <td className="py-4 pl-4 pr-2.5">
         <div className="flex items-center gap-3">
-          <span aria-hidden="true"
-            className="w-9 h-9 rounded-full bg-[#57A530]/10 border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0 font-bold text-xs">
-            {p.name.split(/\s+/).slice(0, 2).map((k) => k[0]).join("").toUpperCase()}
+          <span
+            aria-hidden="true"
+            className="w-9 h-9 rounded-full bg-[#57A530]/10 border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0 font-bold text-xs"
+          >
+            {p.name
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((k) => k[0])
+              .join("")
+              .toUpperCase()}
           </span>
           <div className="min-w-0">
-            <p className="font-semibold text-[13px] text-[#121315] m-0">{p.name}</p>
-            <p className="text-[11px] text-[#3F4142] m-0 mt-0.5 max-w-[260px] truncate" title={p.location}>
+            <p className="font-semibold text-[13px] text-[#121315] m-0">
+              {p.name}
+            </p>
+            <p
+              className="text-[11px] text-[#3F4142] m-0 mt-0.5 max-w-[260px] truncate"
+              title={p.location}
+            >
               {p.type} · {p.location}
             </p>
           </div>
@@ -84,41 +107,77 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
       </td>
       <td className="py-4 px-2.5 tabular-nums">
         <p className="font-semibold text-[13px] text-[#121315] m-0">
-          {p.commodity}{p.volume_kg ? ` · ${p.volume_kg} kg` : ""}
+          {p.commodity}
+          {p.volume_kg ? ` · ${p.volume_kg} kg` : ""}
         </p>
         <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-          {p.price_per_kg ? `Rp ${p.price_per_kg.toLocaleString("id-ID")}/kg` : "Harga belum dicatat"}
+          {p.price_per_kg
+            ? `Rp ${p.price_per_kg.toLocaleString("id-ID")}/kg`
+            : "Harga belum dicatat"}
         </p>
       </td>
       <td className="py-4 px-2.5 whitespace-nowrap">
         <p className="text-[11px] text-[#3F4142] m-0">
           {p.need_date
-            ? new Date(p.need_date).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "UTC" })
+            ? new Date(p.need_date).toLocaleDateString("id-ID", {
+                dateStyle: "medium",
+                timeZone: "UTC",
+              })
             : "Belum dicatat"}
         </p>
-        {p.need_date && <p className="text-[10px] text-[#3F4142] m-0 mt-0.5">Catatan petani · belum dikonfirmasi buyer</p>}
+        {p.need_date && (
+          <p className="text-[10px] text-[#3F4142] m-0 mt-0.5">
+            Catatan petani · belum dikonfirmasi buyer
+          </p>
+        )}
       </td>
       <td className="py-4 px-2.5">
         <p className="font-medium text-[#121315] m-0">{p.source}</p>
-        <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">{[p.phone, p.email].filter(Boolean).join(" · ") || "Kontak belum ada"}</p>
+        <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
+          {[p.phone, p.email].filter(Boolean).join(" · ") || "Kontak belum ada"}
+        </p>
         <div className="flex gap-2 text-[11px] font-medium text-[#3F7F20]">
-          <a className="hover:underline" target="_blank" rel="noreferrer"
-            href={`https://www.google.com/search?q=${encodeURIComponent(`${p.name} ${p.location}`)}`}>
+          <a
+            className="hover:underline"
+            target="_blank"
+            rel="noreferrer"
+            href={`https://www.google.com/search?q=${encodeURIComponent(`${p.name} ${p.location}`)}`}
+          >
             Periksa ↗
           </a>
-          <button type="button" className="hover:underline" onClick={() => setKontak(true)}>Isi Kontak</button>
+          <button
+            type="button"
+            className="hover:underline"
+            onClick={() => setKontak(true)}
+          >
+            Isi Kontak
+          </button>
         </div>
         {kontak && <FormKontak p={p} tutup={() => setKontak(false)} />}
       </td>
       <td className="py-4 px-2.5 whitespace-nowrap">
-        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${warna}`}>
-          <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${titik}`}></span>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${warna}`}
+        >
+          <span
+            aria-hidden="true"
+            className={`w-1.5 h-1.5 rounded-full ${titik}`}
+          ></span>
           {label}
         </span>
-        {p.kedaluwarsa && <p className="text-[10px] text-red-700 m-0 mt-1">Jadwal lewat, catat ulang</p>}
+        {p.kedaluwarsa && (
+          <p className="text-[10px] text-red-700 m-0 mt-1">
+            Jadwal lewat, catat ulang
+          </p>
+        )}
         {disetujui && (
-          <p className="text-[10px] text-[#3F4142] m-0 mt-1" title={p.offer_message ?? ""}>
-            {p.offer_status === "terkirim" ? "Ditandai terkirim oleh petani" : "Penawaran disetujui"}
+          <p
+            className="text-[10px] text-[#3F4142] m-0 mt-1"
+            title={p.offer_message ?? ""}
+          >
+            {p.offer_status === "terkirim"
+              ? "Ditandai terkirim oleh petani"
+              : "Penawaran disetujui"}
           </p>
         )}
       </td>
@@ -126,13 +185,50 @@ export function BarisProspek({ p, tampil }: { p: ItemProspek; tampil: (s: string
         <div className="inline-flex items-center gap-1">
           {tombol("berminat", "Berminat")}
           {tombol("tidak_berminat", "Tidak")}
-          {wa && <a className={tombolGelap} href={wa} target="_blank" rel="noreferrer">{disetujui ? "WhatsApp" : "Chat WA"}</a>}
-          {surel && <a className={tombolPutih} href={surel}>Email</a>}
-          {boleh && !disetujui && (
-            <button type="button" className={tombolGelap} onClick={() => setTawar(true)}>Buat Penawaran</button>
+          {wa && (
+            <a
+              className={tombolGelap}
+              href={wa}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {disetujui ? "WhatsApp" : "Chat WA"}
+            </a>
           )}
+          {surel && (
+            <a className={tombolPutih} href={surel}>
+              Email
+            </a>
+          )}
+          {boleh && !disetujui && (
+            <button
+              type="button"
+              className={tombolGelap}
+              onClick={() => setTawar(true)}
+            >
+              Buat Penawaran
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={sibuk}
+            className={`${tombolPutih} text-red-700`}
+            onClick={() => {
+              if (!window.confirm(`Hapus ${p.name}?`)) return;
+              mulai(async () => {
+                const r = await hapusPembeli(p.id);
+                setGalat(r.ok ? "" : r.galat);
+              });
+            }}
+          >
+            Hapus
+          </button>
         </div>
-        {galat && <p role="alert" className="m-0 mt-1 text-[11px] text-red-700">{galat}</p>}
+        {galat && (
+          <p role="alert" className="m-0 mt-1 text-[11px] text-red-700">
+            {galat}
+          </p>
+        )}
         {tawar && <FormPenawaran p={p} tutup={() => setTawar(false)} />}
       </td>
     </tr>

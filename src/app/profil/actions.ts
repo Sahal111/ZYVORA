@@ -2,7 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { gantiSandiAkun } from "@/lib/auth";
-import { farmFromForm, landFromForm, profileFromForm, saveFarmProfile, saveLand, saveProfile, setCropActive } from "@/lib/profile";
+import {
+  farmFromForm,
+  landFromForm,
+  profileFromForm,
+  saveFarmProfile,
+  saveLand,
+  hapusLand,
+  saveProfile,
+  setCropActive,
+} from "@/lib/profile";
 import { requireUser } from "../session";
 
 export type ProfilState = { galat?: string[]; ok?: boolean };
@@ -40,6 +49,13 @@ export async function simpanLahan(
   if (!hasil.ok) return { galat: hasil.errors };
   revalidatePath("/profil");
   return { ok: true };
+}
+
+export async function hapusLahan(id: string) {
+  const { userId } = await requireUser();
+  const ok = await hapusLand(userId, String(id));
+  if (ok) revalidatePath("/profil");
+  return ok;
 }
 
 export async function ubahAktifKomoditas(commodity: string, active: boolean) {
