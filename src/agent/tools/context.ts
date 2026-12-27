@@ -73,11 +73,17 @@ export async function getFarmerProfile(farmerId: string) {
   return {
     name: farmer.name,
     admin2: farmer.admin2,
-    crops: (cropsRes.data ?? []).filter((c) => c.active !== false).map((c) => ({
-      commodity: c.commodity,
-      estVolumeKg: stok.get(String(c.commodity).trim().toLowerCase()) ?? (c.est_volume_kg == null ? null : Number(c.est_volume_kg)),
-      minPriceIdr: Number(c.min_price_idr),
-    })),
+    crops: (cropsRes.data ?? []).filter((c) => c.active !== false).map((c) => {
+      const nyata = stok.get(String(c.commodity).trim().toLowerCase());
+      const perkiraan = c.est_volume_kg == null ? null : Number(c.est_volume_kg);
+      return {
+        commodity: c.commodity,
+        estVolumeKg: nyata ?? perkiraan,
+        // Hanya bila stok nyata menggantikan perkiraan, supaya agen bisa menjelaskan bedanya.
+        ...(nyata !== undefined && perkiraan !== null && { perkiraanProfilKg: perkiraan }),
+        minPriceIdr: Number(c.min_price_idr),
+      };
+    }),
     lands: (landsRes.data ?? []).map((l) => ({
       name: l.name,
       location: l.location,

@@ -3,6 +3,7 @@ import { getWeatherForecast } from "@/agent/tools/weather";
 import { knownCommodities } from "@/agent/tools/options";
 import { ProfilPetani } from "@/components/profil/ProfilPetani";
 import { hasilTani } from "@/lib/komoditas";
+import { muatPanen, stokBebas } from "@/lib/panen";
 import { getProfile, listLocations } from "@/lib/profile";
 import { currentFarmer, requireUser } from "../session";
 
@@ -35,11 +36,15 @@ export default async function Profil() {
     }
   }
 
+  // Gagal baca stok: form tampil tanpa keterangan stok.
+  const petaniStok = profil ? await currentFarmer() : null;
+  const stok = petaniStok ? await muatPanen(petaniStok.id).then(stokBebas, () => null) : null;
+
   return (
     <ProfilPetani
       akun={{ email, name }}
       hasPassword={hasPassword}
-      profil={profil}
+      profil={profil && { ...profil, crops: profil.crops.map((c) => ({ ...c, stokKg: stok?.get(c.commodity.trim().toLowerCase()) })) }}
       lokasi={lokasi}
       komoditas={hasilTani(komoditas)}
       cuaca={cuaca}

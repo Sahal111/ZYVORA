@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { idKesepakatan } from "./jadwal";
+import { cekStok } from "./panen";
 import { getSupabase } from "./supabase";
 
 const Lat = z.number().min(-90).max(90);
@@ -133,11 +134,19 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
   const isi = { message: pesan.data, status, approved_at: status === "disetujui" ? new Date().toISOString() : null, sent_at: null };
   // Satu pembeli bisa punya penawaran untuk beberapa komoditas: sentuh satu saja.
   const [kolom, isiKolom] = offerId ? ["id", offerId] as const : ["commodity", p.commodity] as const;
-  if (!angka) {
-    const { data: d } = await db.from("prospect_offers").select("need_date")
+  const menyetujui = status === "disetujui";
+  let draf: { commodity: string; volume_kg: number; need_date: string | null } | null = null;
+  if (!angka || (menyetujui && offerId)) {
+    const { data: d } = await db.from("prospect_offers").select("commodity,volume_kg,need_date")
       .eq("prospect_id", id).eq(kolom, isiKolom).eq("farmer_id", farmerId).eq("is_current", true).eq("status", "persetujuan").maybeSingle();
-    if (d?.need_date && d.need_date < hariIni())
+    draf = d;
+    if (!angka && d?.need_date && d.need_date < hariIni())
       return { ok: false as const, galat: "Tanggal penawaran sudah lewat. Susun ulang di Jaringan Pembeli." };
+  }
+  const volume = angka?.data.volume_kg ?? draf?.volume_kg;
+  if (menyetujui && volume) {
+    const kurang = await cekStok(farmerId, draf?.commodity ?? p.commodity, Number(volume));
+    if (kurang) return { ok: false as const, galat: kurang };
   }
   const { data, error } = await db
     .from("prospect_offers")
@@ -205,12 +214,21 @@ export async function ubahPenawaranProspek(farmerId: string | number, id: number
   const s = ke === "kesepakatan" ? Sepakat.safeParse(balasan) : null;
   if (s && !s.success) return { ok: false as const, galat: "Isi tanggal kirim (hari ini atau sesudahnya)." };
   if (ke === "ditolak") {
-    // Barang yang sudah diterima pembeli tidak bisa dibatalkan: riwayat dan stok harus tetap cocok.
+    // Barang yang sedang dikirim atau sudah diterima tidak bisa dibatalkan: jadwal, riwayat, dan stok harus tetap cocok.
     const j = await getSupabase().from("farmer_schedules").select("data").eq("farmer_id", farmerId).maybeSingle();
     if (j.error) return { ok: false as const, galat: "Gagal memeriksa jadwal. Coba lagi." };
-    const riwayat: { dealId?: string }[] = (j.data?.data as { historyShipments?: { dealId?: string }[] } | undefined)?.historyShipments ?? [];
-    if (riwayat.some((r) => r.dealId === idKesepakatan(id)))
+    const jadwal = j.data?.data as { activeShipments?: { dealId?: string }[]; historyShipments?: { dealId?: string }[] } | undefined;
+    const ada = (d?: { dealId?: string }[]) => d?.some((r) => r.dealId === idKesepakatan(id));
+    if (ada(jadwal?.activeShipments))
+      return { ok: false as const, galat: "Barang sedang dikirim, kesepakatan tidak bisa dibatalkan." };
+    if (ada(jadwal?.historyShipments))
       return { ok: false as const, galat: "Pengiriman sudah selesai, kesepakatan tidak bisa dibatalkan." };
+  }
+  if (ke === "kesepakatan") {
+    const o = await getSupabase().from("prospect_offers").select("commodity,volume_kg").eq("id", id).eq("farmer_id", farmerId).maybeSingle();
+    if (o.error || !o.data) return { ok: false as const, galat: "Penawaran tidak ditemukan." };
+    const kurang = await cekStok(farmerId, o.data.commodity, Number(o.data.volume_kg));
+    if (kurang) return { ok: false as const, galat: kurang };
   }
   const { data, error } = await getSupabase()
     .from("prospect_offers")

@@ -4,6 +4,34 @@
 
 ## [Belum dirilis] — 2026-12-27
 
+### Alokasi dan batal kesepakatan (G7, G8)
+
+- Di Data Panen, lot siap yang habis dialokasikan otomatis tampil Selesai; kembali Siap Dijual bila kesepakatan batal.
+- Status lot tidak bisa diturunkan atau lot dihapus bila alokasi kesepakatan jadi tidak tertampung.
+- Kesepakatan tidak bisa dibatalkan saat barang sedang dikirim.
+
+### Simpan jadwal (G5, G6)
+
+- Tiap baris jadwal divalidasi sebelum disimpan.
+- Simpan dari tab dengan data usang ditolak, tidak menimpa.
+
+### Teks profil dan tombol Keluar (G13, G12)
+
+- Profil tidak lagi menunjuk preferensi penjualan dan persetujuan AI yang tidak ada di Pengaturan.
+- Sidebar dasbor tidak dipaksa setinggi 900 px, sehingga tombol Keluar tidak terpotong.
+
+### Label angka asumsi (G14)
+
+- Panel analitik AI Agent memberi label INDIKATIF/ASUMSI pada estimasi bersih, harga usulan, dan harga grosir turunan.
+
+### Stok agen dan perkiraan profil (G3)
+
+- Form komoditas di profil menampilkan stok siap jual dari Data Panen; agen menerima stok dan perkiraan profil.
+
+### Cek stok sebelum menyetujui dan sepakat (G2)
+
+- Persetujuan penawaran (halaman dan agen) serta kesepakatan ditolak bila volume melebihi stok siap jual yang bebas di Data Panen.
+
 ### Batalkan kesepakatan
 
 - Kesepakatan bisa dibatalkan dari detail penawaran selama pengirimannya belum selesai; stok, jadwal, dan Laporan ikut menyesuaikan.

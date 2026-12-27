@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   NAMA_BULAN,
   buatDetail,
@@ -181,9 +181,15 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
   const [pengirimanStatus, setPengirimanStatus] = useState("all");
   const [riwayatFilter, setRiwayatFilter] = useState({ periode: "all", komoditas: "all", pembeli: "all" });
   const [detailRef, setDetailRef] = useState<string | null>(null);
+  const versi = useRef(awal.versi ?? null);
+  const antrean = useRef(Promise.resolve());
   useEffect(() => {
     if (data === awal) return; // belum ada perubahan dari petani
-    simpanJadwalPetani(data).then((r) => setGagalSimpan(!r.ok), () => setGagalSimpan(true));
+    // Berurutan: tiap simpan memakai versi hasil simpan sebelumnya.
+    antrean.current = antrean.current.then(() => simpanJadwalPetani(data, versi.current)).then(
+      (r) => { if (r.ok) versi.current = r.versi; setGagalSimpan(!r.ok); },
+      () => setGagalSimpan(true),
+    );
     // Hanya perubahan `data` yang disimpan: `awal` ikut berganti setelah revalidatePath dan akan memicu simpan berulang.
   }, [data]);
 

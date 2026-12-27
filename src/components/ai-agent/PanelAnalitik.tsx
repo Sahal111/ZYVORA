@@ -93,6 +93,7 @@ export function PanelAnalitik({ peringkat: p, stokKg, persetujuan, bisaPutus, pu
           <div id="popover-list" className="flex flex-col divide-y divide-white/45">
             <DaftarPeringkat p={p} />
           </div>
+          {p && <p className="m-0 text-[10px] text-[#3F4142]">INDIKATIF: harga per kg dan usulan memakai ASUMSI susut, faktor grosir, dan ongkos angkut.</p>}
           <a href="#persetujuan-card" className="group/cta inline-flex items-center justify-between rounded-full bg-[#252C24] hover:bg-[#374631] text-white pl-4 pr-1.5 py-1.5 text-[11px] font-semibold transition-colors">
             <span>
               Tinjau Draf Penawaran
@@ -111,6 +112,7 @@ export function PanelAnalitik({ peringkat: p, stokKg, persetujuan, bisaPutus, pu
               {p ? kg(p.volumeKg) : "—"}
             </span>
           </div>
+          {p && <p className="m-0 text-[10px] text-[#3F4142]">Estimasi bersih per kg (ASUMSI)</p>}
           <div className="grid grid-cols-3 gap-2 pt-1">
             <div className="flex flex-col gap-1">
               <span className="h-0.5 w-full rounded-full bg-[#57A530]" />
@@ -223,7 +225,7 @@ export function PanelAnalitik({ peringkat: p, stokKg, persetujuan, bisaPutus, pu
             </div>
             <div>
               <div className="text-[10px] text-[#3F4142]">
-                Grosir
+                {top[0]?.basis === "retail_x_factor" ? "Grosir (ASUMSI)" : "Grosir"}
               </div>
               <div className="font-bold text-xs text-[#374631] tabular-nums mt-0.5">
                 {top[0] ? rp(top[0].referencePrice) : "—"}

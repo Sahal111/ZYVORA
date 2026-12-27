@@ -1,5 +1,6 @@
 import { hariIni, pesanPenawaran } from "../lib/prospek";
 import { getSupabase } from "../lib/supabase";
+import { cekStok } from "../lib/panen";
 import { decideApproval, type Params } from "./approvals";
 import { runAgent, type Model } from "./runner";
 
@@ -44,6 +45,9 @@ export async function setujuiDrafAgen(
     return { ok: false, galat: "Volume draf agen tidak bisa diubah. Tolak, lalu minta agen membuat draf baru." };
   if (offer.need_date && offer.need_date < hariIni())
     return { ok: false, galat: "Tanggal penawaran sudah lewat. Tolak, lalu buat draf baru." };
+  // Dicek sebelum memutuskan, supaya persetujuan tidak terpakai sia-sia.
+  const kurang = await cekStok(farmerId, String(a.params.commodity), Number(a.params.volumeKg));
+  if (kurang) return { ok: false, galat: kurang };
   // Halaman mengirim pesan lama saat hanya harga yang diubah: susun ulang supaya angkanya cocok.
   const pesanBaru = teks === a.params.message && harga !== Number(a.params.pricePerKg)
     ? pesanPenawaran({ ...(a.params as Parameters<typeof pesanPenawaran>[0]), pricePerKg: harga })

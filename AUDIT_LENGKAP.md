@@ -181,20 +181,20 @@ Semua baris bertanda **Diuji** sudah direproduksi.
 
 | Bug | Tingkat Keparahan | Lokasi File | Penjelasan | Solusi |
 |---|---|---|---|---|
-| **G1** Penawaran ulang gagal (Diuji) | Critical | `lib/prospek.ts` `tulisPenawaran`; indeks `prospect_offers` | Setelah sepakat, tawaran kedua ke pembeli + komoditas sama berbalas "Gagal menyimpan." | Migrasi baru: keluarkan `kesepakatan` dari indeks unik, periksa kueri yang menganggap satu baris per komoditas; tambah 1 test |
-| **G2** Volume melebihi stok (Diuji) | High | `lib/prospek.ts` `setujuiPenawaranProspek` | 500 kg disetujui saat stok 100 kg; jadwal bisa "Siap dikirim" | Cek stok bebas di server saat menyetujui dan saat sepakat |
-| **G3** Stok agen berbeda (Diuji) | High | `app/dasbor/ai-agent/page.tsx` vs `agent/tools/context.ts` `getFarmerProfile` | Agen 0 kg, profil 1.800 kg | Halaman memakai `getFarmerProfile` yang sama |
-| **G4** Seed gagal (Diuji) | High | `supabase/seed.sql:9` | `ON CONFLICT` tanpa constraint | Ganti dengan `where not exists` |
-| **G5** Jadwal cacat diterima, halaman crash (Diuji) | High | `lib/jadwalDb.ts` `simpanJadwalDb` | `{prepOrders:[{id:"x"}]}` disimpan, lalu `muatJadwal` melempar galat. Hanya merusak data akun sendiri, tetapi permanen | Perketat skema zod per baris |
-| **G6** Dua tab saling menimpa (Diuji) | Medium | `lib/jadwalDb.ts` `simpanJadwalDb` | Perubahan tab pertama hilang | Tolak simpan bila `updated_at` berubah |
-| **G7** Alokasi hilang diam-diam (Diuji) | Medium | `lib/panen.ts` `ubahStatusLot` | Lot "dialokasikan" bisa jadi "perencanaan"; alokasi 0, kesepakatan tetap ada | Tolak perubahan atau minta konfirmasi |
-| **G8** Batal saat barang di jalan (Diuji) | Medium | `lib/prospek.ts` `ubahPenawaranProspek` | Hanya riwayat yang menghalangi; pengiriman aktif lenyap | Tolak batal bila ada pengiriman aktif |
+| **G1** Penawaran ulang gagal (Diuji) | Critical | `lib/prospek.ts` `tulisPenawaran`; indeks `prospect_offers` | Setelah sepakat, tawaran kedua ke pembeli + komoditas sama berbalas "Gagal menyimpan." | Migrasi baru: keluarkan `kesepakatan` dari indeks unik, periksa kueri yang menganggap satu baris per komoditas; tambah 1 test | ✅
+| **G2** Volume melebihi stok (Diuji) | High | `lib/prospek.ts` `setujuiPenawaranProspek` | 500 kg disetujui saat stok 100 kg; jadwal bisa "Siap dikirim" | Cek stok bebas di server saat menyetujui dan saat sepakat | ✅
+| **G3** Stok agen berbeda (Diuji) | High | `app/dasbor/ai-agent/page.tsx` vs `agent/tools/context.ts` `getFarmerProfile` | Agen 0 kg, profil 1.800 kg | Halaman memakai `getFarmerProfile` yang sama | ✅
+| **G4** Seed gagal (Diuji) | High | `supabase/seed.sql:9` | `ON CONFLICT` tanpa constraint | Ganti dengan `where not exists` | ✅
+| **G5** Jadwal cacat diterima, halaman crash (Diuji) | High | `lib/jadwalDb.ts` `simpanJadwalDb` | `{prepOrders:[{id:"x"}]}` disimpan, lalu `muatJadwal` melempar galat. Hanya merusak data akun sendiri, tetapi permanen | Perketat skema zod per baris | ✅
+| **G6** Dua tab saling menimpa (Diuji) | Medium | `lib/jadwalDb.ts` `simpanJadwalDb` | Perubahan tab pertama hilang | Tolak simpan bila `updated_at` berubah | ✅
+| **G7** Alokasi hilang diam-diam (Diuji) | Medium | `lib/panen.ts` `ubahStatusLot` | Lot "dialokasikan" bisa jadi "perencanaan"; alokasi 0, kesepakatan tetap ada | Tolak perubahan atau minta konfirmasi | ✅
+| **G8** Batal saat barang di jalan (Diuji) | Medium | `lib/prospek.ts` `ubahPenawaranProspek` | Hanya riwayat yang menghalangi; pengiriman aktif lenyap | Tolak batal bila ada pengiriman aktif | ✅
 | **G9** "Diterima pembeli" tidak bisa ditarik (Diuji) | Medium | `lib/jadwal.ts` `ubahBuktiPengiriman` | Centang dilepas, status tetap; bisa loncat tanpa "Tiba" | Hitung ulang status dari centang |
 | **G10** Pembeli ganda ditolak | Low | `lib/prospek.ts` `tambahProspek` | Nama + lokasi sama, komoditas lain: muncul "sudah ada" | Izinkan atau tawarkan ubah komoditas |
 | **G11** Sukses palsu (Diuji) | Low | `lib/prospek.ts` `ubahStatusProspek` | `ok:true` tanpa perubahan | Periksa jumlah baris |
-| **G12** Tombol Keluar terpotong (Diuji) | Medium | `app/dasbor/layout.tsx` | Layar tinggi 768 px | Hapus `lg:min-h-[900px]` |
-| **G13** Teks profil keliru (Diuji) | Medium | `components/profil/ProfilPetani.tsx` | Menunjuk fitur yang tidak ada | Hapus kalimat |
-| **G14** Angka asumsi tanpa label | High (penilaian lomba) | `components/ai-agent/PanelAnalitik.tsx` | Melanggar aturan `AGENTS.md`: asumsi harus diberi label | Tambah label ASUMSI/INDIKATIF |
+| **G12** Tombol Keluar terpotong (Diuji) | Medium | `app/dasbor/layout.tsx` | Layar tinggi 768 px | Hapus `lg:min-h-[900px]` | ✅
+| **G13** Teks profil keliru (Diuji) | Medium | `components/profil/ProfilPetani.tsx` | Menunjuk fitur yang tidak ada | Hapus kalimat | ✅
+| **G14** Angka asumsi tanpa label | High (penilaian lomba) | `components/ai-agent/PanelAnalitik.tsx` | Melanggar aturan `AGENTS.md`: asumsi harus diberi label | Tambah label ASUMSI/INDIKATIF | ✅
 | **G15** Data lama tanpa peringatan (Diuji) | Medium | `app/dasbor/page.tsx`, `AnalisisPasar.tsx` | Data 15 Januari 2024 tampil seperti data berlaku | Peringatan bila umur data > 62 hari |
 
 ### Kualitas kode

@@ -2,8 +2,9 @@ import { beforeEach, expect, it } from "vitest";
 import { setSupabaseForTests } from "../lib/supabase";
 import { fakeSupabase } from "../test/fakeSupabase";
 import { createApi } from "../api/handlers";
+import { getFarmerProfile } from "./tools/context";
 import { drafAgen, setujuiDrafAgen } from "./dariHalaman";
-import { setujuiPenawaranProspek } from "../lib/prospek";
+import { setujuiPenawaranProspek, ubahPenawaranProspek } from "../lib/prospek";
 import { createRun, runAgent, type Model } from "./runner";
 
 const FID = "00000000-0000-4000-8000-0000000000f1";
@@ -12,6 +13,7 @@ let t: Record<string, Record<string, any>[]>;
 beforeEach(() => {
   t = {
     buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar A", status: "aktif", phone: "081234567890", need_date: "2999-01-01" }],
+    harvest_lots: [{ id: 1, farmer_id: FID, commodity: "Chili (red, curly)", status: "siap", volume_kg: 100000 }],
     price_observations: [{ id: 1, commodity: "Chili (red, curly)" }],
     farmers: [{ id: FID, name: "Pak Dedi (dummy)", admin2: "TASIKMALAYA", adm4_code: null, min_price_idr: 50000 }],
   };
@@ -68,4 +70,27 @@ it("dua komoditas untuk satu pembeli: menyetujui satu tidak menyentuh yang lain"
   t.prospect_offers = [draf(1, "Rice"), draf(2, "Maize")];
   expect(await setujuiPenawaranProspek(FID, 1, "halo", undefined, 2)).toEqual({ ok: true });
   expect(t.prospect_offers.map((o) => o.status)).toEqual(["persetujuan", "disetujui"]);
+});
+
+it("G2: volume melebihi stok bebas ditolak saat menyetujui dan saat sepakat", async () => {
+  t.buyer_prospects[0].commodity = "Chili (red, curly)";
+  const model = await sampaiMenunggu();
+  t.harvest_lots[0].volume_kg = 50;
+  const draf = (await drafAgen(FID, { prospect_id: 1 }))!;
+  expect(await setujuiDrafAgen(FID, draf, "halo", undefined, model)).toMatchObject({ ok: false, galat: expect.stringContaining("hanya 50 kg") });
+  expect(t.approvals[0].status).toBe("pending");
+  expect((await setujuiPenawaranProspek(FID, 1, "halo", { volume_kg: "51", price_per_kg: "70000" })).ok).toBe(false);
+  expect(t.prospect_offers[0].status).toBe("persetujuan");
+  t.prospect_offers[0].status = "terkirim";
+  const id = t.prospect_offers[0].id;
+  expect((await ubahPenawaranProspek(FID, id, "kesepakatan", { need_date: "2999-01-01" })).ok).toBe(false);
+  expect(t.prospect_offers[0].status).toBe("terkirim");
+  t.harvest_lots[0].volume_kg = 100;
+  expect((await ubahPenawaranProspek(FID, id, "kesepakatan", { need_date: "2999-01-01" })).ok).toBe(true);
+});
+
+it("G3: agen menerima stok nyata beserta perkiraan profil", async () => {
+  t.farmer_crops = [{ farmer_id: FID, commodity: "Chili (red, curly)", est_volume_kg: 1800, min_price_idr: 50000, active: true }];
+  t.harvest_lots[0].status = "menunggu";
+  expect((await getFarmerProfile(FID)).crops[0]).toMatchObject({ estVolumeKg: 0, perkiraanProfilKg: 1800 });
 });

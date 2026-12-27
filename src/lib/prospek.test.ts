@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { drafPenawaranProspek, pesanPenawaran, cariProspek, daftarProspek, tambahProspek, setujuiPenawaranProspek, tandaiTerkirimProspek, simpanKontakProspek, tanggalButuh, ubahPenawaranProspek, ubahStatusProspek } from "./prospek";
+vi.mock("./panen", () => ({ cekStok: async () => null }));
 
 const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: null }) }));
 const eq = vi.fn();
@@ -121,7 +122,8 @@ it("sepakat wajib punya tanggal kirim", async () => {
 it("tahap penawaran diubah di tabel riwayat, bukan di prospek", async () => {
   from.mockClear();
   const q: any = { update: () => q, eq: () => q, in: () => q, select: async () => ({ data: [{ id: 3 }], error: null }) };
-  from.mockReturnValueOnce(q);
+  const cari: any = { select: () => cari, eq: () => cari, maybeSingle: async () => ({ data: { commodity: "Cabai", volume_kg: 1 }, error: null }) };
+  from.mockReturnValueOnce(cari).mockReturnValueOnce(q);
   expect(await ubahPenawaranProspek(1, 3, "kesepakatan", { need_date: "2999-01-01" })).toEqual({ ok: true });
   expect(from).toHaveBeenCalledWith("prospect_offers");
 });
@@ -191,6 +193,9 @@ it("kesepakatan bisa dibatalkan, kecuali pengirimannya sudah selesai", async () 
   const tawar: any = { update: () => tawar, eq: () => tawar, in: () => tawar, select: async () => ({ data: [{ id: 3 }], error: null }) };
   from.mockReturnValueOnce(jadwal("#OFF-0009")).mockReturnValueOnce(tawar);
   expect(await ubahPenawaranProspek(1, 3, "ditolak")).toEqual({ ok: true });
+  const jalan: any = { select: () => jalan, eq: () => jalan, maybeSingle: async () => ({ data: { data: { activeShipments: [{ dealId: "#OFF-0003" }] } }, error: null }) };
+  from.mockReturnValueOnce(jalan);
+  expect(await ubahPenawaranProspek(1, 3, "ditolak")).toMatchObject({ ok: false, galat: expect.stringContaining("sedang dikirim") });
   from.mockReturnValueOnce(jadwal("#OFF-0003"));
   expect((await ubahPenawaranProspek(1, 3, "ditolak")).ok).toBe(false);
 });

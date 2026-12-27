@@ -40,6 +40,7 @@ type ProfilData = {
   crops: {
     commodity: string;
     estVolumeKg?: number;
+    stokKg?: number;
     minPriceIdr: number;
     active: boolean;
     variety: string;
@@ -1228,21 +1229,6 @@ export function ProfilPetani({
                     {galatAktif}
                   </p>
                 )}
-                <div className="relative z-10 rounded-2xl bg-[#F7F8F7]/85 border border-[#EFEFEF] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3F4142] leading-relaxed">
-                  <span>
-                    <strong className="text-[#121315]">
-                      Preferensi Penjualan:
-                    </strong>{" "}
-                    Ketentuan wilayah tujuan, minimum volume, dan kebiasaan jual
-                    kini dikelola di halaman Pengaturan.
-                  </span>
-                  <Link
-                    href="/dasbor/pengaturan"
-                    className="font-semibold text-[#3F7F20] hover:underline shrink-0"
-                  >
-                    Buka Pengaturan →
-                  </Link>
-                </div>
               </section>
             </div>
           )}
@@ -1310,23 +1296,6 @@ export function ProfilPetani({
                           Dikelola oleh akun Google
                         </span>
                       )}
-                    </div>
-                    <div className="rounded-2xl bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">
-                          Persetujuan AI &amp; izin data
-                        </span>
-                        <span className="text-[11px] text-[#3F4142]">
-                          Atur persetujuan AI dan izin data di halaman
-                          Pengaturan
-                        </span>
-                      </div>
-                      <Link
-                        href="/dasbor/pengaturan"
-                        className="inline-flex items-center gap-1 rounded-full bg-white hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-3 py-1 text-[11px] font-semibold text-[#121315] transition-colors shrink-0"
-                      >
-                        Pengaturan
-                      </Link>
                     </div>
                   </div>
                 </div>
@@ -1629,6 +1598,11 @@ function FormProfilModal({
                   defaultValue={c?.estVolumeKg}
                   className={KOLOM}
                 />
+                {c?.stokKg !== undefined && (
+                  <span className="block font-normal">
+                    Stok siap jual di Data Panen: {c.stokKg.toLocaleString("id-ID")} kg
+                  </span>
+                )}
               </label>
               <label className={LABEL}>
                 Harga minimal (Rp/kg)

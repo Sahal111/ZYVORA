@@ -1,4 +1,5 @@
 import { getSupabase } from "../../lib/supabase";
+import { cekStok } from "../../lib/panen";
 import { hariIni, pesanPenawaran, tanggalButuh } from "../../lib/prospek";
 import { findApproval, hashParams } from "../approvals";
 import { getFarmer, getFarmerMinPrice } from "./context";
@@ -115,6 +116,8 @@ async function loadOffer(offerId: number, runId: string, farmerId: string) {
     );
   if (o.need_date && o.need_date < hariIni())
     throw new Error("Tanggal kebutuhan penawaran sudah lewat; buat penawaran baru");
+  const kurang = await cekStok(farmerId, o.commodity, Number(o.volume_kg));
+  if (kurang) throw new Error(kurang);
   const buyer = await pembeliMilik(farmerId, Number(o.prospect_id));
   const farmer = await getFarmer(farmerId);
   const offer = {

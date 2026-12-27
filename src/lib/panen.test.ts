@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fakeSupabase } from "../test/fakeSupabase";
-import { alokasikan, muatPanen, ringkasPanen, tambahLot, ubahStatusLot, type Lot , stokBebas } from "./panen";
+import { alokasikan, statusTampil, hapusLot, muatPanen, ringkasPanen, tambahLot, ubahStatusLot, type Lot , stokBebas } from "./panen";
 import { setSupabaseForTests } from "./supabase";
 
 const lot = (id: number, status: Lot["status"], volume_kg: number, actual_date: string | null = null): Lot => ({
@@ -34,4 +34,20 @@ describe("data panen", () => {
 it("stok bebas hanya dari lot siap yang belum dialokasikan", () => {
   const lot = (id: number, status: any, volume_kg: number) => ({ id, commodity: "Tomat", location: "A", status, grade: "Grade A", volume_kg, harvest_date: "2026-12-01", actual_date: "2026-12-01", dialokasikan: id === 1 ? 30 : 0, pembeli: [] });
   expect(stokBebas([lot(1, "siap", 100), lot(2, "menunggu", 50), lot(3, "selesai", 40)]).get("tomat")).toBe(70);
+});
+
+it("G7: lot yang menampung kesepakatan tidak bisa dibatalkan statusnya atau dihapus", async () => {
+  const baris = (id: number, volume_kg: number) => ({ ...lot(id, "siap", volume_kg, "2026-01-01"), farmer_id: "f" });
+  const t: any = { harvest_lots: [baris(1, 100)], prospect_offers: [{ id: 1, farmer_id: "f", commodity: "Cabai", volume_kg: 60, status: "kesepakatan" }] };
+  setSupabaseForTests(fakeSupabase(t));
+  expect((await ubahStatusLot("f", 1, "perencanaan")).ok).toBe(false);
+  expect((await hapusLot("f", 1)).ok).toBe(false);
+  expect((await ubahStatusLot("f", 1, "selesai")).ok).toBe(true);
+  t.harvest_lots.push(baris(2, 60)); // lot lain cukup menampung
+  expect((await ubahStatusLot("f", 1, "perencanaan")).ok).toBe(true);
+});
+
+it("lot siap jadi selesai hanya bila habis dialokasikan", () => {
+  const status = (volume: number) => statusTampil(alokasikan([lot(1, "siap", 100)], [{ commodity: "Cabai", volume, buyer: "B" }])[0]);
+  expect([status(60), status(100)]).toEqual(["siap", "selesai"]);
 });

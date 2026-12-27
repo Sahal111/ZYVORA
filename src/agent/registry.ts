@@ -57,6 +57,7 @@ export const TOOLS = [
     name: "get_farmer_profile",
     description:
       "Profil petani sesi: nama, lokasi, komoditas yang ditanam beserta volume dan harga minimalnya, daftar petak lahan (luas, komoditas, pengelolaan, catatan), dan daftar wilayah tujuan yang sah. " +
+      "estVolumeKg = volume yang bisa dijual (stok siap dan bebas dari Data Panen bila komoditas dicatat di sana). perkiraanProfilKg = perkiraan di profil, BUKAN stok; bila berbeda, sebutkan keduanya. " +
       "Panggil ini lebih dulu bila perlu tahu komoditas atau wilayah yang benar.",
     risk: "low",
     schema: z.object({}),

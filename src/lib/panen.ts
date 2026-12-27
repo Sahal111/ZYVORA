@@ -58,6 +58,10 @@ export function ringkasPanen(lots: LotTampil[]) {
   };
 }
 
+// Lot siap yang habis dialokasikan tampil "selesai". Tidak disimpan: kesepakatan batal = kembali siap.
+export const statusTampil = (l: LotTampil): StatusLot =>
+  l.status === "siap" && l.dialokasikan >= l.volume_kg ? "selesai" : l.status;
+
 // Kg yang benar-benar bisa dijual per komoditas (sudah dipanen, belum dialokasikan).
 export function stokBebas(lots: LotTampil[]) {
   const stok = new Map<string, number>();
@@ -68,7 +72,44 @@ export function stokBebas(lots: LotTampil[]) {
   return stok;
 }
 
+// Pesan galat bila volume melebihi stok bebas; null = cukup. Gagal baca stok = ditolak.
+// shortcut: cek lalu tulis tidak atomik; pindahkan ke fungsi SQL bila satu akun dipakai bersamaan.
+export async function cekStok(farmerId: string | number, commodity: string, volume: number) {
+  let lots: LotTampil[];
+  try {
+    lots = await muatPanen(String(farmerId));
+  } catch (e) {
+    console.error("cek stok:", e);
+    return "Gagal memeriksa stok. Coba lagi.";
+  }
+  const bebas = stokBebas(lots).get(commodity.trim().toLowerCase()) ?? 0;
+  return volume > bebas
+    ? `Stok siap jual ${commodity} hanya ${bebas.toLocaleString("id-ID")} kg, penawaran ${volume.toLocaleString("id-ID")} kg. Periksa Data Panen.`
+    : null;
+}
+
+// Lot tidak boleh diubah/dihapus bila alokasi kesepakatan jadi tidak tertampung; null = aman.
+async function alokasiHilang(farmerId: string, id: number) {
+  let lots: LotTampil[];
+  try {
+    lots = await muatPanen(farmerId);
+  } catch (e) {
+    console.error("cek alokasi:", e);
+    return "Gagal memeriksa alokasi. Coba lagi.";
+  }
+  const lot = lots.find((l) => l.id === Number(id));
+  if (!lot?.dialokasikan) return null;
+  const sejenis = lots.filter((l) => dipetik(l.status) && l.commodity.trim().toLowerCase() === lot.commodity.trim().toLowerCase());
+  const terpakai = sejenis.reduce((n, l) => n + l.dialokasikan, 0);
+  const sisa = sejenis.reduce((n, l) => n + (l.id === lot.id ? 0 : l.volume_kg), 0);
+  return sisa < terpakai
+    ? `Lot ini sudah dialokasikan ke ${lot.pembeli.join(", ")}. Batalkan kesepakatannya dulu di Penawaran.`
+    : null;
+}
+
 export async function hapusLot(farmerId: string, id: number) {
+  const hilang = await alokasiHilang(farmerId, id);
+  if (hilang) return { ok: false as const, galat: hilang };
   // Filter farmer_id wajib: server memakai service role, jadi RLS tidak melindungi.
   const { data, error } = await getSupabase().from("harvest_lots").delete().eq("id", id).eq("farmer_id", farmerId).select("id");
   return !error && data?.length ? { ok: true as const } : { ok: false as const, galat: "Gagal menghapus." };
@@ -120,6 +161,8 @@ export async function ubahStatusLot(farmerId: string, id: number, raw: string) {
   // Filter farmer_id wajib: server memakai service role, jadi RLS tidak melindungi.
   const { data: lama } = await db.from("harvest_lots").select("actual_date").eq("id", id).eq("farmer_id", farmerId).maybeSingle();
   if (!lama) return gagal;
+  const hilang = dipetik(s.data) ? null : await alokasiHilang(farmerId, id);
+  if (hilang) return { ok: false as const, galat: hilang };
   const { error } = await db
     .from("harvest_lots")
     .update({ status: s.data, actual_date: dipetik(s.data) ? (lama.actual_date ?? hariIni()) : null })

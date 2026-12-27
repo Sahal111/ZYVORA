@@ -102,6 +102,7 @@ export type DataJadwal = {
   prepOrders: PersiapanPesanan[];
   activeShipments: PengirimanAktif[];
   historyShipments: RiwayatPengiriman[];
+  versi?: string | null; // updated_at baris tersimpan, untuk menolak simpan dari data usang
 };
 
 export type DetailJadwal = {

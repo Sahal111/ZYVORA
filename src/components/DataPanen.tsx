@@ -3,7 +3,7 @@
 import { PilihKomoditas } from "@/components/PilihKomoditas";
 import { useState } from "react";
 import { hapus, simpanLot, ubahStatus } from "@/app/dasbor/data-panen/actions";
-import { MUTU, ringkasPanen, STATUS_LOT, type LotTampil, type StatusLot } from "@/lib/panen";
+import { MUTU, ringkasPanen, STATUS_LOT, statusTampil, type LotTampil, type StatusLot } from "@/lib/panen";
 
 const NAMA: Record<StatusLot, string> = { perencanaan: "Perencanaan", menunggu: "Menunggu Panen", siap: "Siap Dijual", selesai: "Selesai" };
 const AWALAN: Record<StatusLot, string> = { perencanaan: "PLN", menunggu: "EST", siap: "PN", selesai: "PN" };
@@ -23,6 +23,7 @@ export function DataPanen({ lot, komoditas, hariIni }: { lot: LotTampil[]; komod
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState("");
   const r = ringkasPanen(lot);
+  const baris = lot.map((l) => ({ ...l, status: statusTampil(l), otomatis: statusTampil(l) !== l.status }));
 
   async function kirim(kerja: () => Promise<{ ok: boolean; galat?: string }>) {
     setSibuk(true);
@@ -185,7 +186,7 @@ export function DataPanen({ lot, komoditas, hariIni }: { lot: LotTampil[]; komod
               <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[#F7F8F7]/80 border border-[#EFEFEF]" role="tablist" aria-label="Filter status panen">
                 {(["all", "siap", "menunggu", "perencanaan", "selesai"] as const).map((t) => (
                   <button key={t} type="button" role="tab" aria-selected={status === t} onClick={() => setStatus(t)} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === t ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}>
-                    {t === "all" ? "Semua" : NAMA[t]} ({t === "all" ? lot.length : lot.filter((l) => l.status === t).length})
+                    {t === "all" ? "Semua" : NAMA[t]} ({t === "all" ? lot.length : baris.filter((l) => l.status === t).length})
                   </button>
                 ))}
               </div>
@@ -211,7 +212,7 @@ export function DataPanen({ lot, komoditas, hariIni }: { lot: LotTampil[]; komod
                 </tr>
               </thead>
               <tbody id="harvest-table-body" className="divide-y divide-[#EFEFEF]/70 text-xs">
-                {lot.map((l) => {
+                {baris.map((l) => {
                   const siap = l.status === "siap", selesai = l.status === "selesai";
                   const sisa = l.volume_kg - l.dialokasikan;
                   const persen = (sisa / l.volume_kg) * 100;
@@ -256,7 +257,7 @@ export function DataPanen({ lot, komoditas, hariIni }: { lot: LotTampil[]; komod
                         </div>
                       </td>
                       <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                        <select aria-label={`Status ${l.commodity} ${l.location}`} value={l.status} disabled={sibuk} onChange={(e) => kirim(() => ubahStatus(l.id, e.target.value))} className={`rounded-full border py-1 pl-2.5 pr-7 text-[11px] font-semibold ${BULAT[l.status]}`}>
+                        <select aria-label={`Status ${l.commodity} ${l.location}`} value={l.status} disabled={sibuk || l.otomatis} title={l.otomatis ? "Otomatis: seluruh lot sudah dialokasikan" : undefined} onChange={(e) => kirim(() => ubahStatus(l.id, e.target.value))} className={`rounded-full border py-1 pl-2.5 pr-7 text-[11px] font-semibold ${BULAT[l.status]}`}>
                           {STATUS_LOT.map((x) => <option key={x} value={x}>{NAMA[x]}</option>)}
                         </select>
                         <button type="button" disabled={sibuk} aria-label={`Hapus ${l.commodity} ${l.location}`} className="ml-2 text-[11px] font-semibold text-[#C62828] hover:underline disabled:opacity-50"
