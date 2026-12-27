@@ -5,8 +5,8 @@
 
 -- Petani demo (nama kota/kab harus sama dengan kolom admin2 pada data harga)
 insert into farmers (name, admin2, adm4_code, min_price_idr)
-values ('Pak Dedi (dummy)', 'TASIKMALAYA', '32.06.24.2002', 50000)   -- harga minimal: ASUMSI; adm4_code Desa Singaparna terverifikasi BMKG
-on conflict (name) do nothing;
+select 'Pak Dedi (dummy)', 'TASIKMALAYA', '32.06.24.2002', 50000   -- harga minimal: ASUMSI; adm4_code Desa Singaparna terverifikasi BMKG
+where not exists (select 1 from farmers where name = 'Pak Dedi (dummy)');
 
 -- Parameter asumsi (bisa diubah dari halaman Pengaturan). Lihat PROJECT.md bagian 8.5.
 insert into app_settings (key, value, note) values

@@ -194,3 +194,12 @@ it("kesepakatan bisa dibatalkan, kecuali pengirimannya sudah selesai", async () 
   from.mockReturnValueOnce(jadwal("#OFF-0003"));
   expect((await ubahPenawaranProspek(1, 3, "ditolak")).ok).toBe(false);
 });
+
+it("penawaran yang sudah sepakat tidak menghalangi penawaran baru", async () => {
+  const offer = { id: 3, commodity: "Cabai", status: "kesepakatan", is_current: true, approved_at: "2026-01-01" };
+  const q: any = { select: () => q, eq: () => q, order: async () => ({ data: [{ commodity: "Cabai", status: "berminat", prospect_offers: [offer] }], error: null }) };
+  from.mockReturnValueOnce(q);
+  const [p] = await daftarProspek(1);
+  expect(p).toMatchObject({ offer_status: null, offer_approved_at: null });
+  expect(p.prospect_offers).toHaveLength(1);
+});

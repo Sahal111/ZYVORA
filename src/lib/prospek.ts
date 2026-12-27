@@ -29,7 +29,7 @@ export async function daftarProspek(farmerId: string | number) {
   if (error) throw new Error(error.message);
   // Baris prospek hanya menampilkan penawaran yang masih berlaku; sisanya riwayat.
   return (data ?? []).map((p) => {
-    const berlaku = p.prospect_offers.filter((x) => x.is_current && x.status !== "ditolak");
+    const berlaku = p.prospect_offers.filter((x) => x.is_current && x.status !== "ditolak" && x.status !== "kesepakatan");
     const o = berlaku.find((x) => x.commodity === p.commodity) ?? berlaku[0];
     // Status lama tidak punya bukti konfirmasi buyer, jadi jangan tampilkan sebagai aktif.
     const kedaluwarsa = p.status === "aktif" && !!p.need_date && p.need_date < hariIni();
