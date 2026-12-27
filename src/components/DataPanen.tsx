@@ -3,10 +3,27 @@
 import { PilihKomoditas } from "@/components/PilihKomoditas";
 import { useState } from "react";
 import { hapus, simpanLot, ubahStatus } from "@/app/dasbor/data-panen/actions";
-import { MUTU, ringkasPanen, STATUS_LOT, statusTampil, type LotTampil, type StatusLot } from "@/lib/panen";
+import {
+  MUTU,
+  ringkasPanen,
+  STATUS_LOT,
+  statusTampil,
+  type LotTampil,
+  type StatusLot,
+} from "@/lib/panen";
 
-const NAMA: Record<StatusLot, string> = { perencanaan: "Perencanaan", menunggu: "Menunggu Panen", siap: "Siap Dijual", selesai: "Selesai" };
-const AWALAN: Record<StatusLot, string> = { perencanaan: "PLN", menunggu: "EST", siap: "PN", selesai: "PN" };
+const NAMA: Record<StatusLot, string> = {
+  perencanaan: "Perencanaan",
+  menunggu: "Menunggu Panen",
+  siap: "Siap Dijual",
+  selesai: "Selesai",
+};
+const AWALAN: Record<StatusLot, string> = {
+  perencanaan: "PLN",
+  menunggu: "EST",
+  siap: "PN",
+  selesai: "PN",
+};
 const BULAT: Record<StatusLot, string> = {
   siap: "bg-[#57A530]/10 border-[#57A530]/25 text-[#3F7F20]",
   menunggu: "bg-[#F7F8F7] border-[#EFEFEF] text-[#121315]",
@@ -14,7 +31,13 @@ const BULAT: Record<StatusLot, string> = {
   selesai: "bg-[#374631]/10 border-[#374631]/25 text-[#252C24]",
 };
 const kg = (n: number) => `${n.toLocaleString("id-ID")} kg`;
-const tgl = (t: string) => new Date(t).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+const tgl = (t: string) =>
+  new Date(t).toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 export function DataPanen({
   lot,

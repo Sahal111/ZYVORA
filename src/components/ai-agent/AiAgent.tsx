@@ -40,7 +40,11 @@ export function AiAgent({
   peta,
   runMenunggu,
   riwayat,
-}: OpsiSambung & { peta: DataPeta; runMenunggu: string | null; riwayat: { id: string; input_text: string }[] }) {
+}: OpsiSambung & {
+  peta: DataPeta;
+  runMenunggu: string | null;
+  riwayat: { id: string; input_text: string }[];
+}) {
   const [jam, setJam] = useState<[string, string] | null>(null);
   const [teks, setTeks] = useState(saran[0]?.teks ?? "");
   const [dipilih, setDipilih] = useState<number | null>(null);
@@ -159,7 +163,8 @@ export function AiAgent({
     if (!isi) return;
     bersihkan();
     void jalan(async () => {
-      const id: string = (await panggil("/api/runs", { inputText: isi }, lapor)).runId;
+      const id: string = (await panggil("/api/runs", { inputText: isi }, lapor))
+        .runId;
       setDaftarRiwayat((r) => [{ id, input_text: isi }, ...r].slice(0, 5));
       return id;
     });
@@ -176,16 +181,24 @@ export function AiAgent({
   const putuskan = (isiBody: object) => {
     if (!aktif) return;
     void jalan(
-      async () => (await panggil(`/api/approvals/${aktif.id}`, isiBody, lapor)).runId,
+      async () =>
+        (await panggil(`/api/approvals/${aktif.id}`, isiBody, lapor)).runId,
     );
   };
   const sesuaikan = () => {
     if (!aktif) return;
-    const isi = window.prompt("Harga baru (Rp per kg, tanpa desimal)", String(Math.round(aktif.harga)));
+    const isi = window.prompt(
+      "Harga baru (Rp per kg, tanpa desimal)",
+      String(Math.round(aktif.harga)),
+    );
     if (isi === null) return;
     const v = bacaHarga(isi);
-    if (v === null) return window.alert("Harga harus angka bulat, contoh 12500 atau 12.500. Tidak ada yang diubah.");
-    if (window.confirm(`Setujui draf dengan harga ${rp(v)}/kg?`)) putuskan({ decision: "edit", pricePerKg: v });
+    if (v === null)
+      return window.alert(
+        "Harga harus angka bulat, contoh 12500 atau 12.500. Tidak ada yang diubah.",
+      );
+    if (window.confirm(`Setujui draf dengan harga ${rp(v)}/kg?`))
+      putuskan({ decision: "edit", pricePerKg: v });
   };
 
   return (
@@ -399,11 +412,18 @@ export function AiAgent({
                   </div>
                   {daftarRiwayat.length > 0 && (
                     <details className="relative z-10 text-[11px] text-[#121315]">
-                      <summary className="cursor-pointer font-medium">Riwayat pertanyaan</summary>
+                      <summary className="cursor-pointer font-medium">
+                        Riwayat pertanyaan
+                      </summary>
                       <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
                         {daftarRiwayat.map((r) => (
                           <li key={r.id}>
-                            <button type="button" disabled={sibuk} onClick={() => bukaRiwayat(r)} className="w-full truncate rounded-full bg-white/70 px-3 py-1 text-left hover:bg-white">
+                            <button
+                              type="button"
+                              disabled={sibuk}
+                              onClick={() => bukaRiwayat(r)}
+                              className="w-full truncate rounded-full bg-white/70 px-3 py-1 text-left hover:bg-white"
+                            >
                               {r.input_text}
                             </button>
                           </li>
@@ -419,58 +439,53 @@ export function AiAgent({
               stok={stok}
               persetujuan={persetujuan}
               keluaran={
-                  status !== null && (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                                            className="flex flex-col gap-2 rounded-2xl bg-white/95 p-3"
-                    >
-                      <p className="m-0 text-[11px] font-medium text-[#3F4142]">
-                        {status}
-                      </p>
-                      <p className="m-0 whitespace-pre-line text-xs leading-5 text-[#121315]">
-                        {jawaban}
-                      </p>
-                      {/* Tautan, bukan window.open otomatis: browser memblokir jendela yang dibuka setelah menunggu server. */}
-                      {persetujuan.kirim && (
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                          <span className="text-[#121315]">
-                            Belum terkirim.
-                          </span>
-                          {persetujuan.kirim.wa && (
-                            <a
-                              className="rounded-full bg-[#3F7F20] px-3 py-1.5 text-white"
-                              href={persetujuan.kirim.wa}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Kirim lewat WhatsApp
-                            </a>
-                          )}
-                          {persetujuan.kirim.surel && (
-                            <a
-                              className="rounded-full border border-[#3F7F20] bg-white px-3 py-1.5 text-[#3F7F20]"
-                              href={persetujuan.kirim.surel}
-                            >
-                              Kirim lewat Email
-                            </a>
-                          )}
-                          {!persetujuan.kirim.wa &&
-                            !persetujuan.kirim.surel && (
-                              <a
-                                className="text-[#3F7F20] underline"
-                                href="/dasbor/jaringan-pembeli"
-                              >
-                                Isi kontak pembeli dulu
-                              </a>
-                            )}
-                        </div>
-                      )}
-                      <p className="m-0 text-[10px] text-[#3F4142]">
-                        {langkah}
-                      </p>
-                    </div>
-                  )
+                status !== null && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex flex-col gap-2 rounded-2xl bg-white/95 p-3"
+                  >
+                    <p className="m-0 text-[11px] font-medium text-[#3F4142]">
+                      {status}
+                    </p>
+                    <p className="m-0 whitespace-pre-line text-xs leading-5 text-[#121315]">
+                      {jawaban}
+                    </p>
+                    {/* Tautan, bukan window.open otomatis: browser memblokir jendela yang dibuka setelah menunggu server. */}
+                    {persetujuan.kirim && (
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                        <span className="text-[#121315]">Belum terkirim.</span>
+                        {persetujuan.kirim.wa && (
+                          <a
+                            className="rounded-full bg-[#3F7F20] px-3 py-1.5 text-white"
+                            href={persetujuan.kirim.wa}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Kirim lewat WhatsApp
+                          </a>
+                        )}
+                        {persetujuan.kirim.surel && (
+                          <a
+                            className="rounded-full border border-[#3F7F20] bg-white px-3 py-1.5 text-[#3F7F20]"
+                            href={persetujuan.kirim.surel}
+                          >
+                            Kirim lewat Email
+                          </a>
+                        )}
+                        {!persetujuan.kirim.wa && !persetujuan.kirim.surel && (
+                          <a
+                            className="text-[#3F7F20] underline"
+                            href="/dasbor/jaringan-pembeli"
+                          >
+                            Isi kontak pembeli dulu
+                          </a>
+                        )}
+                      </div>
+                    )}
+                    <p className="m-0 text-[10px] text-[#3F4142]">{langkah}</p>
+                  </div>
+                )
               }
               bisaPutus={bisaPutus}
               putuskan={putuskan}

@@ -1559,7 +1559,14 @@ function FormProfilModal({
           name="lokasi"
           value={provinsi && kota ? `${provinsi}|${kota}` : ""}
         />
-        <PilihDesa key={kota} kota={kota} desa={profil?.village ?? ""} kode={profil?.adm4Code ?? ""} label={LABEL} kolom={KOLOM} />
+        <PilihDesa
+          key={kota}
+          kota={kota}
+          desa={profil?.village ?? ""}
+          kode={profil?.adm4Code ?? ""}
+          label={LABEL}
+          kolom={KOLOM}
+        />
       </div>
 
       <fieldset className="rounded-2xl bg-white/75 border border-white/90 p-3 flex flex-col gap-2 border-0">
@@ -1593,7 +1600,8 @@ function FormProfilModal({
                 />
                 {c?.stokKg !== undefined && (
                   <span className="block font-normal">
-                    Stok siap jual di Data Panen: {c.stokKg.toLocaleString("id-ID")} kg
+                    Stok siap jual di Data Panen:{" "}
+                    {c.stokKg.toLocaleString("id-ID")} kg
                   </span>
                 )}
               </label>

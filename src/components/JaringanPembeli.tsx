@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import { simpanProspek } from "@/app/dasbor/jaringan-pembeli/actions";
-import { BarisProspek, CariProspek, tabProspek, teksProspek, type ItemProspek } from "./ProspekTersimpan";
+import {
+  BarisProspek,
+  CariProspek,
+  tabProspek,
+  teksProspek,
+  type ItemProspek,
+} from "./ProspekTersimpan";
 
 // Tampilan dikonversi dari template Stitch.
 export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
@@ -18,8 +24,13 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
   const berminat = jumlah("berminat");
   const nonaktif = jumlah("tidak_berminat");
   const total = prospek.length;
-  const adaYangTampil = prospek.some((p) => tampil(tabProspek(p.status), teksProspek(p)));
-  const hariIni = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" }).format(new Date());
+  const adaYangTampil = prospek.some((p) =>
+    tampil(tabProspek(p.status), teksProspek(p)),
+  );
+  const hariIni = new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "medium",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
 
   return (
     <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -30,7 +41,8 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               Jaringan Pembeli
             </h1>
             <p className="text-[14px] leading-5 text-[#3F4142] m-0">
-              Kelola prospek pembeli, catat kebutuhan, dan tindak lanjuti penawaran.
+              Kelola prospek pembeli, catat kebutuhan, dan tindak lanjuti
+              penawaran.
             </p>
           </div>
         </div>
@@ -59,7 +71,10 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           <button
             type="button"
             id="open-add-buyer"
-            onClick={() => { setGalat(""); setBuka(true); }}
+            onClick={() => {
+              setGalat("");
+              setBuka(true);
+            }}
             className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#121315] hover:bg-[#252C24] text-white text-[14px] leading-5 font-semibold pl-5 pr-1.5 py-1.5 shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors"
           >
             <span>Tambah Prospek</span>
@@ -270,7 +285,6 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 </p>
               </div>
             </div>
-
           </div>
 
           {/* Right Zone: Left-Accented Safeguard Callout */}
@@ -417,9 +431,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 <th className="py-3.5 px-2.5 font-semibold">
                   Sumber &amp; Bukti
                 </th>
-                <th className="py-3.5 px-2.5 font-semibold">
-                  Status
-                </th>
+                <th className="py-3.5 px-2.5 font-semibold">Status</th>
                 <th className="py-3.5 pl-2.5 pr-4 font-semibold text-right">
                   Aksi
                 </th>
@@ -430,16 +442,13 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               className="divide-y divide-[#EFEFEF]/70 text-xs"
             >
               {prospek.map((p) => (
-                <BarisProspek
-                  key={p.id}
-                  p={p}
-                  tampil={tampil}
-                />
+                <BarisProspek key={p.id} p={p} tampil={tampil} />
               ))}
               {!adaYangTampil && (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-[#3F4142]">
-                    Belum ada prospek di sini. Cari di Google Maps atau tambah manual.
+                    Belum ada prospek di sini. Cari di Google Maps atau tambah
+                    manual.
                   </td>
                 </tr>
               )}
@@ -513,7 +522,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                   Nama Usaha
                 </label>
                 <input
-                name="name"
+                  name="name"
                   type="text"
                   required
                   placeholder="Contoh: Koperasi Tani Makmur"
@@ -524,7 +533,10 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 <label className="block font-semibold text-[#121315] mb-1">
                   Jenis Usaha
                 </label>
-                <select name="type" className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs">
+                <select
+                  name="type"
+                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
+                >
                   <option>Koperasi</option>
                   <option>Grosir</option>
                   <option>Pasar Induk</option>
@@ -537,7 +549,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                   Lokasi
                 </label>
                 <input
-                name="location"
+                  name="location"
                   type="text"
                   required
                   placeholder="Contoh: Bandung, Jawa Barat"
@@ -573,7 +585,10 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 <label className="block font-semibold text-[#121315] mb-1">
                   Sumber Informasi
                 </label>
-                <select  name="source" className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs">
+                <select
+                  name="source"
+                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
+                >
                   <option>Temuan Internet (Maps / Web)</option>
                   <option>Direktori Kementan</option>
                   <option>Portal B2B</option>
@@ -581,8 +596,16 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 </select>
               </div>
               {galat && (
-                <p role="alert" className="sm:col-span-2 m-0 flex items-center gap-2 rounded-2xl border border-[#C62828]/30 bg-[#C62828]/5 px-3 py-2 font-semibold text-[#C62828]">
-                  <span aria-hidden="true" className="w-5 h-5 rounded-full bg-[#C62828] text-white inline-flex items-center justify-center shrink-0">!</span>
+                <p
+                  role="alert"
+                  className="sm:col-span-2 m-0 flex items-center gap-2 rounded-2xl border border-[#C62828]/30 bg-[#C62828]/5 px-3 py-2 font-semibold text-[#C62828]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-5 h-5 rounded-full bg-[#C62828] text-white inline-flex items-center justify-center shrink-0"
+                  >
+                    !
+                  </span>
                   {galat}
                 </p>
               )}
