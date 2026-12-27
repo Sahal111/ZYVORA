@@ -4,6 +4,10 @@
 
 ## [Belum dirilis] — 2026-12-27
 
+### Persetujuan tidak lagi macet (perlu migrasi `0039`)
+
+- Penawaran yang sudah ditutup (pembeli "Tidak berminat" atau kebutuhan berubah) tetap bisa ditolak (BUG-02).
+
 ### AI Agent membaca panen yang sudah dipetik
 
 - `get_farmer_profile` juga memuat `sudahDipanenKg`, `belumDipanenKg`, dan `hariSetelahTanam`.

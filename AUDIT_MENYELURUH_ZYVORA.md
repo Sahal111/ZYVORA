@@ -28,7 +28,7 @@ Semua path relatif terhadap `src/`, kecuali `supabase/`, `docs/`, `package.json`
 **Lima hal yang harus dibereskan dulu**
 
 1. Harga berumur 2,5 tahun bisa dipakai memeringkat kota tanpa peringatan (BUG-01).
-2. Persetujuan bisa macet selamanya dan tidak bisa ditolak (BUG-02, direproduksi).
+2. ✅ SELESAI: Persetujuan bisa macet selamanya dan tidak bisa ditolak (BUG-02, direproduksi).
 3. Petani tanpa catatan Data Panen bisa dibuatkan draf, tetapi tidak pernah bisa menyetujuinya (BUG-03, direproduksi).
 4. Kartu persetujuan tidak menampilkan isi pesan yang disetujui (BUG-04).
 5. Agen lupa pertanyaan sebelumnya (BUG-05).
@@ -395,7 +395,8 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `data/wfp_food_prices_idn.csv.gz`: Cabai Rawit (semua), Bawang Merah, Beras, Bawang Putih berakhir 2024-05-15. Impor Bapanas bisa menutup sebagian wilayah saja.
 - **Perbaikan terkecil:** tambah `stale: dataUsang(date)` di hasil kedua tool dan sebut di prompt.
 
-### BUG-02 · HIGH · Persetujuan macet, tidak bisa ditolak · Confirmed (direproduksi)
+### BUG-02 · HIGH · Persetujuan macet, tidak bisa ditolak · Confirmed (direproduksi) · ✅ SELESAI
+- **Status (27 Des 2026):** ✅ diperbaiki lewat migrasi `0039_reject_closed_offer.sql`, diuji di `gate.test.ts` dan PostgreSQL 16 lokal. Migrasi sudah dijalankan di Supabase dan diuji manual oleh pemilik (pembeli `tidak_berminat`, Tolak berhasil).
 - **Modul / komponen / kategori:** Persetujuan / `decideApproval`, trigger / Database
 - **Lokasi:** `agent/approvals.ts:116`, `supabase/migrations/0025_decide_approval_tx.sql:46`, `0021_close_offers_not_interested.sql:4`
 - **Aktual:** agen membuat draf, petani menandai pembeli "Tidak berminat". Trigger mengubah penawaran menjadi `ditolak`, approval tetap `pending`. Menekan Tolak menghasilkan 409 "Penawaran sudah berubah".
@@ -658,7 +659,7 @@ Memori percakapan; pencarian pembeli oleh agen; pencocokan kebutuhan; verifikasi
 
 ## 23. Flow yang Terputus
 
-1. Penawaran ditutup trigger → approval menggantung (BUG-02).
+1. ✅ SELESAI: Penawaran ditutup trigger → approval menggantung (BUG-02).
 2. Draf tanpa stok → tidak bisa disetujui (BUG-03).
 3. Agen bertanya balik → jawaban kehilangan konteks (BUG-05).
 4. Catatan Analisis Pasar → tidak dipakai agen.
@@ -681,7 +682,7 @@ Memori percakapan; pencarian pembeli oleh agen; pencocokan kebutuhan; verifikasi
 
 | Prioritas | Temuan |
 |---|---|
-| 1 Fundamental | BUG-02, 03, 01 |
+| 1 Fundamental | BUG-02 ✅ SELESAI, 03, 01 |
 | 2 Fungsi inti | BUG-04, 05, 07, 10, 11 |
 | 3 Integrasi dan konsistensi | BUG-08, 09, 13, 15 |
 | 4 UI/UX | BUG-12, 14, 16, 17, 18, 19, 20, 21, 22, 23 |

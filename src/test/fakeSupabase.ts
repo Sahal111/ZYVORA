@@ -210,7 +210,7 @@ export function fakeSupabase(
           return { data: null, error: { message: "approval_already_decided" } };
         const offer = a.p_offer_patch
           ? (tables.prospect_offers ?? []).find(
-              (r) => r.id === a.p_offer_id && r.status === "persetujuan",
+              (r) => r.id === a.p_offer_id && (r.status === "persetujuan" || (a.p_status === "rejected" && r.status === "ditolak")),
             )
           : null;
         if (a.p_offer_patch && !offer)
