@@ -128,16 +128,16 @@ class Query implements PromiseLike<{ data: any; error: any }> {
       else this.rows.push({ ...row });
       return this.result([]);
     }
-        if (this.write?.kind === "delete") {
-          const hit = this.rows.filter((r) => this.filters.every((f) => f(r)));
-          for (const r of hit) this.rows.splice(this.rows.indexOf(r), 1);
-          return this.result(hit);
-        }
-        if (this.write?.kind === "update") {
-          const hit = this.rows.filter((r) => this.filters.every((f) => f(r)));
-          for (const r of hit) Object.assign(r, this.write.patch);
-          return this.result(hit);
-        }
+    if (this.write?.kind === "delete") {
+      const hit = this.rows.filter((r) => this.filters.every((f) => f(r)));
+      for (const r of hit) this.rows.splice(this.rows.indexOf(r), 1);
+      return this.result(hit);
+    }
+    if (this.write?.kind === "update") {
+      const hit = this.rows.filter((r) => this.filters.every((f) => f(r)));
+      for (const r of hit) Object.assign(r, this.write.patch);
+      return this.result(hit);
+    }
     let out = this.rows.filter((r) => this.filters.every((f) => f(r)));
     for (const o of [...this.orderBy].reverse()) {
       out = [...out].sort(
@@ -167,19 +167,39 @@ export function fakeSupabase(
 ): any {
   return {
     from: (t: string) =>
-      new Query((tables[t] ??= []), unique[t] ? [unique[t]] : [], t === "prospect_offers"),
+      new Query(
+        (tables[t] ??= []),
+        unique[t] ? [unique[t]] : [],
+        t === "prospect_offers",
+      ),
     rpc: async (name: string, a: Row) => {
       if (name === "create_run_daily_limit") {
-        if (!a.p_user_id || !a.p_input_text || !Number.isInteger(a.p_limit) || a.p_limit < 0)
+        if (
+          !a.p_user_id ||
+          !a.p_input_text ||
+          !Number.isInteger(a.p_limit) ||
+          a.p_limit < 0
+        )
           return { data: null, error: { message: "invalid_run_request" } };
         const wib = 7 * 3600e3;
-        const start = new Date(Math.floor((Date.now() + wib) / 86400e3) * 86400e3 - wib).toISOString();
+        const start = new Date(
+          Math.floor((Date.now() + wib) / 86400e3) * 86400e3 - wib,
+        ).toISOString();
         const runs = (tables.agent_runs ??= []);
-        const count = runs.filter((r) => r.user_id === a.p_user_id && String(r.created_at) >= start).length;
+        const count = runs.filter(
+          (r) => r.user_id === a.p_user_id && String(r.created_at) >= start,
+        ).length;
         if (count >= a.p_limit) return { data: null, error: null };
         const now = new Date().toISOString();
         const id = randomUUID();
-        runs.push({ id, user_id: a.p_user_id, input_text: a.p_input_text, status: "running", created_at: now, updated_at: now });
+        runs.push({
+          id,
+          user_id: a.p_user_id,
+          input_text: a.p_input_text,
+          status: "running",
+          created_at: now,
+          updated_at: now,
+        });
         return { data: id, error: null };
       }
       if (name === "decide_approval_tx") {
@@ -194,8 +214,13 @@ export function fakeSupabase(
             )
           : null;
         if (a.p_offer_patch && !offer)
-          return { data: null, error: { message: "offer_changed_before_decision" } };
-        const run = (tables.agent_runs ?? []).find((r) => r.id === approval.run_id);
+          return {
+            data: null,
+            error: { message: "offer_changed_before_decision" },
+          };
+        const run = (tables.agent_runs ?? []).find(
+          (r) => r.id === approval.run_id,
+        );
         if (!run)
           return { data: null, error: { message: "approval_run_not_found" } };
         Object.assign(approval, {
@@ -213,33 +238,10 @@ export function fakeSupabase(
         const all = (tables.price_observations ?? []).map((r) => r.commodity);
         return { data: [...new Set(all)].sort(), error: null };
       }
-      if (name === "save_farmer_profile") {
-        const farmers = (tables.farmers ??= []);
-        let f = farmers.find((x) => x.user_id === a.p_user_id);
-        const p = a.p_profile;
-        const fields = {
-          name: p.name,
-          admin1: p.admin1,
-          admin2: p.admin2,
-          village: p.village,
-          phone: p.phone,
-          adm4_code: p.adm4_code || null,
-        };
-        if (!f) {
-          f = { id: randomUUID(), user_id: a.p_user_id, is_real: true, consent_at: "now", ...fields };
-          farmers.push(f);
-        } else Object.assign(f, fields);
-        const lama = (tables.farmer_crops ??= []);
-        const crops = lama.filter((c) => c.farmer_id !== f!.id);
-        for (const c of a.p_crops) {
-          const ada = lama.find((x) => x.farmer_id === f!.id && x.commodity === c.commodity);
-          crops.push({ active: true, ...ada, farmer_id: f.id, ...c });
-        }
-        tables.farmer_crops = crops;
-        return { data: f.id, error: null };
-      }
       if (name === "save_farmer_settings") {
-        const farmer = (tables.farmers ?? []).find((x) => x.user_id === a.p_user_id);
+        const farmer = (tables.farmers ?? []).find(
+          (x) => x.user_id === a.p_user_id,
+        );
         if (!farmer) return { data: null, error: null };
         const settings = { ...(farmer.settings ?? {}) };
         for (const key of ["notif", "ai", "pref", "privasi"]) {

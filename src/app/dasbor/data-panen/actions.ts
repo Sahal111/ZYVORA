@@ -10,8 +10,13 @@ export async function simpanLot(data: unknown) {
   return hasil;
 }
 
-export async function ubahStatus(id: number, status: string) {
-  const hasil = await ubahStatusLot((await requireFarmer()).id, id, status);
+export async function ubahStatus(id: number, status: string, volume?: number) {
+  const hasil = await ubahStatusLot(
+    (await requireFarmer()).id,
+    id,
+    status,
+    volume,
+  );
   if (hasil.ok) revalidatePath("/dasbor/data-panen");
   return hasil;
 }

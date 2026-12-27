@@ -4,6 +4,26 @@
 
 ## [Belum dirilis] — 2026-12-27
 
+### Tanda konfirmasi panen
+
+- Lot yang belum dipetik dan sudah sampai tanggal panennya diberi tanda di Data Panen.
+- Saat lot dikonfirmasi sudah dipetik, petani mengisi jumlah kg yang benar-benar dipanen.
+
+### AI Agent membaca jadwal tanam dan panen
+
+- `get_farmer_profile` memuat `penanaman` dan `jadwalPanen`. Status panen tetap dikonfirmasi petani, tidak berubah otomatis.
+
+### Data Lahan menjadi induk komoditas (perlu migrasi `0037`)
+
+- Satu lahan bisa punya beberapa komoditas. Form identitas tidak lagi meminta komoditas. Data Panen memilih lahan dan komoditas.
+- Masa/musim diganti tanggal tanam (migrasi `0038`); hitungan dipanen mulai dari tanggal itu. Form komoditas mengisi otomatis data lama.
+- Tabel komoditas menampilkan jumlah yang sudah dipanen dibanding perkiraan.
+
+### Data Panen memakai Data Lahan
+
+- Form Catat Data Panen: pilih lahan dari dropdown; komoditas dan lokasi terisi dari lahan itu. Tanpa lahan, petani diarahkan ke Profil.
+- Komoditas lahan hanya boleh dari Komoditas Pertanian (diperiksa di server); koordinat dan catatan dilipat sebagai isian opsional.
+
 ### Profil untuk seluruh Indonesia
 
 - Pilihan provinsi dan kabupaten/kota mencakup seluruh Indonesia. Daerah tanpa data pasar memakai rata-rata nasional (sudah dilabeli); tujuan jual diambil dari provinsi petani.

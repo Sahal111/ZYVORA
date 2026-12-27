@@ -83,7 +83,11 @@ export async function getWeatherForecast(
   let at: number;
   let source: "live" | "cache" = "cache";
   let stale = false;
-  if (cached && now() - cached.at < TTL_MS && cached.data.lokasi.lat !== undefined) {
+  if (
+    cached &&
+    now() - cached.at < TTL_MS &&
+    cached.data.lokasi.lat !== undefined
+  ) {
     ({ data, at } = cached);
   } else {
     try {
@@ -91,13 +95,11 @@ export async function getWeatherForecast(
       at = now();
       source = "live";
       // Cache yang gagal ditulis tidak menggagalkan jawaban.
-      await db
-        .from("weather_cache")
-        .upsert({
-          adm4_code: adm4,
-          fetched_at: new Date(at).toISOString(),
-          payload: data,
-        });
+      await db.from("weather_cache").upsert({
+        adm4_code: adm4,
+        fetched_at: new Date(at).toISOString(),
+        payload: data,
+      });
     } catch (e) {
       if (!cached)
         throw new Error(
@@ -108,51 +110,52 @@ export async function getWeatherForecast(
     }
   }
 
-    const ageMinutes = Math.round((now() - at) / 60000);
-    // "Hari ini" dihitung di server pada zona waktu lokasi; model tidak boleh menebaknya dari urutan data.
-    const tz = data.lokasi.timezone;
-    const dayNum = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
-    const today = dayNum(
-      new Date(now()).toLocaleDateString("en-CA", { timeZone: tz }),
+  const ageMinutes = Math.round((now() - at) / 60000);
+  // "Hari ini" dihitung di server pada zona waktu lokasi; model tidak boleh menebaknya dari urutan data.
+  const tz = data.lokasi.timezone;
+  const dayNum = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+  const today = dayNum(
+    new Date(now()).toLocaleDateString("en-CA", { timeZone: tz }),
+  );
+  const weekday = new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    timeZone: "UTC",
+  });
+  const upcoming = data.data[0].cuaca
+    .filter((day) => dayNum(day[0].local_datetime) >= today)
+    .slice(0, input.days ?? 3);
+  if (!upcoming.length)
+    throw new Error(
+      "Data prakiraan BMKG sudah lewat; tidak ada hari mendatang",
     );
-    const weekday = new Intl.DateTimeFormat("id-ID", {
-      weekday: "long",
-      timeZone: "UTC",
-    });
-    const upcoming = data.data[0].cuaca
-      .filter((day) => dayNum(day[0].local_datetime) >= today)
-      .slice(0, input.days ?? 3);
-    if (!upcoming.length)
-      throw new Error(
-        "Data prakiraan BMKG sudah lewat; tidak ada hari mendatang",
-      );
-    const days = upcoming.map((day) => {
-      const offset = Math.round(
-        (dayNum(day[0].local_datetime) - today) / 864e5,
-      );
-      return {
-        date: day[0].local_datetime.slice(0, 10),
-        weekday: weekday.format(dayNum(day[0].local_datetime)),
-        offset,
-        label: ["hari ini", "besok", "lusa"][offset] ?? `${offset} hari lagi`,
-        minTempC: Math.min(...day.map((s) => s.t)),
-        maxTempC: Math.max(...day.map((s) => s.t)),
-        rainSlots: day.filter((s) => RAIN.test(s.weather_desc)).length,
-        slots: day.map((s) => ({
-          time: s.local_datetime.slice(11, 16),
-          desc: s.weather_desc,
-          tempC: s.t,
-          humidityPct: s.hu,
-          windKmh: s.ws,
-        })),
-      };
-    });
+  const days = upcoming.map((day) => {
+    const offset = Math.round((dayNum(day[0].local_datetime) - today) / 864e5);
+    return {
+      date: day[0].local_datetime.slice(0, 10),
+      weekday: weekday.format(dayNum(day[0].local_datetime)),
+      offset,
+      label: ["hari ini", "besok", "lusa"][offset] ?? `${offset} hari lagi`,
+      minTempC: Math.min(...day.map((s) => s.t)),
+      maxTempC: Math.max(...day.map((s) => s.t)),
+      rainSlots: day.filter((s) => RAIN.test(s.weather_desc)).length,
+      slots: day.map((s) => ({
+        time: s.local_datetime.slice(11, 16),
+        desc: s.weather_desc,
+        tempC: s.t,
+        humidityPct: s.hu,
+        windKmh: s.ws,
+      })),
+    };
+  });
   const l = data.lokasi;
   return {
     location: `${l.desa}, ${l.kecamatan}, ${l.kotkab}, ${l.provinsi}`,
     timezone: l.timezone,
     // Titik desa menurut BMKG, untuk pin lahan di peta.
-    point: l.lat === undefined || l.lon === undefined ? null : { lat: l.lat, lng: l.lon, desa: l.desa },
+    point:
+      l.lat === undefined || l.lon === undefined
+        ? null
+        : { lat: l.lat, lng: l.lon, desa: l.desa },
     source,
     stale,
     ageMinutes,

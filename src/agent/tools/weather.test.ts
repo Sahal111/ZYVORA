@@ -144,33 +144,37 @@ describe("get_weather_forecast", () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 
-    it("label relatif dihitung dari tanggal server (WIB), data lampau dibuang", async () => {
-      const r = await run(okFetch());
-      expect(r.days.map((d) => [d.label, d.weekday])).toEqual([
-        ["hari ini", "Minggu"],
-        ["besok", "Senin"],
-        ["lusa", "Selasa"],
-      ]);
-      // 22 Des 06:00 WIB: hari 20 dan 21 sudah lewat, tinggal "hari ini" = 22.
-      t.weather_cache.length = 0;
-      seedCache(HOUR);
-      const late = Date.parse("2026-12-21T23:00:00Z");
-      const r2 = await getWeatherForecast({}, FID, {
-        fetch: failFetch(),
-        now: () => late,
-      });
-      expect(r2.days.map((d) => [d.date, d.label])).toEqual([
-        ["2026-12-22", "hari ini"],
-      ]);
+  it("label relatif dihitung dari tanggal server (WIB), data lampau dibuang", async () => {
+    const r = await run(okFetch());
+    expect(r.days.map((d) => [d.label, d.weekday])).toEqual([
+      ["hari ini", "Minggu"],
+      ["besok", "Senin"],
+      ["lusa", "Selasa"],
+    ]);
+    // 22 Des 06:00 WIB: hari 20 dan 21 sudah lewat, tinggal "hari ini" = 22.
+    t.weather_cache.length = 0;
+    seedCache(HOUR);
+    const late = Date.parse("2026-12-21T23:00:00Z");
+    const r2 = await getWeatherForecast({}, FID, {
+      fetch: failFetch(),
+      now: () => late,
     });
-    
+    expect(r2.days.map((d) => [d.date, d.label])).toEqual([
+      ["2026-12-22", "hari ini"],
+    ]);
+  });
+
   it("cache lama tanpa koordinat diambil ulang; kalau BMKG gagal tetap dipakai tanpa titik", async () => {
     const { lat: _a, lon: _o, ...lokasi } = FIXTURE.lokasi;
     seedCache(HOUR, { ...FIXTURE, lokasi });
     expect(await run(failFetch())).toMatchObject({ stale: true, point: null });
     const r = await run(okFetch());
     expect(r.source).toBe("live");
-    expect(r.point).toEqual({ lat: FIXTURE.lokasi.lat, lng: FIXTURE.lokasi.lon, desa: FIXTURE.lokasi.desa });
+    expect(r.point).toEqual({
+      lat: FIXTURE.lokasi.lat,
+      lng: FIXTURE.lokasi.lon,
+      desa: FIXTURE.lokasi.desa,
+    });
   });
 
   it("days membatasi jumlah hari", async () => {
@@ -197,31 +201,26 @@ describe("get_weather_forecast", () => {
       async (..._args: unknown[]) =>
         new Response(JSON.stringify(FIXTURE), { status: 200 }),
     );
-       vi.stubGlobal("fetch", f);
-       // callTool memakai Date.now; bekukan ke T0 agar fixture tidak kedaluwarsa.
-       vi.useFakeTimers({ toFake: ["Date"] });
-       vi.setSystemTime(T0);
-       try {
-         const r = await callTool(
-           "get_weather_forecast",
-           { adm4: "99.99.99.9999", days: 1 },
-           { farmerId: FID },
-         );
-         expect(r.ok).toBe(true);
-         expect(String(f.mock.calls[0][0])).toContain(`adm4=${ADM4}`);
-         expect(String(f.mock.calls[0][0])).not.toContain("99.99");
-       } finally {
-         vi.useRealTimers();
-         vi.unstubAllGlobals();
-       }
+    vi.stubGlobal("fetch", f);
+    // callTool memakai Date.now; bekukan ke T0 agar fixture tidak kedaluwarsa.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(T0);
+    try {
+      const r = await callTool(
+        "get_weather_forecast",
+        { adm4: "99.99.99.9999", days: 1 },
+        { farmerId: FID },
+      );
+      expect(r.ok).toBe(true);
+      expect(String(f.mock.calls[0][0])).toContain(`adm4=${ADM4}`);
+      expect(String(f.mock.calls[0][0])).not.toContain("99.99");
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
     expect(
-      (
-        await callTool(
-          "get_weather_forecast",
-          { days: 9 },
-          { farmerId: FID },
-        )
-      ).ok,
+      (await callTool("get_weather_forecast", { days: 9 }, { farmerId: FID }))
+        .ok,
     ).toBe(false);
   });
 });

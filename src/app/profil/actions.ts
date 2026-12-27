@@ -6,6 +6,9 @@ import {
   farmFromForm,
   landFromForm,
   profileFromForm,
+  plantingFromForm,
+  savePlanting,
+  hapusPlanting,
   saveFarmProfile,
   saveLand,
   hapusLand,
@@ -58,6 +61,28 @@ export async function hapusLahan(id: string) {
   return ok;
 }
 
+export async function simpanTanaman(
+  _: ProfilState,
+  data: FormData,
+): Promise<ProfilState> {
+  const { userId } = await requireUser();
+  const hasil = await savePlanting(userId, plantingFromForm(data));
+  if (!hasil.ok) return { galat: hasil.errors };
+  revalidatePath("/profil");
+  revalidatePath("/dasbor", "layout");
+  return { ok: true };
+}
+
+export async function hapusTanaman(commodity: string, id?: string) {
+  const { userId } = await requireUser();
+  const ok = await hapusPlanting(userId, String(commodity), id && String(id));
+  if (ok) {
+    revalidatePath("/profil");
+    revalidatePath("/dasbor", "layout");
+  }
+  return ok;
+}
+
 export async function ubahAktifKomoditas(commodity: string, active: boolean) {
   const { userId } = await requireUser();
   await setCropActive(userId, String(commodity), active === true);
@@ -76,8 +101,7 @@ export async function ubahSandi(
   const lama = teks("lama");
   const baru = teks("baru");
   if (!lama) return { galat: "Isi kata sandi saat ini." };
-  if (baru.length < 8)
-    return { galat: "Kata sandi baru minimal 8 karakter." };
+  if (baru.length < 8) return { galat: "Kata sandi baru minimal 8 karakter." };
   if (baru !== teks("konfirmasi"))
     return { galat: "Konfirmasi kata sandi baru tidak cocok." };
 

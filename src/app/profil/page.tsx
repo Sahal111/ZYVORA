@@ -3,7 +3,7 @@ import { getWeatherForecast } from "@/agent/tools/weather";
 import { knownCommodities } from "@/agent/tools/options";
 import { ProfilPetani } from "@/components/profil/ProfilPetani";
 import { hasilTani } from "@/lib/komoditas";
-import { muatPanen, stokBebas } from "@/lib/panen";
+import { awalMusim, muatPanen, totalDipanen } from "@/lib/panen";
 import { getProfile, daftarWilayah } from "@/lib/profile";
 import { currentFarmer, requireUser } from "../session";
 
@@ -17,7 +17,11 @@ export default async function Profil() {
     knownCommodities(),
   ]);
 
-  let cuaca = { kota: profil?.admin2 ?? "", suhu: "", desc: "Cuaca belum tersedia" };
+  let cuaca = {
+    kota: profil?.admin2 ?? "",
+    suhu: "",
+    desc: "Cuaca belum tersedia",
+  };
   if (profil?.adm4Code) {
     try {
       const petani = await currentFarmer();
@@ -36,15 +40,37 @@ export default async function Profil() {
     }
   }
 
-  // Gagal baca stok: form tampil tanpa keterangan stok.
-  const petaniStok = profil ? await currentFarmer() : null;
-  const stok = petaniStok ? await muatPanen(petaniStok.id).then(stokBebas, () => null) : null;
+  // Gagal baca panen: tabel tampil tanpa keterangan dipanen.
+  const petaniPanen = profil ? await currentFarmer() : null;
+  const sejak = awalMusim(profil?.plantings ?? []);
+  const panen = petaniPanen
+    ? await muatPanen(petaniPanen.id).then(
+        (l) => totalDipanen(l, sejak),
+        () => null,
+      )
+    : null;
 
   return (
     <ProfilPetani
       akun={{ email, name }}
       hasPassword={hasPassword}
-      profil={profil && { ...profil, crops: profil.crops.map((c) => ({ ...c, stokKg: stok?.get(c.commodity.trim().toLowerCase()) })) }}
+      profil={
+        profil && {
+          ...profil,
+          crops: profil.crops.map((c) => {
+            const k = c.commodity.trim().toLowerCase();
+            const dipanenSejak = sejak.get(k);
+            // Sudah tanam tetapi belum panen tetap tampil sebagai 0.
+            return {
+              ...c,
+              dipanenSejak,
+              dipanenKg: panen
+                ? (panen.get(k) ?? (dipanenSejak ? 0 : undefined))
+                : undefined,
+            };
+          }),
+        }
+      }
       lokasi={lokasi}
       komoditas={hasilTani(komoditas)}
       cuaca={cuaca}

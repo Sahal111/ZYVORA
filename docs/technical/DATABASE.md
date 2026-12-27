@@ -40,6 +40,8 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
 
 **`farmer_lands`** (migrasi `0013`): `id` (uuid PK), `farmer_id` (FK → `farmers.id`, ON DELETE CASCADE), `name`, `location`, `area_ha` (numeric > 0), `commodity`, `ownership`, `coords`, `notes`, `created_at`. Index `(farmer_id, created_at)`; RLS aktif tanpa kebijakan. Disimpan lewat `saveLand`/`simpanLahan` (memeriksa `farmer_id` milik sesi) dan dibaca `getProfile`/`getFarmerProfile`.
 
+**`farmer_plantings`** (migrasi `0037`): komoditas per lahan. `id`, `farmer_id`, `land_id` (FK → `farmer_lands.id`, cascade), `commodity`, `variety`, `planted_on` (migrasi `0038`), `cycle` (tidak dipakai lagi), `est_volume_kg`, unik `(land_id, commodity)`. Harga minimal tetap di `farmer_crops`, yang `est_volume_kg`-nya dihitung dari jumlah baris ini. `farmer_lands.commodity` tidak dipakai lagi.
+
 **`buyers`**: `id` (bigint identity PK), `name` (unik), `type` (`pasar_induk`|`katering`|`restoran`), `admin2` (not null), `min_volume_kg`, `max_volume_kg`, `transport_cost_per_kg` (ASUMSI).
 
 **`app_settings`**: `key` (PK), `value` (jsonb), `note`. Isi seed: `shrinkage_pct` 0.05, `wholesale_factor` 0.8, `spike_threshold` 0.2, `price_round_to` 500 (semuanya ASUMSI kecuali pembulatan).

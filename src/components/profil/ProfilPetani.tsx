@@ -3,13 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { keluar } from "@/app/masuk/actions";
 import { PilihDesa } from "./PilihDesa";
 import { PilihKomoditas } from "@/components/PilihKomoditas";
@@ -20,6 +14,8 @@ import {
   simpanUsaha,
   ubahAktifKomoditas,
   ubahSandi,
+  simpanTanaman,
+  hapusTanaman,
 } from "@/app/profil/actions";
 import { MenuDasbor } from "@/components/MenuDasbor";
 
@@ -42,7 +38,8 @@ type ProfilData = {
   crops: {
     commodity: string;
     estVolumeKg?: number;
-    stokKg?: number;
+    dipanenKg?: number;
+    dipanenSejak?: string;
     minPriceIdr: number;
     active: boolean;
     variety: string;
@@ -51,6 +48,14 @@ type ProfilData = {
     grade: string;
   }[];
   lands: Lahan[];
+  plantings: {
+    id: string;
+    landId: string;
+    commodity: string;
+    variety: string;
+    plantedOn: string;
+    estVolumeKg?: number;
+  }[];
   approvedAgreements: number;
   lotDipanen: number;
 };
@@ -69,19 +74,10 @@ type Lahan = {
   name: string;
   location: string;
   area: number;
-  commodity: string;
   ownership: string;
   coords: string;
   notes: string;
 };
-
-// Detail per komoditas yang disimpan di farmer_crops; dipakai kedua form.
-const DETAIL = [
-  ["variety", "Varietas", "cth. Dewata"],
-  ["area", "Luas area tanam", "cth. 0,5 ha"],
-  ["cycle", "Masa/musim", "cth. 75 hari, kemarau"],
-  ["grade", "Grade biasa", "cth. Grade A"],
-] as const;
 
 const IKON: Record<string, ReactNode> = {
   edit: (
@@ -269,6 +265,14 @@ function Jam() {
   );
 }
 
+const tanggal = (t: string) =>
+  new Date(t).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
 export function ProfilPetani({
   akun,
   hasPassword,
@@ -299,17 +303,34 @@ export function ProfilPetani({
     0,
   );
 
-  const barisKomoditas = (profil?.crops ?? []).map((c) => ({
-    id: c.commodity,
-    name: c.commodity,
-    variety: c.variety || "—",
-    area: c.area || "—",
-    cycle: c.cycle || "—",
-    grade: c.grade || "—",
-    active: c.active,
-  }));
-
-  const komoditasTampil = barisKomoditas.length;
+  // Satu baris per komoditas per lahan; komoditas lama tanpa lahan tetap tampil agar bisa dihapus.
+  const barisKomoditas = (profil?.crops ?? []).flatMap((c) => {
+    const tanam = (profil?.plantings ?? []).filter(
+      (t) => t.commodity === c.commodity,
+    );
+    return (tanam.length ? tanam : [undefined]).map((t) => ({
+      key: t?.id ?? c.commodity,
+      tanamId: t?.id,
+      name: c.commodity,
+      lahan:
+        profil?.lands.find((l) => l.id === t?.landId)?.name ??
+        "Belum terhubung",
+      variety: t?.variety || "—",
+      tanam: t?.plantedOn ? tanggal(t.plantedOn) : "—",
+      hasil:
+        t?.estVolumeKg == null
+          ? "—"
+          : `${t.estVolumeKg.toLocaleString("id-ID")} kg`,
+      harga: `Rp${c.minPriceIdr.toLocaleString("id-ID")}`,
+      active: c.active,
+      // Total per komoditas (semua lahan), karena catatan panen tidak terikat ke lahan.
+      dipanen:
+        c.dipanenKg === undefined
+          ? ""
+          : `Dipanen ${c.dipanenKg.toLocaleString("id-ID")}${c.estVolumeKg == null ? "" : ` dari perkiraan ${c.estVolumeKg.toLocaleString("id-ID")}`} kg${c.dipanenSejak ? ` sejak ${tanggal(c.dipanenSejak)}` : ""}${tanam.length > 1 ? " (semua lahan)" : ""}`,
+    }));
+  });
+  const komoditasTampil = profil?.crops.length ?? 0;
   const komoditasUtama = profil?.farm.mainCommodity || "—";
 
   const [mengubah, setMengubah] = useState("");
@@ -1050,7 +1071,10 @@ export function ProfilPetani({
                               Komoditas
                             </dt>
                             <dd className="font-semibold text-[#3F7F20] m-0">
-                              {l.commodity}
+                              {(profil?.plantings ?? [])
+                                .filter((t) => t.landId === l.id)
+                                .map((t) => t.commodity)
+                                .join(", ") || "Belum ada"}
                             </dd>
                           </div>
                           <div className={KUTIPAN}>
@@ -1150,7 +1174,11 @@ export function ProfilPetani({
                     type="button"
                     onClick={() =>
                       setModal(
-                        profil ? { jenis: "komoditas" } : { jenis: "profil" },
+                        !profil
+                          ? { jenis: "profil" }
+                          : profil.lands.length
+                            ? { jenis: "komoditas" }
+                            : { jenis: "lahan" },
                       )
                     }
                     className="inline-flex items-center gap-1.5 rounded-full bg-[#3F7F20] hover:bg-[#4A9128] text-white px-4 py-1.5 text-xs font-semibold transition-colors shrink-0"
@@ -1165,12 +1193,17 @@ export function ProfilPetani({
                     <thead>
                       <tr className="border-b border-[#EFEFEF] text-[#3F4142]">
                         <th className="py-2 pr-3 font-semibold">Komoditas</th>
+                        <th className="py-2 pr-3 font-semibold">Lahan</th>
                         <th className="py-2 pr-3 font-semibold">Varietas</th>
-                        <th className="py-2 pr-3 font-semibold">Luas Tanam</th>
                         <th className="py-2 pr-3 font-semibold">
-                          Masa &amp; Musim
+                          Tanggal Tanam
                         </th>
-                        <th className="py-2 pr-3 font-semibold">Grade Biasa</th>
+                        <th className="py-2 pr-3 font-semibold">
+                          Perkiraan Hasil
+                        </th>
+                        <th className="py-2 pr-3 font-semibold">
+                          Harga Minimal
+                        </th>
                         <th className="py-2 pr-3 font-semibold">Status</th>
                         <th className="py-2 font-semibold text-right">
                           Kelola
@@ -1184,7 +1217,7 @@ export function ProfilPetani({
                       {barisKomoditas.length === 0 && (
                         <tr>
                           <td
-                            colSpan={7}
+                            colSpan={8}
                             className="py-4 text-center text-[#3F4142]"
                           >
                             Belum ada komoditas. Tambah Komoditas untuk mengisi
@@ -1194,24 +1227,24 @@ export function ProfilPetani({
                       )}
                       {barisKomoditas.map((c) => (
                         <tr
-                          key={c.id}
+                          key={c.key}
                           className="hover:bg-[#F7F8F7]/55 transition-colors"
                         >
                           <td className="py-3 pr-3 font-bold text-[#121315]">
                             {c.name}
+                            {c.dipanen && (
+                              <span className="block text-[11px] font-normal text-[#3F4142]">
+                                {c.dipanen}
+                              </span>
+                            )}
                           </td>
-                          <td className="py-3 pr-3 text-[#121315]">
-                            {c.variety}
-                          </td>
-                          <td className="py-3 pr-3 tabular-nums text-[#121315]">
-                            {c.area}
-                          </td>
-                          <td className="py-3 pr-3 text-[#3F4142]">
-                            {c.cycle}
-                          </td>
-                          <td className="py-3 pr-3 text-[#121315]">
-                            {c.grade}
-                          </td>
+                          {[c.lahan, c.variety, c.tanam, c.hasil, c.harga].map(
+                            (v, i) => (
+                              <td key={i} className="py-3 pr-3 text-[#121315]">
+                                {v}
+                              </td>
+                            ),
+                          )}
                           <td className="py-3 pr-3 whitespace-nowrap">
                             <span
                               className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${c.active ? "bg-[#F7F8F7] text-[#252C24] border border-[#57A530]/35" : "bg-[#F7F8F7] text-[#3F4142] border border-[#EFEFEF]"}`}
@@ -1227,6 +1260,26 @@ export function ProfilPetani({
                               className="rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] px-3 py-1 text-[11px] font-semibold text-[#121315] transition-colors"
                             >
                               {c.active ? "Nonaktifkan" : "Aktifkan"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (
+                                  !window.confirm(
+                                    `Hapus ${c.name} (${c.lahan})?`,
+                                  )
+                                )
+                                  return;
+                                const ok = await hapusTanaman(
+                                  c.name,
+                                  c.tanamId,
+                                ).catch(() => false);
+                                if (ok) router.refresh();
+                                else window.alert("Gagal menghapus komoditas.");
+                              }}
+                              className="ml-2 text-[11px] font-semibold text-red-700 hover:underline"
+                            >
+                              Hapus
                             </button>
                           </td>
                         </tr>
@@ -1383,7 +1436,6 @@ export function ProfilPetani({
                   profil={profil}
                   akun={akun}
                   lokasi={lokasi}
-                  komoditas={komoditas}
                   onClose={tutup}
                   onDone={() => {
                     tutup();
@@ -1410,8 +1462,6 @@ export function ProfilPetani({
                       : undefined
                   }
                   defaultLokasi={profil.admin2 ? rapikan(profil.admin2) : ""}
-                  defaultKomoditas={profil.crops[0]?.commodity ?? ""}
-                  komoditas={komoditas}
                   onDone={() => {
                     tutup();
                     router.refresh();
@@ -1443,26 +1493,17 @@ function FormProfilModal({
   profil,
   akun,
   lokasi,
-  komoditas,
   onClose,
   onDone,
 }: {
   profil: ProfilData | null;
   akun: { email: string; name: string };
   lokasi: { admin1: string; admin2: string }[];
-  komoditas: string[];
   onClose: () => void;
   onDone: () => void;
 }) {
   const [galat, setGalat] = useState<string[]>([]);
   const [menunggu, setMenunggu] = useState(false);
-  const [baris, setBaris] = useState(() =>
-    (profil?.crops.length ? profil.crops : [undefined]).map((c, id) => ({
-      id,
-      c,
-    })),
-  );
-  const nomor = useRef(baris.length);
   const [provinsi, setProvinsi] = useState(profil?.admin1 ?? "");
   const [kota, setKota] = useState(profil?.admin2 ?? "");
   const daftarProvinsi = [...new Set(lokasi.map((l) => l.admin1))];
@@ -1568,93 +1609,6 @@ function FormProfilModal({
           kolom={KOLOM}
         />
       </div>
-
-      <fieldset className="rounded-2xl bg-white/75 border border-white/90 p-3 flex flex-col gap-2 border-0">
-        <legend className="px-1 text-xs font-semibold text-[#121315]">
-          Hasil panen
-        </legend>
-        {baris.map(({ id, c }) => (
-          <div
-            key={id}
-            className="flex flex-col gap-2 rounded-2xl border border-[#EFEFEF] bg-white/60 p-3"
-          >
-            <label className={LABEL}>
-              Komoditas
-              <PilihKomoditas
-                daftar={komoditas}
-                nilai={c?.commodity}
-                required
-                className={KOLOM}
-              />
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <label className={LABEL}>
-                Perkiraan volume (kg, opsional)
-                <input
-                  name="volume"
-                  type="number"
-                  min="0.1"
-                  step="any"
-                  defaultValue={c?.estVolumeKg}
-                  className={KOLOM}
-                />
-                {c?.stokKg !== undefined && (
-                  <span className="block font-normal">
-                    Stok siap jual di Data Panen:{" "}
-                    {c.stokKg.toLocaleString("id-ID")} kg
-                  </span>
-                )}
-              </label>
-              <label className={LABEL}>
-                Harga minimal (Rp/kg)
-                <input
-                  name="min"
-                  type="number"
-                  required
-                  min="1"
-                  step="1"
-                  defaultValue={c?.minPriceIdr}
-                  className={KOLOM}
-                />
-              </label>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {DETAIL.map(([nama, label, contoh]) => (
-                <label key={nama} className={LABEL}>
-                  {label} (opsional)
-                  <input
-                    name={nama}
-                    maxLength={60}
-                    placeholder={contoh}
-                    defaultValue={c?.[nama]}
-                    className={KOLOM}
-                  />
-                </label>
-              ))}
-            </div>
-            {baris.length > 1 && (
-              <button
-                type="button"
-                onClick={() => setBaris(baris.filter((b) => b.id !== id))}
-                className="self-end text-[11px] font-semibold underline"
-              >
-                Hapus
-              </button>
-            )}
-          </div>
-        ))}
-        {baris.length < 10 && (
-          <button
-            type="button"
-            onClick={() =>
-              setBaris([...baris, { id: nomor.current++, c: undefined }])
-            }
-            className="rounded-full border border-[#EFEFEF] py-2 text-xs font-semibold"
-          >
-            + Tambah komoditas
-          </button>
-        )}
-      </fieldset>
 
       {!profil && (
         <label className="flex items-start gap-2 text-xs">
@@ -1842,15 +1796,11 @@ function FormUsahaModal({
 function FormLahanModal({
   lahan,
   defaultLokasi,
-  defaultKomoditas,
-  komoditas,
   onDone,
   onClose,
 }: {
   lahan?: Lahan;
   defaultLokasi: string;
-  defaultKomoditas: string;
-  komoditas: string[];
   onDone: () => void;
   onClose: () => void;
 }) {
@@ -1916,26 +1866,6 @@ function FormLahanModal({
           />
         </label>
         <label className={LABEL}>
-          Komoditas Ditanam
-          <PilihKomoditas
-            daftar={komoditas}
-            nilai={lahan?.commodity ?? defaultKomoditas}
-            required
-            className={KOLOM}
-          />
-        </label>
-        <label className={LABEL}>
-          Koordinat (Opsional)
-          <input
-            name="coords"
-            type="text"
-            defaultValue={lahan?.coords ?? ""}
-            placeholder="cth. -7.36, 107.78"
-            maxLength={80}
-            className={KOLOM}
-          />
-        </label>
-        <label className={LABEL}>
           Status Pengelolaan
           <input
             name="ownership"
@@ -1947,17 +1877,38 @@ function FormLahanModal({
             className={KOLOM}
           />
         </label>
-        <label className={`${LABEL} sm:col-span-2`}>
-          Catatan
-          <input
-            name="notes"
-            type="text"
-            defaultValue={lahan?.notes ?? ""}
-            placeholder="cth. Irigasi teknis stabil"
-            maxLength={300}
-            className={KOLOM}
-          />
-        </label>
+        <details
+          className="sm:col-span-2"
+          open={Boolean(lahan?.coords || lahan?.notes)}
+        >
+          <summary className="cursor-pointer font-semibold">
+            Koordinat dan catatan (opsional)
+          </summary>
+          <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className={LABEL}>
+              Koordinat (Opsional)
+              <input
+                name="coords"
+                type="text"
+                defaultValue={lahan?.coords ?? ""}
+                placeholder="cth. -7.36, 107.78"
+                maxLength={80}
+                className={KOLOM}
+              />
+            </label>
+            <label className={`${LABEL} sm:col-span-2`}>
+              Catatan
+              <input
+                name="notes"
+                type="text"
+                defaultValue={lahan?.notes ?? ""}
+                placeholder="cth. Irigasi teknis stabil"
+                maxLength={300}
+                className={KOLOM}
+              />
+            </label>
+          </div>
+        </details>
       </div>
       {galat.length > 0 && (
         <ul
@@ -2003,33 +1954,22 @@ function FormKomoditasModal({
   const [galat, setGalat] = useState<string[]>([]);
   const [menunggu, setMenunggu] = useState(false);
 
+  const [nama, setNama] = useState("");
+  // Harga minimal berlaku per komoditas: isi otomatis bila sudah pernah diisi.
+  const lama = profil.crops.find((c) => c.commodity === nama);
+  // Isi data lama lahan + komoditas ini, supaya menyimpan ulang tidak mengosongkannya.
+  const [idLahan, setIdLahan] = useState(profil.lands[0]?.id ?? "");
+  const tanam = profil.plantings.find(
+    (t) => t.landId === idLahan && t.commodity === nama,
+  );
+  const kunci = `${idLahan}|${nama}`;
+
   async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setGalat([]);
     setMenunggu(true);
-    const fdForm = new FormData(e.currentTarget);
-    const s = (k: string) => String(fdForm.get(k) ?? "").trim();
-    const baru = s("commodity");
-    const volume = s("volume");
-    const min = s("min");
-    const fd = new FormData();
-    fd.append("name", profil.name);
-    fd.append("phone", profil.phone);
-    fd.append("lokasi", `${profil.admin1}|${profil.admin2}`);
-    fd.append("village", profil.village);
-    fd.append("adm4Code", profil.adm4Code);
-    for (const c of profil.crops) {
-      fd.append("commodity", c.commodity);
-      fd.append("volume", c.estVolumeKg == null ? "" : String(c.estVolumeKg));
-      fd.append("min", String(c.minPriceIdr));
-      for (const [nama] of DETAIL) fd.append(nama, c[nama]);
-    }
-    fd.append("commodity", baru);
-    fd.append("volume", volume);
-    fd.append("min", min);
-    for (const [nama] of DETAIL) fd.append(nama, s(nama));
     try {
-      const hasil = await simpanProfil({}, fd);
+      const hasil = await simpanTanaman({}, new FormData(e.currentTarget));
       if (hasil.galat) {
         setGalat(hasil.galat);
         return;
@@ -2045,39 +1985,74 @@ function FormKomoditasModal({
   return (
     <form onSubmit={kirim} className="flex flex-col gap-3">
       <div className="rounded-2xl bg-white/75 border border-white/90 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className={`${LABEL} sm:col-span-2`}>
-          Nama Komoditas
-          <PilihKomoditas daftar={komoditas} required className={KOLOM} />
-        </label>
-        {DETAIL.map(([nama, label, contoh]) => (
-          <label key={nama} className={LABEL}>
-            {label} (opsional)
-            <input
-              name={nama}
-              maxLength={60}
-              placeholder={contoh}
-              className={KOLOM}
-            />
-          </label>
-        ))}
         <label className={LABEL}>
-          Perkiraan volume (kg, opsional)
+          Lahan
+          <select
+            name="landId"
+            required
+            value={idLahan}
+            onChange={(e) => setIdLahan(e.target.value)}
+            className={KOLOM}
+          >
+            {profil.lands.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name} · {l.location}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={LABEL}>
+          Komoditas
+          <PilihKomoditas
+            daftar={komoditas}
+            required
+            onChange={(e) => setNama(e.target.value)}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Varietas (opsional)
           <input
+            key={kunci}
+            name="variety"
+            defaultValue={tanam?.variety}
+            maxLength={60}
+            placeholder="cth. Dewata"
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Tanggal tanam (opsional)
+          <input
+            key={kunci}
+            name="plantedOn"
+            type="date"
+            defaultValue={tanam?.plantedOn}
+            className={KOLOM}
+          />
+        </label>
+        <label className={LABEL}>
+          Perkiraan hasil (kg, opsional)
+          <input
+            key={kunci}
             name="volume"
             type="number"
             min="0.1"
             step="any"
+            defaultValue={tanam?.estVolumeKg}
             className={KOLOM}
           />
         </label>
-        <label className={`${LABEL} sm:col-span-2`}>
+        <label className={LABEL}>
           Harga minimal (Rp/kg)
           <input
+            key={nama}
             name="min"
             type="number"
             required
             min="1"
             step="1"
+            defaultValue={lama?.minPriceIdr}
             placeholder="cth. 25000"
             className={KOLOM}
           />

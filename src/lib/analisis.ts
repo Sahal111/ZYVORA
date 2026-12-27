@@ -10,11 +10,23 @@ import { getSupabase } from "./supabase";
 
 // Nama WFP yang datanya masih diperbarui; nama lama (mis. "Bawang Merah") berhenti di Mei 2024.
 const UTAMA = [
-  "Cabai Merah Keriting", "Cabai Merah Besar", "Bawang Merah Ukuran Sedang", "Bawang Putih Ukuran Sedang", "Beras Kualitas Medium",
-  "Gula Lokal", "Daging Sapi Kualitas 1", "Telur", "Daging Ayam", "Minyak Goreng",
+  "Cabai Merah Keriting",
+  "Cabai Merah Besar",
+  "Bawang Merah Ukuran Sedang",
+  "Bawang Putih Ukuran Sedang",
+  "Beras Kualitas Medium",
+  "Gula Lokal",
+  "Daging Sapi Kualitas 1",
+  "Telur",
+  "Daging Ayam",
+  "Minyak Goreng",
 ];
 
-export function pilihKomoditas(punyaPetani: string[], tersedia: string[], maks = 12) {
+export function pilihKomoditas(
+  punyaPetani: string[],
+  tersedia: string[],
+  maks = 12,
+) {
   return [...new Set([...punyaPetani, ...UTAMA, ...tersedia])]
     .filter((k) => tersedia.includes(k))
     .slice(0, maks);
@@ -26,7 +38,12 @@ export function ubahPersen(seri: { eceran: number }[]) {
   return ((baru.eceran - lama.eceran) / lama.eceran) * 100;
 }
 
-export type Titik = { bulan: string; eceran: number; grosir: number; produsen: number | null };
+export type Titik = {
+  bulan: string;
+  eceran: number;
+  grosir: number;
+  produsen: number | null;
+};
 
 async function sumberTerbaru(commodity: string) {
   const { data, error } = await getSupabase()
@@ -42,7 +59,10 @@ async function sumberTerbaru(commodity: string) {
 }
 
 // Data harga hanya berubah saat impor, jadi disimpan 10 menit di memori server. Tidak berisi data pribadi.
-const simpanan = new Map<string, { sampai: number; hasil: ReturnType<typeof komoditas> }>();
+const simpanan = new Map<
+  string,
+  { sampai: number; hasil: ReturnType<typeof komoditas> }
+>();
 function komoditasTersimpan(...arg: Parameters<typeof komoditas>) {
   const kunci = JSON.stringify(arg);
   const ada = simpanan.get(kunci);
@@ -53,22 +73,44 @@ function komoditasTersimpan(...arg: Parameters<typeof komoditas>) {
   return hasil;
 }
 
-async function komoditas(nama: string, asal: string, calon: string[], faktor: number) {
+async function komoditas(
+  nama: string,
+  asal: string,
+  calon: string[],
+  faktor: number,
+) {
   let wilayah: string | null = asal;
-  let eceran = await getPriceTrend({ commodity: nama, admin2List: [asal], months: 12 });
+  let eceran = await getPriceTrend({
+    commodity: nama,
+    admin2List: [asal],
+    months: 12,
+  });
   if (!eceran.series.length) {
     wilayah = null; // tidak ada data di wilayah petani: pakai rata-rata semua pasar, dan bilang begitu
     eceran = await getPriceTrend({ commodity: nama, months: 12 });
   }
   const filter = wilayah ? [wilayah] : undefined;
   const [grosir, produsen, banding, snap, sumber] = await Promise.all([
-    getPriceTrend({ commodity: nama, admin2List: filter, months: 12, level: "wholesale" }),
-    getPriceTrend({ commodity: nama, admin2List: filter, months: 12, level: "producer" }),
+    getPriceTrend({
+      commodity: nama,
+      admin2List: filter,
+      months: 12,
+      level: "wholesale",
+    }),
+    getPriceTrend({
+      commodity: nama,
+      admin2List: filter,
+      months: 12,
+      level: "producer",
+    }),
     getPriceSnapshot({ commodity: nama, admin2List: calon }),
-    wilayah ? getPriceSnapshot({ commodity: nama, admin2List: [wilayah] }) : null,
+    wilayah
+      ? getPriceSnapshot({ commodity: nama, admin2List: [wilayah] })
+      : null,
     sumberTerbaru(nama),
   ]);
-  const peta = (s: { month: string; price: number }[]) => new Map(s.map((p) => [p.month, p.price]));
+  const peta = (s: { month: string; price: number }[]) =>
+    new Map(s.map((p) => [p.month, p.price]));
   const g = peta(grosir.series);
   const p = peta(produsen.series);
   const seri: Titik[] = eceran.series.map((e) => ({
@@ -81,7 +123,8 @@ async function komoditas(nama: string, asal: string, calon: string[], faktor: nu
     nama,
     wilayah,
     sumber,
-    tanggal: snap?.date ?? (seri.length ? `${seri[seri.length - 1].bulan}-15` : null),
+    tanggal:
+      snap?.date ?? (seri.length ? `${seri[seri.length - 1].bulan}-15` : null),
     grosirAsumsi: !eceran.series.every((e) => g.has(e.month)),
     seri,
     ubahPct: ubahPersen(seri),
@@ -117,17 +160,19 @@ export async function ambilRiwayat(farmerId: string) {
 }
 
 export async function ambilAnalisis(farmerId: string) {
-  const [profil, tersedia, lokasi, settings, riwayat, cuaca] = await Promise.all([
-    getFarmerProfile(farmerId),
-    knownCommodities(),
-    listLocations(),
-    getSettings(),
-    ambilRiwayat(farmerId),
-    getWeatherForecast({ days: 1 }, farmerId).catch(() => null),
-  ]);
+  const [profil, tersedia, lokasi, settings, riwayat, cuaca] =
+    await Promise.all([
+      getFarmerProfile(farmerId),
+      knownCommodities(),
+      listLocations(),
+      getSettings(),
+      ambilRiwayat(farmerId),
+      getWeatherForecast({ days: 1 }, farmerId).catch(() => null),
+    ]);
   const asal = profil.admin2;
   // Daerah petani bisa tanpa pasar; provinsi dari profil.
-  const provinsi = lokasi.find((l) => l.admin2 === asal)?.admin1 ?? profil.admin1;
+  const provinsi =
+    lokasi.find((l) => l.admin2 === asal)?.admin1 ?? profil.admin1;
   const calon = [
     ...new Set([
       asal,
@@ -136,13 +181,21 @@ export async function ambilAnalisis(farmerId: string) {
   ].slice(0, 15);
   // Satu komoditas per giliran: puluhan kueri sekaligus kena statement timeout di Supabase.
   const daftar = [];
-  for (const k of pilihKomoditas(profil.crops.map((c) => c.commodity), tersedia))
-    daftar.push(await komoditasTersimpan(k, asal, calon, settings.wholesaleFactor));
+  for (const k of pilihKomoditas(
+    profil.crops.map((c) => c.commodity),
+    tersedia,
+  ))
+    daftar.push(
+      await komoditasTersimpan(k, asal, calon, settings.wholesaleFactor),
+    );
   const hari = cuaca?.days[0];
   return {
     asal,
     komoditas: daftar,
-    ongkos: calon.map((wilayah) => ({ wilayah, perKg: ongkosPerKg(asal, wilayah, lokasi) })),
+    ongkos: calon.map((wilayah) => ({
+      wilayah,
+      perKg: ongkosPerKg(asal, wilayah, lokasi),
+    })),
     cuaca: hari
       ? {
           lokasi: cuaca.location,
@@ -162,18 +215,26 @@ export type Analisis = Awaited<ReturnType<typeof ambilAnalisis>>;
 const Isian = z.object({
   commodity: z.string().min(1).max(80),
   region: z.string().min(1).max(80),
-  note: z.string().trim().min(1, "Catatan wajib diisi").max(300, "Catatan terlalu panjang"),
+  note: z
+    .string()
+    .trim()
+    .min(1, "Catatan wajib diisi")
+    .max(300, "Catatan terlalu panjang"),
 });
 
 // farmerId dari sesi. Harga diambil ulang di server, tidak pernah dipercaya dari formulir.
 export async function simpanAnalisis(farmerId: string, raw: unknown) {
   const f = Isian.safeParse(raw);
-  if (!f.success) return { ok: false as const, galat: f.error.issues[0].message };
+  if (!f.success)
+    return { ok: false as const, galat: f.error.issues[0].message };
   const { commodity, region, note } = f.data;
   const snap = await getPriceSnapshot({ commodity, admin2List: [region] });
   const harga = snap.prices[0];
   if (!harga || !snap.date)
-    return { ok: false as const, galat: "Tidak ada data harga untuk komoditas dan wilayah itu." };
+    return {
+      ok: false as const,
+      galat: "Tidak ada data harga untuk komoditas dan wilayah itu.",
+    };
   const { error } = await getSupabase().from("market_analyses").insert({
     farmer_id: farmerId,
     commodity,
@@ -184,7 +245,10 @@ export async function simpanAnalisis(farmerId: string, raw: unknown) {
   });
   if (error) {
     console.error("simpan analisis:", error.message);
-    return { ok: false as const, galat: "Gagal menyimpan. Pastikan migrasi 0008 sudah dijalankan." };
+    return {
+      ok: false as const,
+      galat: "Gagal menyimpan. Pastikan migrasi 0008 sudah dijalankan.",
+    };
   }
   return { ok: true as const };
 }

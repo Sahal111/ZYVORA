@@ -1,6 +1,4 @@
-import { knownCommodities } from "@/agent/tools/options";
 import { DataPanen } from "@/components/DataPanen";
-import { hasilTani } from "@/lib/komoditas";
 import { muatPanen } from "@/lib/panen";
 import { hariIni } from "@/lib/prospek";
 import { getSupabase } from "@/lib/supabase";
@@ -10,17 +8,31 @@ export const metadata = { title: "Data Panen | AgriTrade Agent" };
 
 export default async function Halaman() {
   const petani = await requireFarmer();
-    const [lot, komoditas, lahan] = await Promise.all([
-      muatPanen(petani.id),
-      knownCommodities(),
-      // Hanya saran isian: gagal dibaca tidak menghalangi halaman.
-      getSupabase()
-        .from("farmer_lands")
-        .select("name,location")
-        .eq("farmer_id", petani.id),
-    ]);
-    const saran = (lahan.data ?? []).map((l) =>
-      `${l.name} · ${l.location}`.slice(0, 120),
-    );
-  return <DataPanen lot={lot} komoditas={hasilTani(komoditas)} hariIni={hariIni()} lahan={saran} />;
+  const db = getSupabase();
+  const [lot, lahan, tanam] = await Promise.all([
+    muatPanen(petani.id),
+    db
+      .from("farmer_lands")
+      .select("id,name,location")
+      .eq("farmer_id", petani.id)
+      .order("created_at", { ascending: true }),
+    db
+      .from("farmer_plantings")
+      .select("id,land_id,commodity")
+      .eq("farmer_id", petani.id)
+      .order("created_at", { ascending: true }),
+  ]);
+  const galat = lahan.error ?? tanam.error;
+  if (galat) throw new Error(galat.message);
+  const pilihan = (lahan.data ?? []).flatMap((l) =>
+    (tanam.data ?? [])
+      .filter((t) => t.land_id === l.id)
+      .map((t) => ({
+        id: t.id as string,
+        name: l.name as string,
+        location: l.location as string,
+        commodity: t.commodity as string,
+      })),
+  );
+  return <DataPanen lot={lot} hariIni={hariIni()} lahan={pilihan} />;
 }

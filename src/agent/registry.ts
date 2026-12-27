@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { getPriceSnapshot, getPriceTrend } from "./tools/prices";
-import {
-  getFarmerProfile,
-  getSettings,
-} from "./tools/context";
+import { getFarmerProfile, getSettings } from "./tools/context";
 import { assertKnownOptions } from "./tools/options";
 import { estimateNetReturn } from "./tools/ranking";
 import { getWeatherForecast } from "./tools/weather";
@@ -58,7 +55,8 @@ export const TOOLS = [
     description:
       "Profil petani sesi: nama, lokasi, komoditas yang ditanam beserta volume dan harga minimalnya, daftar petak lahan (luas, komoditas, pengelolaan, catatan), dan daftar wilayah tujuan yang sah. " +
       "estVolumeKg = volume yang bisa dijual (stok siap dan bebas dari Data Panen bila komoditas dicatat di sana). perkiraanProfilKg = perkiraan di profil, BUKAN stok; bila berbeda, sebutkan keduanya. " +
-      "Panggil ini lebih dulu bila perlu tahu komoditas atau wilayah yang benar.",
+      "penanaman = tanggal tanam per lahan. jadwalPanen = panen yang belum dikonfirmasi dipetik, dari Data Panen. " +
+      "Panggil ini lebih dulu bila perlu tahu komoditas atau wilayah yang benar, atau kapan tanam dan panen.",
     risk: "low",
     schema: z.object({}),
     run: (_a, ctx) => getFarmerProfile(ctx.farmerId),
@@ -164,12 +162,15 @@ export const TOOLS = [
       "Bila hasilnya 'menunggu persetujuan', berhenti dan sampaikan itu ke petani; jangan ulangi panggilan.",
     risk: "high",
     schema: z.object({
-      offerId: z.number().int().positive().describe("offerId dari create_offer_draft"),
+      offerId: z
+        .number()
+        .int()
+        .positive()
+        .describe("offerId dari create_offer_draft"),
     }),
     approvalParams: (a, ctx) =>
       offerApprovalParams(a.offerId, requireRun(ctx.runId), ctx.farmerId),
-    run: (a, ctx) =>
-      sendOffer(a.offerId, requireRun(ctx.runId), ctx.farmerId),
+    run: (a, ctx) => sendOffer(a.offerId, requireRun(ctx.runId), ctx.farmerId),
   }),
 ];
 
@@ -199,7 +200,8 @@ export async function callTool(
     await assertKnownOptions(parsed.data);
     if (tool.risk === "high") {
       const snapshot = tool.approvalParams as
-        ((a: unknown, c: ToolContext) => Promise<Params>) | undefined;
+        | ((a: unknown, c: ToolContext) => Promise<Params>)
+        | undefined;
       if (!ctx.runId || !snapshot)
         return {
           ok: false,

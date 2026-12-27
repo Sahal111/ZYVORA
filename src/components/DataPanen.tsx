@@ -1,9 +1,10 @@
 "use client";
 
-import { PilihKomoditas } from "@/components/PilihKomoditas";
+import Link from "next/link";
 import { useState } from "react";
 import { hapus, simpanLot, ubahStatus } from "@/app/dasbor/data-panen/actions";
 import {
+  bacaKg,
   MUTU,
   ringkasPanen,
   STATUS_LOT,
@@ -41,20 +42,20 @@ const tgl = (t: string) =>
 
 export function DataPanen({
   lot,
-  komoditas,
   hariIni,
   lahan,
 }: {
   lot: LotTampil[];
-  komoditas: string[];
   hariIni: string;
-  lahan: string[];
+  lahan: { id: string; name: string; location: string; commodity: string }[];
 }) {
   const [status, setStatus] = useState("all");
   const [cari, setCari] = useState("");
   const [buka, setBuka] = useState(false);
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState("");
+  const [idLahan, setIdLahan] = useState("");
+  const dipilih = lahan.find((l) => l.id === idLahan);
   const r = ringkasPanen(lot);
   const baris = lot.map((l) => ({
     ...l,
@@ -524,6 +525,13 @@ export function DataPanen({
                           ? `Est: ${tgl(l.harvest_date)}`
                           : "Aktual: Belum dipetik"}
                       </p>
+                      {(l.status === "perencanaan" ||
+                        l.status === "menunggu") &&
+                        l.harvest_date <= hariIni && (
+                          <p className="inline-block rounded-full bg-[#FCEBC2] px-2.5 py-0.5 mt-1 mb-0 text-[11px] font-semibold text-[#121315]">
+                            Waktunya panen · perlu konfirmasi
+                          </p>
+                        )}
                     </td>
                     <td className="py-4 px-2.5 whitespace-nowrap">
                       <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#121315]">
@@ -590,9 +598,24 @@ export function DataPanen({
                             ? "Otomatis: seluruh lot sudah dialokasikan"
                             : undefined
                         }
-                        onChange={(e) =>
-                          kirim(() => ubahStatus(l.id, e.target.value))
-                        }
+                        onChange={(e) => {
+                          const baru = e.target.value;
+                          let volume: number | undefined;
+                          if (
+                            !l.actual_date &&
+                            (baru === "siap" || baru === "selesai")
+                          ) {
+                            const isi = window.prompt(
+                              `Berapa kg ${l.commodity} yang dipanen?`,
+                              l.volume_kg.toLocaleString("id-ID"),
+                            );
+                            if (isi === null) return;
+                            volume = bacaKg(isi);
+                            if (!(volume > 0))
+                              return setGalat("Jumlah panen tidak sah.");
+                          }
+                          void kirim(() => ubahStatus(l.id, baru, volume));
+                        }}
                         className={`rounded-full border py-1 pl-2.5 pr-7 text-[11px] font-semibold ${BULAT[l.status]}`}
                       >
                         {STATUS_LOT.map((x) => (
@@ -694,34 +717,49 @@ export function DataPanen({
               }}
               className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
             >
-              <div>
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Komoditas
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="pilih-lahan"
+                  className="block font-semibold text-[#121315] mb-1"
+                >
+                  Lahan dan Komoditas
                 </label>
-                <PilihKomoditas
-                  daftar={komoditas}
+                <select
+                  id="pilih-lahan"
                   required
+                  value={idLahan}
+                  onChange={(e) => setIdLahan(e.target.value)}
                   className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Lokasi Lahan / Titik Panen
-                </label>
-                <input
-                  name="location"
-                  list="daftar-lahan"
-                  maxLength={120}
-                  type="text"
-                  required
-                  placeholder="Contoh: Blok A · Cikajang"
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                />
-                <datalist id="daftar-lahan">
-                  {lahan.map((l, i) => (
-                    <option key={i} value={l} />
+                >
+                  <option value="">Pilih lahan dan komoditas</option>
+                  {lahan.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name} · {l.commodity} · {l.location}
+                    </option>
                   ))}
-                </datalist>
+                </select>
+                {lahan.length === 0 && (
+                  <p className="m-0 mt-1">
+                    Belum ada komoditas di lahan.{" "}
+                    <Link href="/profil" className="font-semibold underline">
+                      Tambah di Profil
+                    </Link>
+                  </p>
+                )}
+                <input
+                  type="hidden"
+                  name="commodity"
+                  value={dipilih?.commodity ?? ""}
+                />
+                <input
+                  type="hidden"
+                  name="location"
+                  value={
+                    dipilih
+                      ? `${dipilih.name} · ${dipilih.location}`.slice(0, 120)
+                      : ""
+                  }
+                />
               </div>
               <div>
                 <label className="block font-semibold text-[#121315] mb-1">
