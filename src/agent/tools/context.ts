@@ -2,7 +2,7 @@ import { getSupabase } from "../../lib/supabase";
 import { DEFAULT_SETTINGS, type Settings } from "../../lib/pricing";
 import { listLocations } from "../../lib/profile";
 import { hariIni } from "../../lib/prospek";
-import { muatPanen, stokBebas } from "../../lib/panen";
+import { awalMusim, muatPanen, stokBebas, totalDipanen } from "../../lib/panen";
 
 // Parameter asumsi dari tabel app_settings (jatuh ke nilai bawaan jika kosong).
 export async function getSettings(): Promise<Settings> {
@@ -83,6 +83,14 @@ export async function getFarmerProfile(farmerId: string) {
   if (cropsRes.error) throw new Error(cropsRes.error.message);
   if (landsRes.error) throw new Error(landsRes.error.message);
   if (tanamRes.error) throw new Error(tanamRes.error.message);
+  // Rumus yang sama dengan tabel komoditas di Profil, supaya angkanya cocok.
+  const sejak = awalMusim(
+    (tanamRes.data ?? []).map((t) => ({
+      commodity: String(t.commodity),
+      plantedOn: t.planted_on ?? "",
+    })),
+  );
+  const dipanen = totalDipanen(lots, sejak);
   return {
     name: farmer.name,
     admin1: farmer.admin1,
@@ -93,8 +101,12 @@ export async function getFarmerProfile(farmerId: string) {
         const nyata = stok.get(String(c.commodity).trim().toLowerCase());
         const perkiraan =
           c.est_volume_kg == null ? null : Number(c.est_volume_kg);
+        const sudah = dipanen.get(String(c.commodity).trim().toLowerCase()) ?? 0;
         return {
           commodity: c.commodity,
+          sudahDipanenKg: sudah,
+          belumDipanenKg:
+            perkiraan === null ? null : Math.max(0, perkiraan - sudah),
           estVolumeKg: nyata ?? perkiraan,
           // Hanya bila stok nyata menggantikan perkiraan, supaya agen bisa menjelaskan bedanya.
           ...(nyata !== undefined &&
@@ -117,7 +129,31 @@ export async function getFarmerProfile(farmerId: string) {
       commodity: t.commodity,
       lahan: (landsRes.data ?? []).find((l) => l.id === t.land_id)?.name ?? "",
       tanggalTanam: t.planted_on ?? null,
+      hariSejakTanam: t.planted_on
+        ? Math.round(
+            (Date.parse(hariIni()) - Date.parse(t.planted_on)) / 86_400_000,
+          )
+        : null,
     })),
+    // Sudah dipetik; tanpa ini komoditas yang tak punya jadwal tampak tanpa data panen sama sekali.
+    riwayatPanen: lots
+      .filter((l) => l.status === "siap" || l.status === "selesai")
+      .flatMap((l) => {
+        const tanam = sejak.get(l.commodity.trim().toLowerCase());
+        // Panen sebelum tanggal tanam = musim lalu.
+        if (tanam && (l.actual_date ?? "") < tanam) return [];
+        return [
+          {
+            commodity: l.commodity,
+            tanggalDipetik: l.actual_date,
+            volumeKg: l.volume_kg,
+            hariSetelahTanam:
+              tanam && l.actual_date
+                ? Math.round((Date.parse(l.actual_date) - Date.parse(tanam)) / 86_400_000)
+                : null,
+          },
+        ];
+      }),
     // Selisih hari dihitung di kode agar model tidak menghitung tanggal sendiri; negatif = lewat jadwal.
     jadwalPanen: lots
       .filter((l) => l.status === "perencanaan" || l.status === "menunggu")

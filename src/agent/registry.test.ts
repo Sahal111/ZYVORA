@@ -200,7 +200,7 @@ describe("komoditas dan profil dinamis (DEC-039)", () => {
     if (!r.ok) return;
     const p = r.result as { crops: { commodity: string; minPriceIdr: number }[]; destinationRegions: string[] };
     expect(p.crops).toEqual([
-      { commodity: "Chili (red, curly)", estVolumeKg: 1500, minPriceIdr: 60000 },
+      { commodity: "Chili (red, curly)", estVolumeKg: 1500, minPriceIdr: 60000, sudahDipanenKg: 0, belumDipanenKg: 1500 },
     ]);
     expect(p.destinationRegions).toContain("KOTA BANDUNG");
     expect(JSON.stringify(r.result)).not.toContain("user_id");

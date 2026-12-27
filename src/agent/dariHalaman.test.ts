@@ -220,3 +220,39 @@ it("jadwal panen yang belum dipetik terbaca agen beserta selisih harinya", async
   ]);
   expect(jadwalPanen[0].hariLagi).toBeLessThan(0);
 });
+
+it("panen yang sudah dipetik terbaca agen walau tak ada jadwal", async () => {
+  t.harvest_lots = [
+    {
+      id: 1,
+      farmer_id: FID,
+      commodity: "Cabai",
+      location: "A",
+      status: "siap",
+      grade: "Grade A",
+      volume_kg: 50,
+      harvest_date: "2000-01-01",
+      actual_date: "2000-01-02",
+    },
+  ];
+  const profil = await getFarmerProfile(FID);
+  expect(profil.jadwalPanen).toEqual([]);
+  expect(profil.riwayatPanen).toEqual([
+    { commodity: "Cabai", tanggalDipetik: "2000-01-02", volumeKg: 50, hariSetelahTanam: null },
+  ]);
+});
+
+it("hitung hari sejak tanam dan sisa yang belum dipanen", async () => {
+  t.farmer_crops = [
+    { farmer_id: FID, commodity: "Cabai", est_volume_kg: 250, min_price_idr: 1, active: true },
+  ];
+  t.farmer_plantings = [
+    { farmer_id: FID, land_id: "x", commodity: "Cabai", planted_on: "2000-12-01" },
+  ];
+  t.harvest_lots = [
+    { id: 1, farmer_id: FID, commodity: "Cabai", location: "A", status: "siap", grade: "Grade A", volume_kg: 50, harvest_date: "2000-12-15", actual_date: "2000-12-15" },
+  ];
+  const profil = await getFarmerProfile(FID);
+  expect(profil.crops[0]).toMatchObject({ sudahDipanenKg: 50, belumDipanenKg: 200 });
+  expect(profil.riwayatPanen[0].hariSetelahTanam).toBe(14);
+});

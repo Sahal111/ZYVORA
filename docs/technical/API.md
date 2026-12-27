@@ -41,15 +41,17 @@ Rata-rata harga per bulan dan deteksi lonjakan.
 
 ### `getFarmerProfile` (`get_farmer_profile`) — `src/agent/tools/context.ts`
 
+Hasil juga memuat `riwayatPanen` (lot berstatus `siap`/`selesai`) dan `hariSejakTanam` di tiap `penanaman`. Tiap komoditas memuat `sudahDipanenKg` dan `belumDipanenKg`; tiap riwayat memuat `hariSetelahTanam`.
+
 Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk konteks agen.
 
-|     |     |
-| --- | --- |
-| Input | tidak ada (identitas dari sesi) |
-| Output | `{ name, admin2, crops, lands, legacyMinPriceIdr, destinationRegions, preferences }` |
-| `lands` | baris `farmer_lands` milik petani: `{ name, location, areaHa, commodity, ownership, coords, notes }[]` (teks kosong bila null) |
+|               |                                                                                                                                                                                                                             |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Input         | tidak ada (identitas dari sesi)                                                                                                                                                                                             |
+| Output        | `{ name, admin2, crops, lands, legacyMinPriceIdr, destinationRegions, preferences }`                                                                                                                                        |
+| `lands`       | baris `farmer_lands` milik petani: `{ name, location, areaHa, commodity, ownership, coords, notes }[]` (teks kosong bila null)                                                                                              |
 | `preferences` | `{ regions: string, minVolumeKg: number \| null }` dari `farmers.settings`; `destinationRegions` dipersempit ke wilayah yang cocok dengan `pref.regions` (nama provinsi diabaikan; bila tidak ada yang cocok, daftar penuh) |
-| Catatan | `crops` hanya komoditas aktif; tidak mengembalikan atribut pribadi lain seperti `user_id`, `phone`, `consent_at` |
+| Catatan       | `crops` hanya komoditas aktif; tidak mengembalikan atribut pribadi lain seperti `user_id`, `phone`, `consent_at`                                                                                                            |
 
 ### `getSettings` / `getFarmer` — `src/agent/tools/context.ts`
 
@@ -109,7 +111,7 @@ Handler: `src/api/handlers.ts` (`createApi({ farmer, model, dailyRunLimit })`). 
 | Method | Path                 | Body                                                                                                             | Balasan sukses                                                                                                                               |
 | ------ | -------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | POST   | `/api/runs`          | `{ "inputText": string }` (1 sampai 1000 karakter)                                                               | `200 { runId, status: "completed", text }`, `{ runId, status: "awaiting_approval", approvalIds }`, atau `{ runId, status: "failed", error }` |
-| GET    | `/api/runs/:id`      |                                                                                                                  | `200 { run, steps, offers, approvals }`                                                                                              |
+| GET    | `/api/runs/:id`      |                                                                                                                  | `200 { run, steps, offers, approvals }`                                                                                                      |
 | POST   | `/api/approvals/:id` | `{ "decision": "approve" }`, `{ "decision": "reject" }`, atau `{ "decision": "edit", "pricePerKg": number > 0 }` | `200 { runId, status: "rejected" }` untuk reject; selain itu run dilanjutkan dan balasannya sama seperti `POST /api/runs`                    |
 
 `steps` memuat `seq`, `kind`, `latency_ms`. Untuk `message`: `text` dan `toolCalls` (nama tool); isi giliran model (termasuk thought signature) tidak dikirim. Untuk `tool_result` dan `approval`: `tool_name`, `args`, dan `result`. UI harus membaca angka dari `tool_result`, bukan dari teks model (DEC-008).

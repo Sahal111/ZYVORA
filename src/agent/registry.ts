@@ -55,7 +55,7 @@ export const TOOLS = [
     description:
       "Profil petani sesi: nama, lokasi, komoditas yang ditanam beserta volume dan harga minimalnya, daftar petak lahan (luas, komoditas, pengelolaan, catatan), dan daftar wilayah tujuan yang sah. " +
       "estVolumeKg = volume yang bisa dijual (stok siap dan bebas dari Data Panen bila komoditas dicatat di sana). perkiraanProfilKg = perkiraan di profil, BUKAN stok; bila berbeda, sebutkan keduanya. " +
-      "penanaman = tanggal tanam per lahan. jadwalPanen = panen yang belum dikonfirmasi dipetik, dari Data Panen. " +
+      "penanaman = tanggal tanam per lahan. jadwalPanen = panen yang belum dikonfirmasi dipetik, dari Data Panen. riwayatPanen = panen yang sudah dipetik musim ini, hariSetelahTanam = lama dari tanam. belumDipanenKg = perkiraan dikurangi sudahDipanenKg. " +
       "Panggil ini lebih dulu bila perlu tahu komoditas atau wilayah yang benar, atau kapan tanam dan panen.",
     risk: "low",
     schema: z.object({}),

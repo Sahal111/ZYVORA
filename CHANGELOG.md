@@ -4,6 +4,11 @@
 
 ## [Belum dirilis] — 2026-12-27
 
+### AI Agent membaca panen yang sudah dipetik
+
+- `get_farmer_profile` juga memuat `sudahDipanenKg`, `belumDipanenKg`, dan `hariSetelahTanam`.
+- `get_farmer_profile` memuat `riwayatPanen` dan `hariSejakTanam`, supaya pertanyaan panen tetap terjawab tanpa jadwal.
+
 ### Tanda konfirmasi panen
 
 - Lot yang belum dipetik dan sudah sampai tanggal panennya diberi tanda di Data Panen.

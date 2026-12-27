@@ -89,6 +89,8 @@
 | 2026-12-27 | Claude (Claude Sonnet 5.6) | Wilayah seluruh Indonesia di profil: `src/lib/`, `src/agent/tools/`, `scripts/buat_wilayah.ts`, uji | Pembuatan kode, dokumentasi | (isi nama) |
 | 2026-12-27 | Claude (Claude Sonnet 5.6) | Dropdown Data Lahan di form Data Panen: `src/components/DataPanen.tsx`, `src/app/dasbor/data-panen/page.tsx`, form lahan di `ProfilPetani.tsx`, `src/lib/profile.ts`, uji | Pembuatan kode, dokumentasi | (isi nama) |
 
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | `riwayatPanen` di `get_farmer_profile`: `context.ts`, `prompt.ts`, `registry.ts`, uji | Debugging, pembuatan kode | (isi nama) |
+
 ## Cara mengisi
 
 - **Alat:** nama dan, bila diketahui, model/versi.
