@@ -4,6 +4,23 @@
 
 ## [Belum dirilis] — 2026-12-27
 
+### Profil untuk seluruh Indonesia
+
+- Pilihan provinsi dan kabupaten/kota mencakup seluruh Indonesia. Daerah tanpa data pasar memakai rata-rata nasional (sudah dilabeli); tujuan jual diambil dari provinsi petani.
+
+### Kode wilayah cuaca terisi otomatis
+
+- Form profil: petani memilih kecamatan lalu desa; `adm4_code` terisi sendiri. Data Kepmendagri 300.2.2-2430/2025 di `public/wilayah/`.
+
+### Klaim verifikasi pembeli dan cuaca AI Agent
+
+- Teks landing dan Jaringan Pembeli tidak lagi menyebut verifikasi atau undangan pembeli yang belum ada.
+- Pin lahan di halaman AI Agent memakai `getWeatherForecast` (cache 3 jam), bukan panggilan BMKG terpisah.
+
+### Lebih banyak komoditas di Analisis Pasar
+
+- Menampilkan sampai 12 komoditas, dan membuka yang datanya masih berlaku.
+
 ### Data uji dipindah
 
 - `cabai_2024.csv` pindah dari `data/` ke `src/test/fixtures/cabai_2024.csv`; folder `data/` untuk dataset penuh.

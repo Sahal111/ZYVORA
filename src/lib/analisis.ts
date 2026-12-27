@@ -9,9 +9,12 @@ import { ongkosPerKg } from "./pricing";
 import { getSupabase } from "./supabase";
 
 // Nama WFP yang datanya masih diperbarui; nama lama (mis. "Bawang Merah") berhenti di Mei 2024.
-const UTAMA = ["Cabai Merah Keriting", "Cabai Merah Besar", "Bawang Merah Ukuran Sedang", "Bawang Putih Ukuran Sedang", "Beras Kualitas Medium"];
+const UTAMA = [
+  "Cabai Merah Keriting", "Cabai Merah Besar", "Bawang Merah Ukuran Sedang", "Bawang Putih Ukuran Sedang", "Beras Kualitas Medium",
+  "Gula Lokal", "Daging Sapi Kualitas 1", "Telur", "Daging Ayam", "Minyak Goreng",
+];
 
-export function pilihKomoditas(punyaPetani: string[], tersedia: string[], maks = 5) {
+export function pilihKomoditas(punyaPetani: string[], tersedia: string[], maks = 12) {
   return [...new Set([...punyaPetani, ...UTAMA, ...tersedia])]
     .filter((k) => tersedia.includes(k))
     .slice(0, maks);
@@ -123,7 +126,8 @@ export async function ambilAnalisis(farmerId: string) {
     getWeatherForecast({ days: 1 }, farmerId).catch(() => null),
   ]);
   const asal = profil.admin2;
-  const provinsi = lokasi.find((l) => l.admin2 === asal)?.admin1;
+  // Daerah petani bisa tanpa pasar; provinsi dari profil.
+  const provinsi = lokasi.find((l) => l.admin2 === asal)?.admin1 ?? profil.admin1;
   const calon = [
     ...new Set([
       asal,

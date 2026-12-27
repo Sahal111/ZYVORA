@@ -217,7 +217,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 {nonaktif} Tidak Aktif
               </span>
               <span className="text-xs text-white/75 whitespace-nowrap">
-                Web &amp; Registrasi
+                Web &amp; Manual
               </span>
             </div>
           </div>
@@ -226,11 +226,11 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
 
       {/* Row 2: Refined Editorial Pathway & Safeguard Ribbon (Non-card layout) */}
       <section
-        aria-label="Jalur Koneksi &amp; Aturan Verifikasi"
+        aria-label="Jalur Koneksi &amp; Aturan Prospek"
         className="rounded-2xl bg-gradient-to-r from-[#F7F8F7]/80 via-[#F7F8F7]/55 to-[#57A530]/[0.05] px-4 sm:px-5 py-4"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-center">
-          {/* Left Zone: Two Connected Pathways */}
+          {/* Left Zone: Connected Pathway */}
           <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
             {/* Pathway 01: Direct Outreach */}
             <div className="flex items-start gap-3 sm:pr-4 sm:border-r sm:border-[#EFEFEF]/80">
@@ -271,46 +271,6 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               </div>
             </div>
 
-            {/* Pathway 02: Buyer Invitation */}
-            <div className="flex items-start gap-3">
-              <span
-                className="w-9 h-9 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 mt-0.5 ring-4 ring-[#57A530]/12 shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
-                aria-hidden="true"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="8.5" cy="7" r="4"></circle>
-                  <line x1="20" y1="8" x2="20" y2="14"></line>
-                  <line x1="23" y1="11" x2="17" y2="11"></line>
-                </svg>
-              </span>
-              <div className="min-w-0 flex flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-[#3F7F20] tabular-nums">
-                    02
-                  </span>
-                  <h2 className="[font-family:inherit]  font-bold text-[13px] text-[#121315] m-0">
-                    Buyer Invitation
-                  </h2>
-                  <span className="inline-flex items-center rounded-full bg-white/90 border border-[#57A530]/25 text-[#3F7F20] px-2 py-0.5 text-[10px] font-semibold">
-                    Konfirmasi Kebutuhan
-                  </span>
-                </div>
-                <p className="text-xs text-[#3F4142] leading-relaxed m-0">
-                  Undang pembeli bergabung ke platform untuk konfirmasi
-                  kebutuhan beli.
-                </p>
-              </div>
-            </div>
           </div>
 
           {/* Right Zone: Left-Accented Safeguard Callout */}
@@ -339,9 +299,9 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
             <p className="text-xs text-[#3F4142] leading-relaxed m-0">
               Prospek temuan internet{" "}
               <strong className="text-[#121315] font-semibold">
-                tidak otomatis menjadi pembeli aktif
+                belum diverifikasi aplikasi
               </strong>{" "}
-              sebelum terverifikasi dan mengonfirmasi kebutuhan.
+              . Periksa sendiri sebelum bertransaksi.
             </p>
           </div>
         </div>
@@ -524,8 +484,8 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                   Tambah Prospek Pembeli
                 </h2>
                 <p className="text-xs text-[#3F4142] m-0 mt-0.5">
-                  Prospek baru masuk ke status Perlu Ditinjau hingga bukti
-                  diverifikasi.
+                  Prospek baru masuk ke status Perlu Ditinjau sampai Anda
+                  memeriksanya.
                 </p>
               </div>
               <button

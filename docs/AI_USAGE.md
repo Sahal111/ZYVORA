@@ -83,6 +83,11 @@
 | 2026-12-27 | Claude (Claude Sonnet 5.6) | Cek stok server (G2) stok agen (G3), label asumsi (G14), teks profil dan sidebar (G13, G12), simpan jadwal (G5, G6), alokasi dan batal kesepakatan (G7, G8): `src/lib/`, `src/agent/`, uji | Debugging, pembuatan kode, dokumentasi | (isi nama) |
 | 2026-12-27 | Claude (Claude Sonnet 5.6) | Status bukti pengiriman (G9), pembeli ganda (G10), status prospek (G11), peringatan data lama (G15), komoditas utama, dokumentasi data, impor otomatis (`.github/workflows/`): `src/lib/`, migrasi `0036`, uji | Debugging, pembuatan kode, dokumentasi | (isi nama) |
 
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | Daftar komoditas Analisis Pasar: `src/lib/`, `src/components/` | Pembuatan kode | (isi nama) |
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | Teks klaim verifikasi pembeli (landing, Jaringan Pembeli), pin lahan AI Agent memakai `getWeatherForecast`, uji | Refactoring, pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | Pilihan kecamatan dan desa di form profil: `src/components/profil/`, `src/lib/wilayah.ts`, `scripts/buat_wilayah.ts`, uji | Pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | Wilayah seluruh Indonesia di profil: `src/lib/`, `src/agent/tools/`, `scripts/buat_wilayah.ts`, uji | Pembuatan kode, dokumentasi | (isi nama) |
+
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.
 - **Jenis bantuan:** salah satu atau gabungan: brainstorming, dokumentasi, debugging, refactoring, pembuatan kode, riset.

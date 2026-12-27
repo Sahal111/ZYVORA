@@ -18,7 +18,7 @@ const PILAR = [
   },
   {
     judul: "Pencocokan Pembeli",
-    isi: "Menyaring pembeli sesuai komoditas, tonase, dan jarak rute.",
+    isi: "Menyusun draf penawaran untuk calon pembeli yang kontaknya sudah dicatat.",
     ikon: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M16 11l2 2 4-4",
   },
   {
@@ -29,7 +29,7 @@ const PILAR = [
   },
   {
     judul: "Jaringan Calon Pembeli",
-    isi: "Calon pembeli dari sumber publik & platform diverifikasi sebelum pencocokan.",
+    isi: "Calon pembeli dari sumber publik atau catatan Anda, untuk Anda periksa sendiri.",
     ikon: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
   },
 ];
@@ -99,7 +99,7 @@ const LANGKAH = [
   {
     tag: "Aksi AI Agent",
     judul: "AI Agent Menemukan Calon Pembeli",
-    isi: "Mencari prospek dari sumber publik dan Buyer Network.",
+    isi: "Mencari prospek dari sumber publik.",
     ikon: (
       <>
         <circle cx="20" cy="18" r="6" {...G} />
@@ -126,9 +126,9 @@ const LANGKAH = [
     ),
   },
   {
-    tag: "Verifikasi",
-    judul: "Calon Pembeli Dinilai dan Diverifikasi",
-    isi: "Memeriksa relevansi, identitas, dan bukti informasi. Status Active hanya diberikan jika terdapat kebutuhan pembelian yang terkonfirmasi dan masih berlaku.",
+    tag: "Tinjauan",
+    judul: "Petani Meninjau Calon Pembeli",
+    isi: "Periksa identitas dan kebutuhan calon pembeli, lalu tandai Berminat atau Tidak Berminat.",
     ikon: (
       <>
         <rect x="9" y="9" width="24" height="30" rx="4" {...G} />
@@ -152,8 +152,8 @@ const LANGKAH = [
   },
   {
     tag: "Aksi AI Agent",
-    judul: "Matching dan Perbandingan Penjualan",
-    isi: "Sistem mencocokkan kebutuhan pembeli yang terkonfirmasi dengan hasil panen yang tersedia.",
+    judul: "Perbandingan dan Draf Penawaran",
+    isi: "AI Agent membandingkan estimasi hasil bersih dan menyusun draf penawaran dari hasil panen Anda.",
     ikon: (
       <>
         <rect
@@ -302,15 +302,15 @@ const KARTU = [
     "M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4",
   ],
   [
-    "Verifikasi",
-    "Buyer Verification",
-    "Menilai relevansi dan memeriksa bukti identitas serta kebutuhan pembeli.",
+    "Tinjauan",
+    "Buyer Review",
+    "Mencatat hasil tinjauan petani terhadap setiap calon pembeli.",
     "M5 3h14v18H5zM9 12l2 2 4-4",
   ],
   [
-    "Pencocokan",
-    "Smart Matching",
-    "Mencocokkan hasil panen dengan kebutuhan pembeli yang sudah terkonfirmasi.",
+    "Penawaran",
+    "Offer Drafting",
+    "Menyusun draf penawaran dari hasil panen untuk calon pembeli yang dipilih.",
     "M5 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21c0-4 3-6 6-6s5 1 5 3M15 12l2 2 4-4",
   ],
   [
@@ -367,12 +367,12 @@ const TANYA = [
   [
     "Buyer Network",
     "Dari mana calon pembeli diperoleh?",
-    "AgriTrade Agent dirancang untuk menemukan calon pembeli melalui informasi bisnis yang tersedia secara publik. Informasi calon pembeli selanjutnya dinilai dan diperiksa sebelum digunakan dalam proses pencocokan.",
+    "AgriTrade Agent dirancang untuk menemukan calon pembeli melalui informasi bisnis yang tersedia secara publik. Aplikasi belum memverifikasi informasi tersebut, sehingga petani perlu memeriksanya sendiri.",
   ],
   [
     "Buyer Network",
     "Apakah semua calon pembeli dapat langsung menerima penawaran?",
-    "Tidak. Calon pembeli perlu melalui proses penilaian dan verifikasi. Pencocokan penjualan dilakukan berdasarkan kebutuhan pembelian yang telah dikonfirmasi dan masih berlaku. Informasi hasil pencarian saja tidak dianggap sebagai bukti bahwa calon pembeli siap melakukan pembelian.",
+    "Tidak. Penawaran hanya dapat disusun untuk calon pembeli yang memiliki kontak dan tidak ditandai Tidak Berminat. Aplikasi belum memverifikasi identitas atau kebutuhan pembeli, jadi periksa sendiri sebelum bertransaksi.",
   ],
   [
     "Buyer Network",

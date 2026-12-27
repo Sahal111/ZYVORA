@@ -164,6 +164,15 @@ describe("get_weather_forecast", () => {
       ]);
     });
     
+  it("cache lama tanpa koordinat diambil ulang; kalau BMKG gagal tetap dipakai tanpa titik", async () => {
+    const { lat: _a, lon: _o, ...lokasi } = FIXTURE.lokasi;
+    seedCache(HOUR, { ...FIXTURE, lokasi });
+    expect(await run(failFetch())).toMatchObject({ stale: true, point: null });
+    const r = await run(okFetch());
+    expect(r.source).toBe("live");
+    expect(r.point).toEqual({ lat: FIXTURE.lokasi.lat, lng: FIXTURE.lokasi.lon, desa: FIXTURE.lokasi.desa });
+  });
+
   it("days membatasi jumlah hari", async () => {
     expect((await run(okFetch(), T0, 1)).days).toHaveLength(1);
     expect((await run(okFetch(), T0, 2)).days).toHaveLength(2);

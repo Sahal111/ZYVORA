@@ -21,7 +21,7 @@ export async function estimateNetReturn(
   const destinations = snap.prices.map((p) => ({
     admin2: p.admin2,
     retailPrice: p.avgPrice,
-    transportPerKg: ongkosPerKg(farmer.admin2, p.admin2, lokasi),
+    transportPerKg: ongkosPerKg(farmer.admin2, p.admin2, [...lokasi, { admin1: farmer.admin1, admin2: farmer.admin2 }]),
   }));
 
   return {

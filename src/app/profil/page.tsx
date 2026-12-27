@@ -4,7 +4,7 @@ import { knownCommodities } from "@/agent/tools/options";
 import { ProfilPetani } from "@/components/profil/ProfilPetani";
 import { hasilTani } from "@/lib/komoditas";
 import { muatPanen, stokBebas } from "@/lib/panen";
-import { getProfile, listLocations } from "@/lib/profile";
+import { getProfile, daftarWilayah } from "@/lib/profile";
 import { currentFarmer, requireUser } from "../session";
 
 export const metadata: Metadata = { title: "Profil Petani | AgriTrade Agent" };
@@ -13,7 +13,7 @@ export default async function Profil() {
   const { userId, email, name, hasPassword } = await requireUser();
   const [profil, lokasi, komoditas] = await Promise.all([
     getProfile(userId),
-    listLocations(),
+    daftarWilayah(),
     knownCommodities(),
   ]);
 

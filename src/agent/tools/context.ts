@@ -19,7 +19,7 @@ export async function getSettings(): Promise<Settings> {
 export async function getFarmer(id: string) {
   const { data, error } = await getSupabase()
     .from("farmers")
-    .select("id,name,admin2,adm4_code,min_price_idr,settings")
+    .select("id,name,admin1,admin2,adm4_code,min_price_idr,settings")
     .eq("id", id)
     .single();
   if (error) throw new Error(error.message);
@@ -72,6 +72,7 @@ export async function getFarmerProfile(farmerId: string) {
   if (landsRes.error) throw new Error(landsRes.error.message);
   return {
     name: farmer.name,
+    admin1: farmer.admin1,
     admin2: farmer.admin2,
     crops: (cropsRes.data ?? []).filter((c) => c.active !== false).map((c) => {
       const nyata = stok.get(String(c.commodity).trim().toLowerCase());
@@ -96,7 +97,7 @@ export async function getFarmerProfile(farmerId: string) {
     legacyMinPriceIdr: farmer.min_price_idr,
     // Tujuan yang wajar: kabupaten/kota seprovinsi. Wilayah lain tetap sah bila petani menyebutnya.
     destinationRegions: lokasi
-      .filter((l) => l.admin1 === lokasi.find((x) => x.admin2 === farmer.admin2)?.admin1)
+      .filter((l) => l.admin1 === (lokasi.find((x) => x.admin2 === farmer.admin2)?.admin1 ?? farmer.admin1))
       .map((l) => l.admin2),
   };
 }

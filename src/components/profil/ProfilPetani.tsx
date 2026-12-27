@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { keluar } from "@/app/masuk/actions";
+import { PilihDesa } from "./PilihDesa";
 import { PilihKomoditas } from "@/components/PilihKomoditas";
 import {
   simpanLahan,
@@ -1546,27 +1547,7 @@ function FormProfilModal({
           name="lokasi"
           value={provinsi && kota ? `${provinsi}|${kota}` : ""}
         />
-        <label className={LABEL}>
-          Desa
-          <input
-            name="village"
-            required
-            minLength={2}
-            maxLength={80}
-            defaultValue={profil?.village}
-            className={KOLOM}
-          />
-        </label>
-        <label className={LABEL}>
-          Kode wilayah BMKG (opsional)
-          <input
-            name="adm4Code"
-            placeholder="32.06.24.2002"
-            pattern="\d{2}\.\d{2}\.\d{2}\.\d{4}"
-            defaultValue={profil?.adm4Code}
-            className={KOLOM}
-          />
-        </label>
+        <PilihDesa key={kota} kota={kota} desa={profil?.village ?? ""} kode={profil?.adm4Code ?? ""} label={LABEL} kolom={KOLOM} />
       </div>
 
       <fieldset className="rounded-2xl bg-white/75 border border-white/90 p-3 flex flex-col gap-2 border-0">

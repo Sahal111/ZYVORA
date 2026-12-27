@@ -58,7 +58,10 @@ function GrafikTren({ seri }: { seri: Titik[] }) {
 }
 
 export function AnalisisPasar({ data }: { data: Analisis }) {
-  const [komoditas, setKomoditas] = useState(data.komoditas[0]?.nama ?? "");
+  const [komoditas, setKomoditas] = useState(
+    // Buka komoditas pertama yang datanya masih berlaku.
+    (data.komoditas.find((k) => k.seri.length && !dataUsang(`${k.seri[k.seri.length - 1].bulan}-15`)) ?? data.komoditas[0])?.nama ?? "",
+  );
   const [periode, setPeriode] = useState(6);
   const [panel, setPanel] = useState("referensi");
   const [buka, setBuka] = useState(false);

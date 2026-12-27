@@ -1,3 +1,5 @@
+import kabupaten from "./kabupaten.json";
+import { namaBerkas } from "./wilayah";
 import { z } from "zod";
 import { getSupabase } from "./supabase";
 import { knownCommodities } from "../agent/tools/options";
@@ -169,6 +171,21 @@ export async function listLocations() {
   );
 }
 
+// Pilihan di form profil: semua kabupaten/kota. Yang punya pasar memakai ejaan data harga supaya harganya tetap ketemu.
+export function gabungWilayah(pasar: { admin1: string; admin2: string }[]) {
+  const semua = (kabupaten as [string, string][]).map(([admin1, admin2]) => ({ admin1, admin2 }));
+  const kota = (a: string) => a.startsWith("KOTA ") && a !== "KOTA BARU";
+  const adaKabupaten = new Set(semua.filter((w) => !kota(w.admin2)).map((w) => namaBerkas(w.admin2)));
+  // Pasar "X" mewakili kabupaten X, atau kota X bila tidak ada kabupaten bernama itu.
+  const kunci = (a: string) => `${kota(a) && adaKabupaten.has(namaBerkas(a)) ? "kota:" : ""}${namaBerkas(a)}`;
+  const terwakili = new Set(pasar.map((p) => kunci(p.admin2)));
+  return [...pasar, ...semua.filter((w) => !terwakili.has(kunci(w.admin2)))].sort((a, b) =>
+    (a.admin1 + a.admin2).localeCompare(b.admin1 + b.admin2),
+  );
+}
+
+export const daftarWilayah = async () => gabungWilayah(await listLocations());
+
 export type SaveResult =
   | { ok: true; farmerId: string }
   | { ok: false; errors: string[] };
@@ -187,7 +204,7 @@ export async function saveProfile(
 
   const [commodities, locations, existing] = await Promise.all([
     knownCommodities(),
-    listLocations(),
+    daftarWilayah(),
     getSupabase().from("farmers").select("id").eq("user_id", userId).maybeSingle(),
   ]);
   if (existing.error) throw new Error(existing.error.message);

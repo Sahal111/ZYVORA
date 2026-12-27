@@ -1,6 +1,6 @@
-import { z } from "zod";
 import { AiAgent } from "@/components/ai-agent/AiAgent";
-import { getFarmer, getFarmerProfile } from "@/agent/tools/context";
+import { getFarmerProfile } from "@/agent/tools/context";
+import { getWeatherForecast } from "@/agent/tools/weather";
 import { daftarProspek } from "@/lib/prospek";
 import { getSupabase } from "@/lib/supabase";
 import { requireFarmer } from "../../session";
@@ -9,22 +9,12 @@ export const metadata = { title: "AI Agent | AgriTrade Agent" };
 
 const huruf = (s: string) => s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 
-const Bmkg = z.object({ lokasi: z.object({ lat: z.number(), lon: z.number(), desa: z.string() }) });
-
-// Titik lahan = titik desa menurut BMKG (profil hanya menyimpan kode wilayah). Gagal = tanpa pin.
-async function lokasiLahan(farmerId: string) {
-  try {
-    const petani = await getFarmer(farmerId);
-    const izin = (petani.settings as { privasi?: { lokasi?: boolean } } | null)?.privasi?.lokasi !== false;
-    if (!izin || !/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/.test(petani.adm4_code ?? "")) return null;
-    const res = await fetch(`https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${petani.adm4_code}`, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(5000) });
-    const { lokasi } = Bmkg.parse(await res.json());
-    return { lat: lokasi.lat, lng: lokasi.lon, desa: lokasi.desa };
-  } catch (e) {
+// Titik lahan = titik desa menurut BMKG (profil hanya menyimpan kode wilayah). Gagal atau tanpa izin = tanpa pin.
+const lokasiLahan = (farmerId: string) =>
+  getWeatherForecast({}, farmerId).then((c) => c.point, (e) => {
     console.error("lokasi lahan:", e);
     return null;
-  }
-}
+  });
 
 // Titik kota = rata-rata koordinat pasarnya (data WFP). Gagal = peta tanpa sorotan kota.
 async function titikKota() {

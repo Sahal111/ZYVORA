@@ -116,3 +116,9 @@ Sumber: halaman resmi ai.google.dev (salinan tertanggal 2 Nov 2026; halaman bisa
 | Panen | PROPOSED | Estimasi dipisah dari volume tersedia |
 
 **Kualitas dan batasan:** bedakan `real` dan `synthetic`; data yang tidak ada ditulis tidak diketahui, tidak dikarang; data pribadi nyata tidak dipakai sebelum ada consent, kebijakan retensi, dan opt-out (O-20).
+
+## Data kode wilayah (form profil)
+
+- Sumber: [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) (MIT, lisensi di `public/wilayah/LICENSE.txt`), mengikuti Kepmendagri No. 300.2.2-2430 Tahun 2025.
+- Dibuat ulang: `npx tsx scripts/buat_wilayah.ts path/ke/db/wilayah.sql`.
+- ASUMSI: kode desa ini diterima BMKG. BMKG menyebut Kepmendagri 2022, jadi desa hasil pemekaran setelahnya mungkin belum dikenal BMKG.

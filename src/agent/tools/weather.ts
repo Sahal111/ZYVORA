@@ -20,6 +20,9 @@ const slot = z.object({
 });
 const forecast = z.object({
   lokasi: z.object({
+    // Opsional: cache lama belum menyimpan koordinat.
+    lat: z.number().optional(),
+    lon: z.number().optional(),
     desa: z.string(),
     kecamatan: z.string(),
     kotkab: z.string(),
@@ -80,7 +83,7 @@ export async function getWeatherForecast(
   let at: number;
   let source: "live" | "cache" = "cache";
   let stale = false;
-  if (cached && now() - cached.at < TTL_MS) {
+  if (cached && now() - cached.at < TTL_MS && cached.data.lokasi.lat !== undefined) {
     ({ data, at } = cached);
   } else {
     try {
@@ -148,6 +151,8 @@ export async function getWeatherForecast(
   return {
     location: `${l.desa}, ${l.kecamatan}, ${l.kotkab}, ${l.provinsi}`,
     timezone: l.timezone,
+    // Titik desa menurut BMKG, untuk pin lahan di peta.
+    point: l.lat === undefined || l.lon === undefined ? null : { lat: l.lat, lng: l.lon, desa: l.desa },
     source,
     stale,
     ageMinutes,
