@@ -31,7 +31,7 @@ Aturan, tanggal, dan checklist lomba: [docs/COMPETITION.md](docs/COMPETITION.md)
 
 Petani skala kecil sering menjual ke tengkulak. Mereka tidak punya gambaran harga pasar terkini di beberapa kota, tidak tahu apakah harga sedang melonjak, tidak terbantu oleh informasi risiko cuaca saat panen, dan tidak punya daftar pembeli alternatif. Keputusan "jual ke mana dan di harga berapa" diambil dengan informasi minim.
 
-**Bukti pendukung dari data (FAKTA, dari `data/cabai_2024.csv`, sumber WFP/HDX, harga eceran):**
+**Bukti pendukung dari data (FAKTA, dari `src/test/fixtures/cabai_2024.csv`, sumber WFP/HDX, harga eceran):**
 - Rata-rata nasional cabai merah keriting naik dari Rp51.951 (Sep 2026) ke Rp70.859 (Okt) dan Rp79.479 (Nov): ±53% dalam dua bulan.
 - Harga antar kota berbeda jauh pada bulan yang sama (Nov 2026): Surabaya Rp53.750, Semarang Rp60.000, Jakarta Timur Rp66.075, Kota Tasikmalaya Rp71.250, Bogor Rp72.500, Bandung Rp94.075.
 

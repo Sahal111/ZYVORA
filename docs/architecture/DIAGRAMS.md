@@ -102,7 +102,7 @@ flowchart LR
 | UC-07 | Putuskan persetujuan | Petani | Ada `approvals` berstatus `pending` | `approved`, `edited` (harga diubah, hash dihitung ulang), atau `rejected` (run berstatus `rejected`) | `decideApproval` di `approvals.ts` |
 | UC-08 | Lihat jejak audit | Petani/penguji | Run sudah berjalan | Urutan langkah `message`, `tool_result`, `approval` dengan latensi | tabel `agent_steps`; skrip mencetak ringkasannya |
 | UC-09 | Lihat prakiraan cuaca | Petani (lewat agen) | `farmers.adm4_code` terisi (`32.06.24.2002`) | Prakiraan BMKG 1 sampai 3 hari. Tiap hari berlabel `hari ini`/`besok`/`lusa` yang dihitung server (WIB), dilengkapi jumlah slot hujan, label cache bila data berasal dari cache, dan atribusi BMKG | `get_weather_forecast` (`tools/weather.ts`) |
-| UC-10 | Impor data harga | Tim | File `data/cabai_2024.csv` | 3.451 observasi dan 219 pasar masuk database | `scripts/import_prices.ts` |
+| UC-10 | Impor data harga | Tim | File `data/wfp_food_prices_idn.csv` | 345.339 observasi dan 222 pasar masuk database | `scripts/import_prices.ts` |
 | UC-11 | Migrasi, seed, uji | Tim | Akses Supabase | 11 tabel, indeks unik outbox, data dummy; `npm test` | `supabase/*`, `*.test.ts` |
 | UC-12 | Masuk dengan akun demo dan keluar | Petani, Supabase Auth | Akun demo dibuat tim di Supabase dan ditautkan ke `farmers.user_id`; kredensial demo dicantumkan di README | Sesi aktif; server mengenali petani dari sesi, bukan dari input pengguna atau model. Keluar menghapus sesi | **belum ada** (RENCANA, T-032); kolom `user_id` sudah disiapkan di `farmers` dan `agent_runs` |
 

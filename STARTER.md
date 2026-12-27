@@ -14,7 +14,7 @@ Isi paket ini:
 | `.env.example` | `.env.example` | Contoh variabel lingkungan |
 | `PROJECT.md` | `PROJECT.md` | Dokumen panduan (acuan tim dan AI agent) |
 
-Semua berkas sudah diuji: SQL dijalankan di Postgres tiruan (migrasi, seed dua kali, RLS, constraint), dan skrip impor dijalankan dengan `--dry-run` pada `cabai_2024.csv` (3.451 baris, 219 pasar, angka sesuai analisis).
+Semua berkas sudah diuji: SQL dijalankan di Postgres tiruan (migrasi, seed dua kali, RLS, constraint), dan skrip impor dijalankan dengan `--dry-run` pada data uji `cabai_2024.csv` (3.451 baris, 219 pasar, angka sesuai analisis).
 
 ---
 
@@ -26,14 +26,14 @@ Di folder repo kalian (boleh repo kosong dulu):
 repo/
 ├─ PROJECT.md
 ├─ .env.example
-├─ data/cabai_2024.csv          <- file hasil saringan kalian (±500 KB)
+├─ data/                        <- dataset harga penuh (.csv.gz)
 ├─ scripts/import_prices.ts
 └─ supabase/
    ├─ migrations/0001_init.sql
    └─ seed.sql
 ```
 
-Jangan commit CSV mentah 50 MB. Yang masuk repo hanya `cabai_2024.csv` yang kecil.
+Jangan commit CSV mentah 50 MB. Yang masuk repo: `data/wfp_food_prices_idn.csv.gz` dan data uji kecil `src/test/fixtures/cabai_2024.csv`.
 
 Buat/lengkapi `.gitignore` agar rahasia tidak ikut ter-commit:
 
@@ -71,7 +71,7 @@ npm i -D tsx typescript @types/node
 ## Langkah 5: Uji dulu tanpa menyentuh database
 
 ```bash
-npx tsx scripts/import_prices.ts data/cabai_2024.csv --dry-run
+npx tsx scripts/import_prices.ts src/test/fixtures/cabai_2024.csv --dry-run
 ```
 
 Hasil yang benar harus menampilkan, antara lain:
@@ -92,7 +92,7 @@ Kalau angkanya berbeda, berhenti dan periksa file CSV-nya.
 ## Langkah 6: Impor ke Supabase
 
 ```bash
-npx tsx scripts/import_prices.ts data/cabai_2024.csv --retrieved=2026-12-20
+npx tsx scripts/import_prices.ts data/wfp_food_prices_idn.csv --retrieved=2026-12-24
 ```
 
 Aman dijalankan ulang: data dari sumber `wfp_hdx` dihapus lalu dimasukkan lagi. Kolom `retrieved_on` mencatat tanggal pengambilan data (dipakai di proposal).

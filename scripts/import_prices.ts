@@ -4,9 +4,9 @@
  * Simpan sebagai: scripts/import_prices.ts
  *
  * Pemakaian:
- *   npx tsx scripts/import_prices.ts data/cabai_2024.csv --dry-run
- *   npx tsx scripts/import_prices.ts data/cabai_2024.csv
- *   npx tsx scripts/import_prices.ts data/cabai_2024.csv --retrieved=2026-12-20
+ *   npx tsx scripts/import_prices.ts data/wfp_food_prices_idn.csv --dry-run
+ *   npx tsx scripts/import_prices.ts data/wfp_food_prices_idn.csv
+ *   npx tsx scripts/import_prices.ts data/wfp_food_prices_idn.csv --retrieved=2026-12-20
  *
  * --dry-run     : hanya membaca dan menampilkan ringkasan, TIDAK menyentuh database.
  * --retrieved=  : tanggal pengambilan data (default: hari ini), disimpan di kolom retrieved_on.

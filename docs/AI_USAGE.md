@@ -81,7 +81,7 @@
 | 2026-12-27 | Claude (Claude Sonnet 5.6) | Filter dan status pengiriman, teks landing, menu ganda: `src/components/`, `src/lib/jadwal.ts`, `src/app/`, uji | Debugging, pembuatan kode, dokumentasi | (isi nama) |
 | 2026-12-27 | Claude (Claude Sonnet 5.6) | Batalkan kesepakatan: `src/lib/`, `src/components/penawaran/`, aksi Jaringan Pembeli, uji | Pembuatan kode, dokumentasi | (isi nama) |
 | 2026-12-27 | Claude (Claude Sonnet 5.6) | Cek stok server (G2) stok agen (G3), label asumsi (G14), teks profil dan sidebar (G13, G12), simpan jadwal (G5, G6), alokasi dan batal kesepakatan (G7, G8): `src/lib/`, `src/agent/`, uji | Debugging, pembuatan kode, dokumentasi | (isi nama) |
-| 2026-12-27 | Claude (Claude Sonnet 5.6) | Status bukti pengiriman (G9), pembeli ganda (G10), status prospek (G11), peringatan data lama (G15), komoditas utama dan dokumentasi data: `src/lib/`, migrasi `0036`, uji | Debugging, pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-27 | Claude (Claude Sonnet 5.6) | Status bukti pengiriman (G9), pembeli ganda (G10), status prospek (G11), peringatan data lama (G15), komoditas utama, dokumentasi data, impor otomatis (`.github/workflows/`): `src/lib/`, migrasi `0036`, uji | Debugging, pembuatan kode, dokumentasi | (isi nama) |
 
 ## Cara mengisi
 - **Alat:** nama dan, bila diketahui, model/versi.

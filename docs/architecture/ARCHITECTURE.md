@@ -17,7 +17,7 @@ Pola arsitektur:
 
 ```mermaid
 flowchart LR
-  CSV["data/cabai_2024.csv<br/>(WFP/HDX, retail)"] --> IMP["scripts/import_prices.ts"]
+  CSV["data/wfp_food_prices_idn.csv<br/>(WFP/HDX, retail)"] --> IMP["scripts/import_prices.ts"]
   IMP -->|"supabase-js (Secret key)"| DB[("Supabase PostgreSQL<br/>11 tabel, RLS aktif")]
   SEED["supabase/seed.sql<br/>(data dummy)"] --> DB
   DEMO["scripts/demo_tools.ts<br/>(agen mini tanpa LLM)"] --> T

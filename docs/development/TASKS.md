@@ -157,7 +157,7 @@ T-044 (registrasi petani nyata) adalah kebutuhan Product Vision yang dipertahank
 | B-02 | `getPriceSnapshot` | Tanggal terbaru dipilih dari semua wilayah yang diminta; wilayah yang datanya berhenti lebih awal dilaporkan `missing` meski punya data lama | Perlu diketahui agen saat menjelaskan "tidak ada data" |
 | B-04 | `import_prices.ts` | Tidak transaksional (klien JS tidak punya transaksi). Baris baru dimasukkan dulu, baru baris lama dihapus; gagal saat memasukkan membatalkan baris baru. Data ganda terlihat sesaat di antara dua langkah, dan bila penghapusan lama gagal, jalankan impor ulang | Perbaikan audit #2 (22 Des 2026) |
 | B-05 | `import_prices.ts` | Membuat klien Supabase sendiri (tidak lewat `getSupabase()`) | Duplikasi kecil |
-| B-06 | Uji | `tools.test.ts` membaca `data/cabai_2024.csv` relatif ke direktori kerja: jalankan `npm test` dari **root repo**. Uji ikut gagal bila isi CSV berubah (disengaja: mengunci nilai uji) | |
+| B-06 | Uji | `tools.test.ts` membaca `src/test/fixtures/cabai_2024.csv` relatif ke direktori kerja: jalankan `npm test` dari **root repo**. Uji ikut gagal bila isi CSV berubah (disengaja: mengunci nilai uji) | |
 | B-07 | Uji | Klien tiruan tidak menjamin perilaku PostgREST sama persis | Verifikasi dengan `npm run demo` |
 | B-08 | `weather.test.ts` | Bergantung tanggal sistem terhadap fixture 20-22 Des | 1 uji gagal (T-033) |
 | B-09 | API | Tanpa autentikasi dan pemeriksaan kepemilikan | Jangan diekspos publik (T-032) |

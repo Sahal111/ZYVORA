@@ -4,6 +4,14 @@
 
 ## [Belum dirilis] — 2026-12-27
 
+### Data uji dipindah
+
+- `cabai_2024.csv` pindah dari `data/` ke `src/test/fixtures/cabai_2024.csv`; folder `data/` untuk dataset penuh.
+
+### Impor harga otomatis
+
+- GitHub Actions mengunduh dan mengimpor data HDX sebulan sekali; berkas terpotong atau usang ditolak.
+
 ### Komoditas utama dan data penuh
 
 - Analisis Pasar mengutamakan nama komoditas yang datanya masih diperbarui.

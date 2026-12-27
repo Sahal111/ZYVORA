@@ -95,8 +95,8 @@ npm test
 npx tsc --noEmit
 npm run api              # handler HTTP lokal
 npm run demo             # "agen mini" tanpa LLM, membaca Supabase sungguhan
-npm run import -- data/cabai_2024.csv --dry-run          # uji impor tanpa menulis
-npm run import -- data/cabai_2024.csv --retrieved=YYYY-MM-DD
+npm run import -- data/wfp_food_prices_idn.csv --dry-run          # uji impor tanpa menulis
+npm run import -- data/wfp_food_prices_idn.csv --retrieved=YYYY-MM-DD
 ```
 
 ## 5. Aturan modifikasi file
@@ -145,7 +145,7 @@ Status di dokumen harus mencerminkan kode **hari ini**, bukan niat.
 
 - Commit kecil dan fokus, pesan jelas (bahasa Indonesia atau Inggris, konsisten).
 - Jangan `push --force`, jangan menulis ulang riwayat, jangan commit `.env` atau `node_modules`.
-- Jangan commit CSV mentah ±50 MB. Yang boleh: `data/cabai_2024.csv` (hasil saringan, ±500 KB).
+- Jangan commit CSV mentah ±50 MB. Yang boleh: `data/wfp_food_prices_idn.csv.gz` dan data uji `src/test/fixtures/cabai_2024.csv` (±500 KB).
 - Repo harus **publik** saat submit lomba. Pastikan riwayat commit tidak pernah memuat rahasia.
 - Jangan commit/push atas inisiatif sendiri kecuali diminta pemilik proyek.
 

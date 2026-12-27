@@ -6,7 +6,7 @@ import { setSupabaseForTests } from "../../lib/supabase";
 import { getPriceSnapshot, getPriceTrend } from "./prices";
 
 beforeAll(() => {
-  const csv: Record<string, string>[] = parse(readFileSync("data/cabai_2024.csv"), { columns: true, skip_empty_lines: true });
+  const csv: Record<string, string>[] = parse(readFileSync("src/test/fixtures/cabai_2024.csv"), { columns: true, skip_empty_lines: true });
   let id = 0;
   const price_observations = csv.map((r) => ({
     id: ++id, obs_date: r.date, admin2: r.admin2, commodity: r.commodity,

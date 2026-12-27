@@ -71,12 +71,13 @@ Impor data harga. Dataset penuh ada dalam bentuk terkompres:
 gunzip -k data/wfp_food_prices_idn.csv.gz
 npm run import -- data/wfp_food_prices_idn.csv --retrieved=2026-12-24
 ```
-**Perhatian:** setiap impor **mengganti semua data WFP** di database. Mengimpor `cabai_2024.csv` sesudahnya menyisakan cabai saja.
+**Perhatian:** setiap impor **mengganti semua data WFP** di database. Jangan mengimpor berkas subset (mis. data uji di `src/test/fixtures/`).
+
+**Impor otomatis:** `.github/workflows/impor-harga.yml` mengunduh data HDX dan mengimpornya tiap tanggal 25. Perlu secret `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di GitHub (Settings → Secrets and variables → Actions).
 
 Perintah lain:
 ```bash
-npm run import -- data/cabai_2024.csv --dry-run                 # uji tanpa menulis
-npm run import -- data/cabai_2024.csv --retrieved=2026-12-20    # impor sungguhan
+npm run import -- data/wfp_food_prices_idn.csv --dry-run         # uji tanpa menulis
 npm run import -- data/wfp_food_prices_idn.csv --retrieved=2026-12-24   # dataset penuh dari HDX (±52 MB, tidak di-commit; semua komoditas)
 ```
 

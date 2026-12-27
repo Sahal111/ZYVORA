@@ -1,0 +1,46 @@
+name: Impor harga bulanan
+
+on:
+  schedule:
+    - cron: "0 3 25 * *" # tanggal 25, 10.00 WIB
+  workflow_dispatch: # tombol "Run workflow"
+
+permissions:
+  contents: read
+
+concurrency: impor-harga
+
+jobs:
+  impor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+
+      - name: Unduh CSV terbaru dari HDX
+        run: |
+          url=$(curl -fsSL "https://data.humdata.org/api/3/action/package_show?id=wfp-food-prices-for-indonesia" |
+            jq -r '[.result.resources[].url | select(endswith("wfp_food_prices_idn.csv"))][0] // empty')
+          test -n "$url" || { echo "Tautan CSV tidak ditemukan di HDX"; exit 1; }
+          curl -fsSL "$url" -o data/unduhan.csv
+
+      # Impor MENGGANTI semua data WFP, jadi berkas terpotong atau usang harus ditolak di sini.
+      - name: Periksa berkas
+        run: |
+          baris=$(wc -l < data/unduhan.csv)
+          terbaru=$(cut -d, -f1 data/unduhan.csv | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' | sort | tail -n 1)
+          batas=$(date -d '100 days ago' +%F)
+          echo "baris=$baris terbaru=$terbaru batas=$batas"
+          head -n 1 data/unduhan.csv | grep -q '^date,' || { echo "Format kolom berubah"; exit 1; }
+          test "$baris" -ge 340000 || { echo "Baris terlalu sedikit"; exit 1; }
+          [[ "$terbaru" > "$batas" ]] || { echo "Data sumber sudah usang"; exit 1; }
+
+      - name: Impor ke Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run import -- data/unduhan.csv

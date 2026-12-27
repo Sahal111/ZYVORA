@@ -7,7 +7,7 @@
 
 | Sumber                                                                                                                                                                                                                           | Isi                                                                                         | Status pemakaian                                                               |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **WFP via HDX**, dataset "Indonesia - Food Prices" (`wfp_food_prices_idn.csv`), bersumber dari BPS dan PIHPS Bank Indonesia. Periode 15 Jan 2007 s.d. 15 Nov 2026, diperbarui bulanan (metadata HDX terakhir diubah 22 Nov 2026) | Harga eceran per pasar, bulanan (tanggal 15)                                                | **Dipakai.** Disaring ke cabai 2024+ (`data/cabai_2024.csv`) lalu diimpor      |
+| **WFP via HDX**, dataset "Indonesia - Food Prices" (`wfp_food_prices_idn.csv`), bersumber dari BPS dan PIHPS Bank Indonesia. Periode 15 Jan 2007 s.d. 15 Nov 2026, diperbarui bulanan (metadata HDX terakhir diubah 22 Nov 2026) | Harga eceran per pasar, bulanan (tanggal 15)                                                | **Dipakai.** Diimpor penuh; subset cabai 2024+ hanya data uji      |
 | **PIHPS Nasional** (bi.go.id/hargapangan)                                                                                                                                                                                        | Harga eceran harian                                                                         | Hanya dilihat manual (tampil data 18 Des 2026). API resmi: **tidak ditemukan** |
 | **BAPANAS** lewat Database Non Komoditas Kementan (datanonkom.pertanian.go.id)                                                                                                                                                   | Harga tingkat produsen/grosir/konsumen, harian-bulanan, provinsi dan kab/kota, ekspor Excel | **NEEDS VERIFICATION** (lihat bagian 5)                                        |
 | **BMKG** Prakiraan Cuaca Terbuka                                                                                                                                                                                                 | Cuaca 3 hari, kelurahan/desa, JSON, update 2x/hari, 60 permintaan/menit/IP, atribusi wajib  | Dipakai (tool cuaca)                                                                   |
@@ -15,7 +15,7 @@
 
 **Atribusi wajib** (README, proposal, UI): WFP (HDX), BPS, PIHPS Bank Indonesia, BMKG (jika dipakai), Badan Pangan Nasional (jika dipakai). Lisensi dataset HDX: **CC BY-IGO** (halaman dataset).
 
-## 2. Cara membuat `data/cabai_2024.csv`
+## 2. Cara membuat data uji `src/test/fixtures/cabai_2024.csv`
 
 Dari `wfp_food_prices_idn.csv` (±50 MB, **tidak di-commit**): baris header + baris yang mengandung "chili" dengan tanggal ≥ 2024-01-01 (disaring dengan `head`/`grep`/`awk` pada Terminal). Hasil: 3.451 baris data, ±521 KB.
 
