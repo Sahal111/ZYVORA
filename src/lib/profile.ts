@@ -1,3 +1,4 @@
+import { cache } from "react";
 import kabupaten from "./kabupaten.json";
 import { namaBerkas } from "./wilayah";
 import { z } from "zod";
@@ -160,7 +161,8 @@ export function profileFromForm(data: FormData): ProfileInput {
 }
 
 // Pasangan provinsi dan kabupaten/kota yang punya pasar di data harga.
-export async function listLocations() {
+// cache(): dipanggil berkali-kali dalam satu halaman, cukup satu kueri per permintaan.
+export const listLocations = cache(async () => {
   const { data, error } = await getSupabase()
     .from("markets")
     .select("admin1,admin2");
@@ -177,7 +179,7 @@ export async function listLocations() {
   return out.sort((a, b) =>
     (a.admin1 + a.admin2).localeCompare(b.admin1 + b.admin2),
   );
-}
+});
 
 // Pilihan di form profil: semua kabupaten/kota. Yang punya pasar memakai ejaan data harga supaya harganya tetap ketemu.
 export function gabungWilayah(pasar: { admin1: string; admin2: string }[]) {

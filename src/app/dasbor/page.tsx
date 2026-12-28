@@ -58,14 +58,16 @@ export default async function Dasbor() {
     perKomoditas.set(l.commodity, b);
   }
   const stok = [...perKomoditas.values()].filter((b) => b.bebas + b.dialokasikan + b.belum > 0);
-  const harga = petani ? await trenHarga(petani.id, petani.admin2, lots[0]?.commodity) : null;
-  // Gagal = tanpa grafik, dasbor tetap tampil.
-  const grafik = petani
-    ? await ambilGrafik(petani.id, lots[0]?.commodity).catch((e) => {
-        console.error("grafik dasbor:", e);
-        return null;
-      })
-    : null;
+  const [harga, grafik] = petani
+    ? await Promise.all([
+        trenHarga(petani.id, petani.admin2, lots[0]?.commodity),
+        // Gagal = tanpa grafik, dasbor tetap tampil.
+        ambilGrafik(petani.id, lots[0]?.commodity).catch((e) => {
+          console.error("grafik dasbor:", e);
+          return null;
+        }),
+      ])
+    : [null, null];
   const hargaUsang = !!harga && dataUsang(`${harga.seri[harga.seri.length - 1].month}-15`);
   const jumlah = (status: string) => tawaran.filter((o) => o.status === status).length;
   const tugas = [

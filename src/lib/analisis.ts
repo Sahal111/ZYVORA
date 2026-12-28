@@ -138,11 +138,18 @@ async function komoditas(
   };
 }
 
+// Tiga sekaligus: puluhan kueri serentak kena statement timeout di Supabase, satu-satu terlalu lambat.
+async function bertahap<T, R>(daftar: T[], kerja: (x: T) => Promise<R>) {
+  const hasil: R[] = [];
+  for (let i = 0; i < daftar.length; i += 3) hasil.push(...(await Promise.all(daftar.slice(i, i + 3).map(kerja))));
+  return hasil;
+}
+
 // Harga terbaru tiap komoditas di tiap wilayah, untuk tabel referensi.
 export async function semuaHarga(komoditas: string[], wilayah: string[]) {
-  const hasil = [];
-  // Satu per giliran, alasan sama dengan di ambilAnalisis.
-  for (const nama of komoditas) {
+  const hasil: { komoditas: string; wilayah: string; harga: number; tanggal: string; sumber: string; usang: boolean }[] = [];
+  // Bertahap, alasan sama dengan di ambilAnalisis.
+  await bertahap(komoditas, async (nama) => {
     // Snapshot hanya melihat 62 hari di belakang tanggal terbaru; ulangi untuk wilayah yang datanya lebih lama.
     let sisa = wilayah;
     while (sisa.length) {
@@ -152,7 +159,7 @@ export async function semuaHarga(komoditas: string[], wilayah: string[]) {
         hasil.push({ komoditas: nama, wilayah: p.admin2, harga: p.avgPrice, tanggal: p.date, sumber: p.sumber, usang: p.usang });
       sisa = missing;
     }
-  }
+  });
   return hasil.sort((a, b) => a.komoditas.localeCompare(b.komoditas) || a.wilayah.localeCompare(b.wilayah));
 }
 
@@ -216,15 +223,10 @@ export async function ambilAnalisis(farmerId: string) {
     ]);
   const asal = profil.admin2;
   const calon = calonWilayah(lokasi, asal, profil.admin1);
-  // Satu komoditas per giliran: puluhan kueri sekaligus kena statement timeout di Supabase.
-  const daftar = [];
-  for (const k of pilihKomoditas(
-    profil.crops.map((c) => c.commodity),
-    tersedia,
-  ))
-    daftar.push(
-      await komoditasTersimpan(k, asal, calon, settings.wholesaleFactor),
-    );
+  const daftar = await bertahap(
+    pilihKomoditas(profil.crops.map((c) => c.commodity), tersedia),
+    (k) => komoditasTersimpan(k, asal, calon, settings.wholesaleFactor),
+  );
   // Komoditas tanpa riwayat bulanan (hanya Bapanas) tidak bisa mengisi kartu dan grafik; tetap ada di tabel.
   const berriwayat = daftar.filter((k) => k.seri.length);
   const semuaWilayah = [...new Set(lokasi.map((l) => l.admin2))];

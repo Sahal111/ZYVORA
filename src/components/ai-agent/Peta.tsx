@@ -52,7 +52,7 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
       setGalat("Peta 3D tidak bisa ditampilkan di perangkat ini.");
       return;
     }
-    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     r.shadowMap.enabled = true;
     r.shadowMap.type = T.PCFShadowMap;
     // pemandangan diam: peta bayangan cukup dihitung sekali
@@ -222,7 +222,13 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
     });
     ukur.observe(el);
     const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Hemat GPU: tidak menggambar saat peta di luar layar, dan cukup ~30 fps.
+    let terlihat = true, terakhir = 0;
+    const pantau = new IntersectionObserver(([e]) => (terlihat = e.isIntersecting));
+    pantau.observe(el);
     r.setAnimationLoop((ms) => {
+      if (!terlihat || ms - terakhir < 32) return;
+      terakhir = ms;
       if (!diam) {
         waktu.value = ms / 1000;
         layarKapal(ms / 1000);
@@ -236,6 +242,7 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
       efek.current?.buang();
       efek.current = null;
       ukur.disconnect();
+      pantau.disconnect();
       kendali.dispose();
       dunia.traverse((o) => {
         const m = o as T.Mesh;

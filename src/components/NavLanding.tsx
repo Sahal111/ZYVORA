@@ -43,10 +43,10 @@ export function NavLanding() {
       <div className="mx-auto w-[calc(100%-32px)] max-w-[1244px] md:w-[calc(100%-48px)]">
         <nav
           aria-label="Navigasi Utama"
-          className={`flex items-center justify-between rounded-full border pl-3 pr-2 backdrop-blur-lg transition-all duration-300 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:pl-3.5 lg:pr-2.5 ${
+          className={`flex items-center justify-between rounded-full border pl-3 pr-2 transition-all duration-300 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:pl-3.5 lg:pr-2.5 ${
             scrolled
-              ? "h-[50px] border-white/85 bg-white/90 text-[#252C24] shadow-lg md:h-14"
-              : "h-[54px] border-white/20 bg-[#0c160a]/60 text-white md:h-[62px]"
+              ? "h-[50px] border-white/85 bg-white/95 text-[#252C24] shadow-lg md:h-14"
+              : "h-[54px] border-white/20 bg-[#0c160a]/60 text-white backdrop-blur-lg md:h-[62px]"
           }`}
         >
           <a href="#beranda" className="flex items-center gap-2">
