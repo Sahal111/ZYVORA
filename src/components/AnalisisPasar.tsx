@@ -41,7 +41,7 @@ const inisial = (s: string) =>
     .map((w) => w[0])
     .join("")
     .toUpperCase();
-const sumberData = (s: string) => (s === "wfp_hdx" ? "WFP · HDX" : s || "–");
+const sumberData = (s: string) => (s === "wfp_hdx" ? "WFP · HDX" : s === "bapanas" ? "Panel Harga Bapanas" : s || "–");
 
 function GrafikTren({ seri }: { seri: Titik[] }) {
   const adaProdusen = seri.every((t) => t.produsen !== null);

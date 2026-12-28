@@ -1,13 +1,13 @@
 /**
- * Impor harga Bapanas (JSON ekspor Apify) ke price_observations, source "bapanas".
- *   npx tsx scripts/import_bapanas.ts data/bapanas_jabar.json --dry-run
+ * Impor harga Bapanas ke price_observations, source "bapanas". Riwayat lama tetap disimpan.
+ *   npx tsx scripts/import_bapanas.ts --apify            (ambil langsung: semua komoditas, kab/kota Jawa Barat; butuh APIFY_TOKEN)
  *   npx tsx scripts/import_bapanas.ts data/bapanas_jabar.json
- * Setiap impor MENGGANTI semua data bapanas lama: sebutkan semua file provinsi sekaligus.
+ *   tambahkan --dry-run untuk tidak menulis ke database (dengan --apify tetap memakai kredit Apify)
  */
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { replaceSource } from "../src/lib/importPrices";
+import { isRealDate, upsertByDate } from "../src/lib/importPrices";
 
 type Baris = { date: string; province: string; city: string; commodity: string; unit: string; priceIdr: number; priceLevel: string };
 
@@ -34,13 +34,28 @@ const wilayah = (c: string) => c.replace(/^kab(\.|upaten)?\s+/i, "").trim().toUp
 
 const args = process.argv.slice(2);
 const files = args.filter((a) => !a.startsWith("--"));
-if (!files.length) throw new Error("Pemakaian: npx tsx scripts/import_bapanas.ts <file.json...> [--dry-run]");
+const apify = args.includes("--apify");
+if (!files.length && !apify) throw new Error("Pemakaian: npx tsx scripts/import_bapanas.ts <file.json...> | --apify [--dry-run]");
 
-const semua: Baris[] = files.flatMap((f) => JSON.parse(readFileSync(f, "utf8")));
-const data = semua.filter((r) => r.priceLevel === "consumer" && r.priceIdr > 0 && r.city && !LEWATI.has(r.commodity));
-console.log(`Baris: ${semua.length}, dipakai: ${data.length}, wilayah: ${new Set(data.map((r) => r.city)).size}`);
+async function dariApify(): Promise<Baris[]> {
+  const token = process.env.APIFY_TOKEN;
+  if (!token) throw new Error("APIFY_TOKEN belum diisi.");
+  const res = await fetch("https://api.apify.com/v2/acts/fuschia_flyer~indonesia-food-prices/run-sync-get-dataset-items", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    // maxItems membatasi biaya (Apify menagih per baris); satu kali ambil sekitar 540 baris.
+    body: JSON.stringify({ geography: "city", provinces: ["Jawa Barat"], priceLevels: ["consumer"], maxItems: 800 }),
+    signal: AbortSignal.timeout(310_000),
+  });
+  if (!res.ok) throw new Error(`Apify ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  return res.json();
+}
 
 async function main() {
+  const semua: Baris[] = [...(apify ? await dariApify() : []), ...files.flatMap((f) => JSON.parse(readFileSync(f, "utf8")) as Baris[])];
+  const data = semua.filter((r) => r.priceLevel === "consumer" && r.priceIdr > 0 && r.city && isRealDate(r.date) && !LEWATI.has(r.commodity));
+  console.log(`Baris: ${semua.length}, dipakai: ${data.length}, wilayah: ${new Set(data.map((r) => r.city)).size}, terbaru: ${data.map((r) => r.date).sort().at(-1)}`);
+  if (!data.length) throw new Error("Tidak ada harga yang bisa dipakai; format atau sumber mungkin berubah.");
   if (args.includes("--dry-run")) return console.log("[dry-run] Database tidak diubah.");
   const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
 
@@ -57,14 +72,8 @@ async function main() {
     nama.set(asal, terbaik.n);
   }
 
-  // Bapanas hanya mengisi wilayah yang tidak ada di WFP.
   const baru = new Map<string, string>(); // admin2 -> admin1
   for (const r of data) baru.set(wilayah(r.city), r.province.toUpperCase());
-  for (const a of [...baru.keys()]) {
-    const { data: x, error } = await db.from("price_observations").select("id").eq("source", "wfp_hdx").eq("admin2", a).limit(1);
-    if (error) throw new Error(error.message);
-    if (x?.length) baru.delete(a);
-  }
 
   // Satu "pasar" rata-rata per wilayah, supaya wilayahnya muncul di pilihan profil.
   const pasar = [...baru].map(([admin2, admin1]) => ({ name: `Rata-rata Bapanas (${admin2})`, admin1, admin2 }));
@@ -72,7 +81,7 @@ async function main() {
   if (up.error) throw new Error(up.error.message);
   const id = new Map((up.data ?? []).map((m) => [m.admin2, m.id]));
 
-  const rows = data.filter((r) => baru.has(wilayah(r.city))).map((r) => ({
+  const rows = data.map((r) => ({
     obs_date: r.date,
     market_id: id.get(wilayah(r.city)) ?? null,
     admin1: baru.get(wilayah(r.city)),
@@ -85,8 +94,7 @@ async function main() {
     source: "bapanas",
     retrieved_on: new Date().toISOString().slice(0, 10),
   }));
-  if (!rows.length) return console.log("Tidak ada wilayah baru.");
-  await replaceSource(db, "price_observations", "bapanas", rows, 500);
-  console.log(`Selesai: ${rows.length} harga, ${baru.size} wilayah baru: ${[...baru.keys()].join(", ")}`);
+  await upsertByDate(db, "price_observations", "bapanas", rows, 500);
+  console.log(`Selesai: ${rows.length} harga, ${baru.size} wilayah.`);
 }
 main().catch((e) => { console.error("GALAT:", e.message); process.exit(1); });

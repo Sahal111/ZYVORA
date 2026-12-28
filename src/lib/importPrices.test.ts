@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isRealDate, replaceSource } from "./importPrices";
+import { isRealDate, replaceSource, upsertByDate } from "./importPrices";
 
 type Call = { ops: [string, ...unknown[]][] };
 // Klien tiruan sekadar mencatat rantai panggilan; respond menentukan hasil tiap panggilan.
@@ -86,5 +86,25 @@ describe("replaceSource", () => {
     expect(last.ops[0][0]).toBe("delete");
     expect(has(last, "gt", "id", 100)).toBe(true);
     expect(calls.some((c) => has(c, "lte", "id", 100))).toBe(false);
+  });
+});
+
+describe("upsertByDate", () => {
+  const harian = [{ obs_date: "2026-12-27", admin2: "BOGOR" }, { obs_date: "2026-12-28", admin2: "BANDUNG" }];
+
+  it("hanya menghapus baris lama pada tanggal dan wilayah yang dikirim", async () => {
+    const { db, calls } = stub((c) => (c.ops[0][0] === "insert" ? { data: [{ id: 101 }, { id: 102 }] } : {}));
+    await upsertByDate(db, "t", "bapanas", harian, 500);
+    expect(calls.map((c) => c.ops[0][0])).toEqual(["insert", "delete", "delete"]);
+    expect(has(calls[1], "eq", "obs_date", "2026-12-27")).toBe(true);
+    expect(has(calls[1], "in", "admin2", ["BOGOR"])).toBe(true);
+    expect(has(calls[1], "lt", "id", 101)).toBe(true);
+  });
+
+  it("insert gagal: yang sudah masuk dibatalkan, data lama tidak disentuh", async () => {
+    const { db, calls } = stub((_c, n) => (n === 1 ? { data: [{ id: 101 }] } : n === 2 ? { error: { message: "boom" } } : {}));
+    await expect(upsertByDate(db, "t", "bapanas", harian, 1)).rejects.toThrow(/boom/);
+    expect(has(calls[2], "in", "id", [101])).toBe(true);
+    expect(calls).toHaveLength(3);
   });
 });

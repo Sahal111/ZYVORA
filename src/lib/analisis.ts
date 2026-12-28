@@ -45,15 +45,15 @@ export type Titik = {
   produsen: number | null;
 };
 
-async function sumberTerbaru(commodity: string) {
-  const { data, error } = await getSupabase()
+// Label sumber harga terbaru di wilayah itu (grafik tren tetap dari riwayat WFP).
+async function sumberTerbaru(commodity: string, wilayah: string | null) {
+  let q = getSupabase()
     .from("price_observations")
     .select("source")
     .eq("commodity", commodity)
-    .eq("level", "retail")
-    .neq("source", "bapanas")
-    .order("obs_date", { ascending: false })
-    .limit(1);
+    .eq("level", "retail");
+  q = wilayah ? q.eq("admin2", wilayah) : q.neq("source", "bapanas");
+  const { data, error } = await q.order("obs_date", { ascending: false }).limit(1);
   if (error) throw new Error(error.message);
   return String(data?.[0]?.source ?? "");
 }
@@ -107,7 +107,7 @@ async function komoditas(
     wilayah
       ? getPriceSnapshot({ commodity: nama, admin2List: [wilayah] })
       : null,
-    sumberTerbaru(nama),
+    sumberTerbaru(nama, wilayah),
   ]);
   const peta = (s: { month: string; price: number }[]) =>
     new Map(s.map((p) => [p.month, p.price]));

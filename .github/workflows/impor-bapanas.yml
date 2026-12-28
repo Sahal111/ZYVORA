@@ -1,0 +1,27 @@
+name: Impor harga Bapanas
+
+on:
+  schedule:
+    - cron: "0 10 */5 * *" # tanggal 1, 6, 11, ... 17.00 WIB; sekali jalan sekitar $0,55 kredit Apify
+  workflow_dispatch: # tombol "Run workflow"
+
+permissions:
+  contents: read
+
+concurrency: impor-bapanas
+
+jobs:
+  impor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx tsx scripts/import_bapanas.ts --apify
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
