@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { getPriceTrend } from "@/agent/tools/prices";
+import { GrafikPasar } from "@/components/GrafikPasar";
+import { ambilGrafik } from "@/lib/analisis";
 import { getFarmerProfile } from "@/agent/tools/context";
 import { muatPanen, ringkasPanen } from "@/lib/panen";
 import { dataUsang } from "@/lib/pricing";
 import { daftarProspek, hariIni } from "@/lib/prospek";
 import { currentFarmer, requireUser } from "../session";
-import { GrafikHarga, GrafikStok, type BarisStok } from "./Grafik";
+import { GrafikStok, type BarisStok } from "./Grafik";
 
 const PANEL =
   "rounded-[20px] border border-[#EFEFEF] bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-[0_8px_24px_rgba(18,19,21,0.07)]";
@@ -57,6 +59,13 @@ export default async function Dasbor() {
   }
   const stok = [...perKomoditas.values()].filter((b) => b.bebas + b.dialokasikan + b.belum > 0);
   const harga = petani ? await trenHarga(petani.id, petani.admin2, lots[0]?.commodity) : null;
+  // Gagal = tanpa grafik, dasbor tetap tampil.
+  const grafik = petani
+    ? await ambilGrafik(petani.id, lots[0]?.commodity).catch((e) => {
+        console.error("grafik dasbor:", e);
+        return null;
+      })
+    : null;
   const hargaUsang = !!harga && dataUsang(`${harga.seri[harga.seri.length - 1].month}-15`);
   const jumlah = (status: string) => tawaran.filter((o) => o.status === status).length;
   const tugas = [
@@ -187,31 +196,19 @@ export default async function Dasbor() {
         })}
       </section>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <section className={`${PANEL} flex flex-col gap-4`}>
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <h2 className="m-0 font-rubik text-base">Stok panen per komoditas</h2>
-            <Link href="/dasbor/data-panen" className="text-xs font-semibold text-[#3F7F20]">Data Panen</Link>
-          </div>
-          {stok.length ? <GrafikStok baris={stok} /> : <p className="m-0 text-sm text-[#3F4142]">Belum ada stok. Catat panen di Data Panen untuk melihat grafiknya.</p>}
-        </section>
+      <section className={`${PANEL} flex flex-col gap-4`}>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <h2 className="m-0 font-rubik text-base">Stok panen per komoditas</h2>
+          <Link href="/dasbor/data-panen" className="text-xs font-semibold text-[#3F7F20]">Data Panen</Link>
+        </div>
+        {stok.length ? <GrafikStok baris={stok} /> : <p className="m-0 text-sm text-[#3F4142]">Belum ada stok. Catat panen di Data Panen untuk melihat grafiknya.</p>}
+      </section>
 
-        <section className={`${PANEL} flex flex-col gap-3`}>
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 className="m-0 font-rubik text-base">Harga {harga?.komoditas ?? "pasar"} 12 bulan</h2>
-              {harga && <p className="m-0 text-xs text-[#3F4142]">Rata-rata eceran, {harga.area.toLowerCase()} (data WFP)</p>}
-            </div>
-            <Link href="/dasbor/analisis-pasar" className="text-xs font-semibold text-[#3F7F20]">Analisis Pasar</Link>
-          </div>
-          {hargaUsang && (
-            <p role="status" className="m-0 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              <strong>Data lama.</strong> Harga terakhir berumur lebih dari 62 hari, jangan dipakai sebagai harga saat ini.
-            </p>
-          )}
-          {harga ? <GrafikHarga seri={harga.seri} /> : <p className="m-0 text-sm text-[#3F4142]">Belum ada data harga. Isi komoditas di Profil atau Data Panen.</p>}
-        </section>
-      </div>
+      {grafik ? (
+        <GrafikPasar d={grafik.d} asal={grafik.asal} />
+      ) : (
+        <p className={`${PANEL} m-0 text-sm text-[#3F4142]`}>Belum ada data harga. Isi komoditas di Profil atau Data Panen.</p>
+      )}
 
       <section className={PANEL}>
         <h2 className="m-0 font-rubik text-base">Perlu ditindaklanjuti</h2>

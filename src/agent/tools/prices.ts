@@ -63,10 +63,11 @@ export async function getPriceSnapshot(input: {
     admin2: string;
     price_idr: number;
     obs_date: string;
+    source: string;
   }>((from, to) =>
     getSupabase()
       .from("price_observations")
-      .select("admin2,price_idr,obs_date")
+      .select("admin2,price_idr,obs_date,source")
       .eq("commodity", input.commodity)
       .eq("level", level)
       .gte("obs_date", sejak)
@@ -75,16 +76,17 @@ export async function getPriceSnapshot(input: {
       .range(from, to),
   );
 
-  const byCity = new Map<string, { date: string; v: number[] }>();
+  const byCity = new Map<string, { date: string; sumber: string; v: number[] }>();
   for (const r of rows) {
     const c = byCity.get(r.admin2);
     if (!c || r.obs_date > c.date)
-      byCity.set(r.admin2, { date: r.obs_date, v: [Number(r.price_idr)] });
+      byCity.set(r.admin2, { date: r.obs_date, sumber: r.source, v: [Number(r.price_idr)] });
     else if (r.obs_date === c.date) c.v.push(Number(r.price_idr));
   }
   const prices = [...byCity.entries()].map(([admin2, c]) => ({
     admin2,
     date: c.date,
+    sumber: c.sumber,
     avgPrice: Math.round(mean(c.v)),
     marketCount: c.v.length,
     usang: dataUsang(c.date),

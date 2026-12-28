@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { fakeSupabase } from "../test/fakeSupabase";
 import { setSupabaseForTests } from "./supabase";
-import { ambilRiwayat, pilihKomoditas, simpanAnalisis, ubahPersen } from "./analisis";
+import { ambilRiwayat, pilihKomoditas, semuaHarga, simpanAnalisis, ubahPersen } from "./analisis";
 
 let t: Record<string, Record<string, any>[]>;
 beforeEach(() => {
@@ -17,6 +17,16 @@ beforeEach(() => {
 describe("analisis pasar", () => {
   it("komoditas petani didahulukan, yang tidak punya data dibuang", () => {
     expect(pilihKomoditas(["Rice", "Fiktif"], ["Potatoes", "Rice"])).toEqual(["Rice", "Potatoes"]);
+  });
+  it("tabel memakai harga terbaru tiap wilayah beserta sumbernya", async () => {
+    t.price_observations.push(
+      { commodity: "Tomatoes", level: "retail", admin2: "BOGOR", obs_date: "2026-11-15", price_idr: 8000, source: "wfp_hdx" },
+      { commodity: "Tomatoes", level: "retail", admin2: "BEKASI", obs_date: "2024-05-15", price_idr: 7000, source: "wfp_hdx" },
+      { commodity: "Tomatoes", level: "retail", admin2: "BOGOR", obs_date: "2026-12-28", price_idr: 9500, source: "bapanas" },
+    );
+    const r = await semuaHarga(["Tomatoes"], ["GARUT", "BOGOR", "BEKASI", "KOSONG"]);
+    expect(r.map((x) => [x.wilayah, x.harga, x.tanggal])).toEqual([["BEKASI", 7000, "2024-05-15"], ["BOGOR", 9500, "2026-12-28"], ["GARUT", 10000, "2026-11-15"]]);
+    expect(r[1].sumber).toBe("bapanas");
   });
   it("persen perubahan butuh dua bulan", () => {
     expect(ubahPersen([{ eceran: 100 }])).toBeNull();

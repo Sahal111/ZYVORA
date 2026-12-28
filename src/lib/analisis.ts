@@ -45,15 +45,16 @@ export type Titik = {
   produsen: number | null;
 };
 
-// Label sumber harga terbaru di wilayah itu (grafik tren tetap dari riwayat WFP).
-async function sumberTerbaru(commodity: string, wilayah: string | null) {
-  let q = getSupabase()
+// Sumber riwayat bulanan (grafik tren). Harga terbaru membawa sumbernya sendiri.
+async function sumberTerbaru(commodity: string) {
+  const { data, error } = await getSupabase()
     .from("price_observations")
     .select("source")
     .eq("commodity", commodity)
-    .eq("level", "retail");
-  q = wilayah ? q.eq("admin2", wilayah) : q.neq("source", "bapanas");
-  const { data, error } = await q.order("obs_date", { ascending: false }).limit(1);
+    .eq("level", "retail")
+    .neq("source", "bapanas")
+    .order("obs_date", { ascending: false })
+    .limit(1);
   if (error) throw new Error(error.message);
   return String(data?.[0]?.source ?? "");
 }
@@ -107,7 +108,7 @@ async function komoditas(
     wilayah
       ? getPriceSnapshot({ commodity: nama, admin2List: [wilayah] })
       : null,
-    sumberTerbaru(nama, wilayah),
+    sumberTerbaru(nama),
   ]);
   const peta = (s: { month: string; price: number }[]) =>
     new Map(s.map((p) => [p.month, p.price]));
@@ -123,17 +124,61 @@ async function komoditas(
     nama,
     wilayah,
     sumber,
-    tanggal:
-      snap?.date ?? (seri.length ? `${seri[seri.length - 1].bulan}-15` : null),
+    tanggal: seri.length ? `${seri[seri.length - 1].bulan}-15` : null,
+    kini: snap?.prices[0] ?? null,
     grosirAsumsi: !eceran.series.every((e) => g.has(e.month)),
     seri,
     ubahPct: ubahPersen(seri),
     tanggalBanding: banding.date,
+    sumberBanding: [...new Set(banding.prices.map((x) => x.sumber))],
     banding: calon
       .flatMap((a) => banding.prices.filter((x) => x.admin2 === a))
       .slice(0, 5)
       .map((x) => ({ wilayah: x.admin2, harga: x.avgPrice })),
   };
+}
+
+// Harga terbaru tiap komoditas di tiap wilayah, untuk tabel referensi.
+export async function semuaHarga(komoditas: string[], wilayah: string[]) {
+  const hasil = [];
+  // Satu per giliran, alasan sama dengan di ambilAnalisis.
+  for (const nama of komoditas) {
+    // Snapshot hanya melihat 62 hari di belakang tanggal terbaru; ulangi untuk wilayah yang datanya lebih lama.
+    let sisa = wilayah;
+    while (sisa.length) {
+      const { date, prices, missing } = await getPriceSnapshot({ commodity: nama, admin2List: sisa });
+      if (!date) break;
+      for (const p of prices)
+        hasil.push({ komoditas: nama, wilayah: p.admin2, harga: p.avgPrice, tanggal: p.date, sumber: p.sumber, usang: p.usang });
+      sisa = missing;
+    }
+  }
+  return hasil.sort((a, b) => a.komoditas.localeCompare(b.komoditas) || a.wilayah.localeCompare(b.wilayah));
+}
+
+let semuaTersimpan: { sampai: number; hasil: ReturnType<typeof semuaHarga> } | undefined;
+function semuaHargaTersimpan(...arg: Parameters<typeof semuaHarga>) {
+  if (semuaTersimpan && semuaTersimpan.sampai > Date.now()) return semuaTersimpan.hasil;
+  const hasil = semuaHarga(...arg);
+  semuaTersimpan = { sampai: Date.now() + 10 * 60_000, hasil };
+  hasil.catch(() => (semuaTersimpan = undefined));
+  return hasil;
+}
+
+// Grafik tren dan perbandingan wilayah untuk satu komoditas (dasbor). null = belum ada riwayat.
+export async function ambilGrafik(farmerId: string, komoditasPanen?: string) {
+  const [profil, lokasi, settings] = await Promise.all([getFarmerProfile(farmerId), listLocations(), getSettings()]);
+  const nama = komoditasPanen ?? profil.crops[0]?.commodity;
+  if (!nama) return null;
+  const asal = profil.admin2;
+  const d = await komoditasTersimpan(nama, asal, calonWilayah(lokasi, asal, profil.admin1), settings.wholesaleFactor);
+  return d.seri.length ? { d, asal } : null;
+}
+
+// Wilayah petani dan tetangga seprovinsi. Daerah petani bisa tanpa pasar; provinsinya dari profil.
+function calonWilayah(lokasi: Awaited<ReturnType<typeof listLocations>>, asal: string, admin1: string) {
+  const provinsi = lokasi.find((l) => l.admin2 === asal)?.admin1 ?? admin1;
+  return [...new Set([asal, ...lokasi.filter((l) => l.admin1 === provinsi).map((l) => l.admin2)])].slice(0, 15);
 }
 
 export async function ambilRiwayat(farmerId: string) {
@@ -170,15 +215,7 @@ export async function ambilAnalisis(farmerId: string) {
       getWeatherForecast({ days: 1 }, farmerId).catch(() => null),
     ]);
   const asal = profil.admin2;
-  // Daerah petani bisa tanpa pasar; provinsi dari profil.
-  const provinsi =
-    lokasi.find((l) => l.admin2 === asal)?.admin1 ?? profil.admin1;
-  const calon = [
-    ...new Set([
-      asal,
-      ...lokasi.filter((l) => l.admin1 === provinsi).map((l) => l.admin2),
-    ]),
-  ].slice(0, 15);
+  const calon = calonWilayah(lokasi, asal, profil.admin1);
   // Satu komoditas per giliran: puluhan kueri sekaligus kena statement timeout di Supabase.
   const daftar = [];
   for (const k of pilihKomoditas(
@@ -188,10 +225,16 @@ export async function ambilAnalisis(farmerId: string) {
     daftar.push(
       await komoditasTersimpan(k, asal, calon, settings.wholesaleFactor),
     );
+  // Komoditas tanpa riwayat bulanan (hanya Bapanas) tidak bisa mengisi kartu dan grafik; tetap ada di tabel.
+  const berriwayat = daftar.filter((k) => k.seri.length);
+  const semuaWilayah = [...new Set(lokasi.map((l) => l.admin2))];
+  const semua = await semuaHargaTersimpan(tersedia, semuaWilayah);
   const hari = cuaca?.days[0];
   return {
+    semua,
+    ongkosWilayah: Object.fromEntries(semuaWilayah.map((w) => [w, ongkosPerKg(asal, w, lokasi)])),
     asal,
-    komoditas: daftar,
+    komoditas: berriwayat,
     ongkos: calon.map((wilayah) => ({
       wilayah,
       perKg: ongkosPerKg(asal, wilayah, lokasi),
