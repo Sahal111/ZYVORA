@@ -128,6 +128,8 @@ export function aktivitas(k: Aktivitas, e: Kejadian): Aktivitas {
       if (e.status === "awaiting_approval") return { ...k, fase: "menunggu", teks: "Menunggu persetujuan Anda." };
       if (e.status === "failed")
         return { ...k, fase: "gagal", teks: "Agen gagal menyelesaikan tugas.", sorot: k.sorot.map((s) => ({ ...s, galat: true })) };
+      if (e.status === "running")
+        return { ...k, fase: "gagal", teks: "Belum selesai, coba lagi." };
       if (e.status === "rejected") return DIAM;
       return { ...k, fase: "selesai", teks: "Analisis selesai." };
   }

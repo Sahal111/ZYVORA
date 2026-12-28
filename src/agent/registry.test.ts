@@ -185,14 +185,21 @@ describe("komoditas dan profil dinamis (DEC-039)", () => {
     expect(r.ok).toBe(true);
     if (r.ok) expect((r.result as { farmerMinPrice: number }).farmerMinPrice).toBe(60000);
   });
-  it("komoditas yang belum diisi harga minimalnya: galat, bukan tebakan", async () => {
+  it("komoditas tanpa harga minimal tetap diperingkat dengan netTotal, tanpa menebak belowMin", async () => {
     const r = await callTool(
       "estimate_net_return",
-      { ...args, commodity: "Shallot" },
+      { ...args, commodity: "Shallot", volumeKg: 100 },
       { farmerId: FID3 },
     );
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/belum diisi/);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const out = r.result as {
+      farmerMinPrice: number | null;
+      ranking: { netPerKg: number; netTotal: number; belowMin: boolean | null }[];
+    };
+    expect(out.farmerMinPrice).toBeNull();
+    expect(out.ranking[0].belowMin).toBeNull();
+    expect(out.ranking[0].netTotal).toBe(Math.round(out.ranking[0].netPerKg * 100));
   });
   it("get_farmer_profile: komoditas petani dan wilayah sah, tanpa user_id", async () => {
     const r = await callTool("get_farmer_profile", {}, { farmerId: FID3 });

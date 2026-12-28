@@ -10,6 +10,7 @@ import {
   ubahStatusLot,
   type Lot,
   stokBebas,
+  sedangDitawarkan,
   totalDipanen,
   awalMusim,
   bacaKg,
@@ -133,6 +134,19 @@ it("stok bebas hanya dari lot siap yang belum dialokasikan", () => {
       lot(3, "selesai", 40),
     ]).get("tomat"),
   ).toBe(70);
+});
+
+it("sedangDitawarkan hanya menjumlahkan penawaran aktif yang disetujui, terkirim, atau negosiasi", () => {
+  const hasil = sedangDitawarkan([
+    { commodity: "Cabai", volume_kg: 40, status: "disetujui", is_current: true },
+    { commodity: " cabai ", volume_kg: "30", status: "terkirim", is_current: true },
+    { commodity: "Cabai", volume_kg: 20, status: "negosiasi", is_current: true },
+    { commodity: "Cabai", volume_kg: 50, status: "persetujuan", is_current: true },
+    { commodity: "Cabai", volume_kg: 60, status: "kesepakatan", is_current: true },
+    { commodity: "Cabai", volume_kg: 70, status: "ditolak", is_current: true },
+    { commodity: "Cabai", volume_kg: 80, status: "disetujui", is_current: false },
+  ]);
+  expect(hasil.get("cabai")).toBe(90);
 });
 
 it("G7: lot yang menampung kesepakatan tidak bisa dibatalkan statusnya atau dihapus", async () => {

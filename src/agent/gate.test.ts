@@ -16,7 +16,7 @@ let t: Tables;
 
 beforeEach(() => {
   t = {
-    buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar Induk A", status: "aktif", phone: "081234567890", need_date: "2999-01-01" }],
+    buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar Induk A", commodity: "Chili (red, curly)", status: "aktif", phone: "081234567890", need_date: "2999-01-01" }],
     harvest_lots: [{ id: 1, farmer_id: FID, commodity: "Chili (red, curly)", status: "siap", volume_kg: 100000 }],
     agent_runs: [{ id: RUN, status: "running" }],
     buyers: [{ id: 1, name: "Pasar Induk A" }],
@@ -220,6 +220,12 @@ describe("create_offer_draft", () => {
     if (r.ok) expect(r.result).toMatchObject({ belowFarmerMin: true, buyer: "Pasar Induk A" });
     expect(t.prospect_offers[1]).toMatchObject({ run_id: RUN, status: "persetujuan", price_per_kg: 40000 });
     expect(t.prospect_offers[1].message).toContain("40.000");
+  });
+  it("komoditas beda dengan kebutuhan pembeli: ditolak sebelum draf ditulis", async () => {
+    t.buyer_prospects[0].commodity = "Beras";
+    const r = await callTool("create_offer_draft", args, ctx);
+    expect(r).toMatchObject({ ok: false, error: expect.stringContaining("membutuhkan Beras") });
+    expect(t.prospect_offers).toHaveLength(1);
   });
   it("stok tidak cukup: ditolak sebelum draf ditulis", async () => {
     t.harvest_lots = [];

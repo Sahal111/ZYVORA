@@ -36,6 +36,16 @@ it("menyimpan hasil Google Maps dan melewati yang tanpa nama", async () => {
   expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ name: "Grosir A", type: "Usaha" }), expect.anything());
 });
 
+it("hasil Google Maps yang sudah tersimpan tidak dihitung sebagai calon baru", async () => {
+  vi.stubEnv("APIFY_TOKEN", "x");
+  upsert.mockReturnValueOnce({ select: async () => ({ data: [], error: null }) });
+  vi.stubGlobal("fetch", async () => Response.json([{ title: "Grosir A", address: "Bogor" }]));
+  expect(await cariProspek(1, "Kota Bogor", "Cabai")).toEqual({
+    ok: false,
+    galat: "Tidak ada calon pembeli baru ditemukan.",
+  });
+});
+
 it("menyimpan koordinat yang sah dari Google Maps dan membuang yang tidak sah", async () => {
   vi.stubEnv("APIFY_TOKEN", "x");
   upsert.mockClear();
@@ -133,7 +143,17 @@ it("sepakat wajib punya tanggal kirim", async () => {
   from.mockClear();
   expect((await ubahPenawaranProspek(1, 3, "kesepakatan")).ok).toBe(false);
   expect((await ubahPenawaranProspek(1, 3, "kesepakatan", { need_date: "2020-01-01" })).ok).toBe(false);
+  expect((await ubahPenawaranProspek(1, 3, "kesepakatan", { need_date: "2999-01-01", counter_price: "0" })).ok).toBe(false);
   expect(from).not.toHaveBeenCalled();
+});
+
+it("sepakat menyimpan harga akhir bila diisi", async () => {
+  const ubah = vi.fn();
+  const q: any = { update: (v: unknown) => (ubah(v), q), eq: () => q, in: () => q, select: async () => ({ data: [{ id: 3 }], error: null }) };
+  const cari: any = { select: () => cari, eq: () => cari, maybeSingle: async () => ({ data: { commodity: "Cabai", volume_kg: 1 }, error: null }) };
+  from.mockReturnValueOnce(cari).mockReturnValueOnce(q);
+  expect(await ubahPenawaranProspek(1, 3, "kesepakatan", { need_date: "2999-01-01", counter_price: "28000" })).toEqual({ ok: true });
+  expect(ubah).toHaveBeenCalledWith({ status: "kesepakatan", need_date: "2999-01-01", counter_price: 28000 });
 });
 
 it("tahap penawaran diubah di tabel riwayat, bukan di prospek", async () => {

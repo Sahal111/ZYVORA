@@ -620,7 +620,9 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                           </div>
                           <div>
                             <h3 className="font-rubik font-bold text-base text-[#121315] m-0">{o.commodity}</h3>
-                            <p className="text-xs text-[#3F4142] m-0 mt-0.5">{o.buyer} · {o.grade}</p>
+                            <p className="text-xs text-[#3F4142] m-0 mt-0.5">
+                              {o.grade && o.grade !== "-" ? `${o.buyer} · ${o.grade}` : o.buyer}
+                            </p>
                           </div>
                           <div className="grid grid-cols-3 gap-1 rounded-[16px] bg-[#F7F8F7] p-2 text-center">
                             <div><div className="text-[10px] text-[#3F4142]">Pesanan</div><div className="text-xs font-bold tabular-nums">{o.totalVol} kg</div></div>
@@ -631,7 +633,9 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                             <div className="h-full rounded-full bg-[#57A530]" style={{ width: `${pct}%` }} />
                           </div>
                           <div className="flex flex-col gap-1 text-[11px] text-[#3F4142]">
-                            <span><strong>Penyimpanan:</strong> {o.storage}</span>
+                            {o.storage && o.storage !== "-" && (
+                              <span><strong>Penyimpanan:</strong> {o.storage}</span>
+                            )}
                             <span><strong>Batas Kesiapan:</strong> {o.deadline}</span>
                           </div>
                           <div className="flex flex-col gap-1 pt-1 border-t border-[#EFEFEF]">
@@ -664,11 +668,13 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                           </form>
                         )}
                         <div className="pt-2 border-t border-[#EFEFEF] flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-[#3F4142]">{o.packing}</span>
+                          {o.packing && o.packing !== "-" && (
+                            <span className="text-[11px] text-[#3F4142]">{o.packing}</span>
+                          )}
                           <button
                             type="button"
                             onClick={() => setDetailRef(`persiapan:${o.id}`)}
-                            className="rounded-full bg-[#F7F8F7] border border-[#EFEFEF] hover:border-[#57A530] px-3 py-1 text-[11px] font-semibold text-[#121315]"
+                            className="ml-auto rounded-full bg-[#F7F8F7] border border-[#EFEFEF] hover:border-[#57A530] px-3 py-1 text-[11px] font-semibold text-[#121315]"
                           >
                             Detail &gt;
                           </button>
@@ -714,10 +720,14 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                           <p className="text-xs text-[#3F4142] m-0 mt-0.5">{s.buyer}</p>
                         </div>
                         <dl className="grid grid-cols-2 gap-2 rounded-[16px] bg-[#F7F8F7]/70 p-3 text-xs m-0">
-                          <div><dt className="text-[11px] text-[#3F4142]">Lokasi Asal</dt><dd className="font-semibold text-[#121315] m-0">{s.origin}</dd></div>
+                          {s.origin && s.origin !== "-" && (
+                            <div><dt className="text-[11px] text-[#3F4142]">Lokasi Asal</dt><dd className="font-semibold text-[#121315] m-0">{s.origin}</dd></div>
+                          )}
                           <div><dt className="text-[11px] text-[#3F4142]">Tujuan</dt><dd className="font-semibold text-[#121315] m-0">{s.destination}</dd></div>
                           <div><dt className="text-[11px] text-[#3F4142]">Berangkat</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{s.departDate}</dd></div>
-                          <div><dt className="text-[11px] text-[#3F4142]">Estimasi Tiba</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{s.etaDate}</dd></div>
+                          {s.etaDate && s.etaDate !== "-" && (
+                            <div><dt className="text-[11px] text-[#3F4142]">Estimasi Tiba</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{s.etaDate}</dd></div>
+                          )}
                           <div><dt className="text-[11px] text-[#3F4142]">Transportasi</dt><dd className="font-semibold text-[#121315] m-0">{s.transport}</dd></div>
                           <div><dt className="text-[11px] text-[#3F4142]">Biaya Kirim</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{s.cost}</dd></div>
                         </dl>
@@ -727,7 +737,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                               ["prePhoto", "Foto Panen"],
                               ["loadPhoto", "Foto Muat"],
                               ["handoverProof", "Serah Terima"],
-                              ["buyerConfirm", "Konfirmasi Pembeli"],
+                              ["buyerConfirm", "Konfirmasi Pembeli (dicatat petani)"],
                             ] as [KunciBukti, string][]
                           ).map(([kunci, label]) => (
                             <span
@@ -757,7 +767,10 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                         {s.status === "Diterima pembeli" && (
                           <button
                             type="button"
-                            onClick={() => setData((d) => selesaikanPengiriman(d, s.id, tanggalJakarta()))}
+                            onClick={() => {
+                              if (window.confirm(`Arsipkan pengiriman ${s.id} sebagai selesai? Tindakan ini tidak bisa dibatalkan.`))
+                                setData((d) => selesaikanPengiriman(d, s.id, tanggalJakarta()));
+                            }}
                             className="ml-auto rounded-full bg-[#57A530] hover:bg-[#3F7F20] text-white px-3.5 py-1.5 text-[11px] font-semibold"
                           >
                             Selesai
@@ -936,7 +949,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                         ["prePhoto", "Foto hasil panen sebelum dikirim"],
                         ["loadPhoto", "Foto barang saat dimuat"],
                         ["handoverProof", "Bukti serah terima"],
-                        ["buyerConfirm", "Konfirmasi penerimaan pembeli"],
+                        ["buyerConfirm", "Konfirmasi penerimaan pembeli (dicatat petani)"],
                       ] as [KunciBukti, string][]
                     ).map(([kunci, label]) => (
                       <label

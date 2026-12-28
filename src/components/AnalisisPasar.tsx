@@ -780,18 +780,13 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
               className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
             >
               <div>
-                <label className="block font-semibold text-[#121315] mb-1">
+                <p className="m-0 font-semibold text-[#121315] mb-1">
                   Komoditas
-                </label>
-                <select
-                  name="commodity"
-                  defaultValue={d.nama}
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                >
-                  {data.komoditas.map((k) => (
-                    <option key={k.nama}>{k.nama}</option>
-                  ))}
-                </select>
+                </p>
+                <p className="m-0 rounded-2xl border border-[#EFEFEF] bg-[#F7F8F7]/60 px-3 py-2 text-xs text-[#121315]">
+                  {d.nama}
+                </p>
+                <input type="hidden" name="commodity" value={d.nama} />
               </div>
               <div>
                 <label className="block font-semibold text-[#121315] mb-1">

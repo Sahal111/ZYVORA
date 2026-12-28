@@ -12,6 +12,7 @@ import {
   tambahProspek,
   ubahStatusProspek,
   hapusProspek,
+  komoditasPetani,
 } from "@/lib/prospek";
 import { drafAgen, setujuiDrafAgen, tolakDrafAgen } from "@/agent/dariHalaman";
 import { modelAgen } from "@/api/instance";
@@ -19,6 +20,8 @@ import { requireFarmer } from "../../session";
 
 export async function simpanProspek(form: FormData) {
   const petani = await requireFarmer();
+  if (!(await komoditasPetani(petani.id)).includes(String(form.get("commodity"))))
+    return { ok: false as const, galat: "Pilih komoditas dari daftar di profil Anda." };
   const hasil = await tambahProspek(petani.id, Object.fromEntries(form));
   if (hasil.ok && !hasil.baru) return { ok: false as const, galat: "Prospek dengan nama, lokasi, dan komoditas ini sudah ada." };
   if (hasil.ok) revalidatePath("/dasbor/jaringan-pembeli");
@@ -27,7 +30,9 @@ export async function simpanProspek(form: FormData) {
 
 export async function cariDiInternet(komoditas: string) {
   const petani = await requireFarmer();
-  const hasil = await cariProspek(petani.id, petani.admin2, String(komoditas).slice(0, 80));
+  if (!(await komoditasPetani(petani.id)).includes(String(komoditas)))
+    return { ok: false as const, galat: "Pilih komoditas dari daftar di profil Anda." };
+  const hasil = await cariProspek(petani.id, petani.admin2, String(komoditas));
   if (hasil.ok) revalidatePath("/dasbor/jaringan-pembeli");
   return hasil;
 }

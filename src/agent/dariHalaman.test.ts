@@ -17,6 +17,7 @@ beforeEach(() => {
         id: 1,
         farmer_id: FID,
         name: "Pasar A",
+        commodity: "Chili (red, curly)",
         status: "aktif",
         phone: "081234567890",
         need_date: "2999-01-01",

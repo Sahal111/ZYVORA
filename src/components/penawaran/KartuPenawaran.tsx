@@ -7,12 +7,13 @@ import { IkonCentangTombol, IkonPanah } from "./ikon";
 export type Aksi = {
   onDetail: (id: string) => void;
   onPindah: (o: Offer, status: Status) => void;
+  sibuk?: boolean;
 };
 
 const KARTU = "relative rounded-card bg-white border border-line p-md flex flex-col justify-between gap-sm overflow-hidden shadow-[0_3px_14px_rgba(18,19,21,0.04)]";
-const UTAMA = "rounded-full bg-light-primary hover:bg-green-hover text-white px-3 py-1 text-[11px] font-semibold shadow-[0_3px_10px_rgba(63,127,32,0.20)] transition-colors";
+const UTAMA = "rounded-full bg-light-primary hover:bg-green-hover text-white px-3 py-1 text-[11px] font-semibold shadow-[0_3px_10px_rgba(63,127,32,0.20)] transition-colors disabled:opacity-50";
 const UTAMA_IKON = `inline-flex items-center gap-1 ${UTAMA}`;
-const TOLAK = "rounded-full border border-price-down/40 bg-white text-price-down px-2.5 py-1 text-[11px] font-semibold hover:bg-price-down/5 transition-colors";
+const TOLAK = "rounded-full border border-price-down/40 bg-white text-price-down px-2.5 py-1 text-[11px] font-semibold hover:bg-price-down/5 transition-colors disabled:opacity-50";
 const KOTAK4 = "relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-sm rounded-caption bg-light-surface-variant/75 border border-line p-sm text-[11px]";
 const KAKI = "relative z-10 flex items-center justify-between gap-xs pt-xs border-t border-line";
 const KAKI_LIPAT = "relative z-10 flex flex-wrap items-center justify-between gap-xs pt-xs border-t border-line";
@@ -89,7 +90,7 @@ const Pesan = ({ o }: { o: Offer }) => (
   <p className="relative z-10 m-0 truncate text-[11px] text-light-on-surface-variant" title={o.pesan}>{o.pesan}</p>
 );
 
-export function KartuPersetujuan({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
+export function KartuPersetujuan({ o, onDetail, onPindah, sibuk }: { o: Offer } & Aksi) {
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
@@ -99,9 +100,9 @@ export function KartuPersetujuan({ o, onDetail, onPindah }: { o: Offer } & Aksi)
       <div className={KAKI}>
         <TombolDetail onClick={() => onDetail(o.id)} />
         <div className="flex items-center gap-1.5">
-          <button type="button" onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
-          <button type="button" onClick={() => onPindah(o, "disetujui")} className={UTAMA_IKON}>
-            <span>Setujui</span>
+          <button type="button" disabled={sibuk} onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
+          <button type="button" disabled={sibuk} onClick={() => onPindah(o, "disetujui")} className={UTAMA_IKON}>
+            <span>{sibuk ? "Memproses…" : "Setujui"}</span>
             <IkonCentangTombol />
           </button>
         </div>
@@ -110,7 +111,7 @@ export function KartuPersetujuan({ o, onDetail, onPindah }: { o: Offer } & Aksi)
   );
 }
 
-export function KartuTerkirim({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
+export function KartuTerkirim({ o, onDetail, onPindah, sibuk }: { o: Offer } & Aksi) {
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
@@ -122,7 +123,7 @@ export function KartuTerkirim({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
         <div className="flex flex-wrap items-center gap-1.5">
           <TombolKirim o={o} />
           {o.status === "disetujui" && (
-            <button type="button" onClick={() => onPindah(o, "terkirim")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Tandai Sudah Dikirim</button>
+            <button type="button" disabled={sibuk} onClick={() => onPindah(o, "terkirim")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors disabled:opacity-50">{sibuk ? "Memproses…" : "Tandai Sudah Dikirim"}</button>
           )}
           <button type="button" onClick={() => onPindah(o, "negosiasi")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Dibalas, Negosiasi</button>
         </div>
@@ -131,20 +132,20 @@ export function KartuTerkirim({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
   );
 }
 
-export function KartuNegosiasi({ o, onDetail, onPindah }: { o: Offer } & Aksi) {
+export function KartuNegosiasi({ o, onDetail, onPindah, sibuk }: { o: Offer } & Aksi) {
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
       <Kepala id={o.id} info={`${o.komoditas} · ${o.volume} kg`} judul={o.pembeli} lencana={<Lencana teks="Negosiasi" />} />
       <Angka o={o} />
       {o.balasan && <p className="m-0 text-xs whitespace-pre-wrap"><b>Balasan:</b> {o.balasan}</p>}
-      {o.hargaTawar && <p className="m-0 text-xs font-bold">Harga tawar pembeli: {formatRp(o.hargaTawar)}/kg (dipakai jika sepakat)</p>}
+      {o.hargaTawar && <p className="m-0 text-xs font-bold">Harga tawar pembeli: {formatRp(o.hargaTawar)}/kg (bisa diubah saat sepakat)</p>}
       <div className={KAKI_LIPAT}>
         <TombolDetail onClick={() => onDetail(o.id)} />
         <div className="flex flex-wrap items-center gap-1.5">
           <TombolKirim o={o} />
           <button type="button" onClick={() => onPindah(o, "negosiasi")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Catat Balasan</button>
-          <button type="button" onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
+          <button type="button" disabled={sibuk} onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
           <button type="button" onClick={() => onPindah(o, "kesepakatan")} className={UTAMA_IKON}>
             <span>Sepakat</span>
             <IkonCentangTombol />

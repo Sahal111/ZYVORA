@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { route, sameOrigin } from "./instance";
 
 const req = (headers: Record<string, string>, method = "POST") =>
@@ -22,5 +22,17 @@ describe("route", () => {
       throw new Error("tidak boleh dipanggil");
     });
     expect(res.status).toBe(403);
+  });
+
+  it("GET tetap merakit API tanpa kunci Gemini", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
+    vi.stubEnv("GEMINI_MODEL", "");
+    vi.resetModules();
+    const { route: routeBaru } = await import("./instance");
+    const res = await routeBaru(req({ host: "localhost:3000" }, "GET"), async () =>
+      Response.json({ ok: true }),
+    );
+    expect(res.status).toBe(200);
+    vi.unstubAllEnvs();
   });
 });

@@ -26,7 +26,7 @@ function buildApi() {
   return createApi({
     dailyRunLimit: Number(process.env.DAILY_RUN_LIMIT) || undefined,
     farmer: farmerFromRequest,
-    model: modelAgen(),
+    model: () => modelAgen()(),
   });
 }
 

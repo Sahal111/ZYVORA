@@ -4,6 +4,57 @@
 
 ## [Belum dirilis] — 2026-12-28
 
+### Dependensi tak terpakai dan dokumen usang dibersihkan
+
+- Hapus `maplibre-gl` dari `package.json` dan `package-lock.json` (27 paket terhapus, tidak dipakai di `src/` atau `scripts/`) (BUG-25).
+- Perbarui `AGENTS.md` (39 migrasi, 233 uji, Beranda & Laporan sudah memakai data akun, dan status pengiriman manual tanpa `outbox` warisan) serta `docs/technical/TECH_STACK.md` (BUG-25). Tabel warisan (`offers`, `buyers`, `outbox`, `send_offer_tx`) sengaja belum dihapus — tunggu migrasi terpisah.
+
+### Isian harga akhir pada dialog Sepakat
+
+- Dialog **Sepakat** di halaman Penawaran menambahkan isian **Harga akhir per kg (Rp)** (terisi `hargaTawar` bila ada, atau harga penawaran) dan divalidasi di `ubahPenawaranProspek` (BUG-09). Teks kartu negosiasi disesuaikan.
+
+### Status run `running` tidak lagi tampil "Selesai."
+
+- `AiAgent.tsx` dan `aktivitas.ts` menampilkan `"Belum selesai, coba lagi."` saat status run masih `running`, bukan `"Selesai."` / `"Analisis selesai."` (BUG-10).
+
+### Tanda sibuk pada tombol aksi Penawaran
+
+- `Penawaran` menambah state `sibuk` pada `pindah` untuk menonaktifkan tombol aksi (`Setujui`, `Tolak`, `Tandai Sudah Dikirim`, `Batalkan Kesepakatan`) dan menampilkan `"Memproses…"` selama server memproses (BUG-14).
+
+### Field pengiriman kosong disembunyikan
+
+- Kartu Persiapan dan Pengiriman di Jadwal & Pengiriman menyembunyikan `grade`, `storage`, `packing`, `origin`, dan `etaDate` yang bernilai `"-"`; panel detail pengiriman tidak lagi menampilkan `(ETA -)` (BUG-15).
+
+### Peringatan stok yang sedang ditawarkan saat menyetujui
+
+- Tambah `sedangDitawarkan` di `src/lib/panen.ts` untuk menghitung penawaran aktif berstatus `disetujui`, `terkirim`, dan `negosiasi` per komoditas tanpa mengunci stok (BUG-13).
+- Tampil di dialog Draf Penawaran (Jaringan Pembeli), kartu Persetujuan Draf (AI Agent), dan konfirmasi `Setujui` di halaman Penawaran (BUG-13).
+
+### Estimasi tetap keluar tanpa harga minimal dan memuat total rupiah
+
+- `estimate_net_return` memperlakukan harga minimal petani sebagai opsional (`getFarmerMinPrice(..., false)`), memberi `belowMin: null`, dan menyertakan `netTotal = Math.round(netPerKg × volumeKg)` (BUG-11). Pembuatan dan persetujuan penawaran tetap mewajibkan harga minimal.
+
+### Membaca riwayat run tidak lagi butuh kunci Gemini
+
+- `buildApi` menunda pemanggilan `modelAgen()` sampai model benar-benar dipakai (`model: () => modelAgen()()`), sehingga `GET /api/runs/:id` dan penolakan persetujuan tidak ikut gagal 500 saat env Gemini belum diisi (BUG-24).
+
+### Pencarian Maps membedakan hasil duplikat
+
+- `cariProspek` hanya menghitung prospek baru (`r.ok && r.baru`) dan menampilkan "Tidak ada calon pembeli baru ditemukan." bila semua hasil sudah tersimpan (BUG-23).
+
+### Konfirmasi sebelum menyelesaikan pengiriman
+
+- Tombol "Selesai" di Jadwal & Pengiriman meminta `window.confirm` sebelum mengarsipkan, dan label "Konfirmasi Pembeli" ditandai "(dicatat petani)" (BUG-21).
+
+### Dialog Simpan Analisis memakai komoditas aktif
+
+- Pilihan komoditas terpisah di dialog Simpan Analisis diganti komoditas aktif (`d.nama`) agar daftar wilayah tujuan selalu sesuai (BUG-19).
+
+### Komoditas pembeli dan draf agen
+
+- Draf agen ditolak bila komoditasnya beda dengan kebutuhan prospek (BUG-07).
+- Komoditas pada Tambah Prospek dan Cari dipilih dari komoditas profil dan divalidasi di server (BUG-08).
+
 ### Halaman galat dasbor dan modal `<dialog>`
 
 - Tambah `src/app/dasbor/error.tsx` berbahasa Indonesia dengan tombol "Coba lagi" (`retry()`) untuk galat runtime/DB di halaman dasbor (BUG-22).

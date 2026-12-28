@@ -35,7 +35,7 @@ export type ItemProspek = {
   email: string | null;
 };
 
-export function CariProspek() {
+export function CariProspek({ pilihan }: { pilihan: string[] }) {
   const [komoditas, setKomoditas] = useState("");
   const [galat, setGalat] = useState("");
   const [sibuk, mulai] = useTransition();
@@ -51,18 +51,23 @@ export function CariProspek() {
         <h2 className="m-0 mr-auto text-[16px] font-bold text-[#121315]">
           Cari Calon Pembeli
         </h2>
-        <input
+        <select
           value={komoditas}
           onChange={(e) => setKomoditas(e.target.value)}
           aria-label="Komoditas"
-          placeholder="Komoditas, mis. beras"
-          maxLength={80}
           className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs focus:border-[#57A530]"
-        />
+        >
+          <option value="" disabled>
+            {pilihan.length ? "Pilih komoditas" : "Isi komoditas di Profil dulu"}
+          </option>
+          {pilihan.map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
         <button
           type="button"
           onClick={cari}
-          disabled={sibuk || !komoditas.trim()}
+          disabled={sibuk || !komoditas}
           className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-5 py-2 font-semibold shadow-[0_6px_16px_rgba(18,19,21,0.14)] disabled:opacity-50 transition-colors"
         >
           {sibuk ? "Mencari…" : "Cari di Google Maps"}
@@ -97,9 +102,11 @@ export const teksProspek = (p: ItemProspek) =>
 export function BarisProspek({
   p,
   tampil,
+  ditawarkanKg = 0,
 }: {
   p: ItemProspek;
   tampil: (s: string, teks: string) => boolean;
+  ditawarkanKg?: number;
 }) {
   const [sibuk, mulai] = useTransition();
   const [galat, setGalat] = useState("");
@@ -271,13 +278,13 @@ export function BarisProspek({
             {galat}
           </p>
         )}
-        {tawar && <FormPenawaran p={p} tutup={() => setTawar(false)} />}
+        {tawar && <FormPenawaran p={p} ditawarkanKg={ditawarkanKg} tutup={() => setTawar(false)} />}
       </td>
     </tr>
   );
 }
 
-function FormPenawaran({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
+function FormPenawaran({ p, ditawarkanKg, tutup }: { p: ItemProspek; ditawarkanKg: number; tutup: () => void }) {
   // Draf yang sudah disimpan dipakai lagi, tidak disusun ulang.
   const [pesan, setPesan] = useState(p.offer_message ?? "");
   const [nilai, setNilai] = useState({
@@ -350,6 +357,11 @@ function FormPenawaran({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
             </label>
           ))}
         </div>
+        {ditawarkanKg > 0 && (
+          <p role="status" className="m-0 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
+            Sedang ditawarkan {ditawarkanKg.toLocaleString("id-ID")} kg {p.commodity} ke pembeli lain (stok belum dikunci).
+          </p>
+        )}
         <button
           type="button"
           disabled={sibuk || !nilai.volume_kg || !nilai.price_per_kg}

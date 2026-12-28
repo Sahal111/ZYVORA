@@ -1,6 +1,6 @@
 # TECH_STACK.md
 
-> Terakhir diperbarui: 23 Desember 2026.
+> Terakhir diperbarui: 28 Desember 2026.
 > **Versi:** seluruh nomor versi berasal dari keluaran `npm ls --depth=0` dan `package.json` pemilik proyek (20 Desember 2026), diperiksa ulang dengan `npm ls --depth=0` di sandbox pada 23 Desember 2026, kecuali kolom lisensi (lihat catatan di bawah tabel).
 > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DECISIONS.md](../decisions/DECISIONS.md)
 
@@ -82,4 +82,4 @@ Aturan: tambah dependensi hanya setelah persetujuan pemilik ([AGENTS.md](../../A
 
 ## 7. Catatan versi
 
-Versi terpasang diambil dari `npm ls --depth=0` (20 Des 2026) dan tercantum di bagian 2. `package.json` memakai rentang `^` (mis. `^2.109.0`); versi persis dikunci oleh `package-lock.json` (ada di repo). TypeScript 7 adalah versi mayor baru: bila muncul perilaku `tsc` yang tidak terduga, cek catatan rilisnya sebelum menyalahkan kode.
+Versi terpasang diambil dari `npm ls --depth=0` (20 Des 2026) dan tercantum di bagian 2. `maplibre-gl` dihapus pada 28 Des 2026 karena tidak diimpor di mana pun (BUG-25). `package.json` memakai rentang `^` (mis. `^2.109.0`); versi persis dikunci oleh `package-lock.json` (ada di repo). TypeScript 7 adalah versi mayor baru: bila muncul perilaku `tsc` yang tidak terduga, cek catatan rilisnya sebelum menyalahkan kode.

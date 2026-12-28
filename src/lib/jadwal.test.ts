@@ -96,6 +96,9 @@ describe("jadwal pengiriman", () => {
     expect(detail?.shipmentId).toBe("SHP-0012");
     expect(detail?.timeline).toHaveLength(1);
     expect(detail?.docs.buyerConfirm).toBe(false);
+    const tanpaEta = buatData();
+    tanpaEta.activeShipments[0].etaDate = "-";
+    expect(buatDetail(tanpaEta, "pengiriman:SHP-0012")?.jadwal.pengiriman).toBe("24 Desember 2026");
     expect(buatDetail(buatData(), "panen:HVT-002")?.docs.prePhoto).toBe(true);
     const arsip = buatDetail(buatData(), "riwayat:SHP-0005");
     expect(arsip?.distribusi.biaya).toBe("Rp180.000");

@@ -84,6 +84,17 @@ describe("rankDestinations", () => {
     expect(r.referencePrice).toBe(60000);
     expect(r.netPerKg).toBeCloseTo(60000 * 0.95 - 1000, 5);
   });
+  it("harga minimal null tetap memeringkat dan menghitung netTotal bila volume diberi", () => {
+    const r = rankDestinations(
+      [{ admin2: "X", retailPrice: 100000, wholesalePrice: 60000, transportPerKg: 1000 }],
+      null,
+      DEFAULT_SETTINGS,
+      10,
+    )[0];
+    expect(r.belowMin).toBeNull();
+    expect(r.suggestedPrice).toBe(56000);
+    expect(r.netTotal).toBe(560000);
+  });
 });
 
 it("ongkosPerKg: sekota, seprovinsi, luar provinsi atau tidak dikenal", () => {

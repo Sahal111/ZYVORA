@@ -1,6 +1,7 @@
 import { AiAgent } from "@/components/ai-agent/AiAgent";
 import { getFarmerProfile } from "@/agent/tools/context";
 import { getWeatherForecast } from "@/agent/tools/weather";
+import { sedangDitawarkan } from "@/lib/panen";
 import { daftarProspek } from "@/lib/prospek";
 import { getSupabase } from "@/lib/supabase";
 import { requireFarmer } from "../../session";
@@ -52,5 +53,6 @@ export default async function Halaman() {
     };
   });
   const stok = Object.fromEntries(profil.crops.map((c) => [c.commodity, c.stokSiapJualKg]));
-  return <AiAgent riwayat={riwayat.data ?? []} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} saran={saran} stok={stok} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
+  const ditawarkan = Object.fromEntries(sedangDitawarkan(prospek.flatMap((p) => p.prospect_offers)));
+  return <AiAgent riwayat={riwayat.data ?? []} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
 }

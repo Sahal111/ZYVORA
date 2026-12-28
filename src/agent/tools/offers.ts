@@ -23,7 +23,7 @@ async function pembeliMilik(farmerId: string, prospectId: number) {
   if (error) throw new Error(error.message);
   if (!data || !(data.phone || data.email))
     throw new Error(`Pembeli ${prospectId} tidak bisa ditawari (tidak berminat atau belum ada kontak)`);
-  return { id: data.id as number, name: data.name as string, need_date: tanggalButuh(data) };
+  return { id: data.id as number, name: data.name as string, commodity: String(data.commodity), need_date: tanggalButuh(data) };
 }
 
 // ---------- TOOL: list_buyers ----------
@@ -70,6 +70,8 @@ export async function createOfferDraft(
   farmerId: string,
 ) {
   const buyer = await pembeliMilik(farmerId, input.prospectId);
+  if (buyer.commodity.trim().toLowerCase() !== input.commodity.trim().toLowerCase())
+    throw new Error(`Pembeli ${buyer.name} membutuhkan ${buyer.commodity}, bukan ${input.commodity}`);
   const minPrice = await getFarmerMinPrice(farmerId, input.commodity);
   // Aturan stok yang sama dengan saat disetujui, supaya tidak ada draf yang mustahil disetujui.
   const kurang = await cekStok(farmerId, input.commodity, input.volumeKg);

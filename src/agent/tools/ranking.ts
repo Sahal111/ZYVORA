@@ -12,7 +12,7 @@ export async function estimateNetReturn(
 ) {
   const [settings, minPrice, snap, farmer, lokasi] = await Promise.all([
     getSettings(),
-    getFarmerMinPrice(farmerId, input.commodity),
+    getFarmerMinPrice(farmerId, input.commodity, false),
     getPriceSnapshot({ commodity: input.commodity, admin2List: input.admin2List }),
     getFarmer(farmerId),
     listLocations(),
@@ -35,7 +35,7 @@ export async function estimateNetReturn(
     oldestPriceDate: snap.prices.map((x) => x.date).sort()[0] ?? snap.date,
     volumeKg: input.volumeKg,
     farmerMinPrice: minPrice,
-    ranking: rankDestinations(destinations, minPrice, settings),
+    ranking: rankDestinations(destinations, minPrice, settings, input.volumeKg),
     noPriceData: snap.missing,
     assumptions: {
       shrinkagePct: settings.shrinkagePct,

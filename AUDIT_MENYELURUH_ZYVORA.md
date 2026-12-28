@@ -440,8 +440,8 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `const history = [{ role: "user", parts: [{ text: input }] }]`.
 - **Perbaikan terkecil:** sertakan input dan jawaban akhir beberapa run terakhir milik petani.
 
-### BUG-07 · MEDIUM · Draf agen tidak dibatasi stok maupun komoditas pembeli · Confirmed (direproduksi)
-- **Status (27 Des 2026):** sebagian. Batas stok sudah ada (lewat BUG-03); pencocokan komoditas pembeli belum.
+### BUG-07 · MEDIUM · Draf agen tidak dibatasi stok maupun komoditas pembeli · Confirmed (direproduksi) · ✅ SELESAI
+- **Status (28 Des 2026):** ✅ SELESAI. Batas stok lewat BUG-03; komoditas draf harus sama dengan komoditas prospek.
 - **Modul / komponen / kategori:** AI Agent / `createOfferDraft` / Business Logic
 - **Lokasi:** `agent/tools/offers.ts:56`
 - **Aktual:** draf 90.000 kg Beras ke pembeli Cabai, stok 0, berhasil (`ok: true`).
@@ -451,7 +451,8 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** tes reproduksi di salinan repo.
 - **Perbaikan terkecil:** `cekStok` dan bandingkan `commodity` dengan prospek.
 
-### BUG-08 · MEDIUM · Komoditas prospek teks bebas · Confirmed
+### BUG-08 · MEDIUM · Komoditas prospek teks bebas · Confirmed · ✅ SELESAI
+- **Status (28 Des 2026):** form tambah dan Cari memakai pilihan komoditas profil, divalidasi di server action. Prospek lama berteks bebas tidak diubah. Belum diuji di browser.
 - **Modul / komponen / kategori:** Jaringan Pembeli / form tambah dan Cari / Frontend
 - **Lokasi:** `components/JaringanPembeli.tsx:564`, `lib/prospek.ts:147`
 - **Aktual:** petani mengetik "cabai"; penawaran manual memakai teks itu; lot bernama "Cabai Merah Keriting".
@@ -461,7 +462,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `stokBebas` memakai nama persis (huruf kecil).
 - **Perbaikan terkecil:** ganti input dengan `<select>` komoditas petani.
 
-### BUG-09 · MEDIUM · Harga sepakat selalu harga tawar pembeli · Confirmed
+### BUG-09 · MEDIUM · Harga sepakat selalu harga tawar pembeli · Confirmed · ✅ SELESAI
 - **Modul / komponen / kategori:** Penawaran, Laporan / `FormSepakat` / Business Logic
 - **Lokasi:** `app/dasbor/laporan/page.tsx:16`, `app/dasbor/penawaran/page.tsx:24`, `components/penawaran/Penawaran.tsx:86`
 - **Aktual:** dialog Sepakat hanya meminta tanggal. Nilai = `counter_price || price_per_kg`. Kartu negosiasi memang menulis bahwa harga tawar dipakai.
@@ -471,7 +472,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** kode di atas.
 - **Perbaikan terkecil:** tambah isian harga di dialog, terisi harga tawar.
 
-### BUG-10 · MEDIUM · Run bisa tertinggal `running` dan tampil "Selesai." · Confirmed (kode), kejadian Partially Verified
+### BUG-10 · MEDIUM · Run bisa tertinggal `running` dan tampil "Selesai." · Confirmed (kode), kejadian Partially Verified · ✅ SELESAI
 - **Modul / komponen / kategori:** AI Agent / runner, UI / Backend
 - **Lokasi:** `components/ai-agent/AiAgent.tsx:133`, `app/api/runs/route.ts:4`
 - **Aktual:** bila server berhenti di tengah (batas 300 detik), tidak ada yang menutup run. UI menulis "Selesai." untuk status apa pun selain gagal dan menunggu.
@@ -481,7 +482,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** cabang `else` berisi "Selesai.".
 - **Perbaikan terkecil:** tampilkan "Belum selesai, coba lagi" untuk `running`.
 
-### BUG-11 · MEDIUM · Estimasi gagal tanpa harga minimal, dan tanpa total rupiah · Confirmed
+### BUG-11 · MEDIUM · Estimasi gagal tanpa harga minimal, dan tanpa total rupiah · Confirmed · ✅ SELESAI
 - **Modul / komponen / kategori:** AI Agent / `estimate_net_return` / Business Logic
 - **Lokasi:** `agent/tools/context.ts:41`, `agent/tools/ranking.ts`
 - **Aktual:** komoditas di luar profil membuat seluruh peringkat galat. `volumeKg` diterima tetapi tidak dikalikan; prompt melarang model menghitung uang.
@@ -501,7 +502,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** hitungan kolom `pricetype`.
 - **Perbaikan terkecil:** ubah dua teks itu.
 
-### BUG-13 · MEDIUM · Penawaran disetujui tidak mengunci stok · Confirmed
+### BUG-13 · MEDIUM · Penawaran disetujui tidak mengunci stok · Confirmed · ✅ SELESAI
 - **Modul / komponen / kategori:** Penawaran / `muatPanen` / Business Logic
 - **Lokasi:** `lib/panen.ts` (`muatPanen`, filter `kesepakatan`)
 - **Aktual:** 100 kg bisa disetujui dan dikirimkan ke lima pembeli.
@@ -511,7 +512,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `.eq("status", "kesepakatan")`.
 - **Perbaikan terkecil:** tampilkan "sedang ditawarkan X kg" saat menyetujui. Mengunci stok adalah keputusan produk.
 
-### BUG-14 · MEDIUM · Tombol Setujui di Penawaran tanpa tanda bekerja · Confirmed (kode)
+### BUG-14 · MEDIUM · Tombol Setujui di Penawaran tanpa tanda bekerja · Confirmed (kode) · ✅ SELESAI
 - **Modul / komponen / kategori:** Penawaran / `pindah` / Frontend
 - **Lokasi:** `components/penawaran/Penawaran.tsx:125`
 - **Aktual:** tidak ada status sibuk; untuk draf agen, aksi menunggu satu panggilan Gemini.
@@ -521,7 +522,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `async function pindah` tanpa state sibuk.
 - **Perbaikan terkecil:** satu state `sibuk`.
 
-### BUG-15 · MEDIUM · Data pengiriman selalu "-" · Confirmed
+### BUG-15 · MEDIUM · Data pengiriman selalu "-" · Confirmed · ✅ SELESAI
 - **Modul / komponen / kategori:** Jadwal / persiapan dan pengiriman / Business Logic
 - **Lokasi:** `lib/jadwal.ts:166`, `lib/jadwal.ts:239`
 - **Aktual:** `storage`, `packing`, `grade`, `etaDate` diisi "-" dan tidak ada isian untuk mengubahnya.
@@ -561,7 +562,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** skema `Prospek` tanpa kedua field.
 - **Perbaikan terkecil:** hapus kolom.
 
-### BUG-19 · LOW · Wilayah di dialog Simpan Analisis mengikuti komoditas lama · Confirmed (kode)
+### BUG-19 · LOW · Wilayah di dialog Simpan Analisis mengikuti komoditas lama · Confirmed (kode) · ✅ SELESAI
 - **Modul / komponen / kategori:** Analisis Pasar / modal / Frontend
 - **Lokasi:** `components/AnalisisPasar.tsx:1022`, `:1039`
 - **Aktual:** ganti komoditas di dialog, daftar wilayah tetap milik komoditas halaman.
@@ -581,7 +582,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** baris di atas.
 - **Perbaikan terkecil:** koreksi teks.
 
-### BUG-21 · LOW · "Selesai" pengiriman tanpa konfirmasi · Confirmed (kode)
+### BUG-21 · LOW · "Selesai" pengiriman tanpa konfirmasi · Confirmed (kode) · ✅ SELESAI
 - **Modul / komponen / kategori:** Jadwal / tombol Selesai / Frontend
 - **Lokasi:** `components/JadwalPengiriman.tsx:760`
 - **Aktual:** langsung diarsipkan, tidak bisa dibatalkan. "Konfirmasi Pembeli" dicentang oleh petani sendiri.
@@ -601,7 +602,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** daftar file `app/`.
 - **Perbaikan terkecil:** satu `app/dasbor/error.tsx`; ganti dua `div`.
 
-### BUG-23 · LOW · Cari Maps: hasil lama dihitung sukses, tanpa saringan jenis · Confirmed
+### BUG-23 · LOW · Cari Maps: hasil lama dihitung sukses, tanpa saringan jenis · Confirmed · ✅ SELESAI
 - **Modul / komponen / kategori:** Jaringan Pembeli / `cariProspek` / Integration
 - **Lokasi:** `lib/prospek.ts:300`, `:325`
 - **Aktual:** `n` naik walau prospek sudah ada; semua hasil pencarian disimpan apa adanya.
@@ -611,7 +612,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `if (r.ok) n++`.
 - **Perbaikan terkecil:** `if (r.ok && r.baru) n++`.
 
-### BUG-24 · LOW · Membaca run butuh kunci Gemini · Confirmed
+### BUG-24 · LOW · Membaca run butuh kunci Gemini · Confirmed · ✅ SELESAI
 - **Modul / komponen / kategori:** API / `getApi` / Backend
 - **Lokasi:** `api/instance.ts:29`
 - **Aktual:** `modelAgen()` dipanggil saat API dirakit; tanpa kunci, GET juga 500.
@@ -621,7 +622,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `model: modelAgen()`.
 - **Perbaikan terkecil:** `model: () => modelAgen()()`.
 
-### BUG-25 · LOW · Kode mati dan dokumen usang · Confirmed
+### BUG-25 · LOW · Kode mati dan dokumen usang · Confirmed · ✅ SELESAI
 - **Modul / komponen / kategori:** repo / Database, dokumen
 - **Lokasi:** `supabase/migrations/0001`, `0004`, `package.json:25`, `AGENTS.md:15`
 - **Aktual:** `offers`, `buyers`, `outbox`, `send_offer_tx` tidak dipakai aplikasi; `maplibre-gl` tidak diimpor di mana pun; `AGENTS.md` menyebut kirim disimulasikan lewat `outbox` dan dasbor belum memakai data nyata.

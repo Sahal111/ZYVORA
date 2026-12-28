@@ -45,6 +45,7 @@ function BarisDraf({ baris }: { baris: Persetujuan["baris"] }) {
 type Props = {
   peringkat: any;
   stok: Record<string, number | null>;
+  ditawarkan?: Record<string, number>;
   persetujuan: Persetujuan;
   keluaran: ReactNode;
   bisaPutus: boolean;
@@ -54,8 +55,9 @@ type Props = {
   setDisematkan: (v: boolean) => void;
 };
 
-export function PanelAnalitik({ peringkat: p, stok, persetujuan, bisaPutus, putuskan, sesuaikan, disematkan, setDisematkan, keluaran }: Props) {
+export function PanelAnalitik({ peringkat: p, stok, ditawarkan = {}, persetujuan, bisaPutus, putuskan, sesuaikan, disematkan, setDisematkan, keluaran }: Props) {
   const stokKg = stok[p?.commodity] ?? null;
+  const ditawarkanKg = persetujuan.aktif ? (ditawarkan[persetujuan.baris?.[1]?.[0].trim().toLowerCase() ?? ""] ?? 0) : 0;
   const top = p?.ranking.slice(0, 3) ?? [];
   const gayaTombol: CSSProperties = { opacity: bisaPutus ? 1 : 0.45, cursor: bisaPutus ? "pointer" : "not-allowed" };
   const maskot = useRef<HTMLButtonElement>(null);
@@ -123,6 +125,11 @@ export function PanelAnalitik({ peringkat: p, stok, persetujuan, bisaPutus, putu
           <div className="flex flex-col divide-y divide-white/15 text-xs">
             <BarisDraf baris={persetujuan.baris} />
           </div>
+          {ditawarkanKg > 0 && (
+            <p role="status" className="m-0 rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1.5 text-[10px] font-medium text-amber-100">
+              Sedang ditawarkan {kg(ditawarkanKg)} ke pembeli lain (stok belum dikunci).
+            </p>
+          )}
           {persetujuan.pesan && (
             <div className="text-[11px] text-white">
               <div className="text-[10px] text-white/80 mb-1">Isi pesan</div>

@@ -102,7 +102,7 @@ export const TOOLS = [
   defineTool({
     name: "estimate_net_return",
     description:
-      "Peringkat kota tujuan menurut estimasi pendapatan bersih petani per kg dan harga usulan. INDIKATIF: memakai asumsi " +
+      "Peringkat kota tujuan menurut estimasi pendapatan bersih petani per kg, total rupiah (netTotal), dan harga usulan. INDIKATIF: memakai asumsi " +
       "susut, faktor grosir, dan ongkos angkut perkiraan. Harga dan ongkos diambil server; jangan dikarang. ",
     risk: "low",
     schema: z.object({

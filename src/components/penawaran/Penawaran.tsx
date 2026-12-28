@@ -102,6 +102,9 @@ function FormSepakat({ o, tutup }: { o: Offer; tutup: () => void }) {
         }}>
         <h2 className="m-0 text-[16px] font-bold">Sepakat dengan {o.pembeli}</h2>
         <p className="m-0">{o.komoditas}</p>
+        <label className="flex flex-col gap-1.5 font-semibold">Harga akhir per kg (Rp)
+          <input name="counter_price" type="number" required min="1" step="any" defaultValue={o.hargaTawar ?? o.harga} className="w-full rounded-2xl border border-line px-3 py-2 text-xs" />
+        </label>
         <label className="flex flex-col gap-1.5 font-semibold">Tanggal kirim
           <input name="need_date" type="date" required min={hariIni} defaultValue={hariIni} className="w-full rounded-2xl border border-line px-3 py-2 text-xs" />
         </label>
@@ -115,25 +118,45 @@ function FormSepakat({ o, tutup }: { o: Offer; tutup: () => void }) {
   );
 }
 
-export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: string }) {
+export function Penawaran({
+  daftar,
+  hariIni,
+  ditawarkan = {},
+}: {
+  daftar: Offer[];
+  hariIni: string;
+  ditawarkan?: Record<string, number>;
+}) {
   const [tab, setTab] = useState<Tab>("semua");
   const [idDetail, setIdDetail] = useState<string | null>(null);
   const [galat, setGalat] = useState("");
   const [dibalas, setDibalas] = useState<Offer | null>(null);
   const [disepakati, setDisepakati] = useState<Offer | null>(null);
+  const [sibuk, setSibuk] = useState(false);
 
   async function pindah(o: Offer, status: Status) {
     if (status === "negosiasi") return setDibalas(o);
     if (status === "kesepakatan") return setDisepakati(o);
+    if (sibuk) return;
     if (status === "ditolak" && !window.confirm(`${o.status === "kesepakatan" ? "Batalkan kesepakatan" : "Tolak penawaran"} ${o.komoditas} untuk ${o.pembeli}?`)) return;
-    const r =
-      status === "disetujui" ? await setujuiPenawaran(o.prospek, o.pesan, undefined, o.nomor)
-      : status === "terkirim" ? await tandaiTerkirim(o.nomor)
-      : await ubahPenawaran(o.nomor, status);
-    setGalat(r.ok ? "" : ("galat" in r && typeof r.galat === "string" ? r.galat : "Gagal menyimpan perubahan."));
+    const ditawarkanKg = status === "disetujui" ? (ditawarkan[o.komoditas.trim().toLowerCase()] ?? 0) : 0;
+    if (ditawarkanKg > 0 && !window.confirm(`Sedang ditawarkan ${ditawarkanKg.toLocaleString("id-ID")} kg ${o.komoditas} ke pembeli lain (stok belum dikunci). Tetap setujui penawaran ini?`)) return;
+    setSibuk(true);
+    setGalat("");
+    try {
+      const r =
+        status === "disetujui" ? await setujuiPenawaran(o.prospek, o.pesan, undefined, o.nomor)
+        : status === "terkirim" ? await tandaiTerkirim(o.nomor)
+        : await ubahPenawaran(o.nomor, status);
+      setGalat(r.ok ? "" : ("galat" in r && typeof r.galat === "string" ? r.galat : "Gagal menyimpan perubahan."));
+    } catch {
+      setGalat("Gagal menyimpan perubahan. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setSibuk(false);
+    }
   }
 
-  const aksi: Aksi = { onDetail: setIdDetail, onPindah: pindah };
+  const aksi: Aksi = { onDetail: setIdDetail, onPindah: pindah, sibuk };
   const menurut = (s: Status) => daftar.filter((o) => o.status === s);
   const disetujui = daftar.filter((o) => o.status === "disetujui" || o.status === "terkirim");
 
@@ -206,7 +229,7 @@ export function Penawaran({ daftar, hariIni }: { daftar: Offer[]; hariIni: strin
       {dibalas && <FormBalasan o={dibalas} tutup={() => setDibalas(null)} />}
 
       {disepakati && <FormSepakat o={disepakati} tutup={() => setDisepakati(null)} />}
-      <DetailPenawaran o={daftar.find((o) => o.id === idDetail)} onTutup={() => setIdDetail(null)} onPindah={pindah} />
+      <DetailPenawaran o={daftar.find((o) => o.id === idDetail)} onTutup={() => setIdDetail(null)} onPindah={pindah} sibuk={sibuk} />
     </div>
   );
 }

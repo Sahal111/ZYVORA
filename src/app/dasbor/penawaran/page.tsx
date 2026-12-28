@@ -1,5 +1,6 @@
 import { Penawaran } from "@/components/penawaran/Penawaran";
 import type { Offer, Status } from "@/components/penawaran/data";
+import { sedangDitawarkan } from "@/lib/panen";
 import { daftarProspek } from "@/lib/prospek";
 import { requireFarmer } from "../../session";
 
@@ -9,7 +10,9 @@ const tanggal = (t: string) => new Date(t).toLocaleDateString("id-ID", { dateSty
 
 export default async function Halaman() {
   const petani = await requireFarmer();
-  const daftar: Offer[] = (await daftarProspek(petani.id))
+  const prospek = await daftarProspek(petani.id);
+  const ditawarkan = Object.fromEntries(sedangDitawarkan(prospek.flatMap((p) => p.prospect_offers)));
+  const daftar: Offer[] = prospek
     .flatMap((p) => p.prospect_offers.map((o) => ({
       id: `#OFF-${String(o.id).padStart(4, "0")}`,
       nomor: o.id,
@@ -31,5 +34,5 @@ export default async function Halaman() {
       status: o.status as Status,
     })))
     .sort((a, b) => b.nomor - a.nomor);
-  return <Penawaran daftar={daftar} hariIni={tanggal(new Date().toISOString())} />;
+  return <Penawaran daftar={daftar} ditawarkan={ditawarkan} hariIni={tanggal(new Date().toISOString())} />;
 }

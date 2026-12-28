@@ -37,8 +37,22 @@ export async function getFarmer(id: string) {
 }
 
 // Harga minimal petani untuk satu komoditas: dari farmer_crops; jatuh ke farmers.min_price_idr (data lama).
-// Tanpa keduanya, galat: angka uang tidak boleh ditebak.
-export async function getFarmerMinPrice(farmerId: string, commodity: string) {
+// Tanpa keduanya, galat saat wajib (penawaran): angka uang tidak boleh ditebak.
+export async function getFarmerMinPrice(
+  farmerId: string,
+  commodity: string,
+  wajib?: true,
+): Promise<number>;
+export async function getFarmerMinPrice(
+  farmerId: string,
+  commodity: string,
+  wajib: false,
+): Promise<number | null>;
+export async function getFarmerMinPrice(
+  farmerId: string,
+  commodity: string,
+  wajib = true,
+): Promise<number | null> {
   const db = getSupabase();
   const { data: crop, error } = await db
     .from("farmer_crops")
@@ -51,10 +65,12 @@ export async function getFarmerMinPrice(farmerId: string, commodity: string) {
     throw new Error(`Komoditas ${commodity} sedang dinonaktifkan di profil`);
   if (crop) return Number(crop.min_price_idr);
   const farmer = await getFarmer(farmerId);
-  if (farmer.min_price_idr == null)
+  if (farmer.min_price_idr == null) {
+    if (!wajib) return null;
     throw new Error(
       `Harga minimal petani untuk ${commodity} belum diisi di profil`,
     );
+  }
   return farmer.min_price_idr;
 }
 

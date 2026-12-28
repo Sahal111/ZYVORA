@@ -124,6 +124,20 @@ export function stokBebas(lots: LotTampil[]) {
   return stok;
 }
 
+// Kg yang sedang ditawarkan ke pembeli (disetujui/terkirim/negosiasi), per komoditas.
+// Tidak mengunci stok: hanya untuk peringatan janji ganda saat menyetujui.
+export function sedangDitawarkan(
+  offers: { commodity: string; volume_kg: number | string; status: string; is_current?: boolean }[],
+) {
+  const total = new Map<string, number>();
+  for (const o of offers) {
+    if (o.is_current === false || !["disetujui", "terkirim", "negosiasi"].includes(o.status)) continue;
+    const k = o.commodity.trim().toLowerCase();
+    total.set(k, (total.get(k) ?? 0) + Number(o.volume_kg));
+  }
+  return total;
+}
+
 // Pesan galat bila volume melebihi stok bebas; null = cukup. Gagal baca stok = ditolak.
 // shortcut: cek lalu tulis tidak atomik; pindahkan ke fungsi SQL bila satu akun dipakai bersamaan.
 export async function cekStok(

@@ -37,10 +37,12 @@ export function AiAgent({
   kota,
   saran,
   stok,
+  ditawarkan = {},
   peta,
   runMenunggu,
   riwayat,
 }: OpsiSambung & {
+  ditawarkan?: Record<string, number>;
   peta: DataPeta;
   runMenunggu: string | null;
   riwayat: { id: string; input_text: string }[];
@@ -130,7 +132,9 @@ export function AiAgent({
           ? `Run gagal: ${r.run.error ?? "alasan tidak tercatat"}. Coba tanya lagi.`
           : r.run.status === "awaiting_approval"
             ? "Agen menunggu persetujuan Anda di kartu Persetujuan Draf."
-            : "Selesai.",
+            : r.run.status === "running"
+              ? "Belum selesai, coba lagi."
+              : "Selesai.",
       );
       const ok = r.steps
         .filter(
@@ -437,6 +441,7 @@ export function AiAgent({
             <PanelAnalitik
               peringkat={peringkat}
               stok={stok}
+              ditawarkan={ditawarkan}
               persetujuan={persetujuan}
               keluaran={
                 status !== null && (

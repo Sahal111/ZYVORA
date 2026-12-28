@@ -78,20 +78,23 @@ export type RankedDestination = {
   basis: "wholesale" | "retail_x_factor";
   transportPerKg: number;
   netPerKg: number; // indikatif, untuk peringkat (bukan janji pendapatan)
+  netTotal?: number; // indikatif, netPerKg × volumeKg (dibulatkan ke rupiah)
   suggestedPrice: number; // max(harga minimal petani, net dibulatkan)
-  belowMin: boolean; // true = estimasi pasar di bawah harga minimal petani
+  belowMin: boolean | null; // null = harga minimal belum diisi; true = estimasi pasar di bawah harga minimal petani
 };
 
 export function rankDestinations(
   destinations: Destination[],
-  farmerMinPrice: number,
+  farmerMinPrice: number | null,
   s: Settings,
+  volumeKg?: number,
 ): RankedDestination[] {
   return destinations
     .map((d) => {
       const hasWholesale = d.wholesalePrice !== undefined && d.wholesalePrice !== null;
       const referencePrice = hasWholesale ? (d.wholesalePrice as number) : d.retailPrice * s.wholesaleFactor;
       const netPerKg = referencePrice * (1 - s.shrinkagePct) - d.transportPerKg;
+      const rounded = roundToNearest(netPerKg, s.roundTo);
       return {
         admin2: d.admin2,
         retailPrice: d.retailPrice,
@@ -99,8 +102,9 @@ export function rankDestinations(
         basis: hasWholesale ? ("wholesale" as const) : ("retail_x_factor" as const),
         transportPerKg: d.transportPerKg,
         netPerKg,
-        suggestedPrice: Math.max(farmerMinPrice, roundToNearest(netPerKg, s.roundTo)),
-        belowMin: netPerKg < farmerMinPrice,
+        ...(volumeKg === undefined ? {} : { netTotal: Math.round(netPerKg * volumeKg) }),
+        suggestedPrice: farmerMinPrice == null ? rounded : Math.max(farmerMinPrice, rounded),
+        belowMin: farmerMinPrice == null ? null : netPerKg < farmerMinPrice,
       };
     })
     .sort((a, b) => b.netPerKg - a.netPerKg);

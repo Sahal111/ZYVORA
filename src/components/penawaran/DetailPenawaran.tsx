@@ -25,23 +25,23 @@ function Kelompok({ kelas, judul, warna, baris }: {
   );
 }
 
-function Tindakan({ o, onPindah, onTutup }: { o: Offer; onTutup: () => void; onPindah: Aksi["onPindah"] }) {
-  const utama = "rounded-full bg-light-primary text-white px-md py-sm text-xs font-semibold";
-  const tolak = "rounded-full border border-price-down/40 bg-white text-price-down px-md py-sm text-xs font-semibold";
+function Tindakan({ o, onPindah, onTutup, sibuk }: { o: Offer; onTutup: () => void; onPindah: Aksi["onPindah"]; sibuk?: boolean }) {
+  const utama = "rounded-full bg-light-primary text-white px-md py-sm text-xs font-semibold disabled:opacity-50";
+  const tolak = "rounded-full border border-price-down/40 bg-white text-price-down px-md py-sm text-xs font-semibold disabled:opacity-50";
   const pindah = (s: Status) => { onPindah(o, s); onTutup(); };
   if (o.status === "persetujuan")
     return (
       <>
-        <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
-        <button type="button" className={utama} onClick={() => pindah("disetujui")}>Setujui</button>
+        <button type="button" disabled={sibuk} className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
+        <button type="button" disabled={sibuk} className={utama} onClick={() => pindah("disetujui")}>{sibuk ? "Memproses…" : "Setujui"}</button>
       </>
     );
   if (o.status === "disetujui")
     return (
       <>
         <TombolKirim o={o} />
-        <button type="button" className={utama} onClick={() => pindah("terkirim")}>Tandai Sudah Dikirim</button>
-        <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
+        <button type="button" disabled={sibuk} className={utama} onClick={() => pindah("terkirim")}>{sibuk ? "Memproses…" : "Tandai Sudah Dikirim"}</button>
+        <button type="button" disabled={sibuk} className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
         <button type="button" className="rounded-full border border-line bg-white text-light-on-surface px-md py-sm text-xs font-semibold" onClick={() => pindah("negosiasi")}>
           Dibalas, Negosiasi
         </button>
@@ -51,7 +51,7 @@ function Tindakan({ o, onPindah, onTutup }: { o: Offer; onTutup: () => void; onP
     return (
       <>
         <TombolKirim o={o} />
-        <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
+        <button type="button" disabled={sibuk} className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
         <button type="button" className="rounded-full border border-line bg-white text-light-on-surface px-md py-sm text-xs font-semibold" onClick={() => pindah("negosiasi")}>
           {o.status === "negosiasi" ? "Catat Balasan" : "Dibalas, Negosiasi"}
         </button>
@@ -61,15 +61,15 @@ function Tindakan({ o, onPindah, onTutup }: { o: Offer; onTutup: () => void; onP
   return (
     <>
       {o.status === "kesepakatan" && (
-        <button type="button" className={tolak} onClick={() => pindah("ditolak")}>Batalkan Kesepakatan</button>
+        <button type="button" disabled={sibuk} className={tolak} onClick={() => pindah("ditolak")}>Batalkan Kesepakatan</button>
       )}
       <button type="button" className="rounded-full bg-light-on-surface text-white px-md py-sm text-xs font-semibold" onClick={onTutup}>Tutup</button>
     </>
   );
 }
 
-export function DetailPenawaran({ o, onTutup, onPindah }: {
-  o: Offer | undefined; onTutup: () => void; onPindah: Aksi["onPindah"];
+export function DetailPenawaran({ o, onTutup, onPindah, sibuk }: {
+  o: Offer | undefined; onTutup: () => void; onPindah: Aksi["onPindah"]; sibuk?: boolean;
 }) {
   return (
     <div
@@ -116,7 +116,7 @@ export function DetailPenawaran({ o, onTutup, onPindah }: {
           <div className="relative z-10 px-lg sm:px-xl py-md border-t border-line/80 bg-white/80 backdrop-blur-md flex flex-wrap items-center justify-between gap-sm shrink-0">
             <span className="text-[11px] font-semibold text-light-on-surface-variant">4. Tindakan Penawaran</span>
             <div className="flex flex-wrap items-center gap-sm">
-              <Tindakan o={o} onPindah={onPindah} onTutup={onTutup} />
+              <Tindakan o={o} onPindah={onPindah} onTutup={onTutup} sibuk={sibuk} />
             </div>
           </div>
         </aside>

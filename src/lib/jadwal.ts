@@ -336,7 +336,7 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
       title: `Pengiriman #${s.id}`,
       eyebrow: `Status: ${s.status}`,
       pesanan: { kesepakatan: s.dealId, pembeli: s.buyer, komoditas: s.commodity, volume: s.volume },
-      jadwal: { panen: "Selesai", persiapan: "Selesai", pengambilan: s.departDate, pengiriman: `${s.departDate} (ETA ${s.etaDate})` },
+      jadwal: { panen: "Selesai", persiapan: "Selesai", pengambilan: s.departDate, pengiriman: s.etaDate && s.etaDate !== "-" ? `${s.departDate} (ETA ${s.etaDate})` : s.departDate },
       distribusi: { asal: s.origin, tujuan: s.destination, transport: s.transport, biaya: s.cost },
       docs: { ...s.docs },
       timeline: s.timeline,

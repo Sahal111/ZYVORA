@@ -1,7 +1,7 @@
 # AGENTS.md: Instruksi untuk AI Agent (ZYVORA · AgriTrade Agent)
 
 > **Titik masuk untuk setiap AI Agent.** Baca dokumen ini sampai habis sebelum membaca atau mengubah apa pun.
-> Terakhir diperbarui: 27 Desember 2026. Status proyek: **agen 8 tool + gerbang persetujuan berjalan dan tersambung ke web lewat route Next.js; Buyer Network dibangun sebagian; beranda dasbor dan Laporan memakai data akun; deployment belum diverifikasi**.
+> Terakhir diperbarui: 28 Desember 2026. Status proyek: **agen 8 tool + gerbang persetujuan berjalan dan tersambung ke web lewat route Next.js; Buyer Network dibangun sebagian; beranda dasbor dan Laporan memakai data akun; deployment belum diverifikasi**.
 > Jika dokumen ini bertentangan dengan permintaan spontan, **dokumen ini menang**. Jika dokumen ini keliru atau usang, **tanyakan ke pemilik proyek, lalu perbarui dokumen**, jangan diam-diam menyimpang.
 
 ---
@@ -10,9 +10,9 @@
 
 - **Apa:** *AgriTrade Agent*, agen AI yang membantu petani memutuskan jual ke mana. Petani menulis perintah singkat, agen mengambil harga dan cuaca, membandingkan kota tujuan, menyusun draf penawaran, lalu **berhenti dan menunggu persetujuan manusia** sebelum aksi keluar.
 - **Untuk apa:** karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tim **ZYVORA**, 2 orang. Deadline unggah karya: **6 Januari 2027, 23.59 WIB**. Kode dibekukan setelah itu.
-- **Yang sudah ada:** 36 migrasi, data harga, loop agen buatan sendiri, 8 tool, Gemini, cuaca BMKG, gerbang persetujuan, route `/api/runs` dan `/api/approvals`, 204 uji (semua lolos per 27 Des 2026), masuk dengan email atau Google, profil petani, dan halaman AI Agent, Analisis Pasar, Data Panen, Jaringan Pembeli, Penawaran, serta Jadwal & Pengiriman yang tersambung data.
+- **Yang sudah ada:** 39 migrasi, data harga, loop agen buatan sendiri, 8 tool, Gemini, cuaca BMKG, gerbang persetujuan, route `/api/runs` dan `/api/approvals`, 233 uji (semua lolos per 28 Des 2026), masuk dengan email atau Google, profil petani, dan halaman Beranda, Laporan, AI Agent, Analisis Pasar, Data Panen, Jaringan Pembeli, Penawaran, serta Jadwal & Pengiriman yang tersambung data.
 - **Buyer Network (sebagian):** prospek manual, pencarian usaha lewat Google Maps (Apify), kontak, draf dan persetujuan penawaran, kirim sendiri lewat WhatsApp atau email, catat balasan, dan kesepakatan.
-- **Yang belum ada:** verifikasi buyer, konfirmasi demand, portal buyer, pengiriman otomatis, data nyata di beranda dasbor dan Laporan, uji lintas akun pada database nyata, deployment terverifikasi. Lihat [TASKS.md](docs/development/TASKS.md).
+- **Yang belum ada:** verifikasi buyer, konfirmasi demand, portal buyer, pengiriman otomatis, uji lintas akun pada database nyata, deployment terverifikasi. Lihat [TASKS.md](docs/development/TASKS.md).
 - **Arah produk:** Hybrid Buyer Network dan Hybrid Outreach ([PROJECT.md](PROJECT.md) bagian 3). Itu Product Vision, **bukan** daftar wajib lomba.
 - **Penilaian terbesar:** implementasi agen dan kendali manusia (25% Preliminary, 30% demo Final). Jika waktu mepet, **pangkas UI, jangan pangkas alur agen**.
 
@@ -46,7 +46,7 @@ Arsip (hanya sejarah): [docs/archive/PROJECT_GUIDE_v1.md](docs/archive/PROJECT_G
 2. **LLM tidak pernah menulis SQL.** Semua kueri berparameter, dibuat oleh kode kita.
 3. Argumen tool dari LLM divalidasi skema (zod) sebelum dieksekusi (`callTool` di `src/agent/registry.ts`).
 4. Semua langkah agen masuk `agent_steps` (audit log).
-5. Saat ini pengiriman penawaran **disimulasikan** (tabel `outbox`); `simulation` adalah mode default. Pesan email atau WhatsApp nyata tidak boleh dikirim sampai seluruh syarat aktivasi  **Pengecualian (DEC-040):** pengiriman email nyata diizinkan hanya untuk penerima yang punya `consent_at` dan hanya setelah persetujuan petani untuk pesan itu. Selain email, mode default dan aturan di atas tetap berlaku.
+5. Saat ini penawaran yang disetujui **tidak dikirim otomatis** (tabel `outbox` warisan tidak lagi dipakai aplikasi); petani mengirim sendiri lewat tautan WhatsApp atau email lalu menandai terkirim di halaman Penawaran, dan `simulation` tetap menjadi mode default untuk outreach otomatis. Pesan email atau WhatsApp otomatis tidak boleh dikirim sampai seluruh syarat aktivasi terpenuhi. **Pengecualian (DEC-040):** pengiriman email nyata diizinkan hanya untuk penerima yang punya `consent_at` dan hanya setelah persetujuan petani untuk pesan itu. Selain email, mode default dan aturan di atas tetap berlaku.
 6. Loop agen **ditulis sendiri**, tanpa framework agen (alasan: kontrol dan bisa dijelaskan saat tanya jawab Final). Lihat DEC-004.
 7. **Pertahankan Agent Runtime yang ada** (`runner`, `registry`/`callTool`, `approvals`). Jangan membuat ulang atau menambah framework agen tanpa keputusan pemilik.
 8. Persetujuan manusia wajib untuk kirim pesan, alokasi volume, persetujuan penawaran, kesepakatan, dan aktivasi integrasi live. AI tidak boleh menyetujui atas nama petani atau buyer.

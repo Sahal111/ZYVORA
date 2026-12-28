@@ -36,4 +36,11 @@ describe("aktivitas peta", () => {
     );
     expect(a.sorot[0].galat).toBe(true);
   });
+
+  it("run berstatus running tidak dianggap selesai", () => {
+    expect(aktivitas(DIAM, { type: "selesai", status: "running" })).toMatchObject({
+      fase: "gagal",
+      teks: "Belum selesai, coba lagi.",
+    });
+  });
 });

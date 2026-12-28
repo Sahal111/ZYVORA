@@ -39,6 +39,13 @@ export async function daftarProspek(farmerId: string | number) {
   });
 }
 
+// Pilihan komoditas prospek: sama dengan profil, supaya cocok dengan nama di Data Panen.
+export async function komoditasPetani(farmerId: string | number) {
+  const { data, error } = await getSupabase().from("farmer_crops").select("commodity,active").eq("farmer_id", farmerId);
+  if (error) throw new Error(error.message);
+  return (data ?? []).filter((c) => c.active !== false).map((c) => String(c.commodity));
+}
+
 export async function tambahProspek(farmerId: string | number, raw: unknown) {
   const p = Prospek.safeParse(raw);
   if (!p.success) return { ok: false as const, galat: "Isian belum lengkap." };
@@ -216,14 +223,18 @@ const Balasan = z.object({
   counter_price: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().positive().nullable()),
 });
 
-const Sepakat = z.object({ need_date: z.iso.date().refine((t) => t >= hariIni()) });
+const Sepakat = z.object({
+  need_date: z.iso.date().refine((t) => t >= hariIni()),
+  // shortcut: memakai kolom counter_price agar tanpa migrasi; pisahkan ke agreed_price bila perlu menyimpan dua angka sekaligus.
+  counter_price: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().positive()).optional(),
+});
 
 export async function ubahPenawaranProspek(farmerId: string | number, id: number, ke: string, balasan?: unknown) {
   if (!Object.hasOwn(ASAL, ke)) return { ok: false as const };
   const b = ke === "negosiasi" ? Balasan.safeParse(balasan) : null;
   if (b && !b.success) return { ok: false as const, galat: "Isi balasan pembeli; harga tawar harus lebih dari 0." };
   const s = ke === "kesepakatan" ? Sepakat.safeParse(balasan) : null;
-  if (s && !s.success) return { ok: false as const, galat: "Isi tanggal kirim (hari ini atau sesudahnya)." };
+  if (s && !s.success) return { ok: false as const, galat: "Isi tanggal kirim (hari ini atau sesudahnya) dan harga akhir lebih dari 0." };
   if (ke === "ditolak") {
     // Barang yang sedang dikirim atau sudah diterima tidak bisa dibatalkan: jadwal, riwayat, dan stok harus tetap cocok.
     const j = await getSupabase().from("farmer_schedules").select("data").eq("farmer_id", farmerId).maybeSingle();
@@ -243,7 +254,11 @@ export async function ubahPenawaranProspek(farmerId: string | number, id: number
   }
   const { data, error } = await getSupabase()
     .from("prospect_offers")
-    .update({ status: ke, ...b?.data, ...s?.data })
+    .update({
+      status: ke,
+      ...b?.data,
+      ...(s ? { need_date: s.data.need_date, ...(s.data.counter_price !== undefined && { counter_price: s.data.counter_price }) } : {}),
+    })
     .eq("id", id)
     .eq("farmer_id", farmerId)
     .in("status", ASAL[ke])
@@ -310,6 +325,7 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
     if (badan.lewat) throw new Error("Respons Apify melewati batas ukuran.");
     const hasil: unknown = JSON.parse(badan.teks);
     let n = 0;
+    let ada = false;
     for (const x of Array.isArray(hasil) ? hasil.slice(0, 5) : []) {
       const lokasi = String(x.address || x.city || wilayah).slice(0, 120).trim();
       const titik = Titik.safeParse(x.location);
@@ -322,7 +338,8 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
         source: "Google Maps (Apify)",
         ...titik.data,
       });
-      if (r.ok) n++;
+      if (r.ok) ada = true;
+      if (r.ok && r.baru) n++;
       // Nomor usaha dari Google Maps; hanya mengisi yang masih kosong, termasuk prospek lama.
       if (r.ok && x.phone)
         await getSupabase().from("buyer_prospects").update({ phone: String(x.phone).slice(0, 30) })
@@ -332,7 +349,9 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
         await getSupabase().from("buyer_prospects").update(titik.data)
           .eq("farmer_id", farmerId).eq("name", String(x.title).trim()).eq("location", lokasi).is("lat", null);
     }
-    return n ? { ok: true as const } : { ok: false as const, galat: "Tidak ada calon pembeli ditemukan." };
+    return n
+      ? { ok: true as const }
+      : { ok: false as const, galat: ada ? "Tidak ada calon pembeli baru ditemukan." : "Tidak ada calon pembeli ditemukan." };
   } catch (e) {
     console.error("cari prospek:", e);
     return { ok: false as const, galat: "Pencarian gagal (cek token atau kredit Apify)." };

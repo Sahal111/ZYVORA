@@ -11,7 +11,15 @@ import {
 } from "./ProspekTersimpan";
 
 // Tampilan dikonversi dari template Stitch.
-export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
+export function JaringanPembeli({
+  prospek,
+  komoditas,
+  ditawarkan = {},
+}: {
+  prospek: ItemProspek[];
+  komoditas: string[];
+  ditawarkan?: Record<string, number>;
+}) {
   const [status, setStatus] = useState("all");
   const [cari, setCari] = useState("");
   const [buka, setBuka] = useState(false);
@@ -321,7 +329,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
         </div>
       </section>
 
-      <CariProspek />
+      <CariProspek pilihan={komoditas} />
 
       {/* Row 3: Modern Buyer Network Table Panel */}
       <section
@@ -437,7 +445,12 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               className="divide-y divide-[#EFEFEF]/70 text-xs"
             >
               {prospek.map((p) => (
-                <BarisProspek key={p.id} p={p} tampil={tampil} />
+                <BarisProspek
+                  key={p.id}
+                  p={p}
+                  tampil={tampil}
+                  ditawarkanKg={ditawarkan[p.commodity.trim().toLowerCase()] ?? 0}
+                />
               ))}
               {!tampilCount && (
                 <tr>
@@ -560,13 +573,28 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 <label className="block font-semibold text-[#121315] mb-1">
                   Komoditas Dibutuhkan
                 </label>
-                <input
+                <select
                   name="commodity"
-                  type="text"
+                  aria-label="Komoditas Dibutuhkan"
                   required
-                  placeholder="Contoh: Beras, Jagung, Tomat"
+                  defaultValue=""
                   className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                />
+                >
+                  <option value="" disabled>
+                    Pilih komoditas
+                  </option>
+                  {komoditas.map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+                {komoditas.length === 0 && (
+                  <p className="m-0 mt-1">
+                    Belum ada komoditas.{" "}
+                    <a href="/profil" className="font-semibold underline">
+                      Tambah di Profil
+                    </a>
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block font-semibold text-[#121315] mb-1">

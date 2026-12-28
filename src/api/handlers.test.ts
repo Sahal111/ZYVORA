@@ -26,7 +26,7 @@ let t: Tables;
 
 beforeEach(() => {
   t = {
-    buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar Induk A", status: "aktif", phone: "081234567890", need_date: "2999-01-01" }],
+    buyer_prospects: [{ id: 1, farmer_id: FID, name: "Pasar Induk A", commodity: "Chili (red, curly)", status: "aktif", phone: "081234567890", need_date: "2999-01-01" }],
     harvest_lots: [{ id: 1, farmer_id: FID, commodity: "Chili (red, curly)", status: "siap", volume_kg: 100000 }],
     buyers: [{ id: 1, name: "Pasar Induk A" }],
     price_observations: [{ id: 1, commodity: "Chili (red, curly)" }],
