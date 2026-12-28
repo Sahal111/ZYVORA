@@ -5,7 +5,7 @@ import { getFarmerProfile, getSettings } from "../agent/tools/context";
 import { getPriceSnapshot, getPriceTrend } from "../agent/tools/prices";
 import { getWeatherForecast } from "../agent/tools/weather";
 import { listLocations } from "./profile";
-import { ongkosPerKg } from "./pricing";
+import { dataUsang, ongkosPerKg } from "./pricing";
 import { getSupabase } from "./supabase";
 
 // Nama WFP yang datanya masih diperbarui; nama lama (mis. "Bawang Merah") berhenti di Mei 2024.
@@ -147,6 +147,18 @@ async function bertahap<T, R>(daftar: T[], kerja: (x: T) => Promise<R>) {
 
 // Harga terbaru tiap komoditas di tiap wilayah, untuk tabel referensi.
 export async function semuaHarga(komoditas: string[], wilayah: string[]) {
+  const { data, error } = await getSupabase().rpc("harga_terbaru", { p_komoditas: komoditas, p_wilayah: wilayah });
+  // shortcut: cara lama (lambat) dipakai selama migrasi 0040 belum dijalankan; hapus setelah terpasang.
+  if (error) return semuaHargaBertahap(komoditas, wilayah);
+  return (data as { komoditas: string; wilayah: string; harga: number; tanggal: string; sumber: string }[])
+    .map((h) => ({ ...h, usang: dataUsang(h.tanggal) }))
+    .sort(urutHarga);
+}
+
+const urutHarga = (a: { komoditas: string; wilayah: string }, b: { komoditas: string; wilayah: string }) =>
+  a.komoditas.localeCompare(b.komoditas) || a.wilayah.localeCompare(b.wilayah);
+
+async function semuaHargaBertahap(komoditas: string[], wilayah: string[]) {
   const hasil: { komoditas: string; wilayah: string; harga: number; tanggal: string; sumber: string; usang: boolean }[] = [];
   // Bertahap, alasan sama dengan di ambilAnalisis.
   await bertahap(komoditas, async (nama) => {
@@ -160,7 +172,7 @@ export async function semuaHarga(komoditas: string[], wilayah: string[]) {
       sisa = missing;
     }
   });
-  return hasil.sort((a, b) => a.komoditas.localeCompare(b.komoditas) || a.wilayah.localeCompare(b.wilayah));
+  return hasil.sort(urutHarga);
 }
 
 let semuaTersimpan: { sampai: number; hasil: ReturnType<typeof semuaHarga> } | undefined;

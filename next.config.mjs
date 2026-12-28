@@ -6,6 +6,8 @@ const headers = [
 
 export default {
   poweredByHeader: false,
+  // Halaman yang baru dibuka tampil langsung selama 30 detik. Server action dengan revalidatePath tetap menyegarkannya.
+  experimental: { staleTimes: { dynamic: 30 } },
   headers: async () => [{ source: "/:path*", headers }],
 };
 

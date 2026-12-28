@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { aktivitas, DIAM, type Kejadian } from "./aktivitas";
 import { PanelAnalitik } from "./PanelAnalitik";
@@ -95,6 +96,7 @@ export function AiAgent({
     setDipilih(i);
   };
 
+  const router = useRouter();
   async function jalan(kerja: () => Promise<string>) {
     if (sibuk) return;
     // Jawaban agen ada di panel yang tersembunyi di layar lebar: buka. Petani tetap bisa menutupnya.
@@ -150,6 +152,7 @@ export function AiAgent({
     } finally {
       clearInterval(t);
       if (!mati.current) setSibuk(false);
+      router.refresh(); // agen mengubah data lewat API: buang halaman yang tersimpan di browser
     }
   }
 
