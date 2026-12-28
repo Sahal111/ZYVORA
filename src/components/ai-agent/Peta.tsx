@@ -224,7 +224,7 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
     const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Hemat GPU: tidak menggambar saat peta di luar layar, dan cukup ~30 fps.
     let terlihat = true, terakhir = 0;
-    const pantau = new IntersectionObserver(([e]) => (terlihat = e.isIntersecting));
+    const pantau = new IntersectionObserver((es) => (terlihat = es[es.length - 1].isIntersecting));
     pantau.observe(el);
     r.setAnimationLoop((ms) => {
       if (!terlihat || ms - terakhir < 32) return;

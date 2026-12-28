@@ -55,6 +55,7 @@ export function MenuDasbor() {
             )}
             <Link
               href={href || "/dasbor"}
+              prefetch // semua halaman dimuat di belakang layar, jadi klik langsung tampil
               aria-current={aktif ? "page" : undefined}
               className={`relative ml-3.5 flex items-center gap-[11px] whitespace-nowrap rounded-l-full py-1 pl-1 pr-3.5 text-[11px] font-semibold uppercase tracking-wider transition-colors duration-200 ${
                 aktif

@@ -1,4 +1,5 @@
 // Data halaman Analisis Pasar. Semua angka dari database; yang bukan data diberi penanda (ASUMSI) atau null.
+import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { knownCommodities } from "../agent/tools/options";
 import { getFarmerProfile, getSettings } from "../agent/tools/context";
@@ -59,20 +60,9 @@ async function sumberTerbaru(commodity: string) {
   return String(data?.[0]?.source ?? "");
 }
 
-// Data harga hanya berubah saat impor, jadi disimpan 10 menit di memori server. Tidak berisi data pribadi.
-const simpanan = new Map<
-  string,
-  { sampai: number; hasil: ReturnType<typeof komoditas> }
->();
-function komoditasTersimpan(...arg: Parameters<typeof komoditas>) {
-  const kunci = JSON.stringify(arg);
-  const ada = simpanan.get(kunci);
-  if (ada && ada.sampai > Date.now()) return ada.hasil;
-  const hasil = komoditas(...arg);
-  simpanan.set(kunci, { sampai: Date.now() + 10 * 60_000, hasil });
-  hasil.catch(() => simpanan.delete(kunci)); // galat tidak disimpan
-  return hasil;
-}
+// Data harga hanya berubah saat impor, jadi hasilnya disimpan 1 jam di cache Vercel (dipakai bersama antar server). Tidak berisi data pribadi.
+const komoditasTersimpan = (...arg: Parameters<typeof komoditas>) =>
+  unstable_cache(komoditas, ["harga-komoditas"], { revalidate: 3600 })(...arg);
 
 async function komoditas(
   nama: string,
@@ -175,14 +165,7 @@ async function semuaHargaBertahap(komoditas: string[], wilayah: string[]) {
   return hasil.sort(urutHarga);
 }
 
-let semuaTersimpan: { sampai: number; hasil: ReturnType<typeof semuaHarga> } | undefined;
-function semuaHargaTersimpan(...arg: Parameters<typeof semuaHarga>) {
-  if (semuaTersimpan && semuaTersimpan.sampai > Date.now()) return semuaTersimpan.hasil;
-  const hasil = semuaHarga(...arg);
-  semuaTersimpan = { sampai: Date.now() + 10 * 60_000, hasil };
-  hasil.catch(() => (semuaTersimpan = undefined));
-  return hasil;
-}
+const semuaHargaTersimpan = unstable_cache(semuaHarga, ["harga-semua"], { revalidate: 3600 });
 
 // Grafik tren dan perbandingan wilayah untuk satu komoditas (dasbor). null = belum ada riwayat.
 export async function ambilGrafik(farmerId: string, komoditasPanen?: string) {
