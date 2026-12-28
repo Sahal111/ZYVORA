@@ -214,7 +214,7 @@ export function Pengaturan({ akun, profil, cuaca, settings }: Props) {
                     <label className="rounded-[16px] bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3 cursor-pointer">
                       <div className="flex flex-col gap-0.5">
                         <span className="font-semibold text-[#121315]">
-                          Izin lokasi wilayah untuk ongkos kirim
+                          Izin lokasi untuk cuaca dan peta
                         </span>
                         <span className="text-[11px] text-[#3F4142]">
                           Dipakai untuk prakiraan cuaca dan titik lahan di peta

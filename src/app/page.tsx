@@ -372,7 +372,7 @@ const TANYA = [
   [
     "Buyer Network",
     "Apakah semua calon pembeli dapat langsung menerima penawaran?",
-    "Tidak. Penawaran hanya dapat disusun untuk calon pembeli yang memiliki kontak dan tidak ditandai Tidak Berminat. Aplikasi belum memverifikasi identitas atau kebutuhan pembeli, jadi periksa sendiri sebelum bertransaksi.",
+    "Tidak. Calon pembeli yang ditandai Tidak Berminat tidak dapat ditawari. AI Agent juga mensyaratkan kontak untuk menyusun draf, sedangkan formulir penawaran manual tidak. Aplikasi belum memverifikasi identitas atau kebutuhan pembeli, jadi periksa sendiri sebelum bertransaksi.",
   ],
   [
     "Buyer Network",
@@ -443,7 +443,7 @@ const JAMINAN = [
   },
   {
     judul: "Setiap langkah tercatat",
-    isi: "Tool apa yang dipanggil, hasilnya, dan berapa lama: semua bisa dilihat kembali di riwayat run.",
+    isi: "Tool apa yang dipanggil dan urutannya tampil di layar serta tersimpan di audit log.",
   },
 ];
 

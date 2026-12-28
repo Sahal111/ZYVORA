@@ -84,6 +84,7 @@ describe("jadwal pengiriman", () => {
     const lot = { id: 3, commodity: "Tomat", location: "Blok A", status: "menunggu", volume_kg: 120, harvest_date: "2027-01-05", actual_date: null };
     const d = gabungPanen(gabungPanen(buatData(), [lot]), [lot]);
     expect(d.harvestSchedules.filter((h) => h.id === "LOT-3")).toHaveLength(1);
+    expect(d.harvestSchedules.find((h) => h.id === "LOT-3")?.status).toBe("Menunggu panen");
     expect(d.harvestSchedules.length).toBe(buatData().harvestSchedules.length + 1);
     expect(d.calendarEvents.find((e) => e.id === "CAL-LOT-3")?.dateLabel).toContain("2027");
     expect(gabungPanen(d, []).harvestSchedules).toEqual(buatData().harvestSchedules);

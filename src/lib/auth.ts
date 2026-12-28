@@ -213,3 +213,25 @@ export async function segarkanSesi(refreshToken: string) {
   const { access_token, refresh_token, expires_in } = data.session;
   return { accessToken: access_token, refreshToken: refresh_token, expiresIn: expires_in };
 }
+
+// Cabut sesi ini di Supabase agar token penyegar ikut tidak berlaku. Kegagalan tidak menahan keluar.
+export async function cabutSesi(
+  token?: string,
+  refresh?: string,
+  segarkan = segarkanSesi,
+) {
+  if (!token && !refresh) return;
+  try {
+    const admin = getSupabase().auth.admin;
+    if (token) {
+      // ponytail: scope "local" hanya mencabut sesi perangkat ini; ganti ke "global" jika ingin keluar dari semua perangkat.
+      const { error } = await admin.signOut(token, "local");
+      if (!error || (error.status !== 401 && error.status !== 403)) return;
+    }
+    if (!refresh) return;
+    const sesi = await segarkan(refresh);
+    if (sesi) await admin.signOut(sesi.accessToken, "local");
+  } catch (e) {
+    console.error("signOut:", e instanceof Error ? e.name : "galat");
+  }
+}

@@ -12,6 +12,7 @@ import {
   signUp,
   gantiSandi,
   kirimKodeReset,
+  cabutSesi,
 } from "@/lib/auth";
 import { APP_URL, klienGoogleCookie } from "./google";
 
@@ -93,6 +94,7 @@ export async function daftar(
 
 export async function keluar() {
   const jar = await cookies();
+  await cabutSesi(jar.get(SESSION_COOKIE)?.value, jar.get(REFRESH_COOKIE)?.value);
   jar.delete(SESSION_COOKIE);
   jar.delete(REFRESH_COOKIE);
   redirect("/masuk");

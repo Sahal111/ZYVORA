@@ -90,7 +90,7 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
               Analisis Pasar
             </h1>
             <p className="text-[14px] leading-5 text-[#3F4142] m-0">
-              Referensi harga produsen, cuaca, dan biaya distribusi.
+              Referensi harga eceran, cuaca, dan biaya distribusi.
             </p>
           </div>
         </div>
@@ -749,7 +749,7 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
                   Simpan Snapshot Analisis Pasar
                 </h3>
                 <p className="text-xs text-[#3F4142] m-0 mt-0.5">
-                  Catat kondisi harga produsen &amp; wilayah ke riwayat
+                  Catat kondisi harga eceran &amp; wilayah ke riwayat
                   analisis.
                 </p>
               </div>

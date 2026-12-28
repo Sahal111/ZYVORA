@@ -4,6 +4,25 @@
 
 ## [Belum dirilis] — 2026-12-28
 
+### Halaman galat dasbor dan modal `<dialog>`
+
+- Tambah `src/app/dasbor/error.tsx` berbahasa Indonesia dengan tombol "Coba lagi" (`retry()`) untuk galat runtime/DB di halaman dasbor (BUG-22).
+- Modal Catat Data Panen dan Tambah Prospek Pembeli diganti ke elemen `<dialog>` asli agar mendukung penutupan dengan Esc dan fokus modal (BUG-22).
+
+### Teks dan hitungan tampilan diperbaiki
+
+- Jaringan Pembeli: spasi sebelum titik pada "aplikasi.", label sumber menjadi "input manual", dan hitungan "Menampilkan N" mengikuti filter (BUG-20).
+- Data Panen: hitungan "Menampilkan N lot" mengikuti filter (BUG-20).
+- Jadwal Panen: status lot `menunggu` diubah dari "Mendekati jadwal" menjadi "Menunggu panen" agar tidak keliru untuk jadwal yang masih jauh (BUG-20).
+
+### Kolom kosong di tabel prospek dihapus
+
+- Kolom "Jadwal Kebutuhan" dan teks "Harga belum dicatat" pada tabel Jaringan Pembeli dihapus; kolom "Kebutuhan & Harga" disederhanakan menjadi "Kebutuhan" (BUG-18).
+
+### Keluar mencabut sesi di Supabase
+
+- `keluar` memanggil `auth.admin.signOut(token, "local")` lewat `cabutSesi` sebelum menghapus cookie, sehingga token penyegar sesi ini ikut dicabut (BUG-26).
+
 ### Harga lama ditandai
 
 - Data harga lebih dari 62 hari diberi tanda di hasil tool agen dan di panel AI Agent (BUG-01).

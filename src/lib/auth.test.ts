@@ -3,6 +3,7 @@ import { fakeSupabase } from "../test/fakeSupabase";
 import { setSupabaseForTests } from "./supabase";
 import {
   SESSION_COOKIE,
+  cabutSesi,
   farmerFromRequest,
   farmerFromToken,
   gantiSandiAkun,
@@ -188,5 +189,48 @@ describe("gantiSandiAkun", () => {
       auth: { admin: { getUserById: vi.fn(async () => ({ data: { user: null }, error: { message: "tidak ada" } })) } },
     } as any);
     expect(await gantiSandiAkun(U1, "lama1234", "baru1234", klien())).toBe("galat");
+  });
+});
+
+describe("cabutSesi", () => {
+  it("token sah: cabut sesi lokal tanpa menyegarkan", async () => {
+    const signOut = vi.fn(async () => ({ data: null, error: null }));
+    const segarkan = vi.fn(async () => ({ accessToken: "baru", refreshToken: "r2", expiresIn: 3600 }));
+    setSupabaseForTests({ auth: { admin: { signOut } } } as any);
+    await cabutSesi("tok-1", "r1", segarkan);
+    expect(signOut).toHaveBeenCalledWith("tok-1", "local");
+    expect(segarkan).not.toHaveBeenCalled();
+  });
+
+  it("token kosong atau kedaluwarsa (401/403): segarkan lalu cabut", async () => {
+    const signOut = vi.fn(async (jwt: string) =>
+      jwt === "basi" ? { data: null, error: { status: 403 } } : { data: null, error: null },
+    );
+    const segarkan = vi.fn(async () => ({ accessToken: "baru", refreshToken: "r2", expiresIn: 3600 }));
+    setSupabaseForTests({ auth: { admin: { signOut } } } as any);
+    await cabutSesi(undefined, "r1", segarkan);
+    await cabutSesi("basi", "r1", segarkan);
+    expect(segarkan).toHaveBeenCalledTimes(2);
+    expect(signOut).toHaveBeenLastCalledWith("baru", "local");
+  });
+
+  it("tanpa cookie tidak memanggil Supabase; galat jaringan tidak melempar", async () => {
+    const signOut = vi.fn(async () => {
+      throw new Error("jaringan putus");
+    });
+    const segarkan = vi.fn(async () => null);
+    setSupabaseForTests({ auth: { admin: { signOut } } } as any);
+    await cabutSesi(undefined, undefined, segarkan);
+    expect(signOut).not.toHaveBeenCalled();
+    await expect(cabutSesi("tok-1", "r1", segarkan)).resolves.toBeUndefined();
+    expect(segarkan).not.toHaveBeenCalled();
+  });
+
+  it("galat selain 401/403 tidak mencoba menyegarkan ulang", async () => {
+    const signOut = vi.fn(async () => ({ data: null, error: { status: 500 } }));
+    const segarkan = vi.fn(async () => ({ accessToken: "baru", refreshToken: "r2", expiresIn: 3600 }));
+    setSupabaseForTests({ auth: { admin: { signOut } } } as any);
+    await cabutSesi("tok-1", "r1", segarkan);
+    expect(segarkan).not.toHaveBeenCalled();
   });
 });

@@ -167,26 +167,11 @@ export function BarisProspek({
           {p.commodity}
           {p.volume_kg ? ` · ${p.volume_kg} kg` : ""}
         </p>
-        <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-          {p.price_per_kg
-            ? `Rp ${p.price_per_kg.toLocaleString("id-ID")}/kg`
-            : "Harga belum dicatat"}
-        </p>
-      </td>
-      <td className="py-4 px-2.5 whitespace-nowrap">
-        <p className="text-[11px] text-[#3F4142] m-0">
-          {p.need_date
-            ? new Date(p.need_date).toLocaleDateString("id-ID", {
-                dateStyle: "medium",
-                timeZone: "UTC",
-              })
-            : "Belum dicatat"}
-        </p>
-        {p.need_date && (
-          <p className="text-[10px] text-[#3F4142] m-0 mt-0.5">
-            Catatan petani · belum dikonfirmasi buyer
+        {p.price_per_kg ? (
+          <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
+            Rp {p.price_per_kg.toLocaleString("id-ID")}/kg
           </p>
-        )}
+        ) : null}
       </td>
       <td className="py-4 px-2.5">
         <p className="font-medium text-[#121315] m-0">{p.source}</p>

@@ -531,7 +531,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                     <select id="panen-status-filter" aria-label="Filter status panen" value={panenStatus} onChange={(e) => setPanenStatus(e.target.value)} className={SELECT}>
                       <option value="all">Semua Status</option>
                       <option value="Direncanakan">Direncanakan</option>
-                      <option value="Mendekati jadwal">Mendekati jadwal</option>
+                      <option value="Menunggu panen">Menunggu panen</option>
                       <option value="Selesai dipanen">Selesai dipanen</option>
                     </select>
                   </div>

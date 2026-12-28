@@ -826,8 +826,7 @@ export function ProfilPetani({
                         Perlindungan Kontak:
                       </strong>{" "}
                       Nomor telepon dan alamat lengkap tidak ditampilkan
-                      otomatis kepada pembeli; hanya dibagikan setelah
-                      persetujuan petani.
+                      otomatis kepada pembeli.
                     </span>
                   </div>
                 </section>

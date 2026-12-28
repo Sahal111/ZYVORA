@@ -20,7 +20,7 @@ import "./ai-agent.css";
 
 const SARAN_HARGA = {
   label: "Cek Harga Acuan",
-  teks: "Evaluasi harga acuan produsen, grosir, dan eceran komoditas hortikultura dari data terbaru.",
+  teks: "Evaluasi harga acuan eceran komoditas hortikultura dari data terbaru.",
 };
 // kelas tombol saran sebelum ada yang diklik (per posisi), lalu [tidak dipilih, dipilih]
 const GAYA_AWAL = [

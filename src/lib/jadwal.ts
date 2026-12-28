@@ -289,7 +289,7 @@ export function selesaikanPengiriman(data: DataJadwal, id: string, tanggal: stri
 
 export type LotJadwal = { id: number; commodity: string; location: string; status: string; volume_kg: number; harvest_date: string; actual_date: string | null };
 
-const STATUS_PANEN: Record<string, string> = { perencanaan: "Direncanakan", menunggu: "Mendekati jadwal", siap: "Selesai dipanen", selesai: "Selesai dipanen" };
+const STATUS_PANEN: Record<string, string> = { perencanaan: "Direncanakan", menunggu: "Menunggu panen", siap: "Selesai dipanen", selesai: "Selesai dipanen" };
 
 // Jadwal panen dibaca dari Data Panen. Entri manual lama (id bukan LOT-) tetap dipertahankan.
 export function gabungPanen(data: DataJadwal, lots: LotJadwal[]): DataJadwal {

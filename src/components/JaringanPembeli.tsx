@@ -24,9 +24,9 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
   const berminat = jumlah("berminat");
   const nonaktif = jumlah("tidak_berminat");
   const total = prospek.length;
-  const adaYangTampil = prospek.some((p) =>
+  const tampilCount = prospek.filter((p) =>
     tampil(tabProspek(p.status), teksProspek(p)),
-  );
+  ).length;
   const hariIni = new Intl.DateTimeFormat("id-ID", {
     dateStyle: "medium",
     timeZone: "Asia/Jakarta",
@@ -314,7 +314,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               Prospek temuan internet{" "}
               <strong className="text-[#121315] font-semibold">
                 belum diverifikasi aplikasi
-              </strong>{" "}
+              </strong>
               . Periksa sendiri sebelum bertransaksi.
             </p>
           </div>
@@ -422,12 +422,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
                 <th className="py-3.5 pl-4 pr-2.5 font-semibold">
                   Usaha &amp; Lokasi
                 </th>
-                <th className="py-3.5 px-2.5 font-semibold">
-                  Kebutuhan &amp; Harga
-                </th>
-                <th className="py-3.5 px-2.5 font-semibold">
-                  Jadwal Kebutuhan
-                </th>
+                <th className="py-3.5 px-2.5 font-semibold">Kebutuhan</th>
                 <th className="py-3.5 px-2.5 font-semibold">
                   Sumber &amp; Bukti
                 </th>
@@ -444,9 +439,9 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               {prospek.map((p) => (
                 <BarisProspek key={p.id} p={p} tampil={tampil} />
               ))}
-              {!adaYangTampil && (
+              {!tampilCount && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-[#3F4142]">
+                  <td colSpan={5} className="py-8 text-center text-[#3F4142]">
                     Belum ada prospek di sini. Cari di Google Maps atau tambah
                     manual.
                   </td>
@@ -461,9 +456,9 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
           <span>
             Menampilkan{" "}
             <strong className="text-[#121315] font-semibold">
-              {total} prospek &amp; pembeli
+              {tampilCount} prospek &amp; pembeli
             </strong>{" "}
-            dari temuan internet &amp; registrasi platform
+            dari temuan internet &amp; input manual
           </span>
           <span className="tabular-nums">
             <strong className="text-[#121315] font-semibold">
@@ -482,11 +477,16 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
       </section>
 
       {buka && (
-        <div
+        <dialog
           id="add-buyer-modal"
-          className="fixed inset-0 z-50 bg-[#121315]/50 backdrop-blur-xs flex items-center justify-center p-4"
+          ref={(d) => {
+            if (d && !d.open) d.showModal();
+          }}
+          onClose={() => setBuka(false)}
+          aria-label="Tambah Prospek Pembeli"
+          className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-[20px] bg-white border border-[#EFEFEF] p-5 text-left shadow-[0_20px_50px_rgba(18,19,21,0.22)] backdrop:bg-[#121315]/50 backdrop:backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-[20px] bg-white border border-[#EFEFEF] p-5 shadow-[0_20px_50px_rgba(18,19,21,0.22)] flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EFEFEF]">
               <div>
                 <h2 className="[font-family:inherit]  font-bold text-[16px] leading-[23px] text-[#121315] m-0">
@@ -627,7 +627,7 @@ export function JaringanPembeli({ prospek }: { prospek: ItemProspek[] }) {
               </div>
             </form>
           </div>
-        </div>
+        </dialog>
       )}
     </main>
   );

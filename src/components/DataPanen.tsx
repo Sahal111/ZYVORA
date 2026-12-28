@@ -79,6 +79,9 @@ export function DataPanen({
   const tampil = (s: string, teks: string) =>
     (status === "all" || s === status) &&
     teks.includes(cari.trim().toLowerCase());
+  const tampilCount = baris.filter((l) =>
+    tampil(l.status, `${l.commodity} ${l.location} ${l.grade}`.toLowerCase()),
+  ).length;
 
   return (
     <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -662,7 +665,7 @@ export function DataPanen({
           <span>
             Menampilkan{" "}
             <strong className="text-[#121315] font-semibold">
-              {lot.length} lot
+              {tampilCount} lot
             </strong>{" "}
             hasil panen &amp; rencana lahan
           </span>
@@ -684,11 +687,16 @@ export function DataPanen({
       </section>
 
       {buka && (
-        <div
+        <dialog
           id="add-harvest-modal"
-          className="fixed inset-0 z-50 bg-[#121315]/50 backdrop-blur-xs flex items-center justify-center p-4"
+          ref={(d) => {
+            if (d && !d.open) d.showModal();
+          }}
+          onClose={() => setBuka(false)}
+          aria-label="Catat Data Panen"
+          className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-[20px] bg-white border border-[#EFEFEF] p-5 text-left shadow-[0_20px_50px_rgba(18,19,21,0.22)] backdrop:bg-[#121315]/50 backdrop:backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-[20px] bg-white border border-[#EFEFEF] p-5 shadow-[0_20px_50px_rgba(18,19,21,0.22)] flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EFEFEF]">
               <div>
                 <h2 className="[font-family:inherit]  font-bold text-[16px] leading-[23px] text-[#121315] m-0">
@@ -838,7 +846,7 @@ export function DataPanen({
               </div>
             </form>
           </div>
-        </div>
+        </dialog>
       )}
     </main>
   );

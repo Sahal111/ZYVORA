@@ -491,7 +491,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `getFarmerMinPrice` melempar galat.
 - **Perbaikan terkecil:** harga minimal opsional; tambah `netTotal = netPerKg × volumeKg`.
 
-### BUG-12 · MEDIUM · Menjanjikan harga grosir/produsen yang tidak ada · Confirmed
+### BUG-12 · MEDIUM · Menjanjikan harga grosir/produsen yang tidak ada · Confirmed ✅ SELESAI
 - **Modul / komponen / kategori:** Analisis Pasar, AI Agent / judul dan saran cepat / Frontend
 - **Lokasi:** `components/AnalisisPasar.tsx:190`, `components/ai-agent/AiAgent.tsx:21`, `agent/registry.ts:65`
 - **Aktual:** 347.002 baris WFP semuanya `Retail`. "Grosir" = eceran × 0,8 (diberi label ASUMSI), produsen kosong. Tombol "Cek Harga Acuan" meminta harga produsen dan grosir, padahal agen tidak punya tool untuk itu.
@@ -531,7 +531,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** baris di atas.
 - **Perbaikan terkecil:** sembunyikan kolom kosong.
 
-### BUG-16 · MEDIUM · Label izin lokasi salah · Confirmed
+### BUG-16 · MEDIUM · Label izin lokasi salah · Confirmed ✅ SELESAI
 - **Modul / komponen / kategori:** Pengaturan / toggle / Frontend
 - **Lokasi:** `components/Pengaturan.tsx:217`, `agent/tools/weather.ts:59`
 - **Aktual:** judul "untuk ongkos kirim"; saklar hanya mematikan cuaca dan pin lahan. Ongkos tetap memakai kabupaten.
@@ -541,7 +541,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `privasi.lokasi` hanya dibaca di `weather.ts`.
 - **Perbaikan terkecil:** "Izin lokasi untuk cuaca dan peta".
 
-### BUG-17 · MEDIUM · Klaim publik tidak sesuai kode · Confirmed
+### BUG-17 · MEDIUM · Klaim publik tidak sesuai kode · Confirmed ✅ SELESAI
 - **Modul / komponen / kategori:** Landing, Profil / teks / Frontend
 - **Lokasi:** `app/page.tsx:375`, `app/page.tsx:446`, `components/profil/ProfilPetani.tsx:829`, `lib/prospek.ts:89`
 - **Aktual:** (a) "penawaran hanya untuk pembeli berkontak": UI manual mengizinkan tanpa kontak (direproduksi), hanya agen yang menolak; (b) "hasil dan durasi tiap tool bisa dilihat": UI hanya menampilkan nama langkah; (c) "kontak dibagikan setelah persetujuan": tidak ada mekanisme berbagi.
@@ -551,7 +551,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `prospekDitawari` hanya menyaring `tidak_berminat`.
 - **Perbaikan terkecil:** koreksi tiga kalimat.
 
-### BUG-18 · LOW · Kebutuhan pembeli tidak bisa dicatat · Confirmed
+### BUG-18 · LOW · Kebutuhan pembeli tidak bisa dicatat · Confirmed · ✅ SELESAI
 - **Modul / komponen / kategori:** Jaringan Pembeli / tabel / Frontend
 - **Lokasi:** `components/ProspekTersimpan.tsx:171`, `components/JaringanPembeli.tsx:576`
 - **Aktual:** tidak ada isian harga dan tanggal kebutuhan; kolomnya tampil.
@@ -571,7 +571,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `d.banding.map`.
 - **Perbaikan terkecil:** hapus pilihan komoditas, pakai komoditas aktif.
 
-### BUG-20 · LOW · Teks dan angka kecil yang salah · Confirmed
+### BUG-20 · LOW · Teks dan angka kecil yang salah · Confirmed · ✅ SELESAI
 - **Modul / komponen / kategori:** Jaringan Pembeli, Data Panen, Jadwal / teks / Frontend
 - **Lokasi:** `components/JaringanPembeli.tsx:316`, `:462-466`, `components/DataPanen.tsx:663`, `lib/jadwal.ts:292`
 - **Aktual:** "aplikasi ." (spasi sebelum titik); "Menampilkan N" tidak mengikuti filter; "registrasi platform" padahal tidak ada; semua lot "menunggu" dicap "Mendekati jadwal" walau masih berbulan-bulan.
@@ -591,7 +591,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** `onClick` langsung `setData`.
 - **Perbaikan terkecil:** tambah `window.confirm`.
 
-### BUG-22 · LOW · Tidak ada halaman galat; dua modal tidak bisa ditutup dengan Esc · Confirmed (kode)
+### BUG-22 · LOW · Tidak ada halaman galat; dua modal tidak bisa ditutup dengan Esc · Confirmed (kode) · ✅ SELESAI
 - **Modul / komponen / kategori:** Dasbor, modal / Frontend
 - **Lokasi:** `app/` (tidak ada `error.tsx`), `components/DataPanen.tsx:688`, modal tambah prospek
 - **Aktual:** galat DB menampilkan halaman galat bawaan; modal memakai `div`.
@@ -631,7 +631,7 @@ Masalah utama bagi petani: isi pesan tidak terlihat saat menyetujui (BUG-04), ko
 - **Bukti:** pencarian seluruh `src` dan `scripts`.
 - **Perbaikan terkecil:** hapus dependensi, perbarui dokumen; tabel dihapus nanti lewat migrasi baru.
 
-### BUG-26 · MEDIUM · Keluar tidak mencabut sesi · Confirmed
+### BUG-26 · MEDIUM · Keluar tidak mencabut sesi · Confirmed ✅ SELESAI
 - **Modul / komponen / kategori:** Auth / `keluar` / Backend
 - **Lokasi:** `app/masuk/actions.ts:94`
 - **Aktual:** hanya menghapus cookie; token penyegar (30 hari) tetap sah.
