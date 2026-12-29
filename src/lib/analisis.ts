@@ -167,16 +167,6 @@ async function semuaHargaBertahap(komoditas: string[], wilayah: string[]) {
 
 const semuaHargaTersimpan = unstable_cache(semuaHarga, ["harga-semua"], { revalidate: 3600 });
 
-// Grafik tren dan perbandingan wilayah untuk satu komoditas (dasbor). null = belum ada riwayat.
-export async function ambilGrafik(farmerId: string, komoditasPanen?: string) {
-  const [profil, lokasi, settings] = await Promise.all([getFarmerProfile(farmerId), listLocations(), getSettings()]);
-  const nama = komoditasPanen ?? profil.crops[0]?.commodity;
-  if (!nama) return null;
-  const asal = profil.admin2;
-  const d = await komoditasTersimpan(nama, asal, calonWilayah(lokasi, asal, profil.admin1), settings.wholesaleFactor);
-  return d.seri.length ? { d, asal } : null;
-}
-
 // Wilayah petani dan tetangga seprovinsi. Daerah petani bisa tanpa pasar; provinsinya dari profil.
 function calonWilayah(lokasi: Awaited<ReturnType<typeof listLocations>>, asal: string, admin1: string) {
   const provinsi = lokasi.find((l) => l.admin2 === asal)?.admin1 ?? admin1;

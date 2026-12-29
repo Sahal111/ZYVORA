@@ -59,12 +59,12 @@ export function MenuDasbor() {
               aria-current={aktif ? "page" : undefined}
               className={`relative ml-3.5 flex items-center gap-[11px] whitespace-nowrap rounded-l-full py-1 pl-1 pr-3.5 text-[11px] font-semibold uppercase tracking-wider transition-colors duration-200 ${
                 aktif
-                  ? "bg-white text-[#121315] before:pointer-events-none before:absolute before:-top-5 before:right-0 before:size-5 before:rounded-br-[20px] before:shadow-[6px_6px_0_6px_#fff] after:pointer-events-none after:absolute after:-bottom-5 after:right-0 after:size-5 after:rounded-tr-[20px] after:shadow-[6px_-6px_0_6px_#fff]"
+                  ? "bg-white text-[#161917] before:pointer-events-none before:absolute before:-top-5 before:right-0 before:size-5 before:rounded-br-[20px] before:shadow-[6px_6px_0_6px_#fff] after:pointer-events-none after:absolute after:-bottom-5 after:right-0 after:size-5 after:rounded-tr-[20px] after:shadow-[6px_-6px_0_6px_#fff]"
                   : "text-[#D4D8D4] hover:bg-white/10 hover:text-white"
               }`}
             >
               <span
-                className={`flex size-[34px] shrink-0 items-center justify-center rounded-full ${aktif ? "bg-[#57A530] text-white shadow-[0_4px_12px_rgba(87,165,48,0.35)]" : ""}`}
+                className={`flex size-[34px] shrink-0 items-center justify-center rounded-full ${aktif ? "bg-[#3D8B40] text-white shadow-[0_4px_12px_rgba(61,139,64,0.35)]" : ""}`}
               >
                 <svg
                   width="17"
