@@ -196,15 +196,16 @@ export async function ambilRiwayat(farmerId: string) {
   }));
 }
 
-export async function ambilAnalisis(farmerId: string) {
+// ringkas: Beranda tidak menampilkan riwayat dan cuaca, jadi tidak perlu menunggu BMKG.
+export async function ambilAnalisis(farmerId: string, { ringkas = false } = {}) {
   const [profil, tersedia, lokasi, settings, riwayat, cuaca] =
     await Promise.all([
       getFarmerProfile(farmerId),
       knownCommodities(),
       listLocations(),
       getSettings(),
-      ambilRiwayat(farmerId),
-      getWeatherForecast({ days: 1 }, farmerId).catch(() => null),
+      ringkas ? null : ambilRiwayat(farmerId),
+      ringkas ? null : getWeatherForecast({ days: 1 }, farmerId).catch(() => null),
     ]);
   const asal = profil.admin2;
   const calon = calonWilayah(lokasi, asal, profil.admin1);

@@ -1,7 +1,7 @@
 # AGENTS.md: Instruksi untuk AI Agent (Zyvoplan by ZYVORA)
 
 > **Titik masuk untuk setiap AI Agent.** Baca dokumen ini sampai habis sebelum membaca atau mengubah apa pun.
-> Terakhir diperbarui: 28 Desember 2026. Status proyek: **agen 8 tool + gerbang persetujuan berjalan dan tersambung ke web lewat route Next.js; Buyer Network dibangun sebagian; beranda dasbor dan Laporan memakai data akun; deployment belum diverifikasi**.
+> Terakhir diperbarui: 29 Desember 2026. Status proyek: **agen 9 tool + gerbang persetujuan berjalan dan tersambung ke web lewat route Next.js; Buyer Network dibangun sebagian; beranda dasbor dan Laporan memakai data akun; deployment belum diverifikasi**.
 > Jika dokumen ini bertentangan dengan permintaan spontan, **dokumen ini menang**. Jika dokumen ini keliru atau usang, **tanyakan ke pemilik proyek, lalu perbarui dokumen**, jangan diam-diam menyimpang.
 
 ---
@@ -10,7 +10,7 @@
 
 - **Apa:** *Zyvoplan*, agen AI yang membantu petani memutuskan jual ke mana. Petani menulis perintah singkat, agen mengambil harga dan cuaca, membandingkan kota tujuan, menyusun draf penawaran, lalu **berhenti dan menunggu persetujuan manusia** sebelum aksi keluar.
 - **Untuk apa:** karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tim **ZYVORA**, 2 orang. Deadline unggah karya: **6 Januari 2027, 23.59 WIB**. Kode dibekukan setelah itu.
-- **Yang sudah ada:** 39 migrasi, data harga, loop agen buatan sendiri, 8 tool, Gemini, cuaca BMKG, gerbang persetujuan, route `/api/runs` dan `/api/approvals`, 233 uji (semua lolos per 28 Des 2026), masuk dengan email atau Google, profil petani, dan halaman Beranda, Laporan, AI Agent, Analisis Pasar, Data Panen, Jaringan Pembeli, Penawaran, serta Jadwal & Pengiriman yang tersambung data.
+- **Yang sudah ada:** 42 migrasi, data harga, loop agen buatan sendiri, 9 tool, Gemini, cuaca BMKG, gerbang persetujuan, route `/api/runs` dan `/api/approvals`, 250 uji (semua lolos per 29 Des 2026), masuk dengan email atau Google, profil petani, dan halaman Beranda, Laporan, AI Agent, Analisis Pasar, Data Panen, Jaringan Pembeli, Penawaran, serta Jadwal & Pengiriman yang tersambung data.
 - **Buyer Network (sebagian):** prospek manual, pencarian usaha lewat Google Maps (Apify), kontak, draf dan persetujuan penawaran, kirim sendiri lewat WhatsApp atau email, catat balasan, dan kesepakatan.
 - **Yang belum ada:** verifikasi buyer, konfirmasi demand, portal buyer, pengiriman otomatis, uji lintas akun pada database nyata, deployment terverifikasi. Lihat [TASKS.md](docs/development/TASKS.md).
 - **Arah produk:** Hybrid Buyer Network dan Hybrid Outreach ([PROJECT.md](PROJECT.md) bagian 3). Itu Product Vision, **bukan** daftar wajib lomba.

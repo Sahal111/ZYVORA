@@ -16,7 +16,7 @@ Petani kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar kota, 
 
 **Sudah diimplementasikan:**
 - Data harga pangan WFP (345.339 observasi, 27 komoditas, 222 pasar) dan skrip impor.
-- Loop agen buatan sendiri dengan 8 tool dan Gemini; komoditas dan wilayah mengikuti data di database.
+- Loop agen buatan sendiri dengan 9 tool dan Gemini; komoditas dan wilayah mengikuti data di database.
 - Pendaftaran petani dengan konfirmasi surel, profil per komoditas, dan batas pertanyaan harian per akun.
 - Peringkat kota (indikatif, memakai ASUMSI) dan cuaca BMKG dengan cache.
 - Gerbang persetujuan di server, audit langkah, route API Next.js.

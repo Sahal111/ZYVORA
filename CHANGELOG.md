@@ -4,6 +4,12 @@
 
 ## [Belum dirilis] — 2026-12-29
 
+### F19, F25, F28
+
+- Beranda tidak lagi menunggu cuaca BMKG dan riwayat analisis; data harga dimuat paralel.
+- Header Content-Security-Policy ditambahkan di `next.config.mjs`.
+- Jumlah tool, migrasi, dan uji di dokumen disamakan dengan kode.
+
 ### Redesign responsif halaman Data Panen
 
 - `src/components/DataPanen.tsx`: redesign menyeluruh mengikuti template baru sambil mempertahankan seluruh logika (`simpanLot`, `ubahStatus`, `hapus`, `bacaKg`, `ringkasPanen`, `statusTampil`, `MUTU`, `STATUS_LOT`) dan sidebar Dasbor yang ada:

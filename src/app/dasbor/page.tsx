@@ -14,13 +14,18 @@ import { currentFarmer, requireUser } from "../session";
 export default async function Dasbor() {
   await requireUser();
   const petani = await currentFarmer();
-  const [lots, prospek, cropsAktif] = petani
+  // Gagal memuat harga = panel harga kosong, dasbor tetap tampil.
+  const [lots, prospek, cropsAktif, data] = petani
     ? await Promise.all([
         muatPanen(petani.id),
         daftarProspek(petani.id),
         komoditasPetani(petani.id).catch(() => []),
+        ambilAnalisis(petani.id, { ringkas: true }).catch((e) => {
+          console.error("harga dasbor:", e);
+          return null;
+        }),
       ])
-    : [[], [], []];
+    : [[], [], [], null];
   const panen = ringkasPanen(lots);
   const dipetik = lots.filter(
     (l) => l.status === "siap" || l.status === "selesai",
@@ -83,13 +88,6 @@ export default async function Dasbor() {
     })
     .sort((a, b) => b.kg - a.kg);
 
-  // Gagal = panel harga kosong, dasbor tetap tampil.
-  const data = petani
-    ? await ambilAnalisis(petani.id).catch((e) => {
-        console.error("harga dasbor:", e);
-        return null;
-      })
-    : null;
   // Hanya komoditas aktif dari Profil Petani (farmer_crops), tanpa mencampur Data Panen atau acuan tambahan.
   const daftarProfil = [
     ...new Set(cropsAktif.map((s) => s.trim()).filter(Boolean)),

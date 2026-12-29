@@ -54,7 +54,7 @@ flowchart TB
   API --> R["runner.ts (ada)<br/>maks. 12 panggilan"]
   R <--> LLM["Gemini"]
   R --> X["callTool() (ada)"]
-  X --> TOOLS["8 tool (ada)"]
+  X --> TOOLS["9 tool (ada)"]
   X --> GATE{{"Gerbang persetujuan (ada)"}}
   GATE -->|approved/edited| SEND["send_offer: penawaran disetujui<br/>(belum terkirim)"]
   TOOLS --> DB[("Supabase")]

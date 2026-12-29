@@ -73,7 +73,7 @@ AI mencari perusahaan dari sumber publik, menyimpan sumber/evidence, memberi ala
 Estimasi panen dibedakan dari volume tersedia. Demand harus dikonfirmasi buyer. Matching dihitung backend secara deterministik; AI hanya menjelaskan. Alokasi atomik, idempoten, dan tidak melebihi volume tersedia. Kirim pesan, alokasi, penawaran, kesepakatan, dan aktivasi integrasi live wajib disetujui manusia; persetujuan petani dan buyer adalah tindakan masing-masing.
 
 ### 3.6 Competition MVP (PROPOSED, lingkup final **OPEN**)
-Minimum yang diusulkan: alur agen 8 tool + persetujuan + audit, login demo, API Next.js, dasbor nyata, outbox simulasi, deployment, dokumen lomba. Bila waktu cukup: irisan Buyer Network dengan data sintetis/terkurasi, Buyer Intelligence, dan draf Direct Outreach simulasi. Fitur Product Vision lain **tidak** wajib untuk lomba.
+Minimum yang diusulkan: alur agen 9 tool + persetujuan + audit, login demo, API Next.js, dasbor nyata, outbox simulasi, deployment, dokumen lomba. Bila waktu cukup: irisan Buyer Network dengan data sintetis/terkurasi, Buyer Intelligence, dan draf Direct Outreach simulasi. Fitur Product Vision lain **tidak** wajib untuk lomba.
 
 Tujuan lomba: lolos Preliminary (5 finalis) dengan alur agen end-to-end yang stabil dan bisa dijelaskan sampai tingkat kode oleh kedua anggota.
 
@@ -147,7 +147,7 @@ Tujuan lomba: lolos Preliminary (5 finalis) dengan alur agen end-to-end yang sta
 | Area | Status |
 |---|---|
 | Database (11 tabel, seed, impor) | IMPLEMENTED |
-| Hitungan murni, 8 tool agen, runner, Gemini, cuaca | IMPLEMENTED |
+| Hitungan murni, 9 tool agen, runner, Gemini, cuaca | IMPLEMENTED |
 | Gerbang persetujuan, `send_offer` simulasi | IMPLEMENTED |
 | Handler HTTP | IMPLEMENTED, belum dipasang di route Next.js |
 | UI web | Mock statis (data hardcoded) |
