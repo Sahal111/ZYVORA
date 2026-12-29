@@ -1,4 +1,4 @@
-# ZYVORA · AgriTrade Agent
+# Zyvoplan by ZYVORA
 
 Agen AI yang membantu petani memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
 
@@ -8,7 +8,7 @@ Agen AI yang membantu petani memutuskan **jual ke mana dan di harga berapa**, de
 
 ## 1. Latar belakang singkat
 
-Petani kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar kota, tanpa tahu apakah harga sedang melonjak, dan tanpa pembeli alternatif. AgriTrade Agent memecah masalah itu menjadi langkah-langkah yang dikerjakan agen dan diperiksa petani. Selengkapnya: [PROJECT.md](PROJECT.md).
+Petani kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar kota, tanpa tahu apakah harga sedang melonjak, dan tanpa pembeli alternatif. Zyvoplan memecah masalah itu menjadi langkah-langkah yang dikerjakan agen dan diperiksa petani. Selengkapnya: [PROJECT.md](PROJECT.md).
 
 ## 2. Fitur utama
 

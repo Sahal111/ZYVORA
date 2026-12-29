@@ -1,7 +1,7 @@
 import { dataUsang, ongkosPerKg, rankDestinations } from "../../lib/pricing";
 import { listLocations } from "../../lib/profile";
 import { getFarmer, getFarmerMinPrice, getSettings } from "./context";
-import { getPriceSnapshot } from "./prices";
+import { cariHarga } from "./prices";
 
 // ---------- TOOL: estimate_net_return ----------
 // Harga, ongkos, asumsi, dan harga minimal petani diambil SERVER, bukan dari model,
@@ -13,7 +13,7 @@ export async function estimateNetReturn(
   const [settings, minPrice, snap, farmer, lokasi] = await Promise.all([
     getSettings(),
     getFarmerMinPrice(farmerId, input.commodity, false),
-    getPriceSnapshot({ commodity: input.commodity, admin2List: input.admin2List }),
+    cariHarga({ commodity: input.commodity, admin2List: input.admin2List }),
     getFarmer(farmerId),
     listLocations(),
   ]);
@@ -37,6 +37,8 @@ export async function estimateNetReturn(
     farmerMinPrice: minPrice,
     ranking: rankDestinations(destinations, minPrice, settings, input.volumeKg),
     noPriceData: snap.missing,
+    // Komoditas berbeda mutu: ditampilkan, tidak diperingkat.
+    varianLain: snap.varianLain,
     assumptions: {
       shrinkagePct: settings.shrinkagePct,
       wholesaleFactor: settings.wholesaleFactor,

@@ -78,7 +78,7 @@ Tidak ada direktori `src/app/api/`. Halaman dasbor belum memanggil API apa pun; 
 
 Setiap tugas punya dua prioritas yang sengaja dipisahkan:
 
-- **Prio Produk:** urutan pengembangan menurut visi jangka panjang AgriTrade Agent dan kepentingannya bagi alur utama produk. Tidak berubah hanya karena jadwal lomba.
+- **Prio Produk:** urutan pengembangan menurut visi jangka panjang Zyvoplan dan kepentingannya bagi alur utama produk. Tidak berubah hanya karena jadwal lomba.
 - **Prio Lomba:** apa yang benar-benar diperlukan untuk demonstrasi kompetisi (Competition MVP). Nilai: P0 (wajib sebelum hal lain), P1 (wajib berikutnya), P2 (jika waktu ada), Opsional (boleh didemokan bila waktu cukup, tidak wajib), dan Tidak wajib. Lingkup final Competition MVP masih OPEN (O-19).
 
 Sebuah fitur boleh penting bagi produk tetapi tidak wajib untuk lomba (contoh: panen dan matching). Menurunkan Prio Lomba tidak menurunkan Prio Produk. Fase mengacu [ROADMAP.md](ROADMAP.md).

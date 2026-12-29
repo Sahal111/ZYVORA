@@ -336,18 +336,18 @@ const KARTU = [
 const TANYA = [
   [
     "Platform",
-    "Apa itu AgriTrade Agent?",
-    "AgriTrade Agent merupakan platform berbasis AI Agent yang dikembangkan oleh ZYVORA untuk membantu petani merencanakan penjualan hasil panen. Platform ini mengintegrasikan analisis referensi harga pasar, pencarian calon pembeli, evaluasi alternatif penjualan, dan estimasi biaya distribusi. Petani tetap memiliki kendali atas keputusan dan persetujuan tindakan penjualan.",
+    "Apa itu Zyvoplan?",
+    "Zyvoplan merupakan platform berbasis AI Agent yang dikembangkan oleh ZYVORA untuk membantu petani merencanakan penjualan hasil panen. Platform ini mengintegrasikan analisis referensi harga pasar, pencarian calon pembeli, evaluasi alternatif penjualan, dan estimasi biaya distribusi. Petani tetap memiliki kendali atas keputusan dan persetujuan tindakan penjualan.",
   ],
   [
     "AI Agent",
     "Apa perbedaan AI Agent dengan chatbot?",
-    "Chatbot umumnya berinteraksi melalui percakapan untuk menjawab pertanyaan pengguna. AI Agent dapat menjalankan tahapan kerja berdasarkan tujuan yang diberikan, menggunakan tools yang tersedia, dan mengevaluasi hasilnya. Dalam AgriTrade Agent, pendekatan ini digunakan untuk membantu analisis pasar dan perencanaan penjualan hasil panen.",
+    "Chatbot umumnya berinteraksi melalui percakapan untuk menjawab pertanyaan pengguna. AI Agent dapat menjalankan tahapan kerja berdasarkan tujuan yang diberikan, menggunakan tools yang tersedia, dan mengevaluasi hasilnya. Dalam Zyvoplan, pendekatan ini digunakan untuk membantu analisis pasar dan perencanaan penjualan hasil panen.",
   ],
   [
     "Kendali Petani",
     "Apakah keputusan penjualan tetap berada di tangan petani?",
-    "Ya. AgriTrade Agent berperan sebagai asisten analisis dan perencanaan. Petani dapat meninjau rekomendasi, meminta penyesuaian, serta menyetujui atau menolak penawaran sebelum tindakan pengiriman dilakukan.",
+    "Ya. Zyvoplan berperan sebagai asisten analisis dan perencanaan. Petani dapat meninjau rekomendasi, meminta penyesuaian, serta menyetujui atau menolak penawaran sebelum tindakan pengiriman dilakukan.",
   ],
   [
     "Data Harga",
@@ -357,7 +357,7 @@ const TANYA = [
   [
     "Transparansi",
     "Apakah data harga dan aktivitas AI Agent merupakan data langsung?",
-    "Konten demonstrasi pada landing page menggunakan data dan skenario simulasi untuk memperlihatkan gambaran penggunaan AgriTrade Agent. Informasi tersebut bukan bukti transaksi, permintaan pembelian, atau penawaran aktual. Status data ditampilkan melalui keterangan DEMO pada bagian terkait.",
+    "Konten demonstrasi pada landing page menggunakan data dan skenario simulasi untuk memperlihatkan gambaran penggunaan Zyvoplan. Informasi tersebut bukan bukti transaksi, permintaan pembelian, atau penawaran aktual. Status data ditampilkan melalui keterangan DEMO pada bagian terkait.",
   ],
   [
     "Simulasi",
@@ -367,7 +367,7 @@ const TANYA = [
   [
     "Buyer Network",
     "Dari mana calon pembeli diperoleh?",
-    "AgriTrade Agent dirancang untuk menemukan calon pembeli melalui informasi bisnis yang tersedia secara publik. Aplikasi belum memverifikasi informasi tersebut, sehingga petani perlu memeriksanya sendiri.",
+    "Zyvoplan dirancang untuk menemukan calon pembeli melalui informasi bisnis yang tersedia secara publik. Aplikasi belum memverifikasi informasi tersebut, sehingga petani perlu memeriksanya sendiri.",
   ],
   [
     "Buyer Network",
@@ -478,7 +478,7 @@ export default function Beranda() {
                 Penjualan Lebih Cerdas.
               </h1>
               <p className="mb-0 mt-6 max-w-xl text-[17px] leading-[29px] text-white/90">
-                AgriTrade Agent adalah AI Agent yang membantu petani
+                Zyvoplan adalah AI Agent yang membantu petani
                 merencanakan penjualan hasil panen melalui analisis referensi
                 harga pasar, pencarian calon pembeli, serta perbandingan
                 estimasi biaya dan peluang penjualan. Setiap rekomendasi dapat
@@ -910,7 +910,7 @@ export default function Beranda() {
               <Panel
                 className="lg:col-span-7"
                 label="Perencanaan Berbasis AI Agent"
-                judul="AgriTrade Agent"
+                judul="Zyvoplan"
                 ikon="✦"
                 bulat="bg-[#3F7F20]"
                 warna="bg-gradient-to-br from-[#252C24] via-[#252C24] to-[#374631] text-white"
@@ -1033,7 +1033,7 @@ export default function Beranda() {
           <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-5xl">
             <Judul
               judul={"Punya Pertanyaan? Kami\nPunya Jawabannya."}
-              isi="Penjelasan ringkas mengenai cara kerja AgriTrade Agent, peran petani, dan transparansi data yang digunakan."
+              isi="Penjelasan ringkas mengenai cara kerja Zyvoplan, peran petani, dan transparansi data yang digunakan."
             />
 
             <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-2 lg:gap-x-3">
@@ -1084,7 +1084,7 @@ export default function Beranda() {
           />
           <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px]">
             <Judul
-              judul="Mulai Kenali Cara Kerja AgriTrade Agent"
+              judul="Mulai Kenali Cara Kerja Zyvoplan"
               isi="Lihat contoh perencanaan penjualan hasil panen dan pelajari bagaimana analisis harga pasar, informasi calon pembeli, serta estimasi biaya dapat digunakan sebagai bahan pertimbangan sebelum menjual hasil panen."
             />
             <div className="mx-auto flex w-full max-w-sm flex-col gap-2 rounded-[20px] border border-white/75 bg-white/55 p-3 text-center text-sm font-semibold shadow-md backdrop-blur-md sm:w-fit sm:max-w-none sm:flex-row sm:rounded-full sm:p-2">
@@ -1130,7 +1130,7 @@ export default function Beranda() {
                 ⚘
               </span>
               <span className="flex flex-col leading-tight">
-                <b>AgriTrade Agent</b>
+                <b>Zyvoplan</b>
                 <span className="text-[11px] text-white/75">by ZYVORA</span>
               </span>
             </a>
@@ -1172,7 +1172,7 @@ export default function Beranda() {
 
           <div className="flex flex-col justify-between gap-4 border-b border-white/10 py-6 text-sm text-white/80 md:flex-row md:items-center">
             <p className="m-0 max-w-lg leading-relaxed">
-              AgriTrade Agent merupakan platform berbasis AI Agent dari ZYVORA
+              Zyvoplan merupakan platform berbasis AI Agent dari ZYVORA
               yang membantu petani menganalisis peluang pasar, menemukan calon
               pembeli, dan merencanakan penjualan hasil panen berdasarkan
               informasi yang tersedia.
@@ -1186,7 +1186,7 @@ export default function Beranda() {
 
           <div className="flex flex-col gap-2 pt-6 text-xs text-white/75 sm:flex-row sm:justify-between">
             <p className="m-0">
-              © 2026 ZYVORA · AgriTrade Agent. Tech League 2026, GDGoC IPB.
+              © 2026 Zyvoplan by ZYVORA. Tech League 2026, GDGoC IPB.
             </p>
             <p className="m-0">
               Prakiraan cuaca: BMKG.Harga: WFP dan Badan Pangan Nasional.

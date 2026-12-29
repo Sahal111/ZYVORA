@@ -4,7 +4,7 @@ import { hariIni } from "@/lib/prospek";
 import { getSupabase } from "@/lib/supabase";
 import { requireFarmer } from "../../session";
 
-export const metadata = { title: "Data Panen | AgriTrade Agent" };
+export const metadata = { title: "Data Panen | Zyvoplan by ZYVORA" };
 
 export default async function Halaman() {
   const petani = await requireFarmer();

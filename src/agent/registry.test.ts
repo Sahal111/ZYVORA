@@ -237,3 +237,16 @@ describe("deklarasi Gemini", () => {
     }
   });
 });
+
+it("estimate_net_return memeriksa pasangan KOTA X / X, sama dengan get_price_snapshot", async () => {
+  const obs = (admin2: string, price: number) => ({ id: 1, obs_date: "2026-11-15", admin2, commodity: "Beras", level: "retail", price_idr: price });
+  setSupabaseForTests(fakeSupabase({
+    price_observations: [obs("BOGOR", 14000), obs("KOTA BOGOR", 15000)],
+    markets: [{ admin1: "JAWA BARAT", admin2: "BOGOR" }, { admin1: "JAWA BARAT", admin2: "KOTA BOGOR" }],
+    farmers: [{ id: FID, name: "A", admin2: "BOGOR", min_price_idr: null }],
+    farmer_crops: [],
+  }));
+  const r = await callTool("estimate_net_return", { commodity: "Beras", admin2List: ["BOGOR"], volumeKg: 100 });
+  expect(r).toMatchObject({ ok: true });
+  if (r.ok) expect((r.result as { ranking: { admin2: string }[] }).ranking.map((x) => x.admin2).sort()).toEqual(["BOGOR", "KOTA BOGOR"]);
+});

@@ -106,8 +106,8 @@ it("persetujuan dicatat sebagai disetujui dan belum terkirim", async () => {
   let disimpan: Record<string, unknown> | undefined;
   const qPenawaran: any = { update: (v: Record<string, unknown>) => ((disimpan = v), qPenawaran), eq: () => qPenawaran, select: async () => ({ data: [{ id: 3 }], error: null }) };
   from.mockReturnValueOnce(qPembeli).mockReturnValueOnce(qPenawaran);
-  expect(await setujuiPenawaranProspek(1, 7, "halo", { volume_kg: "100", price_per_kg: "20000" })).toEqual({ ok: true });
-  expect(disimpan).toMatchObject({ message: "halo", status: "disetujui", volume_kg: 100, price_per_kg: 20000, sent_at: null });
+  expect(await setujuiPenawaranProspek(1, 7, "halo 100 kg Rp 20.000", { volume_kg: "100", price_per_kg: "20000" })).toEqual({ ok: true });
+  expect(disimpan).toMatchObject({ message: "halo 100 kg Rp 20.000", status: "disetujui", volume_kg: 100, price_per_kg: 20000, sent_at: null });
   expect(disimpan?.approved_at).toEqual(expect.any(String));
 });
 
@@ -256,4 +256,14 @@ it("tidak menghapus pembeli yang sudah punya penawaran", async () => {
   };
   from.mockReturnValueOnce(q);
   expect((await hapusProspek(1, 7)).ok).toBe(false);
+});
+it("pesanCocok: harga dan volume di pesan harus sama dengan yang tercatat", async () => {
+  const { pesanCocok } = await import("./prospek");
+  const templat = pesanPenawaran({ buyerName: "A", farmerName: "B", commodity: "Beras", volumeKg: 1250.5, pricePerKg: 30000, needDate: "2999-01-02" });
+  expect(pesanCocok(templat, 1250.5, 30000)).toBe(true);
+  expect(pesanCocok("250 kg, Rp30 ribu per kg, total Rp 7.500.000.", 250, 30000)).toBe(true);
+  expect(pesanCocok("250 kg Rp 30.000/kg, ongkir Rp 10.000", 250, 30000)).toBe(true);
+  expect(pesanCocok("250 kg, ongkos kirim sebesar Rp30 ribu", 250, 30000)).toBe(false);
+  for (const salah of ["250 kg Rp 25.000/kg", "200 kg Rp 30.000/kg", "250 kg saja", "Rp 30.000/kg saja", "250 kg Rp 30.000, bisa Rp 28.000"])
+    expect(pesanCocok(salah, 250, 30000)).toBe(false);
 });

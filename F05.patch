@@ -1,0 +1,172 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index bc8b977..69f0fe3 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -12,6 +12,10 @@
+ 
+ - Menampilkan ringkasan draf dan tautan ke halaman Penawaran, bukan "Belum ada draf".
+ 
++### Angka di pesan penawaran dicek (F05)
++
++- Pesan wajib menyebut harga dan volume yang tercatat, saat simpan, setuju, dan ubah lewat persetujuan agen. Hasil rapikan Gemini yang tidak cocok diganti templat.
++
+ ### Rebranding (F03)
+ 
+ - Nama produk di UI, judul tab, dan dokumen aktif menjadi "Zyvoplan by ZYVORA".
+diff --git a/docs/AI_USAGE.md b/docs/AI_USAGE.md
+index 81d541f..44f2f53 100644
+--- a/docs/AI_USAGE.md
++++ b/docs/AI_USAGE.md
+@@ -122,6 +122,7 @@
+ | 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-07 dan BUG-08: `offers.ts`, `prospek.ts`, Jaringan Pembeli, uji | Debugging, pembuatan kode | (isi nama) |
+ | 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F02: `offers.ts`, prompt, registry, Jaringan Pembeli, uji | Debugging, pembuatan kode | (isi nama) |
+ | 2026-12-29 | Claude (Claude Sonnet 5.6) | Rebranding F03: teks UI dan dokumen aktif | Refactoring, dokumentasi | (isi nama) |
++| 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F05: cek angka pesan penawaran, uji | Debugging, pembuatan kode | (isi nama) |
+ 
+ ## Cara mengisi
+ 
+diff --git a/src/agent/approvals.ts b/src/agent/approvals.ts
+index db38c3d..6c230de 100644
+--- a/src/agent/approvals.ts
++++ b/src/agent/approvals.ts
+@@ -1,5 +1,5 @@
+ import { createHash } from "node:crypto";
+-import { pesanPenawaran } from "../lib/prospek";
++import { GALAT_ANGKA, pesanCocok, pesanPenawaran } from "../lib/prospek";
+ import { getSupabase } from "../lib/supabase";
+ 
+ export type Params = Record<string, unknown>;
+@@ -105,6 +105,9 @@ export async function decideApproval(id: string, d: Decision) {
+     // Harga ada di dalam pesan, jadi pesannya disusun ulang.
+     const baru = { ...a.params, pricePerKg: d.pricePerKg };
+     const params = { ...baru, message: d.message ?? pesanPenawaran(baru) };
++    const volume = Number((baru as Params).volumeKg);
++    if (d.message !== undefined && !pesanCocok(d.message, volume, d.pricePerKg))
++      throw new Error(GALAT_ANGKA(volume, d.pricePerKg));
+     patch = {
+       status: "edited",
+       params_hash: hashParams(params),
+diff --git a/src/agent/dariHalaman.ts b/src/agent/dariHalaman.ts
+index 15c67d7..4948032 100644
+--- a/src/agent/dariHalaman.ts
++++ b/src/agent/dariHalaman.ts
+@@ -1,4 +1,4 @@
+-import { hariIni, pesanPenawaran } from "../lib/prospek";
++import { GALAT_ANGKA, hariIni, pesanCocok, pesanPenawaran } from "../lib/prospek";
+ import { getSupabase } from "../lib/supabase";
+ import { cekStok } from "../lib/panen";
+ import { decideApproval, type Params } from "./approvals";
+@@ -92,6 +92,8 @@ export async function setujuiDrafAgen(
+           pricePerKg: harga,
+         })
+       : teks;
++  if (!pesanCocok(pesanBaru, Number(a.params.volumeKg), harga))
++    return { ok: false, galat: GALAT_ANGKA(Number(a.params.volumeKg), harga) };
+   const berubah =
+     harga !== Number(a.params.pricePerKg) || pesanBaru !== a.params.message;
+   await decideApproval(
+diff --git a/src/lib/prospek.test.ts b/src/lib/prospek.test.ts
+index 421daa0..3bbe47d 100644
+--- a/src/lib/prospek.test.ts
++++ b/src/lib/prospek.test.ts
+@@ -106,8 +106,8 @@ it("persetujuan dicatat sebagai disetujui dan belum terkirim", async () => {
+   let disimpan: Record<string, unknown> | undefined;
+   const qPenawaran: any = { update: (v: Record<string, unknown>) => ((disimpan = v), qPenawaran), eq: () => qPenawaran, select: async () => ({ data: [{ id: 3 }], error: null }) };
+   from.mockReturnValueOnce(qPembeli).mockReturnValueOnce(qPenawaran);
+-  expect(await setujuiPenawaranProspek(1, 7, "halo", { volume_kg: "100", price_per_kg: "20000" })).toEqual({ ok: true });
+-  expect(disimpan).toMatchObject({ message: "halo", status: "disetujui", volume_kg: 100, price_per_kg: 20000, sent_at: null });
++  expect(await setujuiPenawaranProspek(1, 7, "halo 100 kg Rp 20.000", { volume_kg: "100", price_per_kg: "20000" })).toEqual({ ok: true });
++  expect(disimpan).toMatchObject({ message: "halo 100 kg Rp 20.000", status: "disetujui", volume_kg: 100, price_per_kg: 20000, sent_at: null });
+   expect(disimpan?.approved_at).toEqual(expect.any(String));
+ });
+ 
+@@ -256,4 +256,12 @@ it("tidak menghapus pembeli yang sudah punya penawaran", async () => {
+   };
+   from.mockReturnValueOnce(q);
+   expect((await hapusProspek(1, 7)).ok).toBe(false);
+-});
+\ No newline at end of file
++});
++it("pesanCocok: harga dan volume di pesan harus sama dengan yang tercatat", async () => {
++  const { pesanCocok } = await import("./prospek");
++  const templat = pesanPenawaran({ buyerName: "A", farmerName: "B", commodity: "Beras", volumeKg: 1250.5, pricePerKg: 30000, needDate: "2999-01-02" });
++  expect(pesanCocok(templat, 1250.5, 30000)).toBe(true);
++  expect(pesanCocok("250 kg, Rp30 ribu per kg, total Rp 7.500.000.", 250, 30000)).toBe(true);
++  for (const salah of ["250 kg Rp 25.000/kg", "200 kg Rp 30.000/kg", "250 kg saja", "Rp 30.000/kg saja", "250 kg Rp 30.000, bisa Rp 28.000"])
++    expect(pesanCocok(salah, 250, 30000)).toBe(false);
++});
+diff --git a/src/lib/prospek.ts b/src/lib/prospek.ts
+index d6b4966..874898a 100644
+--- a/src/lib/prospek.ts
++++ b/src/lib/prospek.ts
+@@ -83,13 +83,29 @@ export const tanggalButuh = (_p: { status: string; need_date: string | null }) =
+ 
+ export function pesanPenawaran(o: { buyerName: string; farmerName: string; commodity: string; volumeKg: number; pricePerKg: number; needDate: string | null }) {
+   return (
+-    `Halo ${o.buyerName}, saya ${o.farmerName}. Saya menawarkan ${o.commodity} ${o.volumeKg} kg ` +
++    `Halo ${o.buyerName}, saya ${o.farmerName}. Saya menawarkan ${o.commodity} ${o.volumeKg.toLocaleString("id-ID")} kg ` +
+     `dengan harga Rp ${o.pricePerKg.toLocaleString("id-ID")}/kg` +
+     (o.needDate ? ` untuk kebutuhan tanggal ${new Date(o.needDate).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "UTC" })}. ` : ". ") +
+     `Apakah bisa kita lanjutkan?`
+   );
+ }
+ 
++// Angka gaya Indonesia: titik sebelum tiga digit = ribuan, koma = desimal.
++const bacaAngka = (s: string) => Number((/\.\d{3}(?!\d)/.test(s) ? s.replace(/\./g, "") : s).replace(",", "."));
++const PENGALI: Record<string, number> = { ribu: 1e3, rb: 1e3, k: 1e3, juta: 1e6, jt: 1e6 };
++
++// Pesan ke pembeli wajib menyebut harga dan volume yang tercatat, tanpa angka Rp atau kg lain (total boleh).
++export function pesanCocok(pesan: string, volumeKg: number, pricePerKg: number) {
++  const rupiah = [...pesan.matchAll(/\bRp\.?\s*(\d+(?:[.,]\d+)*)(?:\s*(ribu|rb|juta|jt|k)\b)?/gi)]
++    .map((m) => bacaAngka(m[1]) * (PENGALI[m[2]?.toLowerCase()] ?? 1));
++  const berat = [...pesan.matchAll(/(\d+(?:[.,]\d+)*)\s*(?:kg|kilogram|kilo)\b/gi)].map((m) => bacaAngka(m[1]));
++  return rupiah.includes(pricePerKg) && rupiah.every((r) => r === pricePerKg || r === pricePerKg * volumeKg) &&
++    berat.length > 0 && berat.every((b) => b === volumeKg);
++}
++
++export const GALAT_ANGKA = (volumeKg: number, pricePerKg: number) =>
++  `Pesan harus menyebut ${volumeKg.toLocaleString("id-ID")} kg dan Rp ${pricePerKg.toLocaleString("id-ID")}/kg sesuai angka penawaran, tanpa angka kg atau Rp lain.`;
++
+ const Nilai = z.object({ volume_kg: z.coerce.number().positive(), price_per_kg: z.coerce.number().positive() });
+ 
+ // Prospek mana pun boleh ditawari, kecuali yang ditandai "tidak_berminat".
+@@ -131,7 +147,8 @@ export async function drafPenawaranProspek(farmerId: string | number, id: number
+         `Rapikan pesan penawaran berikut menjadi pesan WhatsApp yang sopan dan singkat dalam bahasa Indonesia. ` +
+         `Jangan menambah fakta, janji, atau angka. Jawab hanya isi pesannya.\n\n${cadangan}`,
+     });
+-    return { ok: true as const, draf: res.text?.trim() || cadangan };
++    const rapi = res.text?.trim();
++    return { ok: true as const, draf: rapi && pesanCocok(rapi, n.data.volume_kg, n.data.price_per_kg) ? rapi : cadangan };
+   } catch (e) {
+     console.error("draf penawaran:", e);
+     return { ok: true as const, draf: cadangan };
+@@ -153,15 +170,18 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
+   // Satu pembeli bisa punya penawaran untuk beberapa komoditas: sentuh satu saja.
+   const [kolom, isiKolom] = offerId ? ["id", offerId] as const : ["commodity", p.commodity] as const;
+   const menyetujui = status === "disetujui";
+-  let draf: { commodity: string; volume_kg: number; need_date: string | null } | null = null;
++  let draf: { commodity: string; volume_kg: number; price_per_kg: number; need_date: string | null } | null = null;
+   if (!angka || (menyetujui && offerId)) {
+-    const { data: d } = await db.from("prospect_offers").select("commodity,volume_kg,need_date")
++    const { data: d } = await db.from("prospect_offers").select("commodity,volume_kg,price_per_kg,need_date")
+       .eq("prospect_id", id).eq(kolom, isiKolom).eq("farmer_id", farmerId).eq("is_current", true).eq("status", "persetujuan").maybeSingle();
+     draf = d;
+     if (!angka && d?.need_date && d.need_date < hariIni())
+       return { ok: false as const, galat: "Tanggal penawaran sudah lewat. Susun ulang di Jaringan Pembeli." };
+   }
+   const volume = angka?.data.volume_kg ?? draf?.volume_kg;
++  const harga = angka?.data.price_per_kg ?? draf?.price_per_kg;
++  if (volume && harga && !pesanCocok(pesan.data, Number(volume), Number(harga)))
++    return { ok: false as const, galat: GALAT_ANGKA(Number(volume), Number(harga)) };
+   if (volume) {
+     const kurang = await cekStok(farmerId, draf?.commodity ?? p.commodity, Number(volume));
+     if (kurang) return { ok: false as const, galat: kurang };
+@@ -181,6 +201,8 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
+   if (offerId) return { ok: false as const, galat: "Penawaran sudah berubah. Muat ulang halaman." };
+   const n = angka ?? Nilai.safeParse(tanggalButuh(p) ? p : {});
+   if (!n.success) return { ok: false as const, galat: "Buka Buat Penawaran di Jaringan Pembeli, lalu isi volume dan harga." };
++  if (!pesanCocok(pesan.data, n.data.volume_kg, n.data.price_per_kg))
++    return { ok: false as const, galat: GALAT_ANGKA(n.data.volume_kg, n.data.price_per_kg) };
+   // Sudah disetujui atau sepakat: indeks unik menolak baris kedua.
+   const baru = await db.from("prospect_offers").insert({
+     ...isi, ...n.data, commodity: p.commodity, need_date: tanggalButuh(p), farmer_id: farmerId, prospect_id: id,

@@ -5,7 +5,7 @@ import { getProfile } from "@/lib/profile";
 import { redirect } from "next/navigation";
 import { currentFarmer, requireUser } from "../../session";
 
-export const metadata = { title: "Jadwal & Pengiriman | AgriTrade Agent" };
+export const metadata = { title: "Jadwal & Pengiriman | Zyvoplan by ZYVORA" };
 
 export default async function Halaman() {
   const { userId } = await requireUser();

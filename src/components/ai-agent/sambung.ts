@@ -65,6 +65,8 @@ export type Persetujuan = {
   pesan?: string;
   // Terisi setelah disetujui: tautan kirim. Keduanya null = kontak pembeli belum diisi.
   kirim?: { wa: string | null; surel: string | null };
+  // Draf tersimpan tanpa send_offer: disetujui di halaman Penawaran.
+  diPenawaran?: boolean;
 };
 
 export const BELUM_ADA_DRAF: Persetujuan = {
@@ -77,7 +79,18 @@ export const BELUM_ADA_DRAF: Persetujuan = {
 
 export function bacaPersetujuan(r: any): Persetujuan {
   const a = r.approvals.find((x: any) => x.status === "pending") ?? r.approvals[r.approvals.length - 1];
-  if (!a) return BELUM_ADA_DRAF;
+  if (!a) {
+    const d = r.offers.find((x: any) => x.status === "persetujuan");
+    if (!d) return BELUM_ADA_DRAF;
+    return {
+      label: "Draf dibuat",
+      nada: "menunggu",
+      umpan: "Draf tersimpan. Tinjau dan setujui di halaman Penawaran.",
+      baris: [["Draf penawaran", kg(Number(d.volume_kg))], [d.commodity, rp(Number(d.price_per_kg)) + "/kg"]],
+      aktif: null,
+      diPenawaran: true,
+    };
+  }
     const p = a.decided_params ?? a.params;
   const baris: Persetujuan["baris"] = [
     [p.buyerName, kg(p.volumeKg)],

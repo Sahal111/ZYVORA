@@ -40,7 +40,7 @@ function Ikon({ ukuran }: { ukuran: number }) {
 import { currentFarmer } from "../session";
 import { FormMasuk } from "./FormMasuk";
 
-export const metadata: Metadata = { title: "Masuk | AgriTrade Agent" };
+export const metadata: Metadata = { title: "Masuk | Zyvoplan by ZYVORA" };
 
 export default async function Masuk({
   searchParams,
@@ -80,7 +80,7 @@ export default async function Masuk({
         >
           <Ikon ukuran={24} />
           <span className="text-sm font-semibold tracking-tight">
-            AgriTrade Agent
+            Zyvoplan
           </span>
         </Link>
       </header>
@@ -90,7 +90,7 @@ export default async function Masuk({
           <div className="flex flex-col items-center gap-1 text-center">
             <span className="inline-flex items-center gap-1 text-sm font-medium">
               <Ikon ukuran={22} />
-              AgriTrade
+              Zyvoplan
             </span>
             <h1 className="m-0 [font-family:inherit] text-3xl font-bold leading-tight tracking-tight">
               {reset ? "Lupa sandi" : baru ? "Daftar" : "Masuk"}

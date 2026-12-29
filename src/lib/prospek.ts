@@ -78,17 +78,37 @@ export async function hapusProspek(farmerId: string | number, id: number) {
   return error ? { ok: false as const, galat: "Gagal menghapus." } : { ok: true as const };
 }
 
-// Belum ada jalur konfirmasi buyer, jadi kebutuhan yang diinput petani tidak dipakai agen.
+// Belum ada jalur konfirmasi buyer, jadi tanggal kebutuhan tidak ditulis ke penawaran atau pesan ke buyer.
 export const tanggalButuh = (_p: { status: string; need_date: string | null }) => null;
 
 export function pesanPenawaran(o: { buyerName: string; farmerName: string; commodity: string; volumeKg: number; pricePerKg: number; needDate: string | null }) {
   return (
-    `Halo ${o.buyerName}, saya ${o.farmerName}. Saya menawarkan ${o.commodity} ${o.volumeKg} kg ` +
+    `Halo ${o.buyerName}, saya ${o.farmerName}. Saya menawarkan ${o.commodity} ${o.volumeKg.toLocaleString("id-ID")} kg ` +
     `dengan harga Rp ${o.pricePerKg.toLocaleString("id-ID")}/kg` +
     (o.needDate ? ` untuk kebutuhan tanggal ${new Date(o.needDate).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "UTC" })}. ` : ". ") +
     `Apakah bisa kita lanjutkan?`
   );
 }
+
+// Angka gaya Indonesia: titik sebelum tiga digit = ribuan, koma = desimal.
+const bacaAngka = (s: string) => Number((/\.\d{3}(?!\d)/.test(s) ? s.replace(/\./g, "") : s).replace(",", "."));
+const PENGALI: Record<string, number> = { ribu: 1e3, rb: 1e3, k: 1e3, juta: 1e6, jt: 1e6 };
+
+// Ongkir bukan bagian dari angka penawaran, jadi nominalnya tidak ikut dicek.
+const ONGKIR = /\b(?:ongkir|ongkos kirim)\s*(?::|sebesar)?\s*Rp\.?\s*\d+(?:[.,]\d+)*(?:\s*(?:ribu|rb|juta|jt|k)\b)?/gi;
+
+// Pesan ke pembeli wajib menyebut harga dan volume yang tercatat, tanpa angka Rp atau kg lain (total boleh).
+export function pesanCocok(teks: string, volumeKg: number, pricePerKg: number) {
+  const pesan = teks.replace(ONGKIR, "");
+  const rupiah = [...pesan.matchAll(/\bRp\.?\s*(\d+(?:[.,]\d+)*)(?:\s*(ribu|rb|juta|jt|k)\b)?/gi)]
+    .map((m) => bacaAngka(m[1]) * (PENGALI[m[2]?.toLowerCase()] ?? 1));
+  const berat = [...pesan.matchAll(/(\d+(?:[.,]\d+)*)\s*(?:kg|kilogram|kilo)\b/gi)].map((m) => bacaAngka(m[1]));
+  return rupiah.includes(pricePerKg) && rupiah.every((r) => r === pricePerKg || r === pricePerKg * volumeKg) &&
+    berat.length > 0 && berat.every((b) => b === volumeKg);
+}
+
+export const GALAT_ANGKA = (volumeKg: number, pricePerKg: number) =>
+  `Pesan harus menyebut ${volumeKg.toLocaleString("id-ID")} kg dan Rp ${pricePerKg.toLocaleString("id-ID")}/kg sesuai angka penawaran, tanpa angka kg atau Rp lain (kecuali ongkir, tulis: ongkir Rp ...).`;
 
 const Nilai = z.object({ volume_kg: z.coerce.number().positive(), price_per_kg: z.coerce.number().positive() });
 
@@ -131,7 +151,9 @@ export async function drafPenawaranProspek(farmerId: string | number, id: number
         `Rapikan pesan penawaran berikut menjadi pesan WhatsApp yang sopan dan singkat dalam bahasa Indonesia. ` +
         `Jangan menambah fakta, janji, atau angka. Jawab hanya isi pesannya.\n\n${cadangan}`,
     });
-    return { ok: true as const, draf: res.text?.trim() || cadangan };
+    const rapi = res.text?.trim();
+    // Templat tidak memuat ongkir, jadi ongkir dari AI adalah karangan.
+    return { ok: true as const, draf: rapi && !/ongkir|ongkos/i.test(rapi) && pesanCocok(rapi, n.data.volume_kg, n.data.price_per_kg) ? rapi : cadangan };
   } catch (e) {
     console.error("draf penawaran:", e);
     return { ok: true as const, draf: cadangan };
@@ -153,15 +175,18 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
   // Satu pembeli bisa punya penawaran untuk beberapa komoditas: sentuh satu saja.
   const [kolom, isiKolom] = offerId ? ["id", offerId] as const : ["commodity", p.commodity] as const;
   const menyetujui = status === "disetujui";
-  let draf: { commodity: string; volume_kg: number; need_date: string | null } | null = null;
+  let draf: { commodity: string; volume_kg: number; price_per_kg: number; need_date: string | null } | null = null;
   if (!angka || (menyetujui && offerId)) {
-    const { data: d } = await db.from("prospect_offers").select("commodity,volume_kg,need_date")
+    const { data: d } = await db.from("prospect_offers").select("commodity,volume_kg,price_per_kg,need_date")
       .eq("prospect_id", id).eq(kolom, isiKolom).eq("farmer_id", farmerId).eq("is_current", true).eq("status", "persetujuan").maybeSingle();
     draf = d;
     if (!angka && d?.need_date && d.need_date < hariIni())
       return { ok: false as const, galat: "Tanggal penawaran sudah lewat. Susun ulang di Jaringan Pembeli." };
   }
   const volume = angka?.data.volume_kg ?? draf?.volume_kg;
+  const harga = angka?.data.price_per_kg ?? draf?.price_per_kg;
+  if (volume && harga && !pesanCocok(pesan.data, Number(volume), Number(harga)))
+    return { ok: false as const, galat: GALAT_ANGKA(Number(volume), Number(harga)) };
   if (volume) {
     const kurang = await cekStok(farmerId, draf?.commodity ?? p.commodity, Number(volume));
     if (kurang) return { ok: false as const, galat: kurang };
@@ -181,6 +206,8 @@ async function tulisPenawaran(farmerId: string | number, id: number, raw: string
   if (offerId) return { ok: false as const, galat: "Penawaran sudah berubah. Muat ulang halaman." };
   const n = angka ?? Nilai.safeParse(tanggalButuh(p) ? p : {});
   if (!n.success) return { ok: false as const, galat: "Buka Buat Penawaran di Jaringan Pembeli, lalu isi volume dan harga." };
+  if (!pesanCocok(pesan.data, n.data.volume_kg, n.data.price_per_kg))
+    return { ok: false as const, galat: GALAT_ANGKA(n.data.volume_kg, n.data.price_per_kg) };
   // Sudah disetujui atau sepakat: indeks unik menolak baris kedua.
   const baru = await db.from("prospect_offers").insert({
     ...isi, ...n.data, commodity: p.commodity, need_date: tanggalButuh(p), farmer_id: farmerId, prospect_id: id,
@@ -263,6 +290,9 @@ export async function ubahPenawaranProspek(farmerId: string | number, id: number
     .eq("farmer_id", farmerId)
     .in("status", ASAL[ke])
     .select("id");
+  // Penjaga atomik di database (migrasi 0041): kesepakatan lain lebih dulu memakai stoknya.
+  if (error?.message.includes("stok_tidak_cukup"))
+    return { ok: false as const, galat: "Stok sudah terpakai kesepakatan lain. Periksa Data Panen." };
   return { ok: !error && !!data?.length };
 }
 

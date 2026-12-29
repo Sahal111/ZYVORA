@@ -4,6 +4,32 @@
 
 ## [Belum dirilis] — 2026-12-29
 
+### Draf gagal karena prospectId karangan model
+
+- Pesan galat dan prompt kini menyuruh agen memanggil `list_buyers` lalu mengulang.
+
+### Panel AI Agent setelah draf dibuat
+
+- Menampilkan ringkasan draf dan tautan ke halaman Penawaran, bukan "Belum ada draf".
+
+### Wilayah estimasi (F06) dan stok saat Sepakat (F07)
+
+- `estimate_net_return` memakai pencarian wilayah yang sama dengan `get_price_snapshot`.
+- Migrasi `0041`: Sepakat bersamaan tidak bisa melampaui stok.
+
+### Angka di pesan penawaran dicek (F05)
+
+- Pesan wajib menyebut harga dan volume yang tercatat, saat simpan, setuju, dan ubah lewat persetujuan agen. Nominal `ongkir Rp ...` diperbolehkan. Hasil rapikan Gemini yang tidak cocok atau menambah ongkir diganti templat.
+
+### Rebranding (F03)
+
+- Nama produk di UI, judul tab, dan dokumen aktif menjadi "Zyvoplan by ZYVORA".
+
+
+### Kebutuhan pembeli dipakai agen (F02)
+
+- `list_buyers` mengembalikan `volumeKg`, `pricePerKg`, `needDate` catatan petani dengan `kebutuhanTerkonfirmasi: false`; data bertanggal lewat diabaikan. Label form menyebut "belum dikonfirmasi".
+
 ### Validasi sumber harga draf agen (F04, lolos uji web)
 
 - `createOfferDraft` (`src/agent/tools/offers.ts`) menolak `pricePerKg` yang tidak berasal dari angka di pesan petani (`input_text`, selain volume `kg`), `suggestedPrice` `estimate_net_return` segar (`usang=false`, komoditas sama) di run itu, `price_per_kg` pembeli terkonfirmasi, atau `minPrice` petani; mengembalikan `priceSource`.

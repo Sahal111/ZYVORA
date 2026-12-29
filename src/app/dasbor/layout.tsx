@@ -5,7 +5,7 @@ import { MenuDasbor } from "@/components/MenuDasbor";
 import { keluar } from "../masuk/actions";
 import { currentFarmer, requireUser } from "../session";
 
-export const metadata = { title: "Dasbor | AgriTrade Agent" };
+export const metadata = { title: "Dasbor | Zyvoplan by ZYVORA" };
 
 const rapikan = (s: string) =>
   s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
@@ -59,7 +59,7 @@ export default async function DasborLayout({
           {logoIcon}
           <span className="flex min-w-0 flex-col leading-none">
             <span className="truncate font-rubik text-[14px] leading-5 font-bold tracking-wide text-white">
-              AgriTrade Agent
+              Zyvoplan
             </span>
             <span className="mt-1 truncate text-[12px] leading-4 font-semibold tracking-[0.01em] text-white/70">
               by ZYVORA
@@ -165,7 +165,7 @@ export default async function DasborLayout({
       {logoIcon}
       <span className="flex min-w-0 flex-col leading-none">
         <span className="truncate font-rubik text-[14px] leading-5 font-bold tracking-wide text-[#161917]">
-          AgriTrade Agent
+          Zyvoplan
         </span>
         <span className="mt-0.5 truncate text-[11px] font-semibold text-[#525652]">
           by ZYVORA

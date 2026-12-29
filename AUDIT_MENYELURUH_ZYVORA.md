@@ -303,7 +303,7 @@ Dampak ke route, API, DB, env, penyimpanan: **tidak ada**, karena nama lama tida
 - Bukti: daftar `name:` pada registry. Saran: bungkus `cariProspek` sebagai tool dengan kuota yang sama.
 - Status perbaikan: tool `search_buyers` (`risk: "medium"`, kuota harian 5/hari via `claim_prospect_search`, status `perlu_ditinjau`) ditambahkan di `src/agent/tools/offers.ts` & `src/agent/registry.ts`, instruksi di `prompt.ts`, label/sorotan peta di `sambung.ts` & `aktivitas.ts`. Diuji unit (`npm test` 237/237) dan lolos uji web 29 Des 2026 (`list_buyers` saja, `search_buyers` kota Bandung & wilayah profil, tersimpan di Jaringan Pembeli). Catatan kecil: pada respons UI `search_buyers` belum memisahkan mana prospek baru vs lama karena memakai ulang `listOfferableBuyers`.
 
-**F02 · Kebutuhan pembeli dibuang; pencocokan hanya komoditas** — Confirmed
+**F02 · Kebutuhan pembeli dibuang; pencocokan hanya komoditas** — Selesai (lolos uji web 29 Des 2026)
 - Modul: Jaringan Pembeli, Agen · Kategori: Business Logic
 - Lokasi: `src/lib/prospek.ts:82`, `src/agent/tools/offers.ts`, `src/components/JaringanPembeli.tsx:601`
 - Aktual: `tanggalButuh` selalu `null`, sehingga `volumeKg`, `pricePerKg`, `needDate` dari `list_buyers` selalu `null`. Form manual tetap **mewajibkan** "Volume Kebutuhan".
@@ -312,7 +312,7 @@ Dampak ke route, API, DB, env, penyimpanan: **tidak ada**, karena nama lama tida
 - Dampak: tidak ada prioritas pembeli; petani mengisi data yang diabaikan agen; trigger penutup penawaran 0020 praktis tidak pernah terpicu dari aplikasi.
 - Bukti: `export const tanggalButuh = (...) => null;`
 
-**F03 · Rebranding belum dilakukan** — Confirmed
+**F03 · Rebranding belum dilakukan** — Selesai (lolos uji web 29 Des 2026)
 - Modul: seluruh aplikasi · Kategori: Branding
 - Lokasi: bagian 20 · Aktual: "AgriTrade" di tampilan; "Zyvoplan" nihil. Seharusnya: "Zyvoplan by ZYVORA".
 - Akar: belum dikerjakan. Dampak: identitas lomba tidak sesuai. Bukti: `grep -ri zyvoplan` kosong.
@@ -326,19 +326,19 @@ Dampak ke route, API, DB, env, penyimpanan: **tidak ada**, karena nama lama tida
 - Dampak: draf berisi harga karangan bisa disetujui bila petani tidak teliti. Bukti: `price_per_kg: input.pricePerKg`.
 - Status perbaikan: `angkaDariTeks` dan `sumberHarga` di `src/agent/tools/offers.ts` menegakkan di server bahwa `pricePerKg` wajib berasal dari angka pesan petani (`input_text`, abaikan volume `kg`), `suggestedPrice` `estimate_net_return` segar (`usang=false`, komoditas sama) di run yang sama, `price_per_kg` pembeli terkonfirmasi, atau `minPrice` petani. Diuji unit (`npm test` 238/238, termasuk tolak harga karangan dan estimasi usang) serta lolos uji web 29 Des 2026 (draf #38 dari harga pesan petani Rp15.000/kg; draf #41 lewat `peringkat tujuan → pembeli → draf penawaran` Rp15.000/kg; penolakan mengarang harga di perilaku agen). Jalur tolak langsung server belum terpicu dari model di browser karena model menolak mengarang harga.
 
-**F05 · Isi pesan bisa beda dari angka tersimpan** — Confirmed (kode)
+**F05 · Isi pesan bisa beda dari angka tersimpan** — Selesai (lolos uji web 29 Des 2026)
 - Penawaran · `drafPenawaranProspek`, `tulisPenawaran` · `prospek.ts:125-135`
 - Aktual: hasil rapikan Gemini tidak dicek angkanya; teks bebas diubah terpisah dari volume/harga.
 - Seharusnya: angka di pesan sama dengan yang tercatat. Akar: tidak ada validasi silang.
 - Dampak: pembeli menerima harga X, laporan mencatat Y. Saran: tolak hasil AI bila harga/volume hilang, pakai templat.
 
-**F06 · Peringkat dan harga memakai pencarian wilayah berbeda** — Confirmed
+**F06 · Peringkat dan harga memakai pencarian wilayah berbeda** — Selesai (lolos uji web 29 Des 2026)
 - Agen · `estimate_net_return` · `ranking.ts:16` vs `prices.ts:100`
 - Aktual: `get_price_snapshot` ikut memeriksa pasangan "KOTA X"/"X" dan varian komoditas; estimasi tidak.
 - Contoh: minta `BOGOR`: snapshot menampilkan juga KOTA BOGOR, peringkat hanya BOGOR.
 - Akar: estimasi memanggil `getPriceSnapshot`, bukan `cariHarga`. Dampak: tujuan terbaik bisa terlewat. Saran: satu fungsi untuk keduanya.
 
-**F07 · Stok bisa dijanjikan ke beberapa pembeli** — Confirmed
+**F07 · Stok bisa dijanjikan ke beberapa pembeli** — Selesai (lolos uji web 29 Des 2026)
 - Penawaran · `cekStok`, `sedangDitawarkan` · `panen.ts:129-160`
 - Aktual: hanya status `kesepakatan` mengurangi stok; cek lalu tulis tidak atomik.
 - Seharusnya: minimal dua "Sepakat" bersamaan tidak boleh melampaui stok.

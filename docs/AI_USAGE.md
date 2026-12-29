@@ -120,6 +120,10 @@
 | 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-28: `prices.ts`, `registry.ts`, uji | Debugging, pembuatan kode | (isi nama) |
 | 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-01: `prices.ts`, `ranking.ts`, `prompt.ts`, panel AI Agent, uji | Debugging, pembuatan kode | (isi nama) |
 | 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-07 dan BUG-08: `offers.ts`, `prospek.ts`, Jaringan Pembeli, uji | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F02: `offers.ts`, prompt, registry, Jaringan Pembeli, uji | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-29 | Claude (Claude Sonnet 5.6) | Rebranding F03: teks UI dan dokumen aktif | Refactoring, dokumentasi | (isi nama) |
+| 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F05: cek angka pesan penawaran, uji | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F06 dan F07: estimasi, migrasi 0041, uji | Debugging, pembuatan kode | (isi nama) |
 
 ## Cara mengisi
 

@@ -1,4 +1,4 @@
-# PROJECT.md: ZYVORA · AgriTrade Agent
+# PROJECT.md: Zyvoplan by ZYVORA
 
 > Dokumen definisi proyek. Untuk aturan kerja AI Agent lihat [AGENTS.md](AGENTS.md).
 > Terakhir diperbarui: 25 Desember 2026.
@@ -15,7 +15,7 @@ Penanda: **FAKTA** (terbukti), **ASUMSI** (angka buatan tim, harus berlabel di U
 | Butir | Isi |
 |---|---|
 | Nama tim | **ZYVORA** |
-| Produk | **AgriTrade Agent** |
+| Produk | **Zyvoplan** |
 | Tagline tim | Reimagine What's Possible. |
 | Tagline produk (usulan, belum diputuskan) | "Jual panen lebih cerdas, keputusan tetap di tangan petani." |
 | Anggota | 2 orang. Nama ketua dan anggota ke-2: **UNKNOWN** (belum dicatat) |
@@ -42,7 +42,7 @@ Petani skala kecil sering menjual ke tengkulak. Mereka tidak punya gambaran harg
 Dokumen ini memisahkan empat hal: **Product Vision**, **Competition MVP**, **Current Implementation** (bagian 5 dan 9), dan **Proposed Evolution** (roadmap).
 
 ### 3.1 Product Vision (DECIDED sebagai arah, PROPOSED sebagai fitur)
-AgriTrade Agent menjadi **asisten keputusan dan lapisan orkestrasi perdagangan hasil pertanian yang berpusat pada Buyer Network**. Petani mencatat panen; agen membantu menemukan, memahami, dan mencocokkan calon pembeli; penawaran dan kesepakatan hanya keluar setelah manusia menyetujui.
+Zyvoplan menjadi **asisten keputusan dan lapisan orkestrasi perdagangan hasil pertanian yang berpusat pada Buyer Network**. Petani mencatat panen; agen membantu menemukan, memahami, dan mencocokkan calon pembeli; penawaran dan kesepakatan hanya keluar setelah manusia menyetujui.
 
 Alur sembilan tahap: *Farmer Supply → Buyer Discovery → Buyer Network → Demand Confirmation → Matching → Offer & Outreach → Negotiation → Agreement → Fulfillment*. Direct Outreach boleh mengirim penawaran awal sebelum ada demand.
 

@@ -1,0 +1,189 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 128404b..200ae12 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -4,6 +4,10 @@
+ 
+ ## [Belum dirilis] — 2026-12-29
+ 
++### Kebutuhan pembeli dipakai agen (F02)
++
++- `list_buyers` mengembalikan `volumeKg`, `pricePerKg`, `needDate` catatan petani dengan `kebutuhanTerkonfirmasi: false`; data bertanggal lewat diabaikan. Label form menyebut "belum dikonfirmasi".
++
+ ### Validasi sumber harga draf agen (F04, lolos uji web)
+ 
+ - `createOfferDraft` (`src/agent/tools/offers.ts`) menolak `pricePerKg` yang tidak berasal dari angka di pesan petani (`input_text`, selain volume `kg`), `suggestedPrice` `estimate_net_return` segar (`usang=false`, komoditas sama) di run itu, `price_per_kg` pembeli terkonfirmasi, atau `minPrice` petani; mengembalikan `priceSource`.
+diff --git a/docs/AI_USAGE.md b/docs/AI_USAGE.md
+index d08f04e..5b7de7c 100644
+--- a/docs/AI_USAGE.md
++++ b/docs/AI_USAGE.md
+@@ -120,6 +120,7 @@
+ | 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-28: `prices.ts`, `registry.ts`, uji | Debugging, pembuatan kode | (isi nama) |
+ | 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-01: `prices.ts`, `ranking.ts`, `prompt.ts`, panel AI Agent, uji | Debugging, pembuatan kode | (isi nama) |
+ | 2026-12-28 | Claude (Claude Sonnet 5.6) | Perbaikan BUG-07 dan BUG-08: `offers.ts`, `prospek.ts`, Jaringan Pembeli, uji | Debugging, pembuatan kode | (isi nama) |
++| 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F02: `offers.ts`, prompt, registry, Jaringan Pembeli, uji | Debugging, pembuatan kode | (isi nama) |
+ 
+ ## Cara mengisi
+ 
+diff --git a/docs/technical/API.md b/docs/technical/API.md
+index 07f56c3..a317e03 100644
+--- a/docs/technical/API.md
++++ b/docs/technical/API.md
+@@ -74,11 +74,16 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk
+ - **Output:** `{ wilayah, commodity, foundNew, note, buyers, tidakBisaDitawari }`. `foundNew: false` bila Apify tidak menghasilkan calon baru; gagal kuota/token/Apify diteruskan sebagai galat tool.
+ - **Efek:** memanggil Apify Google Maps dengan kuota harian atomik yang sama (`claim_prospect_search`, 5/hari) dan menyimpan hasil baru ke `buyer_prospects` berstatus `perlu_ditinjau`.
+ 
++### list_buyers (kebutuhan pembeli)
++
++- `volumeKg`, `pricePerKg`, `needDate` berasal dari catatan petani; `kebutuhanTerkonfirmasi` selalu `false`. `null` = belum diketahui. Bila `need_date` sudah lewat, ketiganya `null`.
++- `need_date` tidak ditulis ke penawaran atau pesan ke pembeli.
++
+ ### create_offer_draft (risiko SEDANG)
+ 
+ - **Fungsi:** `createOfferDraft(input, runId, farmerName)` di `src/agent/tools/offers.ts`.
+ - **Input dari model:** `buyerId`, `commodity`, `volumeKg`, `pricePerKg`. `runId` dan `farmerId` datang dari sesi.
+-- **Validasi harga (F04):** `pricePerKg` wajib cocok dengan salah satu sumber sah di server: angka harga di `agent_runs.input_text` (bukan volume `kg`), `suggestedPrice` dari `estimate_net_return` segar (`usang=false`) untuk komoditas sama di run ini, `price_per_kg` pembeli terkonfirmasi (`need_date` non-null), atau `minPrice` profil petani. Di luar itu ditolak sebelum draf ditulis.
++- **Validasi harga (F04):** `pricePerKg` wajib cocok dengan salah satu sumber sah di server: angka harga di `agent_runs.input_text` (bukan volume `kg`), `suggestedPrice` dari `estimate_net_return` segar (`usang=false`) untuk komoditas sama di run ini, `price_per_kg` pembeli (catatan petani, belum dikonfirmasi; diabaikan bila `need_date` sudah lewat), atau `minPrice` profil petani. Di luar itu ditolak sebelum draf ditulis.
+ - **Output:** `offerId`, `buyer`, `priceSource` (`"petani"|"estimasi"|"pembeli"|"minimal"`), `status: "persetujuan"`, `belowFarmerMin` (true bila harga di bawah harga minimal petani).
+ - **Aturan pengaturan:** ditolak bila `volumeKg` < `pref.minVol` (kg/ton) atau wilayah pembeli di luar `pref.regions`.
+ - **Efek:** menulis satu baris `offers` berstatus `draft`. Tidak ada yang keluar.
+diff --git a/src/agent/preferences.test.ts b/src/agent/preferences.test.ts
+index febf541..60f2886 100644
+--- a/src/agent/preferences.test.ts
++++ b/src/agent/preferences.test.ts
+@@ -91,6 +91,13 @@ describe("penawaran agen", () => {
+     expect(t.prospect_offers[0].message).not.toMatch(/tanggal/);
+   });
+ 
++  it("kebutuhan catatan petani dipakai sebagai belum terkonfirmasi, kecuali tanggalnya lewat", async () => {
++    Object.assign(t.buyer_prospects[0], { volume_kg: 250, price_per_kg: null, need_date: null });
++    expect(await callTool("list_buyers", {}, ctx)).toMatchObject({ result: { buyers: [{ volumeKg: 250, pricePerKg: null, needDate: null, kebutuhanTerkonfirmasi: false }] } });
++    t.buyer_prospects[0].need_date = "2000-01-01";
++    expect(await callTool("list_buyers", {}, ctx)).toMatchObject({ result: { buyers: [{ volumeKg: null, needDate: null }] } });
++  });
++
+   it("tidak berminat atau tanpa kontak tidak bisa ditawari", async () => {
+     for (const ubah of [{ status: "tidak_berminat" }, { status: "aktif", phone: null }]) {
+       Object.assign(t.buyer_prospects[0], ubah);
+diff --git a/src/agent/prompt.ts b/src/agent/prompt.ts
+index 39297d4..6e2ed33 100644
+--- a/src/agent/prompt.ts
++++ b/src/agent/prompt.ts
+@@ -11,7 +11,7 @@ export const systemPrompt = (now = new Date()) =>
+   "Sebut estimasi sebagai INDIKATIF. Untuk pertanyaan cuaca atau risiko hujan pakai get_weather_forecast, sebut sumbernya BMKG, " +
+   "dan katakan bila datanya cache. Cuaca hanya pertimbangan tambahan; jangan mengubah angka uang karenanya. Buat draft penawaran (create_offer_draft) hanya bila petani memintanya, " +
+   "hanya ke pembeli dari list_buyers. Bila petani menyebut nama pembeli, pakai pembeli dengan nama itu saja. Bila nama itu ada di tidakBisaDitawari, sebutkan alasannya dan cara memperbaikinya di halaman Jaringan Pembeli, lalu berhenti. Bila tidak ada di list_buyers, atau lebih dari satu cocok, JANGAN buat draf dan JANGAN ganti dengan pembeli lain: sebutkan nama yang mirip, lalu minta petani memilih. Volume dari permintaan petani atau stokSiapJualKg; bila melebihi stokSiapJualKg, jangan buat draf, sebutkan stoknya dan minta petani mencatat panen di Data Panen. Jangan menyebut nama field ke petani. Harga dari estimate_net_return, " +
+-  "bila tidak ada dari pricePerKg pembeli, lalu minPriceIdr petani. Kebutuhan pembeli tidak perlu diketahui dulu. " +
++  "bila tidak ada dari pricePerKg pembeli, lalu minPriceIdr petani. Kebutuhan pembeli tidak perlu diketahui dulu. Bila volumeKg pembeli ada, utamakan pembeli yang kebutuhannya paling cocok dengan stok, dan sebut angka itu belum dikonfirmasi pembeli. " +
+   "Bila list_buyers kosong dan petani meminta mencarikan pembeli, panggil search_buyers (hasilnya perlu_ditinjau dan belum terverifikasi); jika tidak, arahkan ke halaman Jaringan Pembeli untuk mencari atau mengisi kontak. " +
+   "Setelah disetujui, pesan BELUM terkirim: jangan pernah mengatakan sudah dikirim; minta petani mengirim sendiri lewat WhatsApp atau email, lalu menandai sudah dikirim di halaman Penawaran. Bila petani meminta mengirim, panggil send_offer langsung: " +
+   "persetujuan petani diminta oleh sistem, jadi jangan menanyakan konfirmasi lewat chat. " +
+diff --git a/src/agent/registry.ts b/src/agent/registry.ts
+index 7901aed..8ca4226 100644
+--- a/src/agent/registry.ts
++++ b/src/agent/registry.ts
+@@ -94,7 +94,7 @@ export const TOOLS = [
+   defineTool({
+     name: "list_buyers",
+     description:
+-      "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). volumeKg, pricePerKg, needDate null = belum diketahui. " +
++      "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). volumeKg, pricePerKg, needDate = catatan petani yang BELUM dikonfirmasi pembeli; null = belum diketahui. " +
+       "buyers kosong = belum ada calon pembeli berkontak. tidakBisaDitawari = pembeli milik petani yang tidak bisa dibuatkan draf, beserta alasannya.",
+     risk: "low",
+     schema: z.object({}),
+@@ -157,7 +157,7 @@ export const TOOLS = [
+     name: "create_offer_draft",
+     description:
+       "Buat DRAFT penawaran ke satu calon pembeli (belum dikirim, tampil di halaman Penawaran). prospectId dari list_buyers. " +
+-      "pricePerKg wajib berasal dari angka di pesan petani, suggestedPrice estimate_net_return terbaru (usang=false), pricePerKg pembeli terkonfirmasi, atau minPriceIdr petani; server menolak selain itu. " +
++      "pricePerKg wajib berasal dari angka di pesan petani, suggestedPrice estimate_net_return terbaru (usang=false), pricePerKg pembeli dari list_buyers, atau minPriceIdr petani; server menolak selain itu. " +
+       "Hasil berisi offerId, priceSource, dan belowFarmerMin (true bila harga di bawah harga minimal petani).",
+     risk: "medium",
+     schema: z.object({
+diff --git a/src/agent/tools/offers.ts b/src/agent/tools/offers.ts
+index b83de70..44b2e73 100644
+--- a/src/agent/tools/offers.ts
++++ b/src/agent/tools/offers.ts
+@@ -24,16 +24,22 @@ async function pembeliMilik(farmerId: string, prospectId: number) {
+   if (error) throw new Error(error.message);
+   if (!data || !(data.phone || data.email))
+     throw new Error(`Pembeli ${prospectId} tidak bisa ditawari (tidak berminat atau belum ada kontak)`);
+-  const need_date = tanggalButuh(data);
+   return {
+     id: data.id as number,
+     name: data.name as string,
+     commodity: String(data.commodity),
+-    need_date,
+-    price_per_kg: need_date && data.price_per_kg != null ? Number(data.price_per_kg) : null,
++    need_date: tanggalButuh(data),
++    price_per_kg: kebutuhan(data).pricePerKg,
+   };
+ }
+ 
++// Kebutuhan yang dicatat petani dipakai untuk mencocokkan, tetapi belum dikonfirmasi buyer. Tanggal lewat = usang.
++function kebutuhan(p: { volume_kg: unknown; price_per_kg: unknown; need_date: string | null }) {
++  const usang = !!p.need_date && p.need_date < hariIni();
++  const angka = (v: unknown) => (usang || v == null ? null : Number(v));
++  return { volumeKg: angka(p.volume_kg), pricePerKg: angka(p.price_per_kg), needDate: usang ? null : p.need_date ?? null };
++}
++
+ // ---------- TOOL: list_buyers ----------
+ export async function listOfferableBuyers(farmerId: string) {
+   const { data, error } = await getSupabase()
+@@ -49,20 +55,16 @@ export async function listOfferableBuyers(farmerId: string) {
+       name: p.name as string,
+       alasan: p.status === "tidak_berminat" ? "tidak berminat" : "belum ada kontak",
+     })),
+-    buyers: (data ?? []).filter(bisa).map((p) => {
+-      const needDate = tanggalButuh(p);
+-      return {
+-        prospectId: p.id,
+-        name: p.name,
+-        type: p.type,
+-        location: p.location,
+-        commodity: p.commodity,
+-        // null = belum diketahui; jangan ditebak sebagai kebutuhan pembeli.
+-        volumeKg: needDate ? Number(p.volume_kg) : null,
+-        pricePerKg: needDate ? Number(p.price_per_kg) : null,
+-        needDate,
+-      };
+-    }),
++    buyers: (data ?? []).filter(bisa).map((p) => ({
++      prospectId: p.id,
++      name: p.name,
++      type: p.type,
++      location: p.location,
++      commodity: p.commodity,
++      // null = belum diketahui; jangan ditebak sebagai kebutuhan pembeli.
++      ...kebutuhan(p),
++      kebutuhanTerkonfirmasi: false,
++    })),
+   };
+ }
+ 
+diff --git a/src/components/JaringanPembeli.tsx b/src/components/JaringanPembeli.tsx
+index f34fb3d..9cf849b 100644
+--- a/src/components/JaringanPembeli.tsx
++++ b/src/components/JaringanPembeli.tsx
+@@ -598,7 +598,7 @@ export function JaringanPembeli({
+               </div>
+               <div>
+                 <label className="block font-semibold text-[#121315] mb-1">
+-                  Volume Kebutuhan (kg)
++                  Volume Kebutuhan (kg, belum dikonfirmasi)
+                 </label>
+                 <input
+                   name="volume_kg"
+diff --git a/src/lib/prospek.ts b/src/lib/prospek.ts
+index 04853b1..d6b4966 100644
+--- a/src/lib/prospek.ts
++++ b/src/lib/prospek.ts
+@@ -78,7 +78,7 @@ export async function hapusProspek(farmerId: string | number, id: number) {
+   return error ? { ok: false as const, galat: "Gagal menghapus." } : { ok: true as const };
+ }
+ 
+-// Belum ada jalur konfirmasi buyer, jadi kebutuhan yang diinput petani tidak dipakai agen.
++// Belum ada jalur konfirmasi buyer, jadi tanggal kebutuhan tidak ditulis ke penawaran atau pesan ke buyer.
+ export const tanggalButuh = (_p: { status: string; need_date: string | null }) => null;
+ 
+ export function pesanPenawaran(o: { buyerName: string; farmerName: string; commodity: string; volumeKg: number; pricePerKg: number; needDate: string | null }) {

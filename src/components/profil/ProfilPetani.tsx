@@ -384,7 +384,7 @@ export function ProfilPetani({
             </span>
             <span className="flex flex-col leading-none min-w-0">
               <span className="font-rubik text-[14px] leading-5 font-bold text-white tracking-wide truncate">
-                AgriTrade Agent
+                Zyvoplan
               </span>
               <span className="text-[12px] leading-4 text-white/70 mt-1 truncate">
                 by ZYVORA
@@ -943,7 +943,7 @@ export function ProfilPetani({
 
               <section
                 id="sec-konteks-ai"
-                aria-label="Hubungan Profil dengan AgriTrade Agent"
+                aria-label="Hubungan Profil dengan Zyvoplan"
                 className="relative rounded-[20px] bg-gradient-to-br from-[#252C24] via-[#252C24] to-[#374631] text-white p-4 sm:p-5 overflow-hidden shadow-[0_10px_28px_rgba(37,44,36,0.16)] flex flex-col gap-3"
               >
                 <div

@@ -3,7 +3,7 @@ import { sedangDitawarkan } from "@/lib/panen";
 import { daftarProspek, komoditasPetani } from "@/lib/prospek";
 import { requireFarmer } from "../../session";
 
-export const metadata = { title: "Jaringan Pembeli | AgriTrade Agent" };
+export const metadata = { title: "Jaringan Pembeli | Zyvoplan by ZYVORA" };
 
 export default async function Halaman() {
     const petani = await requireFarmer();

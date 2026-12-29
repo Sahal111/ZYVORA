@@ -3,7 +3,7 @@ import { daftarProspek } from "@/lib/prospek";
 import { requireFarmer } from "../../session";
 import { Cetak } from "./Cetak";
 
-export const metadata = { title: "Laporan | AgriTrade Agent" };
+export const metadata = { title: "Laporan | Zyvoplan by ZYVORA" };
 
 const rp = (n: number) => `Rp${Math.round(n).toLocaleString("id-ID")}`;
 const tanggal = (t: string | null) => (t ? new Date(t).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "UTC" }) : "-");

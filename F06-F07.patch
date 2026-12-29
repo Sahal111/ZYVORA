@@ -1,0 +1,180 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 6aa82a0..101447e 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -12,6 +12,11 @@
+ 
+ - Menampilkan ringkasan draf dan tautan ke halaman Penawaran, bukan "Belum ada draf".
+ 
++### Wilayah estimasi (F06) dan stok saat Sepakat (F07)
++
++- `estimate_net_return` memakai pencarian wilayah yang sama dengan `get_price_snapshot`.
++- Migrasi `0041`: Sepakat bersamaan tidak bisa melampaui stok.
++
+ ### Angka di pesan penawaran dicek (F05)
+ 
+ - Pesan wajib menyebut harga dan volume yang tercatat, saat simpan, setuju, dan ubah lewat persetujuan agen. Nominal `ongkir Rp ...` diperbolehkan. Hasil rapikan Gemini yang tidak cocok atau menambah ongkir diganti templat.
+diff --git a/docs/AI_USAGE.md b/docs/AI_USAGE.md
+index 44f2f53..1f2d603 100644
+--- a/docs/AI_USAGE.md
++++ b/docs/AI_USAGE.md
+@@ -123,6 +123,7 @@
+ | 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F02: `offers.ts`, prompt, registry, Jaringan Pembeli, uji | Debugging, pembuatan kode | (isi nama) |
+ | 2026-12-29 | Claude (Claude Sonnet 5.6) | Rebranding F03: teks UI dan dokumen aktif | Refactoring, dokumentasi | (isi nama) |
+ | 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F05: cek angka pesan penawaran, uji | Debugging, pembuatan kode | (isi nama) |
++| 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F06 dan F07: estimasi, migrasi 0041, uji | Debugging, pembuatan kode | (isi nama) |
+ 
+ ## Cara mengisi
+ 
+diff --git a/docs/technical/API.md b/docs/technical/API.md
+index a317e03..4136f41 100644
+--- a/docs/technical/API.md
++++ b/docs/technical/API.md
+@@ -107,6 +107,7 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk
+ 
+ - **Fungsi:** `estimateNetReturn(input, farmerName)` di `src/agent/tools/ranking.ts`.
+ - **Input dari model:** `commodity`, `admin2List`, `volumeKg`. `farmerName` datang dari sesi (`ToolContext`), bukan dari model.
++- **Pencarian wilayah:** sama dengan `get_price_snapshot` (`cariHarga`): pasangan `KOTA X`/`X` ikut diperingkat; `varianLain` ditampilkan tanpa diperingkat.
+ - **Output:** `priceDate`, `volumeKg`, `farmerMinPrice`, `ranking[]` (admin2, retailPrice, referencePrice, basis, transportPerKg, netPerKg, suggestedPrice, belowMin), `noBuyerFitsVolume[]`, `noPriceData[]`, `assumptions`, `note`.
+ - **Aturan:** ongkos angkut dirata-rata dari pembeli yang muat volume saja. Kota tanpa pembeli yang muat tidak diperingkat dan dilaporkan di `noBuyerFitsVolume`. Semua angka uang dari database dan `rankDestinations`.
+ 
+diff --git a/docs/technical/DATABASE.md b/docs/technical/DATABASE.md
+index c8a3167..b84bfa9 100644
+--- a/docs/technical/DATABASE.md
++++ b/docs/technical/DATABASE.md
+@@ -1,7 +1,7 @@
+ # DATABASE.md
+ 
+ > Terakhir diperbarui: 25 Desember 2026.
+-> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0035`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
++> **Sumber kebenaran skema:** `supabase/migrations/` (migrasi `0001` sampai `0041`; status penerapan migrasi terbaru di Supabase pemilik proyek belum diverifikasi).
+ > Terkait: [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) | [DATA.md](DATA.md)
+ 
+ ## 1. Engine dan akses
+@@ -64,6 +64,8 @@ Index: `(commodity, admin2, obs_date)`, `(source)`.
+ 
+ **`outbox`** (pengiriman SIMULASI): `id` (bigint identity PK), `offer_id` (FK → `offers`, cascade), `channel`, `payload` (jsonb), `sent_at`. Kolom offer_id unik (index outbox_offer_id_uniq, migrasi 0002): satu penawaran, satu pengiriman.
+ 
++Migrasi `0041`: trigger `prospect_offers_cek_stok` menolak status `kesepakatan` yang melampaui stok (kunci per petani).
++
+ Keunikan `buyer_prospects`: `(farmer_id, name, location, commodity)` (migrasi `0036`, menggantikan kunci tanpa komoditas dari `0016`).
+ 
+ **`prospect_offers`** (migrasi `0020`, `0023`, `0026`; dipakai jalur prospek/agen): `id` (bigint identity PK), `farmer_id` (FK → `farmers`), `prospect_id` (FK → `buyer_prospects`), `commodity`, `volume_kg`, `price_per_kg`, `need_date`, `message`, `reply_message`, `counter_price`, `status` (CHECK in `persetujuan|disetujui|terkirim|negosiasi|kesepakatan|ditolak`), `approved_at`, `sent_at`, `is_current` (default true), `created_at`. Index unik parsial `(prospect_id, commodity) where is_current and status not in ('ditolak','kesepakatan')` (migrasi `0035`). `disetujui` + `approved_at` mencatat persetujuan; `terkirim` + `sent_at` hanya diisi lewat aksi manual petani (`tandaiTerkirimProspek`). Migrasi `0026` mengembalikan baris `terkirim` lama (yang belum pernah dikirim) menjadi `disetujui`.
+diff --git a/src/agent/registry.test.ts b/src/agent/registry.test.ts
+index 5d71f56..0522bb8 100644
+--- a/src/agent/registry.test.ts
++++ b/src/agent/registry.test.ts
+@@ -237,3 +237,16 @@ describe("deklarasi Gemini", () => {
+     }
+   });
+ });
++
++it("estimate_net_return memeriksa pasangan KOTA X / X, sama dengan get_price_snapshot", async () => {
++  const obs = (admin2: string, price: number) => ({ id: 1, obs_date: "2026-11-15", admin2, commodity: "Beras", level: "retail", price_idr: price });
++  setSupabaseForTests(fakeSupabase({
++    price_observations: [obs("BOGOR", 14000), obs("KOTA BOGOR", 15000)],
++    markets: [{ admin1: "JAWA BARAT", admin2: "BOGOR" }, { admin1: "JAWA BARAT", admin2: "KOTA BOGOR" }],
++    farmers: [{ id: FID, name: "A", admin2: "BOGOR", min_price_idr: null }],
++    farmer_crops: [],
++  }));
++  const r = await callTool("estimate_net_return", { commodity: "Beras", admin2List: ["BOGOR"], volumeKg: 100 });
++  expect(r).toMatchObject({ ok: true });
++  if (r.ok) expect((r.result as { ranking: { admin2: string }[] }).ranking.map((x) => x.admin2).sort()).toEqual(["BOGOR", "KOTA BOGOR"]);
++});
+diff --git a/src/agent/tools/ranking.ts b/src/agent/tools/ranking.ts
+index aec18a1..5b491d6 100644
+--- a/src/agent/tools/ranking.ts
++++ b/src/agent/tools/ranking.ts
+@@ -1,7 +1,7 @@
+ import { dataUsang, ongkosPerKg, rankDestinations } from "../../lib/pricing";
+ import { listLocations } from "../../lib/profile";
+ import { getFarmer, getFarmerMinPrice, getSettings } from "./context";
+-import { getPriceSnapshot } from "./prices";
++import { cariHarga } from "./prices";
+ 
+ // ---------- TOOL: estimate_net_return ----------
+ // Harga, ongkos, asumsi, dan harga minimal petani diambil SERVER, bukan dari model,
+@@ -13,7 +13,7 @@ export async function estimateNetReturn(
+   const [settings, minPrice, snap, farmer, lokasi] = await Promise.all([
+     getSettings(),
+     getFarmerMinPrice(farmerId, input.commodity, false),
+-    getPriceSnapshot({ commodity: input.commodity, admin2List: input.admin2List }),
++    cariHarga({ commodity: input.commodity, admin2List: input.admin2List }),
+     getFarmer(farmerId),
+     listLocations(),
+   ]);
+@@ -37,6 +37,8 @@ export async function estimateNetReturn(
+     farmerMinPrice: minPrice,
+     ranking: rankDestinations(destinations, minPrice, settings, input.volumeKg),
+     noPriceData: snap.missing,
++    // Komoditas berbeda mutu: ditampilkan, tidak diperingkat.
++    varianLain: snap.varianLain,
+     assumptions: {
+       shrinkagePct: settings.shrinkagePct,
+       wholesaleFactor: settings.wholesaleFactor,
+diff --git a/src/lib/panen.ts b/src/lib/panen.ts
+index fc05d9c..4eca201 100644
+--- a/src/lib/panen.ts
++++ b/src/lib/panen.ts
+@@ -139,7 +139,7 @@ export function sedangDitawarkan(
+ }
+ 
+ // Pesan galat bila volume melebihi stok bebas; null = cukup. Gagal baca stok = ditolak.
+-// shortcut: cek lalu tulis tidak atomik; pindahkan ke fungsi SQL bila satu akun dipakai bersamaan.
++// Cek ini untuk pesan yang jelas; yang atomik saat "Sepakat" ada di migrasi 0041.
+ export async function cekStok(
+   farmerId: string | number,
+   commodity: string,
+diff --git a/src/lib/prospek.ts b/src/lib/prospek.ts
+index cc791ab..841038b 100644
+--- a/src/lib/prospek.ts
++++ b/src/lib/prospek.ts
+@@ -290,6 +290,9 @@ export async function ubahPenawaranProspek(farmerId: string | number, id: number
+     .eq("farmer_id", farmerId)
+     .in("status", ASAL[ke])
+     .select("id");
++  // Penjaga atomik di database (migrasi 0041): kesepakatan lain lebih dulu memakai stoknya.
++  if (error?.message.includes("stok_tidak_cukup"))
++    return { ok: false as const, galat: "Stok sudah terpakai kesepakatan lain. Periksa Data Panen." };
+   return { ok: !error && !!data?.length };
+ }
+ 
+diff --git a/supabase/migrations/0041_stok_sepakat_atomik.sql b/supabase/migrations/0041_stok_sepakat_atomik.sql
+new file mode 100644
+index 0000000..cc9ea99
+--- /dev/null
++++ b/supabase/migrations/0041_stok_sepakat_atomik.sql
+@@ -0,0 +1,33 @@
++-- F07: dua "Sepakat" bersamaan tidak boleh melampaui stok. Cek di aplikasi tidak atomik; ini penjaga terakhirnya.
++-- Aturannya sama dengan stokBebas di src/lib/panen.ts: lot "selesai" menyerap kesepakatan lebih dulu, sisanya lot "siap".
++-- Aman dijalankan ulang.
++create or replace function cek_stok_sepakat() returns trigger language plpgsql as $$
++declare
++  v_siap numeric;
++  v_selesai numeric;
++  v_sepakat numeric;
++  v_komoditas text := lower(trim(new.commodity));
++begin
++  -- Satu petani satu antrean; kueri di bawah melihat kesepakatan yang baru saja di-commit.
++  perform pg_advisory_xact_lock(hashtextextended('sepakat:' || new.farmer_id::text, 0));
++  select coalesce(sum(volume_kg) filter (where status = 'siap'), 0),
++         coalesce(sum(volume_kg) filter (where status = 'selesai'), 0)
++    into v_siap, v_selesai
++    from harvest_lots
++   where farmer_id = new.farmer_id and lower(trim(commodity)) = v_komoditas;
++  select coalesce(sum(volume_kg), 0) into v_sepakat
++    from prospect_offers
++   where farmer_id = new.farmer_id and status = 'kesepakatan' and id <> new.id
++     and lower(trim(commodity)) = v_komoditas;
++  if new.volume_kg > v_siap - greatest(0, v_sepakat - v_selesai) then
++    raise exception 'stok_tidak_cukup';
++  end if;
++  return new;
++end;
++$$;
++
++drop trigger if exists prospect_offers_cek_stok on prospect_offers;
++create trigger prospect_offers_cek_stok
++  before update of status on prospect_offers
++  for each row when (new.status = 'kesepakatan' and old.status is distinct from 'kesepakatan')
++  execute function cek_stok_sepakat();

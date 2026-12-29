@@ -22,16 +22,24 @@ async function pembeliMilik(farmerId: string, prospectId: number) {
     .neq("status", "tidak_berminat")
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!data || !(data.phone || data.email))
-    throw new Error(`Pembeli ${prospectId} tidak bisa ditawari (tidak berminat atau belum ada kontak)`);
-  const need_date = tanggalButuh(data);
+  if (!data)
+    throw new Error(`Pembeli ${prospectId} tidak ditemukan atau tidak berminat. Panggil list_buyers, lalu pakai prospectId dari hasilnya.`);
+  if (!(data.phone || data.email))
+    throw new Error(`Pembeli ${prospectId} tidak bisa ditawari (belum ada kontak)`);
   return {
     id: data.id as number,
     name: data.name as string,
     commodity: String(data.commodity),
-    need_date,
-    price_per_kg: need_date && data.price_per_kg != null ? Number(data.price_per_kg) : null,
+    need_date: tanggalButuh(data),
+    price_per_kg: kebutuhan(data).pricePerKg,
   };
+}
+
+// Kebutuhan yang dicatat petani dipakai untuk mencocokkan, tetapi belum dikonfirmasi buyer. Tanggal lewat = usang.
+function kebutuhan(p: { volume_kg: unknown; price_per_kg: unknown; need_date: string | null }) {
+  const usang = !!p.need_date && p.need_date < hariIni();
+  const angka = (v: unknown) => (usang || v == null ? null : Number(v));
+  return { volumeKg: angka(p.volume_kg), pricePerKg: angka(p.price_per_kg), needDate: usang ? null : p.need_date ?? null };
 }
 
 // ---------- TOOL: list_buyers ----------
@@ -49,20 +57,16 @@ export async function listOfferableBuyers(farmerId: string) {
       name: p.name as string,
       alasan: p.status === "tidak_berminat" ? "tidak berminat" : "belum ada kontak",
     })),
-    buyers: (data ?? []).filter(bisa).map((p) => {
-      const needDate = tanggalButuh(p);
-      return {
-        prospectId: p.id,
-        name: p.name,
-        type: p.type,
-        location: p.location,
-        commodity: p.commodity,
-        // null = belum diketahui; jangan ditebak sebagai kebutuhan pembeli.
-        volumeKg: needDate ? Number(p.volume_kg) : null,
-        pricePerKg: needDate ? Number(p.price_per_kg) : null,
-        needDate,
-      };
-    }),
+    buyers: (data ?? []).filter(bisa).map((p) => ({
+      prospectId: p.id,
+      name: p.name,
+      type: p.type,
+      location: p.location,
+      commodity: p.commodity,
+      // null = belum diketahui; jangan ditebak sebagai kebutuhan pembeli.
+      ...kebutuhan(p),
+      kebutuhanTerkonfirmasi: false,
+    })),
   };
 }
 

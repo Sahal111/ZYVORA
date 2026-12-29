@@ -598,7 +598,7 @@ export function JaringanPembeli({
               </div>
               <div>
                 <label className="block font-semibold text-[#121315] mb-1">
-                  Volume Kebutuhan (kg)
+                  Volume Kebutuhan (kg, belum dikonfirmasi)
                 </label>
                 <input
                   name="volume_kg"

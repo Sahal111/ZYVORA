@@ -4,7 +4,7 @@ import { sedangDitawarkan } from "@/lib/panen";
 import { daftarProspek } from "@/lib/prospek";
 import { requireFarmer } from "../../session";
 
-export const metadata = { title: "Penawaran | AgriTrade Agent" };
+export const metadata = { title: "Penawaran | Zyvoplan by ZYVORA" };
 
 const tanggal = (t: string) => new Date(t).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" });
 

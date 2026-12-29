@@ -34,6 +34,13 @@ it("kartu persetujuan menampilkan isi pesan yang disetujui", () => {
   expect(bacaPersetujuan({ approvals: [{ id: "x", status: "pending", params }], offers: [] }).pesan).toBe("Halo Toko A");
 });
 
+it("draf tanpa permintaan persetujuan diarahkan ke halaman Penawaran", () => {
+  const offers = [{ id: 42, status: "persetujuan", commodity: "Beras", volume_kg: 250, price_per_kg: 30000 }];
+  const p = bacaPersetujuan({ approvals: [], offers });
+  expect(p).toMatchObject({ label: "Draf dibuat", aktif: null, diPenawaran: true });
+  expect(p.baris?.[0]).toEqual(["Draf penawaran", "250 kg"]);
+});
+
 it("setelah disetujui memberi tautan WhatsApp ke pembeli", () => {
   const params = { offerId: 1, buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
   const offers = [{ id: 1, status: "disetujui", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];

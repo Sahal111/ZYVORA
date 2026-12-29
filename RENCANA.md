@@ -1,4 +1,4 @@
-# RENCANA.md: Audit & Rencana Evolusi AgriTrade Agent — Buyer Network sebagai Pusat Ekosistem
+# RENCANA.md: Audit & Rencana Evolusi Zyvoplan — Buyer Network sebagai Pusat Ekosistem
 
 > **Status dokumen:** hasil audit dan perencanaan per **23 Desember 2026**; **penyempurnaan narasi produk 23 Des 2026** menegaskan Buyer Network sebagai pusat ekosistem, Buyer Intelligence, independensi Direct Outreach, riwayat hubungan buyer, alur end-to-end, asisten keputusan petani, serta pemisahan Product Vision vs Competition MVP. Dokumen ini **bukan implementasi**; belum ada perubahan kode, skema, migrasi, API, dependensi, atau pengiriman nyata yang dilakukan untuk rencana di sini.
 >
@@ -34,12 +34,12 @@
 
 **Arah produk yang dituju — USULAN (penyempurnaan 23 Des 2026):**
 
-1. **Buyer Network adalah pusat ekosistem**, bukan modul daftar buyer. Ia mengelola seluruh hubungan AgriTrade dengan calon pembeli maupun pembeli terdaftar: Buyer Discovery, Registration, Qualification, Verification, Demand, Relationship, dan Status.
+1. **Buyer Network adalah pusat ekosistem**, bukan modul daftar buyer. Ia mengelola seluruh hubungan Zyvoplan dengan calon pembeli maupun pembeli terdaftar: Buyer Discovery, Registration, Qualification, Verification, Demand, Relationship, dan Status.
 2. Pertahankan dan perluas inti agen; jangan bangun ulang runner, registry, approval gate, atau tool yang sudah terbukti.
 3. Tiga jalur akuisisi masuk ke jaringan yang sama: **Internet Discovery**, **Buyer Self-Registration**, dan **Assisted/Manual Onboarding**.
 4. Pisahkan **Buyer Prospect → Qualified → Verified → Active**. `Verified` bukan berarti sedang membeli; `Active` hanya jika ada **demand terkonfirmasi yang masih berlaku**.
 5. Discovery internet hanya menjadi **prospect** dengan sumber/evidence; AI juga menyusun **Buyer Intelligence** (alasan potensi + informasi yang belum diketahui), bukan mengarang kebutuhan.
-6. **Direct Outreach dan Buyer Invitation independen**: Direct Outreach dapat menjangkau calon buyer eksternal tanpa akun/registrasi; Buyer Invitation mengajak buyer masuk ekosistem AgriTrade.
+6. **Direct Outreach dan Buyer Invitation independen**: Direct Outreach dapat menjangkau calon buyer eksternal tanpa akun/registrasi; Buyer Invitation mengajak buyer masuk ekosistem Zyvoplan.
 7. Semua hubungan—pesan, penawaran, negosiasi, agreement—tersimpan dalam satu **riwayat hubungan buyer** di Buyer Network.
 8. AI adalah **asisten keputusan petani**: menjelaskan kecocokan, memberi peringatan, membandingkan penawaran, dan merangkum peluang berdasarkan data yang tersedia.
 9. Aksi berisiko tinggi tetap lewat persetujuan server-side dan audit log; email/WhatsApp nyata di belakang mode eksplisit, default simulasi.
@@ -66,7 +66,7 @@ Alasan: penilaian terbesar lomba adalah implementasi agen dan kendali manusia (2
 
 1. Mengaudit kondisi repository **hari ini** dengan bukti berkas/perintah untuk setiap klaim.
 2. Membedakan yang sudah berjalan, yang hanya simulasi/mock, dan yang belum ada.
-3. Menegaskan **Buyer Network sebagai pusat ekosistem** AgriTrade, termasuk discovery, registrasi, kualifikasi, verifikasi, demand, relationship, dan status buyer.
+3. Menegaskan **Buyer Network sebagai pusat ekosistem** Zyvoplan, termasuk discovery, registrasi, kualifikasi, verifikasi, demand, relationship, dan status buyer.
 4. Membedakan **Product Vision** jangka panjang dari **Competition MVP** yang dibangun/didemokan untuk lomba.
 5. Menyusun evolusi database, API, tool, frontend, keamanan, pengujian, dan roadmap yang dapat dieksekusi bertahap.
 6. Menjaga kejujuran data: harga eceran adalah harga acuan; asumsi wajib berlabel; data pribadi sintetis sampai ada kebijakan/izin.
@@ -161,7 +161,7 @@ Alasan: penilaian terbesar lomba adalah implementasi agen dan kendali manusia (2
 
 ## 5. Visi Produk dan Posisi
 
-**Visi — USULAN:** AgriTrade Agent menjadi **asisten keputusan dan lapisan orkestrasi perdagangan hasil pertanian yang berpusat pada Buyer Network**: petani dapat mencatat panen, agen membantu menemukan, memahami, dan memverifikasi calon pembeli, mencocokkan supply dengan demand terkonfirmasi, lalu menyiapkan penawaran dan kesepakatan yang hanya keluar setelah manusia menyetujuinya. Buyer Network adalah pusat hubungan AgriTrade dengan calon pembeli maupun pembeli terdaftar—bukan sekadar modul daftar buyer.
+**Visi — USULAN:** Zyvoplan menjadi **asisten keputusan dan lapisan orkestrasi perdagangan hasil pertanian yang berpusat pada Buyer Network**: petani dapat mencatat panen, agen membantu menemukan, memahami, dan memverifikasi calon pembeli, mencocokkan supply dengan demand terkonfirmasi, lalu menyiapkan penawaran dan kesepakatan yang hanya keluar setelah manusia menyetujuinya. Buyer Network adalah pusat hubungan Zyvoplan dengan calon pembeli maupun pembeli terdaftar—bukan sekadar modul daftar buyer.
 
 **Posisi produk:**
 
@@ -172,7 +172,7 @@ Alasan: penilaian terbesar lomba adalah implementasi agen dan kendali manusia (2
 
 ### 5.1 Buyer Network sebagai pusat ekosistem — KEPUTUSAN pemilik (23 Des 2026)
 
-Buyer Network adalah **pusat pengelolaan seluruh hubungan AgriTrade dengan calon pembeli maupun pembeli terdaftar**. Ia bukan modul untuk menyimpan daftar buyer saja; supply, matching, offer, negosiasi, agreement, dan fulfillment merujuk pada buyer/prospect/demand/relationship yang sama di dalam jaringan ini.
+Buyer Network adalah **pusat pengelolaan seluruh hubungan Zyvoplan dengan calon pembeli maupun pembeli terdaftar**. Ia bukan modul untuk menyimpan daftar buyer saja; supply, matching, offer, negosiasi, agreement, dan fulfillment merujuk pada buyer/prospect/demand/relationship yang sama di dalam jaringan ini.
 
 | Pilar Buyer Network | Fungsi inti | Output utama |
 |---|---|---|
@@ -277,7 +277,7 @@ Contoh pertanyaan yang harus dapat dijawab:
 
 | Lapisan | Tujuan | Isi | Bukan klaim demo |
 |---|---|---|---|
-| **Product Vision** | Gambaran AgriTrade Agent sebagai ekosistem perdagangan pertanian jangka panjang | Buyer Network sebagai pusat; alur sembilan tahap Farmer Supply → Fulfillment; discovery, registration, qualification, verification, demand, relationship, status, Buyer Intelligence, direct outreach, invitation, buyer portal, negosiasi, agreement, fulfillment | Bukan berarti semuanya harus selesai sebelum deadline lomba |
+| **Product Vision** | Gambaran Zyvoplan sebagai ekosistem perdagangan pertanian jangka panjang | Buyer Network sebagai pusat; alur sembilan tahap Farmer Supply → Fulfillment; discovery, registration, qualification, verification, demand, relationship, status, Buyer Intelligence, direct outreach, invitation, buyer portal, negosiasi, agreement, fulfillment | Bukan berarti semuanya harus selesai sebelum deadline lomba |
 | **Competition MVP** | Bagian produk yang benar-benar dibangun dan dapat didemokan dalam kompetisi | **USULAN minimum (belum final):** alur agen 7 tool + approval + audit; login demo petani; route API Next.js; dasbor nyata; outbox simulasi; deploy; dokumentasi lomba. Bila waktu memungkinkan: slice Buyer Network berbasis data synthetic/terkurasi + penjelasan Buyer Intelligence + draft Direct Outreach simulasi | Tidak wajib seluruh Buyer Portal, demand confirmation, negosiasi, agreement, fulfillment, live email/WhatsApp, atau discovery internet nyata |
 
 **Aturan pemisahan:**
@@ -369,7 +369,7 @@ flowchart TD
 
 ### 10.1 Definisi dan posisi
 
-**Buyer Network — KEPUTUSAN pemilik (23 Des 2026):** pusat pengelolaan seluruh hubungan AgriTrade dengan calon pembeli maupun pembeli terdaftar. Ini **bukan modul daftar buyer**. Semua aktivitas yang menyangkut identitas, relevansi, kebutuhan, komunikasi, dan status buyer dikelola di sini; supply, matching, offer, negosiasi, agreement, dan fulfillment merujuk pada entitas yang sama.
+**Buyer Network — KEPUTUSAN pemilik (23 Des 2026):** pusat pengelolaan seluruh hubungan Zyvoplan dengan calon pembeli maupun pembeli terdaftar. Ini **bukan modul daftar buyer**. Semua aktivitas yang menyangkut identitas, relevansi, kebutuhan, komunikasi, dan status buyer dikelola di sini; supply, matching, offer, negosiasi, agreement, dan fulfillment merujuk pada entitas yang sama.
 
 | Pilar | Isi |
 |---|---|
@@ -508,7 +508,7 @@ stateDiagram-v2
 
 | Aspek | Direct Outreach | Buyer Invitation |
 |---|---|---|
-| Tujuan | Menghubungi prospect/buyer untuk menawarkan supply atau menanyakan kebutuhan | Mengajak buyer menjadi bagian dari ekosistem AgriTrade (akun + portal) |
+| Tujuan | Menghubungi prospect/buyer untuk menawarkan supply atau menanyakan kebutuhan | Mengajak buyer menjadi bagian dari ekosistem Zyvoplan (akun + portal) |
 | Akun buyer | **Tidak wajib**; calon buyer eksternal boleh belum punya akun | Wajib untuk menerima undangan dan masuk portal |
 | Penerima | Kontak publik yang relevan/tercatat, termasuk buyer eksternal | Prospect/buyer dengan kontak yang sah |
 | Isi utama | Ringkasan supply/penawaran + ajakan merespons, berdasarkan data panen dan info bisnis yang tersedia | Tautan undangan bertoken + langkah registrasi |
@@ -520,7 +520,7 @@ Keduanya memakai **satu model komunikasi/audit** (thread + message + channel + a
 
 ### 12.2 Independensi Direct Outreach dan Buyer Invitation — KEPUTUSAN pemilik
 
-**Direct Outreach tidak bergantung pada Buyer Portal.** Petani harus tetap bisa menghubungi calon pembeli meskipun calon pembeli tersebut belum mempunyai akun AgriTrade:
+**Direct Outreach tidak bergantung pada Buyer Portal.** Petani harus tetap bisa menghubungi calon pembeli meskipun calon pembeli tersebut belum mempunyai akun Zyvoplan:
 
 - Direct Outreach dapat dilakukan kepada **calon buyer eksternal**.
 - Buyer **tidak wajib mendaftar** untuk menerima penawaran awal.
@@ -529,7 +529,7 @@ Keduanya memakai **satu model komunikasi/audit** (thread + message + channel + a
 - Respons buyer dicatat dalam **Buyer Network** dan memperbarui riwayat hubungan.
 - Jika buyer tertarik, mereka dapat **diarahkan ke platform** (registrasi/portal) untuk proses selanjutnya.
 
-**Buyer Invitation** adalah jalur untuk mengajak buyer menjadi bagian dari ekosistem AgriTrade. Keduanya tidak boleh saling bergantung: undangan yang belum diterima tidak memblokir Direct Outreach, dan buyer yang belum diundang tetap bisa menerima penawaran awal. Jika buyer eksternal kemudian mendaftar, riwayat hubungan sebelumnya disambungkan ke akun/buyer yang sama, bukan dibuat ulang.
+**Buyer Invitation** adalah jalur untuk mengajak buyer menjadi bagian dari ekosistem Zyvoplan. Keduanya tidak boleh saling bergantung: undangan yang belum diterima tidak memblokir Direct Outreach, dan buyer yang belum diundang tetap bisa menerima penawaran awal. Jika buyer eksternal kemudian mendaftar, riwayat hubungan sebelumnya disambungkan ke akun/buyer yang sama, bukan dibuat ulang.
 
 ### 12.3 Aturan pengiriman
 
@@ -1363,7 +1363,7 @@ Semua RPC harus diuji dengan dua panggilan paralel dan input tidak sah sebelum d
 
 | Lapisan | Tujuan | Cakupan |
 |---|---|---|
-| **Product Vision** | Gambaran AgriTrade Agent sebagai ekosistem perdagangan pertanian | Fase 0–4: fondasi/keamanan, Buyer Network sebagai pusat, supply, demand, matching, discovery, Buyer Intelligence, outreach, buyer portal, negosiasi, agreement, fulfillment, live provider |
+| **Product Vision** | Gambaran Zyvoplan sebagai ekosistem perdagangan pertanian | Fase 0–4: fondasi/keamanan, Buyer Network sebagai pusat, supply, demand, matching, discovery, Buyer Intelligence, outreach, buyer portal, negosiasi, agreement, fulfillment, live provider |
 | **Competition MVP** | Bagian yang dibangun/didemokan dalam kompetisi | **USULAN minimum:** alur agen + approval + audit, login demo, API Next.js, dasbor nyata, outbox simulasi, deploy, dokumentasi; slice Buyer Network/Buyer Intelligence bila waktu memungkinkan |
 
 Setiap fase harus dapat diuji dan tidak mengklaim status lebih tinggi dari bukti. Keamanan dasar (bagian Fase 0) tidak boleh dilewati sebelum API dibuka, tetapi fase lanjutan tidak wajib selesai sebelum deadline lomba.

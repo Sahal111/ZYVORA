@@ -91,6 +91,20 @@ describe("penawaran agen", () => {
     expect(t.prospect_offers[0].message).not.toMatch(/tanggal/);
   });
 
+  it("kebutuhan catatan petani dipakai sebagai belum terkonfirmasi, kecuali tanggalnya lewat", async () => {
+    Object.assign(t.buyer_prospects[0], { volume_kg: 250, price_per_kg: null, need_date: null });
+    expect(await callTool("list_buyers", {}, ctx)).toMatchObject({ result: { buyers: [{ volumeKg: 250, pricePerKg: null, needDate: null, kebutuhanTerkonfirmasi: false }] } });
+    t.buyer_prospects[0].need_date = "2000-01-01";
+    expect(await callTool("list_buyers", {}, ctx)).toMatchObject({ result: { buyers: [{ volumeKg: null, needDate: null }] } });
+  });
+
+  it("prospectId karangan ditolak dengan petunjuk memanggil list_buyers", async () => {
+    for (const prospectId of [16962380582846464, 999]) {
+      const r = await callTool("create_offer_draft", { prospectId, commodity: COMMODITY, volumeKg: 100, pricePerKg: 30000 }, ctx);
+      expect(r).toMatchObject({ ok: false, error: expect.stringContaining("list_buyers") });
+    }
+  });
+
   it("tidak berminat atau tanpa kontak tidak bisa ditawari", async () => {
     for (const ubah of [{ status: "tidak_berminat" }, { status: "aktif", phone: null }]) {
       Object.assign(t.buyer_prospects[0], ubah);

@@ -74,11 +74,16 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk 
 - **Output:** `{ wilayah, commodity, foundNew, note, buyers, tidakBisaDitawari }`. `foundNew: false` bila Apify tidak menghasilkan calon baru; gagal kuota/token/Apify diteruskan sebagai galat tool.
 - **Efek:** memanggil Apify Google Maps dengan kuota harian atomik yang sama (`claim_prospect_search`, 5/hari) dan menyimpan hasil baru ke `buyer_prospects` berstatus `perlu_ditinjau`.
 
+### list_buyers (kebutuhan pembeli)
+
+- `volumeKg`, `pricePerKg`, `needDate` berasal dari catatan petani; `kebutuhanTerkonfirmasi` selalu `false`. `null` = belum diketahui. Bila `need_date` sudah lewat, ketiganya `null`.
+- `need_date` tidak ditulis ke penawaran atau pesan ke pembeli.
+
 ### create_offer_draft (risiko SEDANG)
 
 - **Fungsi:** `createOfferDraft(input, runId, farmerName)` di `src/agent/tools/offers.ts`.
 - **Input dari model:** `buyerId`, `commodity`, `volumeKg`, `pricePerKg`. `runId` dan `farmerId` datang dari sesi.
-- **Validasi harga (F04):** `pricePerKg` wajib cocok dengan salah satu sumber sah di server: angka harga di `agent_runs.input_text` (bukan volume `kg`), `suggestedPrice` dari `estimate_net_return` segar (`usang=false`) untuk komoditas sama di run ini, `price_per_kg` pembeli terkonfirmasi (`need_date` non-null), atau `minPrice` profil petani. Di luar itu ditolak sebelum draf ditulis.
+- **Validasi harga (F04):** `pricePerKg` wajib cocok dengan salah satu sumber sah di server: angka harga di `agent_runs.input_text` (bukan volume `kg`), `suggestedPrice` dari `estimate_net_return` segar (`usang=false`) untuk komoditas sama di run ini, `price_per_kg` pembeli (catatan petani, belum dikonfirmasi; diabaikan bila `need_date` sudah lewat), atau `minPrice` profil petani. Di luar itu ditolak sebelum draf ditulis.
 - **Output:** `offerId`, `buyer`, `priceSource` (`"petani"|"estimasi"|"pembeli"|"minimal"`), `status: "persetujuan"`, `belowFarmerMin` (true bila harga di bawah harga minimal petani).
 - **Aturan pengaturan:** ditolak bila `volumeKg` < `pref.minVol` (kg/ton) atau wilayah pembeli di luar `pref.regions`.
 - **Efek:** menulis satu baris `offers` berstatus `draft`. Tidak ada yang keluar.
@@ -102,6 +107,7 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk 
 
 - **Fungsi:** `estimateNetReturn(input, farmerName)` di `src/agent/tools/ranking.ts`.
 - **Input dari model:** `commodity`, `admin2List`, `volumeKg`. `farmerName` datang dari sesi (`ToolContext`), bukan dari model.
+- **Pencarian wilayah:** sama dengan `get_price_snapshot` (`cariHarga`): pasangan `KOTA X`/`X` ikut diperingkat; `varianLain` ditampilkan tanpa diperingkat.
 - **Output:** `priceDate`, `volumeKg`, `farmerMinPrice`, `ranking[]` (admin2, retailPrice, referencePrice, basis, transportPerKg, netPerKg, suggestedPrice, belowMin), `noBuyerFitsVolume[]`, `noPriceData[]`, `assumptions`, `note`.
 - **Aturan:** ongkos angkut dirata-rata dari pembeli yang muat volume saja. Kota tanpa pembeli yang muat tidak diperingkat dan dilaporkan di `noBuyerFitsVolume`. Semua angka uang dari database dan `rankDestinations`.
 

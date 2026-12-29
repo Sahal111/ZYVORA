@@ -347,7 +347,7 @@ export function AiAgent({
                         </svg>
                       </span>
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#121315]">
-                        Asisten AI AgriTrade
+                        Asisten AI Zyvoplan
                       </span>
                     </div>
                     <span className="text-[11px] font-medium text-[#3F4142]">
@@ -459,6 +459,14 @@ export function AiAgent({
                     <p className="m-0 whitespace-pre-line text-xs leading-5 text-[#121315]">
                       {jawaban}
                     </p>
+                    {persetujuan.diPenawaran && (
+                      <a
+                        className="self-start rounded-full bg-[#3F7F20] px-3 py-1.5 text-[11px] font-semibold text-white"
+                        href="/dasbor/penawaran"
+                      >
+                        Buka halaman Penawaran
+                      </a>
+                    )}
                     {/* Tautan, bukan window.open otomatis: browser memblokir jendela yang dibuka setelah menunggu server. */}
                     {persetujuan.kirim && (
                       <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">

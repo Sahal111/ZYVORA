@@ -139,7 +139,7 @@ export function sedangDitawarkan(
 }
 
 // Pesan galat bila volume melebihi stok bebas; null = cukup. Gagal baca stok = ditolak.
-// shortcut: cek lalu tulis tidak atomik; pindahkan ke fungsi SQL bila satu akun dipakai bersamaan.
+// Cek ini untuk pesan yang jelas; yang atomik saat "Sepakat" ada di migrasi 0041.
 export async function cekStok(
   farmerId: string | number,
   commodity: string,

@@ -3,7 +3,7 @@ import { Pengaturan } from "@/components/Pengaturan";
 import { getProfile } from "@/lib/profile";
 import { currentFarmer, requireUser } from "../../session";
 
-export const metadata = { title: "Pengaturan | AgriTrade Agent" };
+export const metadata = { title: "Pengaturan | Zyvoplan by ZYVORA" };
 
 export default async function Halaman() {
   const { userId, email, name } = await requireUser();

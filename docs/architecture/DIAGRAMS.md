@@ -1,7 +1,7 @@
 # DIAGRAMS.md
 
 > Terakhir diperbarui: 23 Desember 2026. Disusun dari kode di commit `b92a6d9` dan diperbarui untuk T-011 (`src/agent/*`, `scripts/run_agent.ts`, `supabase/migrations/*`).
-> Berisi: **Use Case Diagram**, **Activity Diagram**, dan **Sequence Diagram** AgriTrade Agent.
+> Berisi: **Use Case Diagram**, **Activity Diagram**, dan **Sequence Diagram** Zyvoplan.
 > Terkait: [ARCHITECTURE.md](ARCHITECTURE.md) | [DATABASE.md](../technical/DATABASE.md) | [API.md](../technical/API.md) | [TASKS.md](../development/TASKS.md)
 
 ## 0. Cara membaca dokumen ini
@@ -46,7 +46,7 @@ flowchart LR
     BMKG(("BMKG"))
     Auth(("Supabase Auth"))
 
-    subgraph SISTEM["Sistem AgriTrade Agent (ZYVORA)"]
+    subgraph SISTEM["Sistem Zyvoplan (ZYVORA)"]
         direction TB
         UC1(["UC-01 Bertanya ke agen<br/>(AKTUAL)"])
         UC2(["UC-02 Lihat harga dan tren<br/>serta deteksi lonjakan<br/>(AKTUAL)"])

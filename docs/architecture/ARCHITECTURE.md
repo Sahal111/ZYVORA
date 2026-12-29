@@ -5,7 +5,7 @@
 
 ## 1. Ringkasan
 
-AgriTrade Agent dirancang sebagai aplikasi web tempat petani memberi perintah singkat, lalu **agen AI** (loop buatan sendiri + Gemini function calling) memanggil tool untuk membaca harga, cuaca, dan pembeli, menghitung peringkat kota tujuan, menyusun draf penawaran, dan **berhenti menunggu persetujuan manusia** sebelum aksi keluar. State agen disimpan di database sehingga run bisa berhenti dan dilanjutkan.
+Zyvoplan dirancang sebagai aplikasi web tempat petani memberi perintah singkat, lalu **agen AI** (loop buatan sendiri + Gemini function calling) memanggil tool untuk membaca harga, cuaca, dan pembeli, menghitung peringkat kota tujuan, menyusun draf penawaran, dan **berhenti menunggu persetujuan manusia** sebelum aksi keluar. State agen disimpan di database sehingga run bisa berhenti dan dilanjutkan.
 
 Pola arsitektur:
 

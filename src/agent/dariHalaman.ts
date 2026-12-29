@@ -1,4 +1,4 @@
-import { hariIni, pesanPenawaran } from "../lib/prospek";
+import { GALAT_ANGKA, hariIni, pesanCocok, pesanPenawaran } from "../lib/prospek";
 import { getSupabase } from "../lib/supabase";
 import { cekStok } from "../lib/panen";
 import { decideApproval, type Params } from "./approvals";
@@ -92,6 +92,8 @@ export async function setujuiDrafAgen(
           pricePerKg: harga,
         })
       : teks;
+  if (!pesanCocok(pesanBaru, Number(a.params.volumeKg), harga))
+    return { ok: false, galat: GALAT_ANGKA(Number(a.params.volumeKg), harga) };
   const berubah =
     harga !== Number(a.params.pricePerKg) || pesanBaru !== a.params.message;
   await decideApproval(

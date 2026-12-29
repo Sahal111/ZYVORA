@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { pesanPenawaran } from "../lib/prospek";
+import { GALAT_ANGKA, pesanCocok, pesanPenawaran } from "../lib/prospek";
 import { getSupabase } from "../lib/supabase";
 
 export type Params = Record<string, unknown>;
@@ -105,6 +105,9 @@ export async function decideApproval(id: string, d: Decision) {
     // Harga ada di dalam pesan, jadi pesannya disusun ulang.
     const baru = { ...a.params, pricePerKg: d.pricePerKg };
     const params = { ...baru, message: d.message ?? pesanPenawaran(baru) };
+    const volume = Number((baru as Params).volumeKg);
+    if (d.message !== undefined && !pesanCocok(d.message, volume, d.pricePerKg))
+      throw new Error(GALAT_ANGKA(volume, d.pricePerKg));
     patch = {
       status: "edited",
       params_hash: hashParams(params),

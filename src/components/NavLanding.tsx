@@ -69,7 +69,7 @@ export function NavLanding() {
             </span>
             <span className="flex flex-col leading-none">
               <span className="text-sm font-bold sm:text-base">
-                AgriTrade Agent
+                Zyvoplan
               </span>
               <span className="text-[11px] font-medium opacity-75">
                 by ZYVORA
