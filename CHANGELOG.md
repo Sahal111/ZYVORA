@@ -4,6 +4,16 @@
 
 ## [Belum dirilis] — 2026-12-29
 
+### Redesign responsif halaman Data Panen
+
+- `src/components/DataPanen.tsx`: redesign menyeluruh mengikuti template baru sambil mempertahankan seluruh logika (`simpanLot`, `ubahStatus`, `hapus`, `bacaKg`, `ringkasPanen`, `statusTampil`, `MUTU`, `STATUS_LOT`) dan sidebar Dasbor yang ada:
+  - Header `Data Panen` dengan badge tanggal (`tgl(hariIni)`) bergaya pil dan tombol `Catat Panen` bulat gelap + lingkaran ikon `+` hijau.
+  - 3 kartu KPI (`Stok Siap Dijual`, `Volume Dialokasikan`, dan kartu gelap `Total Terdaftar`) dengan `@container` (`2+1` di `< 520px`/`560px`, 3 kolom sejajar di `@[560px]+`).
+  - Panel `Daftar Lot Panen` dengan dropdown filter status kustom + pencarian pil, daftar kartu responsif pada `< 720px`, tabel 7 kolom pada `@[720px]+` dengan floating row status dropdown, tombol hapus pil, dan pagination `6` lot/halaman.
+  - Banner kebijakan `Pemisahan Stok Aktif` dipindah ke bawah tabel sesuai template.
+  - Modal `Catat Data Panen` dengan dropdown kustom (Lahan & Komoditas terkelompok, Status Panen, Kualitas/Mutu), date picker kalender pil (tetap mengizinkan tanggal lalu untuk panen aktual), dan modal konfirmasi hapus lot kustom. `overflow-y-auto` dipindah ke backdrop modal agar popover tidak terklip.
+  - Tampilan mobile (`< lg` / `< 720px`) mengikuti template Data Panen Mobile: header sticky `60px` terpadu via `MobileBrand`/`MobileMenuButton`/`MobileNavDrawer` (dengan `DasborShell.tsx` melewati bar default untuk `/dasbor/data-panen`), baris judul + tombol `Catat Panen`, 3 kartu KPI ringkas 3 kolom, toolbar flex tanpa `display: contents`, kartu lot ringkas (progress bar jujur sesuai status & alokasi, pil status berwarna, ikon hapus bulat), footer 2 kartu ringkasan + pagination di atas, serta grid 2 kolom di modal mobile.
+
 ### UI responsif halaman Dasbor (mengikuti template mobile)
 
 - `src/components/DasborShell.tsx`, `src/components/MenuDasbor.tsx`, `src/app/dasbor/layout.tsx`: menambahkan `MobileBrand`, top bar sticky `60px` pada `< lg` (dengan `backdrop-blur-sm`), dan drawer navigasi mobile gelap (`#161917`) dengan backdrop, dukungan tutup via klik luar/`Escape`, serta tautan akun & tombol keluar ringkas.

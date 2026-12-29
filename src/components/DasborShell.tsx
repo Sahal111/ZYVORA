@@ -118,7 +118,8 @@ export function DasborShell({
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const isHome = path === "/dasbor";
+  const hasCustomMobileHeader =
+    path === "/dasbor" || path === "/dasbor/data-panen";
 
   useEffect(() => {
     setOpen(false);
@@ -147,8 +148,8 @@ export function DasborShell({
         {sidebar}
 
         <div className="flex min-w-0 flex-1 flex-col bg-white">
-          {/* Pada sub-halaman (/dasbor/*), tampilkan bar ringkas agar navigasi mobile tetap tersedia. */}
-          {!isHome && (
+          {/* Pada sub-halaman (/dasbor/*) selain yang punya header mobile sendiri, tampilkan bar ringkas. */}
+          {!hasCustomMobileHeader && (
             <>
               <div className="sticky top-0 z-50 flex h-[60px] items-center justify-between gap-3 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden print:hidden">
                 <div className="flex min-w-0 items-center gap-2.5">
