@@ -9,6 +9,7 @@ import {
   listOfferableBuyers,
   offerApprovalParams,
   requireRun,
+  searchBuyers,
   sendOffer,
 } from "./tools/offers";
 import {
@@ -100,6 +101,24 @@ export const TOOLS = [
     run: (_a, ctx) => listOfferableBuyers(ctx.farmerId),
   }),
   defineTool({
+    name: "search_buyers",
+    description:
+      "Cari calon pembeli baru di Google Maps (Apify) untuk satu komoditas dan simpan ke Jaringan Pembeli dengan status perlu_ditinjau (belum terverifikasi). " +
+      "Berkuota 5 pencarian/hari. Panggil hanya bila petani meminta mencari pembeli baru atau list_buyers kosong saat diminta mencarikan. " +
+      "admin2 opsional; kosongkan untuk memakai lokasi petani dari profil. Hasil langsung memuat buyers dan tidakBisaDitawari terbaru.",
+    risk: "medium",
+    schema: z.object({
+      commodity,
+      admin2: z
+        .string()
+        .min(1)
+        .max(80)
+        .optional()
+        .describe("Kota/kabupaten dari profil atau hasil tool; kosongkan untuk lokasi petani"),
+    }),
+    run: (a, ctx) => searchBuyers(a, ctx.farmerId),
+  }),
+  defineTool({
     name: "estimate_net_return",
     description:
       "Peringkat kota tujuan menurut estimasi pendapatan bersih petani per kg, total rupiah (netTotal), dan harga usulan. INDIKATIF: memakai asumsi " +
@@ -138,7 +157,8 @@ export const TOOLS = [
     name: "create_offer_draft",
     description:
       "Buat DRAFT penawaran ke satu calon pembeli (belum dikirim, tampil di halaman Penawaran). prospectId dari list_buyers. " +
-      "Hasil berisi offerId dan belowFarmerMin (true bila harga di bawah harga minimal petani).",
+      "pricePerKg wajib berasal dari angka di pesan petani, suggestedPrice estimate_net_return terbaru (usang=false), pricePerKg pembeli terkonfirmasi, atau minPriceIdr petani; server menolak selain itu. " +
+      "Hasil berisi offerId, priceSource, dan belowFarmerMin (true bila harga di bawah harga minimal petani).",
     risk: "medium",
     schema: z.object({
       prospectId: z

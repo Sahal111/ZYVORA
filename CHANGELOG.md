@@ -4,6 +4,16 @@
 
 ## [Belum dirilis] — 2026-12-29
 
+### Validasi sumber harga draf agen (F04, lolos uji web)
+
+- `createOfferDraft` (`src/agent/tools/offers.ts`) menolak `pricePerKg` yang tidak berasal dari angka di pesan petani (`input_text`, selain volume `kg`), `suggestedPrice` `estimate_net_return` segar (`usang=false`, komoditas sama) di run itu, `price_per_kg` pembeli terkonfirmasi, atau `minPrice` petani; mengembalikan `priceSource`.
+- Perbarui deskripsi `create_offer_draft` di `src/agent/registry.ts`, `docs/technical/API.md`, dan tes unit (`gate.test.ts`, `runner.test.ts`, `dariHalaman.test.ts`, `preferences.test.ts`, `handlers.test.ts`).
+
+### Tool `search_buyers` pada AI Agent (F01, lolos uji web)
+
+- Tambah `searchBuyers` di `src/agent/tools/offers.ts` (membungkus `cariProspek` yang sudah ada dengan kuota harian 5/hari dan status `perlu_ditinjau`), daftarkan sebagai tool `search_buyers` di `src/agent/registry.ts`, perbarui instruksi di `src/agent/prompt.ts`, dan tambah label/sorotan peta di `src/components/ai-agent/sambung.ts` dan `aktivitas.ts`.
+- Tambah tes unit di `src/agent/gate.test.ts` dan `src/components/ai-agent/aktivitas.test.ts`; perbarui `docs/technical/API.md`.
+
 ### Redesign 1:1 halaman dasbor mengikuti template visual
 
 - Ambil daftar dropdown komoditas & perbandingan wilayah di [src/app/dasbor/page.tsx](src/app/dasbor/page.tsx) dan [src/components/DasborPanel.tsx](src/components/DasborPanel.tsx) **khusus** dari komoditas aktif di Profil Petani (`farmer_crops`, tanpa mencampur Data Panen `lots`). Komoditas tanpa riwayat bulanan (mis. hanya Bapanas) tetap muncul di dropdown beserta harga terbaru dan perbandingan wilayah dari `data.semua`, sementara area grafik menampilkan pesan jujur tanpa batang fiktif.

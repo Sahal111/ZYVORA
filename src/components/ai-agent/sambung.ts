@@ -9,6 +9,7 @@ export const NAMA_TOOL: Record<string, string> = {
   get_price_snapshot: "harga pasar",
   get_price_trend: "tren harga",
   list_buyers: "pembeli",
+  search_buyers: "pencarian pembeli",
   estimate_net_return: "peringkat tujuan",
   get_weather_forecast: "cuaca BMKG",
   create_offer_draft: "draf penawaran",

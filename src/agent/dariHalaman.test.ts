@@ -72,7 +72,7 @@ async function sampaiMenunggu() {
           };
     return { role: "model", parts: [{ functionCall }] };
   };
-  await runAgent(await createRun("x"), FID, model);
+  await runAgent(await createRun("buat draf harga 70000"), FID, model);
   return () => model;
 }
 

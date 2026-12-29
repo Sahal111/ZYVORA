@@ -179,7 +179,7 @@ describe("alur persetujuan lewat HTTP", () => {
   it("berhenti di gerbang, GET menampilkan persetujuan, approve melanjutkan sampai selesai", async () => {
     const a = api(offerFlow());
     const first = await (
-      await a.postRun(post({ inputText: "kirim penawaran" }))
+      await a.postRun(post({ inputText: "kirim penawaran harga 70000" }))
     ).json();
     expect(first.status).toBe("awaiting_approval");
     expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(0);
@@ -225,7 +225,7 @@ describe("alur persetujuan lewat HTTP", () => {
 
   it("edit harga: yang dikirim memakai harga baru", async () => {
     const a = api(offerFlow());
-    const first = await (await a.postRun(post({ inputText: "kirim" }))).json();
+    const first = await (await a.postRun(post({ inputText: "kirim harga 70000" }))).json();
     const res = await a.postApproval(
       post({ decision: "edit", pricePerKg: 65000 }),
       first.approvalIds[0],
@@ -236,7 +236,7 @@ describe("alur persetujuan lewat HTTP", () => {
 
   it("reject: run rejected, tidak ada pengiriman, model tidak dipanggil lagi", async () => {
     const a = api(offerFlow().slice(0, 2));
-    const first = await (await a.postRun(post({ inputText: "kirim" }))).json();
+    const first = await (await a.postRun(post({ inputText: "kirim harga 70000" }))).json();
     const res = await a.postApproval(
       post({ decision: "reject" }),
       first.approvalIds[0],
@@ -251,7 +251,7 @@ describe("alur persetujuan lewat HTTP", () => {
 
   it("keputusan kedua pada persetujuan yang sama: 409", async () => {
     const a = api(offerFlow());
-    const first = await (await a.postRun(post({ inputText: "kirim" }))).json();
+    const first = await (await a.postRun(post({ inputText: "kirim harga 70000" }))).json();
     await a.postApproval(post({ decision: "approve" }), first.approvalIds[0]);
     const again = await a.postApproval(
       post({ decision: "reject" }),
@@ -299,7 +299,7 @@ describe("sesi dan kepemilikan (T-032)", () => {
 
   it("run dan persetujuan milik orang lain: 404 dan tidak berubah", async () => {
     const a = api(offerFlow());
-    const first = await (await a.postRun(post({ inputText: "kirim" }))).json();
+    const first = await (await a.postRun(post({ inputText: "kirim harga 70000" }))).json();
     a.as(OTHER);
     expect((await a.getRun(new Request("http://x"), first.runId)).status).toBe(
       404,

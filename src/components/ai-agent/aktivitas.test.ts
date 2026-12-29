@@ -43,4 +43,13 @@ describe("aktivitas peta", () => {
       teks: "Belum selesai, coba lagi.",
     });
   });
+
+  it("search_buyers menyorot kota/lahan lalu prospek hasil pencarian", () => {
+    const a = jalankan(
+      { type: "tool", id: 0, name: "search_buyers", args: { commodity: "Cabai", admin2: "KOTA BANDUNG" } },
+      { type: "tool_result", id: 0, name: "search_buyers", output: { foundNew: true, buyers: [{ prospectId: 3 }] } },
+    );
+    expect(a.sorot.map((s) => s.kunci)).toEqual([{ prospek: 3 }]);
+    expect(a.teks).toContain("perlu ditinjau");
+  });
 });

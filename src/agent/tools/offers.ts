@@ -1,8 +1,9 @@
 import { getSupabase } from "../../lib/supabase";
 import { cekStok } from "../../lib/panen";
-import { hariIni, pesanPenawaran, tanggalButuh } from "../../lib/prospek";
+import { cariProspek, hariIni, pesanPenawaran, tanggalButuh } from "../../lib/prospek";
 import { findApproval, hashParams } from "../approvals";
 import { getFarmer, getFarmerMinPrice } from "./context";
+import { assertKnownOptions } from "./options";
 
 export function requireRun(runId?: string) {
   if (!runId)
@@ -23,7 +24,14 @@ async function pembeliMilik(farmerId: string, prospectId: number) {
   if (error) throw new Error(error.message);
   if (!data || !(data.phone || data.email))
     throw new Error(`Pembeli ${prospectId} tidak bisa ditawari (tidak berminat atau belum ada kontak)`);
-  return { id: data.id as number, name: data.name as string, commodity: String(data.commodity), need_date: tanggalButuh(data) };
+  const need_date = tanggalButuh(data);
+  return {
+    id: data.id as number,
+    name: data.name as string,
+    commodity: String(data.commodity),
+    need_date,
+    price_per_kg: need_date && data.price_per_kg != null ? Number(data.price_per_kg) : null,
+  };
 }
 
 // ---------- TOOL: list_buyers ----------
@@ -58,6 +66,78 @@ export async function listOfferableBuyers(farmerId: string) {
   };
 }
 
+// ---------- TOOL: search_buyers (risiko SEDANG: panggil Apify berkuota + tulis prospek perlu_ditinjau) ----------
+export async function searchBuyers(
+  input: { commodity: string; admin2?: string },
+  farmerId: string,
+) {
+  if (input.admin2) await assertKnownOptions({ admin2List: [input.admin2] });
+  const wilayah = input.admin2 || (await getFarmer(farmerId)).admin2;
+  if (!wilayah) throw new Error("Lokasi petani belum diisi di profil");
+  const r = await cariProspek(farmerId, wilayah, input.commodity);
+  if (!r.ok) {
+    // Tidak ada hasil baru ≠ galat Apify; kembalikan daftar yang ada agar agen bisa lanjut.
+    if (!r.galat.startsWith("Tidak ada calon pembeli")) throw new Error(r.galat);
+    return {
+      wilayah,
+      commodity: input.commodity,
+      foundNew: false,
+      note: r.galat,
+      ...(await listOfferableBuyers(farmerId)),
+    };
+  }
+  return {
+    wilayah,
+    commodity: input.commodity,
+    foundNew: true,
+    note: "Calon pembeli baru dari Google Maps (Apify) disimpan dengan status perlu_ditinjau (belum terverifikasi, belum tentu membeli jumlah besar).",
+    ...(await listOfferableBuyers(farmerId)),
+  };
+}
+
+// Ambil angka harga dari pesan petani (mis. "70000", "70.000", "70rb", "14,5 ribu", "70k"); abaikan volume "kg".
+function angkaDariTeks(teks: string): Set<number> {
+  const out = new Set<number>();
+  const re = /(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*(ribu|rb|k)?\b/gi;
+  for (const m of teks.matchAll(re)) {
+    if (/^\s*kg\b/i.test(teks.slice((m.index ?? 0) + m[0].length))) continue;
+    const mentah = m[1];
+    const pengali = m[2] ? 1000 : 1;
+    const n = /\.\d{3}(?!\d)/.test(mentah) && !mentah.includes(",")
+      ? Number(mentah.replace(/\./g, ""))
+      : Number(mentah.replace(",", "."));
+    if (Number.isFinite(n) && n > 0) out.add(Math.round(n * pengali));
+  }
+  return out;
+}
+
+// Tolak harga draf yang tidak punya sumber sah: cegah angka karangan atau data usang dari model.
+async function sumberHarga(
+  input: { commodity: string; pricePerKg: number },
+  runId: string,
+  buyer: { price_per_kg: number | null },
+  minPrice: number | null,
+): Promise<"petani" | "estimasi" | "pembeli" | "minimal" | null> {
+  const db = getSupabase();
+  const [runRes, stepRes] = await Promise.all([
+    db.from("agent_runs").select("input_text").eq("id", runId).maybeSingle(),
+    db.from("agent_steps").select("result").eq("run_id", runId).eq("kind", "tool_result").eq("tool_name", "estimate_net_return"),
+  ]);
+  if (runRes.error) throw new Error(runRes.error.message);
+  if (stepRes.error) throw new Error(stepRes.error.message);
+  if (angkaDariTeks(String(runRes.data?.input_text ?? "")).has(input.pricePerKg)) return "petani";
+  const komoditas = input.commodity.trim().toLowerCase();
+  const cocokEstimasi = (stepRes.data ?? []).some((s) => {
+    const o = (s.result as { response?: { output?: { commodity?: string; usang?: boolean; ranking?: { suggestedPrice?: number }[] } } })?.response?.output;
+    return !o?.usang && String(o?.commodity ?? "").trim().toLowerCase() === komoditas &&
+      (o?.ranking ?? []).some((r) => Number(r.suggestedPrice) === input.pricePerKg);
+  });
+  if (cocokEstimasi) return "estimasi";
+  if (buyer.price_per_kg != null && buyer.price_per_kg === input.pricePerKg) return "pembeli";
+  if (minPrice != null && minPrice === input.pricePerKg) return "minimal";
+  return null;
+}
+
 // ---------- TOOL: create_offer_draft (risiko SEDANG: tulis DB, belum keluar) ----------
 export async function createOfferDraft(
   input: {
@@ -73,6 +153,11 @@ export async function createOfferDraft(
   if (buyer.commodity.trim().toLowerCase() !== input.commodity.trim().toLowerCase())
     throw new Error(`Pembeli ${buyer.name} membutuhkan ${buyer.commodity}, bukan ${input.commodity}`);
   const minPrice = await getFarmerMinPrice(farmerId, input.commodity);
+  const priceSource = await sumberHarga(input, runId, buyer, minPrice);
+  if (!priceSource)
+    throw new Error(
+      `Harga Rp ${input.pricePerKg.toLocaleString("id-ID")}/kg tidak berasal dari pesan petani, estimasi harga terbaru, harga pembeli, atau harga minimal petani. Panggil estimate_net_return atau minta petani menuliskan harga angkanya.`,
+    );
   // Aturan stok yang sama dengan saat disetujui, supaya tidak ada draf yang mustahil disetujui.
   const kurang = await cekStok(farmerId, input.commodity, input.volumeKg);
   if (kurang) throw new Error(kurang);
@@ -106,6 +191,7 @@ export async function createOfferDraft(
     offerId: Number(data.id),
     buyer: buyer.name,
     ...input,
+    priceSource,
     status: "persetujuan",
     belowFarmerMin: input.pricePerKg < minPrice,
   };

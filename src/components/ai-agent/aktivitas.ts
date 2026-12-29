@@ -32,6 +32,7 @@ const PROSES: Record<string, string> = {
   get_price_snapshot: "Menganalisis harga pasar…",
   get_price_trend: "Membaca tren harga…",
   list_buyers: "Memeriksa daftar calon pembeli…",
+  search_buyers: "Mencari calon pembeli baru…",
   estimate_net_return: "Menghitung peringkat tujuan…",
   get_weather_forecast: "Memeriksa cuaca…",
   create_offer_draft: "Menyusun draf penawaran…",
@@ -45,6 +46,8 @@ const kota = (daftar: unknown): Sorot[] =>
 function awal(name: string, a: any, draf?: number): Sorot[] {
   if (name === "get_farmer_profile" || name === "get_weather_forecast" || name === "list_buyers")
     return [{ kunci: { lahan: true } }];
+  if (name === "search_buyers")
+    return a?.admin2 ? [{ kunci: { kota: String(a.admin2) } }] : [{ kunci: { lahan: true } }];
   if (name === "create_offer_draft" && a?.prospectId)
     return [{ kunci: { prospek: Number(a.prospectId) }, garis: true }];
   if (name === "send_offer" && draf) return [{ kunci: { prospek: draf }, garis: true }];
@@ -79,6 +82,11 @@ function hasil(name: string, o: any, sebelum: Sorot[]): [Sorot[], string] {
     return [
       o.buyers.map((b: any) => ({ kunci: { prospek: b.prospectId }, garis: true })),
       `${o.buyers.length} calon pembeli berkontak.`,
+    ];
+  if (name === "search_buyers")
+    return [
+      o.buyers.map((b: any) => ({ kunci: { prospek: b.prospectId }, garis: true })),
+      o.foundNew ? "Calon pembeli baru tersimpan (perlu ditinjau)." : o.note,
     ];
   if (name === "get_weather_forecast") {
     const h = o.days[0];

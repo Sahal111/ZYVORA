@@ -98,7 +98,7 @@ describe("runAgent", () => {
   });
 
   it("aksi berisiko tinggi: berhenti menunggu, lalu lanjut setelah disetujui tanpa mengulang model", async () => {
-    const runId = await createRun("kirim penawaran");
+    const runId = await createRun("kirim penawaran harga 70000");
     const { model, seen } = offerFlow();
 
     const first = await runAgent(runId, FID, model);
@@ -137,7 +137,7 @@ describe("runAgent", () => {
 
   it("dua persetujuan dalam satu run: setelah satu disetujui, run tetap awaiting_approval", async () => {
     t.buyer_prospects.push({ ...t.buyer_prospects[0], id: 2, name: "Pasar Induk B" });
-    const runId = await createRun("kirim dua penawaran");
+    const runId = await createRun("kirim dua penawaran harga 70000");
     const two = (name: string, args: Record<string, unknown>[]): Content => ({
       role: "model",
       parts: args.map((a) => ({ functionCall: { name, args: a } })),
@@ -164,7 +164,7 @@ describe("runAgent", () => {
 
   it("dua persetujuan dalam satu run: menolak satu tidak mematikan yang lain", async () => {
     t.buyer_prospects.push({ ...t.buyer_prospects[0], id: 2, name: "Pasar Induk B" });
-    const runId = await createRun("kirim dua penawaran");
+    const runId = await createRun("kirim dua penawaran harga 70000");
     const two = (name: string, args: Record<string, unknown>[]): Content => ({
       role: "model",
       parts: args.map((a) => ({ functionCall: { name, args: a } })),
@@ -191,7 +191,7 @@ describe("runAgent", () => {
   });
 
   it("giliran model disimpan utuh dan dikirim balik apa adanya (termasuk thought signature)", async () => {
-    const runId = await createRun("kirim penawaran");
+    const runId = await createRun("kirim penawaran harga 70000");
     const { model, seen } = offerFlow();
     const first = await runAgent(runId, FID, model);
     await decideApproval((first as { approvalIds: string[] }).approvalIds[0], {
@@ -213,7 +213,7 @@ describe("runAgent", () => {
   });
 
   it("ditolak petani: run rejected dan tidak bisa dilanjutkan", async () => {
-    const runId = await createRun("kirim penawaran");
+    const runId = await createRun("kirim penawaran harga 70000");
     const { model } = offerFlow();
     const first = await runAgent(runId, FID, model);
     await decideApproval((first as { approvalIds: string[] }).approvalIds[0], {

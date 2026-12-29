@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeSupabase } from "../test/fakeSupabase";
 import { setSupabaseForTests } from "../lib/supabase";
+import * as prospek from "../lib/prospek";
 import { decideApproval, hashParams } from "./approvals";
 import { TOOLS, callTool, type ToolContext } from "./registry";
 import { sendOffer } from "./tools/offers";
@@ -215,11 +216,52 @@ describe("create_offer_draft", () => {
     pricePerKg: 40000,
   };
   it("menulis draft di run ini dan menandai harga di bawah minimal petani", async () => {
+    t.agent_runs[0].input_text = "buat draf 2000 kg harga 40.000";
     const r = await callTool("create_offer_draft", args, ctx);
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.result).toMatchObject({ belowFarmerMin: true, buyer: "Pasar Induk A" });
+    if (r.ok) expect(r.result).toMatchObject({ belowFarmerMin: true, priceSource: "petani", buyer: "Pasar Induk A" });
     expect(t.prospect_offers[1]).toMatchObject({ run_id: RUN, status: "persetujuan", price_per_kg: 40000 });
     expect(t.prospect_offers[1].message).toContain("40.000");
+  });
+  it("menolak harga karangan dan estimasi usang; menerima estimasi segar, format singkat, dan harga minimal", async () => {
+    t.agent_runs[0].input_text = "buat draf 2000 kg cabai";
+    t.agent_steps = [
+      {
+        run_id: RUN,
+        seq: 1,
+        kind: "tool_result",
+        tool_name: "estimate_net_return",
+        result: { response: { output: { commodity: "Chili (red, curly)", usang: true, ranking: [{ suggestedPrice: 60000 }] } } },
+      },
+    ];
+    expect(await callTool("create_offer_draft", { ...args, pricePerKg: 88888 }, ctx)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining("tidak berasal dari"),
+    });
+    expect(await callTool("create_offer_draft", { ...args, pricePerKg: 60000 }, ctx)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining("tidak berasal dari"),
+    });
+    expect(await callTool("create_offer_draft", { ...args, pricePerKg: 2000 }, ctx)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining("tidak berasal dari"),
+    });
+    expect(t.prospect_offers).toHaveLength(1);
+
+    t.agent_steps[0].result.response.output.usang = false;
+    expect(await callTool("create_offer_draft", { ...args, pricePerKg: 60000 }, ctx)).toMatchObject({
+      ok: true,
+      result: { priceSource: "estimasi" },
+    });
+    t.agent_runs[0].input_text = "tawarkan harga 40rb/kg";
+    expect(await callTool("create_offer_draft", args, ctx)).toMatchObject({
+      ok: true,
+      result: { priceSource: "petani" },
+    });
+    expect(await callTool("create_offer_draft", { ...args, pricePerKg: 50000 }, ctx)).toMatchObject({
+      ok: true,
+      result: { priceSource: "minimal" },
+    });
   });
   it("komoditas beda dengan kebutuhan pembeli: ditolak sebelum draf ditulis", async () => {
     t.buyer_prospects[0].commodity = "Beras";
@@ -258,6 +300,46 @@ describe("list_buyers", () => {
     t.buyer_prospects.push({ id: 2, farmer_id: FID, name: "test bug 3", status: "berminat", phone: null, email: null });
     const r = await callTool("list_buyers", {}, ctx);
     expect(r).toMatchObject({ result: { buyers: [{ name: "Pasar Induk A" }], tidakBisaDitawari: [{ name: "test bug 3", alasan: "belum ada kontak" }] } });
+  });
+});
+
+describe("search_buyers", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("memakai lokasi profil bila admin2 kosong dan mengembalikan daftar pembeli terbaru", async () => {
+    const spy = vi.spyOn(prospek, "cariProspek").mockResolvedValueOnce({ ok: true });
+    const r = await callTool("search_buyers", { commodity: "Chili (red, curly)" }, ctx);
+    expect(spy).toHaveBeenCalledWith(FID, "TASIKMALAYA", "Chili (red, curly)");
+    expect(r).toMatchObject({
+      ok: true,
+      result: {
+        wilayah: "TASIKMALAYA",
+        commodity: "Chili (red, curly)",
+        foundNew: true,
+        buyers: [{ name: "Pasar Induk A" }],
+      },
+    });
+  });
+
+  it("menerima admin2 yang dikenal dan menolak wilayah tidak dikenal sebelum memanggil Apify", async () => {
+    t.markets = [{ admin1: "JAWA BARAT", admin2: "KOTA BANDUNG" }];
+    const spy = vi.spyOn(prospek, "cariProspek").mockResolvedValueOnce({ ok: true });
+    const buruk = await callTool("search_buyers", { commodity: "Chili (red, curly)", admin2: "KABUPATEN BANDUNG" }, ctx);
+    expect(buruk.ok).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
+    const ok = await callTool("search_buyers", { commodity: "Chili (red, curly)", admin2: "KOTA BANDUNG" }, ctx);
+    expect(ok).toMatchObject({ ok: true, result: { wilayah: "KOTA BANDUNG", foundNew: true } });
+    expect(spy).toHaveBeenCalledWith(FID, "KOTA BANDUNG", "Chili (red, curly)");
+  });
+
+  it("hasil kosong bukan galat; kuota/token gagal diteruskan sebagai galat", async () => {
+    vi.spyOn(prospek, "cariProspek")
+      .mockResolvedValueOnce({ ok: false, galat: "Tidak ada calon pembeli baru ditemukan." })
+      .mockResolvedValueOnce({ ok: false, galat: "Batas 5 pencarian per hari sudah tercapai. Coba lagi besok." });
+    const kosong = await callTool("search_buyers", { commodity: "Chili (red, curly)" }, ctx);
+    expect(kosong).toMatchObject({ ok: true, result: { foundNew: false, note: "Tidak ada calon pembeli baru ditemukan.", buyers: [{ name: "Pasar Induk A" }] } });
+    const habis = await callTool("search_buyers", { commodity: "Chili (red, curly)" }, ctx);
+    expect(habis).toMatchObject({ ok: false, error: expect.stringContaining("Batas 5") });
   });
 });
 

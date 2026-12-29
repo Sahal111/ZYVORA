@@ -67,11 +67,19 @@ Profil petani milik sesi (nama, wilayah, komoditas, dan data petak lahan) untuk 
 - `rankDestinations(destinations: Destination[], farmerMinPrice, settings): RankedDestination[]`, diurutkan menurun menurut `netPerKg`. Field: `admin2, retailPrice, referencePrice, basis ("wholesale"|"retail_x_factor"), transportPerKg, netPerKg, suggestedPrice, belowMin`.
 - Pemetaan ke tool rencana: `rankDestinations` ⇒ `estimate_net_return` (nama berbeda; belum dibungkus).
 
+### `search_buyers` (risiko SEDANG)
+
+- **Fungsi:** `searchBuyers(input, farmerId)` di `src/agent/tools/offers.ts`, membungkus `cariProspek` (`src/lib/prospek.ts`).
+- **Input dari model:** `{ commodity: string; admin2?: string }`. `farmerId` datang dari sesi. Bila `admin2` kosong, memakai `farmers.admin2` dari profil; bila diisi, wajib ada di `knownRegions()`.
+- **Output:** `{ wilayah, commodity, foundNew, note, buyers, tidakBisaDitawari }`. `foundNew: false` bila Apify tidak menghasilkan calon baru; gagal kuota/token/Apify diteruskan sebagai galat tool.
+- **Efek:** memanggil Apify Google Maps dengan kuota harian atomik yang sama (`claim_prospect_search`, 5/hari) dan menyimpan hasil baru ke `buyer_prospects` berstatus `perlu_ditinjau`.
+
 ### create_offer_draft (risiko SEDANG)
 
 - **Fungsi:** `createOfferDraft(input, runId, farmerName)` di `src/agent/tools/offers.ts`.
 - **Input dari model:** `buyerId`, `commodity`, `volumeKg`, `pricePerKg`. `runId` dan `farmerId` datang dari sesi.
-- **Output:** `offerId`, `buyer`, `status: "draft"`, `belowFarmerMin` (true bila harga di bawah harga minimal petani).
+- **Validasi harga (F04):** `pricePerKg` wajib cocok dengan salah satu sumber sah di server: angka harga di `agent_runs.input_text` (bukan volume `kg`), `suggestedPrice` dari `estimate_net_return` segar (`usang=false`) untuk komoditas sama di run ini, `price_per_kg` pembeli terkonfirmasi (`need_date` non-null), atau `minPrice` profil petani. Di luar itu ditolak sebelum draf ditulis.
+- **Output:** `offerId`, `buyer`, `priceSource` (`"petani"|"estimasi"|"pembeli"|"minimal"`), `status: "persetujuan"`, `belowFarmerMin` (true bila harga di bawah harga minimal petani).
 - **Aturan pengaturan:** ditolak bila `volumeKg` < `pref.minVol` (kg/ton) atau wilayah pembeli di luar `pref.regions`.
 - **Efek:** menulis satu baris `offers` berstatus `draft`. Tidak ada yang keluar.
 
