@@ -3,6 +3,7 @@ import {
   drafPenawaranProspek,
   pesanPenawaran,
   cariProspek,
+  relevan,
   daftarProspek,
   tambahProspek,
   setujuiPenawaranProspek,
@@ -51,10 +52,10 @@ it("menyimpan koordinat yang sah dari Google Maps dan membuang yang tidak sah", 
   upsert.mockClear();
   const q: any = { eq: () => q, is: async () => ({ error: null }) };
   update.mockReturnValueOnce(q);
-  vi.stubGlobal("fetch", async () => Response.json([{ title: "A", location: { lat: -6.9, lng: 107.6 } }, { title: "B", location: { lat: 999, lng: 1 } }]));
+  vi.stubGlobal("fetch", async () => Response.json([{ title: "Grosir A", location: { lat: -6.9, lng: 107.6 } }, { title: "Grosir B", location: { lat: 999, lng: 1 } }]));
   await cariProspek(1, "Kota Bandung", "Cabai");
   expect(update).toHaveBeenCalledWith({ lat: -6.9, lng: 107.6 });
-  expect(upsert).toHaveBeenLastCalledWith(expect.objectContaining({ name: "B", lat: null, lng: null }), expect.anything());
+  expect(upsert).toHaveBeenLastCalledWith(expect.objectContaining({ name: "Grosir B", lat: null, lng: null }), expect.anything());
   update.mockClear();
 });
 
@@ -266,4 +267,9 @@ it("pesanCocok: harga dan volume di pesan harus sama dengan yang tercatat", asyn
   expect(pesanCocok("250 kg, ongkos kirim sebesar Rp30 ribu", 250, 30000)).toBe(false);
   for (const salah of ["250 kg Rp 25.000/kg", "200 kg Rp 30.000/kg", "250 kg saja", "Rp 30.000/kg saja", "250 kg Rp 30.000, bisa Rp 28.000"])
     expect(pesanCocok(salah, 250, 30000)).toBe(false);
+});
+
+it("menyaring tempat yang tidak membeli bahan pangan", () => {
+  for (const t of ["Toko Grosir UD Makmur", "Pasar Bintoro", "Pemasok Sayuran dan Buah", "Restoran Padang"]) expect(relevan(t), t).toBe(true);
+  for (const t of ["Toko Pakaian Grosir Murah", "Toko Bahan Bangunan", "Grosir Plastik", "Toko Pupuk Pertanian", "Bank"]) expect(relevan(t), t).toBe(false);
 });

@@ -317,6 +317,17 @@ describe("sesi dan kepemilikan (T-032)", () => {
     );
   });
 
+  it("GET: run 'running' lebih dari 10 menit dianggap gagal", async () => {
+    const a = api([() => say("Halo.")]);
+    const { runId } = await (await a.postRun(post({ inputText: "halo" }))).json();
+    const status = async (menit: number) => {
+      Object.assign(t.agent_runs[0], { status: "running", updated_at: new Date(Date.now() - menit * 60_000).toISOString() });
+      return (await (await a.getRun(new Request("http://x"), runId)).json()).run.status;
+    };
+    expect(await status(9)).toBe("running");
+    expect(await status(11)).toBe("failed");
+  });
+
   it("GET tidak membocorkan user_id pemilik", async () => {
     const a = api([() => say("Halo.")]);
     const { runId } = await (

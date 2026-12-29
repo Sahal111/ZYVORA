@@ -328,6 +328,11 @@ async function bacaTerbatas(res: Response, maks: number) {
   return { teks: Buffer.concat(potongan).subarray(0, maks).toString(), lewat: n > maks };
 }
 
+// shortcut: saringan kata kunci pada kategori dan nama tempat; sesuaikan daftarnya bila toko relevan terbuang atau yang asing lolos.
+const PANGAN = /grosir|wholesale|pasar|market|sembako|sayur|buah|beras|bumbu|cabai|cabe|bawang|telur|daging|ayam|bahan (makanan|pangan|pokok)|hasil (bumi|tani|pertanian)|swalayan|kelontong|grocer|produce|food|restoran|restaurant|rumah makan|warung makan|kat[ea]ring|catering/i;
+const BUKAN_PANGAN = /pakaian|busana|fashion|kosmetik|bangunan|material|elektronik|ponsel|pulsa|bengkel|otomotif|motor\b|mobil\b|mebel|furnitur|plastik|mainan|sepatu|\btas\b|apotek|obat|pupuk|pestisida|benih|bibit|alat (pertanian|tulis)/i;
+export const relevan = (teks: string) => PANGAN.test(teks) && !BUKAN_PANGAN.test(teks);
+
 // Cari calon pembeli di Google Maps lewat Apify. Hasil selalu "perlu ditinjau": belum tentu membeli dalam jumlah besar.
 export async function cariProspek(farmerId: string | number, wilayah: string, komoditas: string) {
   const token = process.env.APIFY_TOKEN;
@@ -358,6 +363,7 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
     let ada = false;
     for (const x of Array.isArray(hasil) ? hasil.slice(0, 5) : []) {
       const lokasi = String(x.address || x.city || wilayah).slice(0, 120).trim();
+      if (!relevan(`${x.categoryName ?? ""} ${x.title ?? ""}`)) continue;
       const titik = Titik.safeParse(x.location);
       const r = await tambahProspek(farmerId, {
         name: x.title,

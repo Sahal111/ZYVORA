@@ -29,6 +29,8 @@ const DecisionBody = z.discriminatedUnion("decision", [
   z.object({ decision: z.literal("edit"), pricePerKg: z.number().positive() }),
 ]);
 const Id = z.uuid();
+// Jauh di atas batas 300 detik route: run 'running' yang lebih lama berarti prosesnya sudah mati.
+const BATAS_RUN_MS = 10 * 60_000;
 
 async function body<T>(req: Request, schema: z.ZodType<T>) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
@@ -120,6 +122,11 @@ export function createApi(deps: ApiDeps) {
       if (!found || found.user_id !== farmer.userId)
         return fail(404, "Run tidak ditemukan");
       const { user_id: _pemilik, ...run } = found;
+      // Hanya tampilan, database tidak diubah. Umur dihitung dari updated_at karena run bisa dilanjutkan lama setelah dibuat.
+      if (run.status === "running" && Date.now() - Date.parse(run.updated_at) > BATAS_RUN_MS) {
+        run.status = "failed";
+        run.error = "proses server terhenti sebelum selesai";
+      }
       const [steps, offers, approvals] = await Promise.all([
         db
           .from("agent_steps")

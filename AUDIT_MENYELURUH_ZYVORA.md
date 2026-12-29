@@ -344,12 +344,12 @@ Dampak ke route, API, DB, env, penyimpanan: **tidak ada**, karena nama lama tida
 - Seharusnya: minimal dua "Sepakat" bersamaan tidak boleh melampaui stok.
 - Akar: keputusan desain (ada peringatan dan komentar `shortcut`). Dampak: hanya terjadi bila dua permintaan serentak pada satu akun.
 
-**F08 · Run bisa macet di `running`** — Partially Verified
+**F08 · Run bisa macet di `running`** — Selesai (lolos uji web 29 Des 2026)
 - Agen · `runAgent`, `decideApproval` · `runner.ts:147-200`, `handlers.ts:99,210`
 - Aktual: bila proses server mati (timeout 300 dtk, deploy) tidak ada yang menandai gagal; setelah keputusan, persetujuan tidak bisa diputuskan ulang (409).
 - Akar: tidak ada batas umur run. Dampak: UI "Belum selesai" selamanya. Saran: saat dibaca, anggap `running` lebih tua dari 10 menit sebagai `failed`.
 
-**F09 · Bapanas hanya Jawa Barat** — Confirmed
+**F09 · Bapanas hanya Jawa Barat** — Selesai (lolos uji web 29 Des 2026)
 - Data · `scripts/import_bapanas.ts:47` · Integration
 - Aktual: `provinces: ["Jawa Barat"]`. Seharusnya: sesuai cakupan yang diinginkan produk. Akar: parameter dikunci (hemat kredit). Dampak: wilayah lain hanya punya WFP.
 
