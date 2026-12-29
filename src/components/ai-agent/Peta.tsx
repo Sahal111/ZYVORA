@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { Aktivitas } from "./aktivitas";
+import { DIAM, type Aktivitas } from "./aktivitas";
 import { buatDunia, X, Z } from "./dunia";
 import { buatEfek } from "./efek";
 import { huruf, kg, rp } from "./sambung";
@@ -46,11 +46,10 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
   // data jadi objek baru tiap router.refresh(); bandingkan isinya supaya peta tidak disusun ulang.
   const isi = JSON.stringify(data);
 
-  // Menyusun peta 3D membekukan browser sebentar: tampilkan halaman dulu.
+  // Menyusun peta 3D membekukan browser beberapa detik: baru disusun saat diminta atau saat agen mulai bekerja.
   useEffect(() => {
-    const t = setTimeout(() => setSiap(true), 100);
-    return () => clearTimeout(t);
-  }, []);
+    if (kegiatan !== DIAM) setSiap(true);
+  }, [kegiatan]);
 
   useEffect(() => {
     if (!siap) return;
@@ -294,7 +293,15 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
           className="w-full cursor-grab overflow-hidden rounded-[20px] bg-[#F5F4F0] active:cursor-grabbing"
           style={{ height: 660 }}
         />
-        {!siap && <p className="pointer-events-none absolute inset-0 m-0 grid place-items-center text-sm text-[#3F4142]">Memuat peta…</p>}
+        {!siap && (
+          <div className="absolute inset-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/peta.webp" alt="" className="size-full object-contain p-4" />
+            <button type="button" onClick={() => setSiap(true)} className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#121315] px-5 py-2.5 text-sm font-semibold text-white shadow-md">
+              Buka peta interaktif
+            </button>
+          </div>
+        )}
         <div ref={lapisan} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" />
         {kegiatan.teks && (
           <p
