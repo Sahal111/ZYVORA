@@ -305,12 +305,14 @@ const Kontak = z.object({
 export async function simpanKontakProspek(farmerId: string | number, id: number, raw: unknown) {
   const k = Kontak.safeParse(raw);
   if (!k.success) return { ok: false as const, galat: "Nomor atau email tidak sah." };
-  const { error } = await getSupabase()
+  const { data, error } = await getSupabase()
     .from("buyer_prospects")
     .update({ phone: k.data.phone || null, email: k.data.email || null })
     .eq("id", id)
-    .eq("farmer_id", farmerId);
-  return error ? { ok: false as const, galat: "Gagal menyimpan." } : { ok: true as const };
+    .eq("farmer_id", farmerId)
+    .select("id");
+  // Nol baris = prospek sudah tidak ada atau bukan milik petani ini.
+  return error || !data?.length ? { ok: false as const, galat: "Gagal menyimpan." } : { ok: true as const };
 }
 
 // Melindungi kredit Apify dari satu akun; pencarian gagal tetap dihitung karena bisa sudah ditagih.

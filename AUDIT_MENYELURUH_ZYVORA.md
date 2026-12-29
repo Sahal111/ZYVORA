@@ -372,7 +372,7 @@ Dampak ke route, API, DB, env, penyimpanan: **tidak ada**, karena nama lama tida
 
 | ID | Sev | Modul · Kategori · Lokasi | Aktual → seharusnya (akar; dampak) | Status |
 |---|---|---|---|---|
-| F13 | Low | Peta · Frontend · `ai-agent/page.tsx:15`, `Peta.tsx:121` | Satu titik desa → titik lahan bila `coords` diisi (tidak dibaca; lokasi kurang tepat) | Confirmed |
+| F13 | Low | Peta · Frontend · `ai-agent/page.tsx:15`, `Peta.tsx:121` | Satu titik desa → titik lahan bila `coords` diisi (tidak dibaca; lokasi kurang tepat) | Selesai 29 Des 2026 (tes otomatis; uji web belum) |
 | F14 | Low | AI Agent · Frontend · `AiAgent.tsx:170,366` | Input kosong diam, tanpa `maxLength` 1000 → beri pesan/batas (tidak divalidasi di UI; galat baru muncul dari server) | Selesai 29 Des 2026 (tes otomatis; uji web belum) |
 | F15 | Low | AI Agent · Frontend · `AiAgent.tsx:281` | "Cuaca: tanya agen" statis padahal cuaca sudah diambil di server (teks hardcode; membingungkan) | Selesai 29 Des 2026 (tes otomatis; uji web belum) |
 | F16 | Low | AI Agent · Backend · `handlers.ts:116`, `AiAgent.tsx:134` | Pesan galat mentah run tampil ke pengguna → pesan umum (galat disimpan lalu diteruskan; detail teknis terlihat) | Selesai 29 Des 2026 (tes otomatis; uji web belum) |
@@ -381,14 +381,14 @@ Dampak ke route, API, DB, env, penyimpanan: **tidak ada**, karena nama lama tida
 | F19 | Low | Beranda · Performa · `dasbor/page.tsx` → `ambilAnalisis` | Beranda menjalankan seluruh analisis pasar (fungsi dipakai ulang; kemungkinan lambat saat cache kosong) | Partially Verified |
 | F20 | Low | Layout · Frontend · `dasbor/layout.tsx:80,181` | Foto contoh yang sama untuk semua pengguna → inisial (aset statis; terasa dummy) | Selesai 29 Des 2026 (tes otomatis; uji web belum) |
 | F21 | Info | Database · migrasi 0001, 0004 | Tabel `buyers/offers/outbox` dan `send_offer_tx` warisan (desain diganti; membingungkan juri) | Confirmed |
-| F22 | Low | Beranda · Business Logic · `DasborPanel.tsx:497,549` | Cadangan faktor grosir 0,85/15% sedangkan bawaan 0,8 → satu sumber (angka ditulis ulang; hanya saat data gagal) | Confirmed |
-| F23 | Low | Prospek · Backend · `prospek.ts:275-282` | Simpan kontak "berhasil" walau nol baris → cek baris (tanpa `.select`; umpan balik salah) | Confirmed |
-| F24 | Low | Profil · Database · `savePlanting` di `profile.ts` | Harga, tanaman, perkiraan ditulis terpisah → satu fungsi SQL (tanpa transaksi; data setengah jadi bila gagal) | Confirmed |
+| F22 | Low | Beranda · Business Logic · `DasborPanel.tsx:497,549` | Cadangan faktor grosir 0,85/15% sedangkan bawaan 0,8 → satu sumber (angka ditulis ulang; hanya saat data gagal) | Selesai 29 Des 2026 (tes otomatis; uji web belum) |
+| F23 | Low | Prospek · Backend · `prospek.ts:275-282` | Simpan kontak "berhasil" walau nol baris → cek baris (tanpa `.select`; umpan balik salah) | Selesai 29 Des 2026 (tes otomatis; uji web belum) |
+| F24 | Low | Profil · Database · `savePlanting` di `profile.ts` | Harga, tanaman, perkiraan ditulis terpisah → satu fungsi SQL (tanpa transaksi; data setengah jadi bila gagal) | Selesai 29 Des 2026 (tes otomatis; uji web belum; migrasi 0042 wajib dijalankan) |
 | F25 | Low | Security · `next.config.mjs` | Tanpa CSP → tambahkan (belum diset; pertahanan XSS berlapis kurang) | Confirmed |
 | F26 | Info | Agen · Security · `offers.ts` | Teks dari Google Maps masuk ke model; aksi tulis draf tanpa gerbang (hanya diingatkan prompt; risiko draf salah, bukan pengiriman) | Partially Verified |
 | F27 | Medium | Testing | Tidak ada tes SQL, komponen, atau lintas akun nyata (tes tiruan; regresi gerbang di DB tidak terdeteksi) | Confirmed |
 | F28 | Info | Docs · `AGENTS.md:13` | Tertulis 39 migrasi, ada 40 (belum diperbarui) | Confirmed |
-| F29 | Low | Profil · Database · `profile.ts:167` | `markets` dibaca tanpa halaman, batas 1000 baris → paginasi (relevan bila Bapanas diperluas) | Partially Verified |
+| F29 | Low | Profil · Database · `profile.ts:167` | `markets` dibaca tanpa halaman, batas 1000 baris → paginasi (relevan bila Bapanas diperluas) | Selesai 29 Des 2026 (tes otomatis; uji web belum) |
 | F30 | Low | Jadwal · Backend · `jadwalDb.ts:9` | Daftar dibatasi 500; bila lewat, simpan gagal dengan "Muat ulang halaman" (satu JSON; jauh dari skala lomba) | Partially Verified |
 
 ## 22. Dummy atau Simulasi

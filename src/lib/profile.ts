@@ -160,16 +160,28 @@ export function profileFromForm(data: FormData): ProfileInput {
   };
 }
 
+// Supabase mengembalikan paling banyak 1000 baris per permintaan, jadi pasar dibaca per halaman.
+export async function semuaPasar(kolom: string) {
+  const hasil: any[] = [];
+  for (let dari = 0; ; dari += 1000) {
+    const { data, error } = await getSupabase()
+      .from("markets")
+      .select(kolom)
+      .order("id", { ascending: true })
+      .range(dari, dari + 999);
+    if (error) throw new Error(error.message);
+    hasil.push(...(data ?? []));
+    if ((data?.length ?? 0) < 1000) return hasil;
+  }
+}
+
 // Pasangan provinsi dan kabupaten/kota yang punya pasar di data harga.
 // cache(): dipanggil berkali-kali dalam satu halaman, cukup satu kueri per permintaan.
 export const listLocations = cache(async () => {
-  const { data, error } = await getSupabase()
-    .from("markets")
-    .select("admin1,admin2");
-  if (error) throw new Error(error.message);
+  const data = await semuaPasar("admin1,admin2");
   const seen = new Set<string>();
   const out: { admin1: string; admin2: string }[] = [];
-  for (const r of data ?? []) {
+  for (const r of data) {
     const k = `${r.admin1}|${r.admin2}`;
     if (r.admin1 && r.admin2 && !seen.has(k)) {
       seen.add(k);
@@ -487,46 +499,17 @@ export async function savePlanting(
   if (!ada && (crops.data?.length ?? 0) >= 10)
     return { ok: false, errors: ["Maksimal 10 komoditas"] };
 
-  const harga = await (ada
-    ? db
-        .from("farmer_crops")
-        .update({ min_price_idr: v.minPriceIdr })
-        .eq("farmer_id", farmerId)
-        .eq("commodity", v.commodity)
-    : db.from("farmer_crops").insert({
-        farmer_id: farmerId,
-        commodity: v.commodity,
-        min_price_idr: v.minPriceIdr,
-      }));
-  if (harga.error) throw new Error(harga.error.message);
-
-  const lama = await db
-    .from("farmer_plantings")
-    .select("id")
-    .eq("farmer_id", farmerId)
-    .eq("land_id", v.landId)
-    .eq("commodity", v.commodity)
-    .maybeSingle();
-  if (lama.error) throw new Error(lama.error.message);
-  const row = {
-    variety: v.variety || null,
-    planted_on: v.plantedOn || null,
-    est_volume_kg: v.estVolumeKg ?? null,
-  };
-  const tulis = await (lama.data
-    ? db
-        .from("farmer_plantings")
-        .update(row)
-        .eq("id", lama.data.id)
-        .eq("farmer_id", farmerId)
-    : db.from("farmer_plantings").insert({
-        ...row,
-        farmer_id: farmerId,
-        land_id: v.landId,
-        commodity: v.commodity,
-      }));
-  if (tulis.error) throw new Error(tulis.error.message);
-  await hitungPerkiraan(farmerId, v.commodity);
+  // Harga, tanaman, dan perkiraan ditulis dalam satu transaksi (migrasi 0042).
+  const simpan = await db.rpc("save_planting", {
+    p_farmer_id: farmerId,
+    p_land_id: v.landId,
+    p_commodity: v.commodity,
+    p_min_price: v.minPriceIdr,
+    p_variety: v.variety || null,
+    p_planted_on: v.plantedOn || null,
+    p_est_volume: v.estVolumeKg ?? null,
+  });
+  if (simpan.error) throw new Error(simpan.error.message);
   return { ok: true };
 }
 

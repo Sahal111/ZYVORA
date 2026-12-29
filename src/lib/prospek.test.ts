@@ -273,3 +273,9 @@ it("menyaring tempat yang tidak membeli bahan pangan", () => {
   for (const t of ["Toko Grosir UD Makmur", "Pasar Bintoro", "Pemasok Sayuran dan Buah", "Restoran Padang"]) expect(relevan(t), t).toBe(true);
   for (const t of ["Toko Pakaian Grosir Murah", "Toko Bahan Bangunan", "Grosir Plastik", "Toko Pupuk Pertanian", "Bank"]) expect(relevan(t), t).toBe(false);
 });
+
+it("simpan kontak gagal bila tidak ada baris yang berubah", async () => {
+  expect(await simpanKontakProspek(1, 7, { phone: "0812", email: "" })).toEqual({ ok: true });
+  baris.mockResolvedValueOnce({ data: [], error: null });
+  expect((await simpanKontakProspek(1, 7, { phone: "0812", email: "" })).ok).toBe(false);
+});

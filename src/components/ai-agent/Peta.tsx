@@ -20,7 +20,7 @@ export type TitikPeta = {
   lng: number;
 };
 export type DataPeta = {
-  lahan: { lat: number; lng: number; desa: string } | null;
+  lahan: { lat: number; lng: number; desa: string; dariProfil?: boolean }[];
   titik: TitikPeta[];
   tanpaLokasi: number;
   kota: Record<string, { lat: number; lng: number }>;
@@ -110,19 +110,15 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
           `Volume: ${t.volume_kg == null ? "belum ada" : kg(t.volume_kg)} · Harga: ${t.price_per_kg == null ? "belum ada" : rp(t.price_per_kg) + "/kg"}`,
         ],
       })),
-      ...(lahan
-        ? [
-            {
-              lat: lahan.lat,
-              lng: lahan.lng,
-              status: "lahan",
-              baris: [
-                `Lahan Anda: Desa ${huruf(lahan.desa)}`,
-                "Titik desa menurut BMKG, bukan titik petak lahan.",
-              ],
-            },
-          ]
-        : []),
+      ...lahan.map((l) => ({
+        lat: l.lat,
+        lng: l.lng,
+        status: "lahan",
+        baris: [
+          l.dariProfil ? `Lahan Anda: ${l.desa}` : `Lahan Anda: Desa ${huruf(l.desa)}`,
+          l.dariProfil ? "Koordinat yang Anda isi di Profil." : "Titik desa menurut BMKG, bukan titik petak lahan.",
+        ],
+      })),
     ];
     const posisi = (t: { lat: number; lng: number }) =>
       new T.Vector3(X(t.lng), permukaan(X(t.lng), Z(t.lat)), Z(t.lat));
@@ -151,8 +147,10 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
         g.position.copy(posisi(t));
         g.userData = t;
         dunia.add(g);
-        if (lahan && t.status !== "lahan") {
-          const a = posisi(lahan),
+        if (lahan.length && t.status !== "lahan") {
+          // Garis ditarik dari lahan terdekat.
+          const jarak = (l: { lat: number; lng: number }) => Math.hypot(l.lat - t.lat, l.lng - t.lng);
+          const a = posisi(lahan.reduce((x, y) => (jarak(y) < jarak(x) ? y : x))),
             b = posisi(t),
             tengah = a
               .clone()
@@ -179,7 +177,7 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
 
     // Sorotan hanya untuk koordinat yang memang ada di data.
     efek.current = buatEfek(dunia, lapisan.current!, (k) => {
-      if ("lahan" in k) return lahan && posisi(lahan);
+      if ("lahan" in k) return lahan.length ? posisi(lahan[0]) : null;
       if ("kota" in k) return data.kota[k.kota] ? posisi(data.kota[k.kota]) : null;
       const t = data.titik.find((x) => x.id === k.prospek);
       return t ? posisi(t) : null;
@@ -348,7 +346,7 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
             {nama}
           </button>
         ))}
-        <span>Lokasi lahan: BMKG</span>
+        <span>Lokasi lahan: {data.lahan[0]?.dariProfil ? "Profil" : "BMKG"}</span>
       </div>
       {!data.titik.length && (
         <p className="m-0 text-xs text-[#3F4142]">

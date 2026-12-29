@@ -2,7 +2,9 @@ import { AiAgent } from "@/components/ai-agent/AiAgent";
 import { getFarmerProfile } from "@/agent/tools/context";
 import { getWeatherForecast } from "@/agent/tools/weather";
 import { sedangDitawarkan } from "@/lib/panen";
+import { semuaPasar } from "@/lib/profile";
 import { daftarProspek } from "@/lib/prospek";
+import { titikDariKoordinat } from "@/lib/wilayah";
 import { getSupabase } from "@/lib/supabase";
 import { requireFarmer } from "../../session";
 
@@ -25,10 +27,12 @@ function ringkasCuaca(c: Awaited<ReturnType<typeof cuacaLahan>>) {
 
 // Titik kota = rata-rata koordinat pasarnya (data WFP). Gagal = peta tanpa sorotan kota.
 async function titikKota() {
-  const { data, error } = await getSupabase().from("markets").select("admin2,latitude,longitude");
-  if (error) console.error("titik kota:", error.message);
+  const data = await semuaPasar("admin2,latitude,longitude").catch((e) => {
+    console.error("titik kota:", e);
+    return [];
+  });
   const kumpul: Record<string, { lat: number; lng: number; n: number }> = {};
-  for (const m of data ?? []) {
+  for (const m of data) {
     if (!m.admin2 || m.latitude == null || m.longitude == null) continue;
     const k = (kumpul[m.admin2] ??= { lat: 0, lng: 0, n: 0 });
     k.n++;
@@ -65,5 +69,11 @@ export default async function Halaman() {
   });
   const stok = Object.fromEntries(profil.crops.map((c) => [c.commodity, c.stokSiapJualKg]));
   const ditawarkan = Object.fromEntries(sedangDitawarkan(prospek.flatMap((p) => p.prospect_offers)));
-  return <AiAgent riwayat={riwayat.data ?? []} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} cuaca={ringkasCuaca(cuaca)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan: cuaca?.point ?? null, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
+  // Koordinat yang diisi petani di profil lebih tepat daripada titik desa BMKG.
+  const petak = profil.lands.flatMap((l) => {
+    const t = titikDariKoordinat(l.coords);
+    return t ? [{ ...t, desa: l.name, dariProfil: true }] : [];
+  });
+  const lahan = petak.length ? petak : cuaca?.point ? [cuaca.point] : [];
+  return <AiAgent riwayat={riwayat.data ?? []} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} cuaca={ringkasCuaca(cuaca)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
 }

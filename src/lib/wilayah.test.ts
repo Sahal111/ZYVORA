@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { gabungWilayah } from "./profile";
 import { namaBerkas, saring, type Kecamatan } from "./wilayah";
+import { titikDariKoordinat } from "./wilayah";
 
 const baca = (kota: string) => JSON.parse(readFileSync(`public/wilayah/${namaBerkas(kota)}.json`, "utf8")) as Kecamatan[];
 const kode = (kota: string) => saring(kota, baca(kota)).flatMap((k) => k[2].map(([c]) => c));
@@ -40,4 +41,9 @@ describe("gabungWilayah", () => {
     expect(d).not.toContain("KOTABARU");
     expect(d).not.toContain("KOTAWARINGINTIMUR");
   });
+});
+
+it("titikDariKoordinat hanya menerima titik di Indonesia", () => {
+  expect(titikDariKoordinat("-7.36, 108.12")).toEqual({ lat: -7.36, lng: 108.12 });
+  for (const t of ["", "Blok A", "-7,36 108,12", "51.5, -0.1"]) expect(titikDariKoordinat(t), t).toBeNull();
 });

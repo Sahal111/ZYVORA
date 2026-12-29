@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import type { Analisis } from "@/lib/analisis";
+import { DEFAULT_SETTINGS } from "@/lib/pricing";
 import { CommodityDropdown, type CommodityOption } from "./CommodityDropdown";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 import { DatePickerDasbor } from "./DatePickerDasbor";
@@ -494,7 +495,7 @@ export function DasborPanel({
     titikAktif && titikAktif.grosir > 0
       ? Math.round((titikAktif.selisih / titikAktif.grosir) * 100)
       : 0;
-  const asumsiPersen = data ? Math.round((1 - data.faktorGrosir) * 100) : 15;
+  const asumsiPersen = data ? Math.round((1 - data.faktorGrosir) * 100) : Math.round((1 - DEFAULT_SETTINGS.wholesaleFactor) * 100);
   const activeMonths = seri.map((t) => t.bulan);
   const rangeLabel =
     seri.length > 0 ? `${bulan(seri[0].bulan)} – ${bulan(seri[lastIdx].bulan)}` : "";
@@ -546,7 +547,7 @@ export function DasborPanel({
 
   const hargaKiniFallback = d?.kini ?? null;
   const grosirKiniFallback = hargaKiniFallback
-    ? Math.round(hargaKiniFallback.avgPrice * (data?.faktorGrosir ?? 0.85))
+    ? Math.round(hargaKiniFallback.avgPrice * (data?.faktorGrosir ?? DEFAULT_SETTINGS.wholesaleFactor))
     : 0;
   const selisihKiniFallback = hargaKiniFallback
     ? Math.max(0, hargaKiniFallback.avgPrice - grosirKiniFallback)

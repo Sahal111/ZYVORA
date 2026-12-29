@@ -255,6 +255,20 @@ export function fakeSupabase(
         farmer.settings = settings;
         return { data: farmer.id, error: null };
       }
+      if (name === "save_planting") {
+        const milik = (r: any) => r.farmer_id === a.p_farmer_id && r.commodity === a.p_commodity;
+        const crops = (tables.farmer_crops ??= []);
+        let crop = crops.find(milik);
+        if (!crop) crops.push((crop = { id: randomUUID(), farmer_id: a.p_farmer_id, commodity: a.p_commodity, active: true }));
+        crop.min_price_idr = a.p_min_price;
+        const tanam = (tables.farmer_plantings ??= []);
+        let row = tanam.find((r) => r.land_id === a.p_land_id && r.commodity === a.p_commodity);
+        if (!row) tanam.push((row = { id: randomUUID(), farmer_id: a.p_farmer_id, land_id: a.p_land_id, commodity: a.p_commodity }));
+        Object.assign(row, { variety: a.p_variety, planted_on: a.p_planted_on, est_volume_kg: a.p_est_volume });
+        const angka = tanam.filter(milik).filter((r) => r.est_volume_kg != null).map((r) => Number(r.est_volume_kg));
+        crop.est_volume_kg = angka.length ? angka.reduce((x, y) => x + y, 0) : null;
+        return { data: null, error: null };
+      }
       return { data: null, error: { message: `rpc tak dikenal: ${name}` } };
     },
   };
