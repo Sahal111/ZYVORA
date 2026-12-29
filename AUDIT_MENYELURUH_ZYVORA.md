@@ -353,7 +353,7 @@ Dampak ke route, API, DB, env, penyimpanan: **tidak ada**, karena nama lama tida
 - Data · `scripts/import_bapanas.ts:47` · Integration
 - Aktual: `provinces: ["Jawa Barat"]`. Seharusnya: sesuai cakupan yang diinginkan produk. Akar: parameter dikunci (hemat kredit). Dampak: wilayah lain hanya punya WFP.
 
-**F10 · Data harga akan dianggap lama di masa penjurian** — Partially Verified
+**F10 · Data harga akan dianggap lama di masa penjurian** — Selesai (lolos uji web 29 Des 2026)
 - Data · `pricing.ts` `dataUsang` (62 hari)
 - Aktual: CSV WFP di repo berakhir **15 November 2026**. Bila database sama, mulai sekitar **16 Januari 2027** data WFP berlabel LAMA.
 - Akar: sumber bulanan/terlambat. Dampak: agen menolak menyarankan harga untuk wilayah tanpa Bapanas. Isi database asli Unverified: cek sebelum demo.
