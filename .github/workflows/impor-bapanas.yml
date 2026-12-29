@@ -23,5 +23,6 @@ jobs:
       - run: npx tsx scripts/import_bapanas.ts --apify
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          BAPANAS_PROVINCES: ${{ vars.BAPANAS_PROVINCES }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

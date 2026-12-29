@@ -1,13 +1,14 @@
 /**
  * Impor harga Bapanas ke price_observations, source "bapanas". Riwayat lama tetap disimpan.
- *   npx tsx scripts/import_bapanas.ts --apify            (ambil langsung: semua komoditas, kab/kota Jawa Barat; butuh APIFY_TOKEN)
+ *   npx tsx scripts/import_bapanas.ts --apify            (ambil langsung: semua komoditas, kab/kota; butuh APIFY_TOKEN.
+ *     Bawaan Jawa Barat; provinsi lain lewat BAPANAS_PROVINCES="Jawa Barat,Jawa Tengah")
  *   npx tsx scripts/import_bapanas.ts data/bapanas_jabar.json
  *   tambahkan --dry-run untuk tidak menulis ke database (dengan --apify tetap memakai kredit Apify)
  */
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { isRealDate, upsertByDate } from "../src/lib/importPrices";
+import { daftarProvinsi, isRealDate, upsertByDate } from "../src/lib/importPrices";
 
 type Baris = { date: string; province: string; city: string; commodity: string; unit: string; priceIdr: number; priceLevel: string };
 
@@ -40,11 +41,13 @@ if (!files.length && !apify) throw new Error("Pemakaian: npx tsx scripts/import_
 async function dariApify(): Promise<Baris[]> {
   const token = process.env.APIFY_TOKEN;
   if (!token) throw new Error("APIFY_TOKEN belum diisi.");
+  const provinces = daftarProvinsi(process.env.BAPANAS_PROVINCES);
   const res = await fetch("https://api.apify.com/v2/acts/fuschia_flyer~indonesia-food-prices/run-sync-get-dataset-items", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    // maxItems membatasi biaya (Apify menagih per baris); satu kali ambil sekitar 540 baris.
-    body: JSON.stringify({ geography: "city", provinces: ["Jawa Barat"], priceLevels: ["consumer"], maxItems: 800 }),
+    // maxItems membatasi biaya (Apify menagih per baris); Jawa Barat sekitar 540 baris sekali ambil.
+    // shortcut: satu panggilan sinkron untuk semua provinsi; pecah per provinsi bila kena batas waktu.
+    body: JSON.stringify({ geography: "city", provinces, priceLevels: ["consumer"], maxItems: 800 * provinces.length }),
     signal: AbortSignal.timeout(310_000),
   });
   if (!res.ok) throw new Error(`Apify ${res.status}: ${(await res.text()).slice(0, 300)}`);

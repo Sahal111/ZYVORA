@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isRealDate, replaceSource, upsertByDate } from "./importPrices";
+import { isRealDate, replaceSource, upsertByDate, daftarProvinsi } from "./importPrices";
 
 type Call = { ops: [string, ...unknown[]][] };
 // Klien tiruan sekadar mencatat rantai panggilan; respond menentukan hasil tiap panggilan.
@@ -107,4 +107,9 @@ describe("upsertByDate", () => {
     expect(has(calls[2], "in", "id", [101])).toBe(true);
     expect(calls).toHaveLength(3);
   });
+});
+
+it("daftarProvinsi: bawaan Jawa Barat, bisa beberapa provinsi", () => {
+  expect(daftarProvinsi("")).toEqual(["Jawa Barat"]);
+  expect(daftarProvinsi(" Jawa Barat, Jawa Tengah,")).toEqual(["Jawa Barat", "Jawa Tengah"]);
 });

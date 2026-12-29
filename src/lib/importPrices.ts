@@ -87,3 +87,9 @@ export async function upsertByDate(
     if (error) throw new Error(`Data baru masuk tetapi duplikat gagal dihapus (${tanggal}): ${error.message}`);
   }
 }
+
+// Isi BAPANAS_PROVINCES (dipisah koma); kosong berarti Jawa Barat agar biaya Apify tidak naik diam-diam.
+export const daftarProvinsi = (isi?: string) => {
+  const d = (isi ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  return d.length ? d : ["Jawa Barat"];
+};
