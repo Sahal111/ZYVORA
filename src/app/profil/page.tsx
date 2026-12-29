@@ -7,7 +7,9 @@ import { awalMusim, muatPanen, totalDipanen } from "@/lib/panen";
 import { getProfile, daftarWilayah } from "@/lib/profile";
 import { currentFarmer, requireUser } from "../session";
 
-export const metadata: Metadata = { title: "Profil Petani | Zyvoplan by ZYVORA" };
+export const metadata: Metadata = {
+  title: "Profil & Pengaturan | Zyvoplan by ZYVORA",
+};
 
 export default async function Profil() {
   const { userId, email, name, hasPassword } = await requireUser();

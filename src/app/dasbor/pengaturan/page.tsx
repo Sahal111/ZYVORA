@@ -1,51 +1,6 @@
-import { getWeatherForecast } from "@/agent/tools/weather";
-import { Pengaturan } from "@/components/Pengaturan";
-import { getProfile } from "@/lib/profile";
-import { currentFarmer, requireUser } from "../../session";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Pengaturan | Zyvoplan by ZYVORA" };
-
-export default async function Halaman() {
-  const { userId, email, name } = await requireUser();
-  const profil = await getProfile(userId);
-
-  let cuaca = { kota: profil?.admin2 ?? "", suhu: "", desc: "Cuaca belum tersedia", aktif: false };
-  if (profil?.adm4Code) {
-    try {
-      const petani = await currentFarmer();
-      if (petani) {
-        const f = await getWeatherForecast({ days: 1 }, petani.id);
-        const s = f.days[0]?.slots[0];
-        if (s)
-          cuaca = {
-            kota: profil.admin2,
-            suhu: `${Math.round(s.tempC)}°C`,
-            desc: s.desc,
-            aktif: true,
-          };
-      }
-    } catch {
-      // BMKG/cache tidak tersedia: widget tetap tampil tanpa angka karangan.
-    }
-  }
-
-  return (
-    <Pengaturan
-      akun={{ email, phone: profil?.phone || "", name }}
-      settings={profil?.settings ?? null}
-      profil={
-        profil
-          ? {
-              admin1: profil.admin1,
-              admin2: profil.admin2,
-              crops: profil.crops.map((c) => ({
-                commodity: c.commodity,
-                active: c.active,
-              })),
-            }
-          : null
-      }
-      cuaca={cuaca}
-    />
-  );
+// ponytail: redirect agar tautan lama tidak 404 setelah Pengaturan digabung ke /profil.
+export default function Halaman() {
+  redirect("/profil");
 }

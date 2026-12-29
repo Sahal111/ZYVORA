@@ -4,6 +4,12 @@
 
 ## [Belum dirilis] — 2026-12-29
 
+### Penggabungan Pengaturan dan Profil
+
+- Halaman `/dasbor/pengaturan` (`src/components/Pengaturan.tsx`, `src/app/dasbor/pengaturan/actions.ts`) dihapus dan digabung ke `/profil` (`Profil & Pengaturan`), dengan `/dasbor/pengaturan` diarahkan (`redirect`) ke `/profil` agar tautan lama tidak 404.
+- Toggle `Izin lokasi untuk cuaca dan peta` (`privasi.lokasi`) dipindah ke tab `Akun & Pengaturan` di `src/components/profil/ProfilPetani.tsx` dan disimpan langsung saat diubah lewat `simpanPengaturan` di `src/app/profil/actions.ts` (tanpa debounce `useEffect`).
+- Menu navigasi (`src/components/MenuDasbor.tsx` dan drawer mobile di `ProfilPetani.tsx`) kini menampilkan satu item `Profil & Pengaturan`.
+
 ### F19, F25, F28
 
 - Beranda tidak lagi menunggu cuaca BMKG dan riwayat analisis; data harga dimuat paralel.

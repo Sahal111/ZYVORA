@@ -129,6 +129,7 @@
 | 2026-12-29 | Antigravity (Gemini Helium) | Redesign responsif halaman Data Panen sesuai template desktop & mobile dengan sidebar Dasbor tetap: `src/components/DataPanen.tsx`, `src/components/DasborShell.tsx` | Pembuatan kode, refactoring, dokumentasi | (isi nama) |
 | 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F13, F22, F23, F24 (migrasi 0042), F29, uji | Debugging, pembuatan kode | (isi nama) |
 | 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F19, F25, F28: Beranda, header CSP, dokumen | Debugging, pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-29 | Antigravity (Gemini Helium) | Penggabungan Pengaturan ke Profil Petani: `src/app/profil/`, `src/components/profil/ProfilPetani.tsx`, `src/components/MenuDasbor.tsx`, `src/app/dasbor/pengaturan/page.tsx`, hapus `src/components/Pengaturan.tsx` & `src/app/dasbor/pengaturan/actions.ts` | Refactoring, pembuatan kode, dokumentasi | (isi nama) |
 
 ## Cara mengisi
 

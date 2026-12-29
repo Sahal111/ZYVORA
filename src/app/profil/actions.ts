@@ -13,6 +13,7 @@ import {
   saveLand,
   hapusLand,
   saveProfile,
+  saveSettings,
   setCropActive,
 } from "@/lib/profile";
 import { requireUser } from "../session";
@@ -28,7 +29,6 @@ export async function simpanProfil(
   if (!hasil.ok) return { galat: hasil.errors };
   revalidatePath("/profil");
   revalidatePath("/dasbor");
-  revalidatePath("/dasbor/pengaturan");
   return { ok: true };
 }
 
@@ -88,6 +88,16 @@ export async function ubahAktifKomoditas(commodity: string, active: boolean) {
   await setCropActive(userId, String(commodity), active === true);
   revalidatePath("/profil");
   revalidatePath("/dasbor", "layout");
+}
+
+export async function simpanPengaturan(data: unknown) {
+  const { userId } = await requireUser();
+  const hasil = await saveSettings(userId, data);
+  if (hasil.ok) {
+    revalidatePath("/profil");
+    revalidatePath("/dasbor", "layout");
+  }
+  return hasil;
 }
 
 export type SandiState = { galat?: string; ok?: boolean };

@@ -10,6 +10,7 @@ import { PilihKomoditas } from "@/components/PilihKomoditas";
 import {
   simpanLahan,
   hapusLahan,
+  simpanPengaturan,
   simpanProfil,
   simpanUsaha,
   ubahAktifKomoditas,
@@ -58,6 +59,7 @@ type ProfilData = {
   }[];
   approvedAgreements: number;
   lotDipanen: number;
+  settings?: { privasi?: { lokasi?: boolean } } | null;
 };
 
 type Props = {
@@ -217,8 +219,7 @@ const MENU_MOBILE = [
   ["Penawaran", "/dasbor/penawaran"],
   ["Jadwal & Pengiriman", "/dasbor/jadwal-pengiriman"],
   ["Laporan", "/dasbor/laporan"],
-  ["Pengaturan", "/dasbor/pengaturan"],
-  ["Profil Petani", "/profil"],
+  ["Profil & Pengaturan", "/profil"],
 ];
 
 function Jam() {
@@ -335,6 +336,34 @@ export function ProfilPetani({
 
   const [mengubah, setMengubah] = useState("");
   const [galatAktif, setGalatAktif] = useState("");
+  const [izinLokasi, setIzinLokasi] = useState(
+    profil?.settings?.privasi?.lokasi !== false,
+  );
+  const [simpanLokasi, setSimpanLokasi] = useState<
+    "idle" | "menyimpan" | "tersimpan" | "gagal"
+  >("idle");
+  const [galatLokasi, setGalatLokasi] = useState("");
+  const ubahIzinLokasi = async (next: boolean) => {
+    const sebelum = izinLokasi;
+    setIzinLokasi(next);
+    setSimpanLokasi("menyimpan");
+    setGalatLokasi("");
+    try {
+      const r = await simpanPengaturan({ privasi: { lokasi: next } });
+      if (!r.ok) {
+        setIzinLokasi(sebelum);
+        setGalatLokasi(r.errors.join(". "));
+        setSimpanLokasi("gagal");
+        return;
+      }
+      setSimpanLokasi("tersimpan");
+      router.refresh();
+    } catch {
+      setIzinLokasi(sebelum);
+      setGalatLokasi("Gagal menyimpan izin lokasi.");
+      setSimpanLokasi("gagal");
+    }
+  };
   const gantiAktif = async (c: { name: string; active: boolean }) => {
     setMengubah(c.name);
     setGalatAktif("");
@@ -445,11 +474,11 @@ export function ProfilPetani({
               </button>
               <div className="flex flex-col gap-1 min-w-0">
                 <h1 className="font-rubik text-[26px] leading-[34px] font-bold text-[#121315] m-0 xl:whitespace-nowrap">
-                  Profil Petani
+                  Profil &amp; Pengaturan
                 </h1>
                 <p className="text-[14px] leading-5 text-[#3F4142] m-0 text-balance">
-                  Pusat pengelolaan identitas petani, informasi usaha tani, data
-                  lahan, komoditas, dan kata sandi akun.
+                  Identitas petani, usaha tani, lahan, komoditas, akun, dan
+                  privasi lokasi.
                 </p>
               </div>
             </div>
@@ -548,13 +577,6 @@ export function ProfilPetani({
                   <I n="edit" size={13} className="stroke-[2.1]" />
                   <span>Edit Profil</span>
                 </button>
-                <Link
-                  href="/dasbor/pengaturan"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] hover:bg-[#252C24] hover:text-white border border-[#EFEFEF] text-[#121315] px-4 py-2 text-xs font-semibold transition-colors"
-                >
-                  <I n="gear" size={13} className="stroke-[2.1]" />
-                  <span>Pengaturan</span>
-                </Link>
               </div>
             </div>
 
@@ -693,7 +715,7 @@ export function ProfilPetani({
               ["identitas", "Identitas & Usaha"],
               ["lahan", "Data Lahan"],
               ["komoditas", "Komoditas Pertanian"],
-              ["keamanan", "Kata Sandi & Akun"],
+              ["keamanan", "Akun & Pengaturan"],
             ].map(([k, label]) => (
               <button
                 key={k}
@@ -1285,13 +1307,13 @@ export function ProfilPetani({
             </div>
           )}
 
-          {/* TAB 4: Keamanan */}
+          {/* TAB 4: Akun & Pengaturan */}
           {tab === "keamanan" && (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
               <section
                 id="sec-keamanan"
                 aria-label="Keamanan dan Akun"
-                className={`${KARTU} xl:col-span-12 justify-between`}
+                className={`${KARTU} xl:col-span-7 justify-between`}
               >
                 <div
                   className="pointer-events-none absolute inset-0 bg-[radial-gradient(180px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]"
@@ -1362,6 +1384,79 @@ export function ProfilPetani({
                       <span>Keluar dari Akun</span>
                     </button>
                   </form>
+                </div>
+              </section>
+
+              <section
+                id="sec-privasi"
+                aria-label="Izin Data dan Lokasi"
+                className={`${KARTU} xl:col-span-5`}
+              >
+                <div
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(180px_circle_at_94%_6%,rgba(87,165,48,0.07),transparent_70%)]"
+                  aria-hidden="true"
+                />
+                <div className="relative z-10 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="w-9 h-9 rounded-full bg-[#F7F8F7] border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0"
+                        aria-hidden="true"
+                      >
+                        <I n="shield" size={16} />
+                      </span>
+                      <div className="flex flex-col gap-0.5">
+                        <h2 className="font-rubik text-[16px] leading-[23px] font-bold text-[#121315] m-0">
+                          Privasi &amp; Lokasi
+                        </h2>
+                        <p className="text-xs text-[#3F4142] m-0 text-balance">
+                          Atur izin lokasi untuk cuaca dan peta.
+                        </p>
+                      </div>
+                    </div>
+                    {(simpanLokasi === "menyimpan" ||
+                      simpanLokasi === "tersimpan") && (
+                      <span
+                        role="status"
+                        className="text-[11px] font-semibold text-[#3F7F20] shrink-0"
+                      >
+                        {simpanLokasi === "menyimpan"
+                          ? "Menyimpan…"
+                          : "Tersimpan"}
+                      </span>
+                    )}
+                  </div>
+
+                  <label className="rounded-2xl bg-[#F7F8F7]/65 border border-[#EFEFEF]/80 px-3 py-2 flex items-center justify-between gap-3 text-xs cursor-pointer">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-semibold text-[#121315]">
+                        Izin lokasi untuk cuaca dan peta
+                      </span>
+                      <span className="text-[11px] text-[#3F4142]">
+                        Dipakai untuk prakiraan cuaca BMKG dan titik lahan di
+                        peta
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={izinLokasi}
+                      disabled={!profil || simpanLokasi === "menyimpan"}
+                      onChange={(e) => ubahIzinLokasi(e.target.checked)}
+                      className="rounded border-[#EFEFEF] accent-[#57A530] w-4 h-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                    />
+                  </label>
+
+                  {!profil && (
+                    <p className="m-0 text-[11px] text-[#3F4142]">
+                      Lengkapi Informasi Pribadi terlebih dahulu untuk mengubah
+                      izin lokasi.
+                    </p>
+                  )}
+                  {galatLokasi && (
+                    <p role="alert" className="m-0 text-[11px] text-red-700">
+                      {galatLokasi}
+                    </p>
+                  )}
                 </div>
               </section>
             </div>
