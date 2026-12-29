@@ -185,9 +185,9 @@ export default async function Dasbor() {
     },
     {
       judul: "Siap Jual",
-      nilai: kg(panen.siap),
+      nilai: kg(panen.bebas),
       lencana: `${siapPersen}% siap`,
-      ket: `${kg(panen.bebas)} bebas`,
+      ket: `bebas dari ${kg(panen.siap)} siap`,
       varian: "siap",
       ikon: <polyline points="20 6 9 17 4 12" />,
     },

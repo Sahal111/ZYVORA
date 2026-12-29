@@ -328,6 +328,15 @@ describe("sesi dan kepemilikan (T-032)", () => {
     expect(await status(11)).toBe("failed");
   });
 
+  it("galat mentah run tidak sampai ke klien", async () => {
+    const a = api([]); // skrip model kosong: model() melempar "skrip model habis"
+    const hasil = await (await a.postRun(post({ inputText: "halo" }))).json();
+    const lihat = await (await a.getRun(new Request("http://x"), hasil.runId)).json();
+    expect(hasil.status).toBe("failed");
+    expect(t.agent_runs[0].error).toBe("skrip model habis");
+    expect(JSON.stringify([hasil, lihat])).not.toContain("skrip model");
+  });
+
   it("GET tidak membocorkan user_id pemilik", async () => {
     const a = api([() => say("Halo.")]);
     const { runId } = await (

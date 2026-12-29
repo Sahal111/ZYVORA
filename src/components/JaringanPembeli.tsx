@@ -190,9 +190,6 @@ export function JaringanPembeli({
               {ditinjau} Prospek
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
-                Temuan web
-              </span>
               <span className="text-xs text-[#3F4142] whitespace-nowrap">
                 Belum dinilai
               </span>

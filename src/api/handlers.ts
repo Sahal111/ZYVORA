@@ -31,6 +31,9 @@ const DecisionBody = z.discriminatedUnion("decision", [
 const Id = z.uuid();
 // Jauh di atas batas 300 detik route: run 'running' yang lebih lama berarti prosesnya sudah mati.
 const BATAS_RUN_MS = 10 * 60_000;
+// Galat mentah tetap tersimpan di database dan log; klien hanya menerima pesan umum.
+const PESAN_GAGAL = "agen tidak bisa menyelesaikan tugas";
+const tanpaDetail = (o: RunOutcome): RunOutcome => (o.status === "failed" ? { ...o, error: PESAN_GAGAL } : o);
 
 async function body<T>(req: Request, schema: z.ZodType<T>) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
@@ -99,7 +102,7 @@ export function createApi(deps: ApiDeps) {
       return await balas(req, async (lapor) => {
         lapor?.({ type: "run", runId: runId as string });
         const out = await runAgent(runId as string, farmer.id, deps.model(), lapor);
-        return { runId, ...out };
+        return { runId, ...tanpaDetail(out) };
       });
     } catch (e) {
       return serverError(e);
@@ -122,6 +125,7 @@ export function createApi(deps: ApiDeps) {
       if (!found || found.user_id !== farmer.userId)
         return fail(404, "Run tidak ditemukan");
       const { user_id: _pemilik, ...run } = found;
+      if (run.error) run.error = PESAN_GAGAL;
       // Hanya tampilan, database tidak diubah. Umur dihitung dari updated_at karena run bisa dilanjutkan lama setelah dibuat.
       if (run.status === "running" && Date.now() - Date.parse(run.updated_at) > BATAS_RUN_MS) {
         run.status = "failed";
@@ -215,7 +219,7 @@ export function createApi(deps: ApiDeps) {
         return json({ runId: a.run_id, status: "rejected" });
       return await balas(req, async (lapor) => {
         const out: RunOutcome = await runAgent(a.run_id, farmer.id, deps.model(), lapor);
-        return { runId: a.run_id, ...out };
+        return { runId: a.run_id, ...tanpaDetail(out) };
       });
     } catch (e) {
       return serverError(e);

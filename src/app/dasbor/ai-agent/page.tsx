@@ -10,12 +10,18 @@ export const metadata = { title: "AI Agent | Zyvoplan by ZYVORA" };
 
 const huruf = (s: string) => s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 
-// Titik lahan = titik desa menurut BMKG (profil hanya menyimpan kode wilayah). Gagal atau tanpa izin = tanpa pin.
-const lokasiLahan = (farmerId: string) =>
-  getWeatherForecast({}, farmerId).then((c) => c.point, (e) => {
-    console.error("lokasi lahan:", e);
+// Cuaca dan titik lahan (titik desa menurut BMKG) dari satu panggilan. Gagal atau tanpa izin = tanpa keduanya.
+const cuacaLahan = (farmerId: string) =>
+  getWeatherForecast({}, farmerId).catch((e) => {
+    console.error("cuaca lahan:", e);
     return null;
   });
+
+function ringkasCuaca(c: Awaited<ReturnType<typeof cuacaLahan>>) {
+  if (!c) return "Cuaca tidak tersedia";
+  const h = c.days[0];
+  return `${h.offset ? `${h.label}: ` : ""}${h.slots[0].desc}, ${h.minTempC}–${h.maxTempC}°C · BMKG${c.stale ? " (cache)" : ""}`;
+}
 
 // Titik kota = rata-rata koordinat pasarnya (data WFP). Gagal = peta tanpa sorotan kota.
 async function titikKota() {
@@ -34,10 +40,10 @@ async function titikKota() {
 
 export default async function Halaman() {
   const petani = await requireFarmer();
-  const [profil, prospek, lahan, kotaPasar, menunggu, riwayat] = await Promise.all([
+  const [profil, prospek, cuaca, kotaPasar, menunggu, riwayat] = await Promise.all([
     getFarmerProfile(petani.id),
     daftarProspek(petani.id),
-    lokasiLahan(petani.id),
+    cuacaLahan(petani.id),
     titikKota(),
     // Draf yang masih menunggu keputusan dibuka lagi setelah pindah halaman atau refresh.
     getSupabase().from("agent_runs").select("id").eq("user_id", petani.userId).eq("status", "awaiting_approval").order("created_at", { ascending: false }).limit(1).maybeSingle(),
@@ -59,5 +65,5 @@ export default async function Halaman() {
   });
   const stok = Object.fromEntries(profil.crops.map((c) => [c.commodity, c.stokSiapJualKg]));
   const ditawarkan = Object.fromEntries(sedangDitawarkan(prospek.flatMap((p) => p.prospect_offers)));
-  return <AiAgent riwayat={riwayat.data ?? []} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
+  return <AiAgent riwayat={riwayat.data ?? []} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} cuaca={ringkasCuaca(cuaca)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan: cuaca?.point ?? null, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
 }

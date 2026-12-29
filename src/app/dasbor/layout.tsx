@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Inisial } from "@/components/Inisial";
 import Link from "next/link";
 import { DasborShell } from "@/components/DasborShell";
 import { MenuDasbor } from "@/components/MenuDasbor";
@@ -76,13 +76,7 @@ export default async function DasborLayout({
           className="group -m-1 flex min-w-0 items-center gap-3 rounded-xl p-1 transition-colors duration-[180ms] hover:bg-white/[0.06]"
         >
           <div className="relative shrink-0">
-            <Image
-              src="/landing/avatar.jpg"
-              alt={nama}
-              width={40}
-              height={40}
-              className="h-10 w-10 rounded-full object-cover ring-1 ring-white/20"
-            />
+            <Inisial nama={nama} className="h-10 w-10 rounded-full ring-1 ring-white/20" />
             <span
               className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#5E9E4E] ring-2 ring-[#161917]"
               title="Akun Aktif"
@@ -177,13 +171,7 @@ export default async function DasborLayout({
   const mobileFooter = (
     <div className="flex items-center justify-between gap-3">
       <Link href="/profil" className="flex min-w-0 items-center gap-2.5">
-        <Image
-          src="/landing/avatar.jpg"
-          alt={nama}
-          width={36}
-          height={36}
-          className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-[#E5E8E3]"
-        />
+        <Inisial nama={nama} className="h-9 w-9 shrink-0 rounded-full ring-1 ring-[#E5E8E3]" />
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-sm font-semibold text-[#161917]">
             {nama}

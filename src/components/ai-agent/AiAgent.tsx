@@ -36,6 +36,7 @@ const GAYA_PRESET = [
 
 export function AiAgent({
   kota,
+  cuaca,
   saran,
   stok,
   ditawarkan = {},
@@ -43,6 +44,7 @@ export function AiAgent({
   runMenunggu,
   riwayat,
 }: OpsiSambung & {
+  cuaca: string;
   ditawarkan?: Record<string, number>;
   peta: DataPeta;
   runMenunggu: string | null;
@@ -278,7 +280,7 @@ export function AiAgent({
                     {kota}
                   </span>
                   <span className="font-semibold text-[#3F7F20] tabular-nums text-[11px]">
-                    Cuaca: tanya agen
+                    {cuaca}
                   </span>
                 </div>
               </div>
@@ -368,6 +370,10 @@ export function AiAgent({
                         aria-label="Instruksi untuk AI Agent"
                         className="w-full min-w-0 bg-transparent border-0 p-0 text-xs text-[#121315] placeholder:text-[#3F4142] focus:outline-hidden focus:ring-0"
                         value={teks}
+                        maxLength={1000}
+                        required
+                        pattern=".*\S.*"
+                        title="Tulis pertanyaan dulu."
                         onChange={(e) => setTeks(e.target.value)}
                       />
                     </div>

@@ -124,6 +124,7 @@
 | 2026-12-29 | Claude (Claude Sonnet 5.6) | Rebranding F03: teks UI dan dokumen aktif | Refactoring, dokumentasi | (isi nama) |
 | 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F05: cek angka pesan penawaran, uji | Debugging, pembuatan kode | (isi nama) |
 | 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F06 dan F07: estimasi, migrasi 0041, uji | Debugging, pembuatan kode | (isi nama) |
+| 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F14–F18 dan F20: AI Agent, Jaringan Pembeli, Beranda, avatar, uji | Debugging, pembuatan kode | (isi nama) |
 
 ## Cara mengisi
 

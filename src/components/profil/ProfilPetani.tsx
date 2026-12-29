@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Inisial } from "@/components/Inisial";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -396,13 +396,7 @@ export function ProfilPetani({
 
         <div className="mx-4 p-3 rounded-2xl bg-[#252C24]/75 border border-white/10 flex flex-col gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <Image
-              src="/landing/avatar.jpg"
-              alt={nama}
-              width={40}
-              height={40}
-              className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-[#57A530]/70"
-            />
+            <Inisial nama={nama} className="w-10 h-10 rounded-full shrink-0 ring-2 ring-[#57A530]/70" />
             <div className="min-w-0 flex flex-col leading-none">
               <span className="text-[14px] leading-5 font-semibold text-white truncate">
                 {nama}
@@ -513,14 +507,7 @@ export function ProfilPetani({
                 aria-hidden="true"
               />
               <div className="relative z-10 flex items-center gap-3 sm:gap-4 min-w-0">
-                <Image
-                  id="hero-avatar"
-                  src="/landing/avatar.jpg"
-                  alt={nama}
-                  width={56}
-                  height={56}
-                  className="w-14 h-14 rounded-full object-cover ring-2 ring-[#57A530]/35 shrink-0"
-                />
+                <Inisial nama={nama} className="w-14 h-14 rounded-full ring-2 ring-[#57A530]/35 shrink-0" />
                 <div className="flex flex-col gap-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
