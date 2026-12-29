@@ -5,7 +5,7 @@ export type Tab = "semua" | "persetujuan" | "disetujui" | "negosiasi" | "kesepak
 export type Offer = {
   id: string; nomor: number; prospek: number; pembeli: string; phone: string | null; email: string | null; lokasiPembeli: string;
   komoditas: string; volume: number; harga: number; tanggalButuh: string; disetujui: string | null; dikirim: string | null;
-  pesan: string; status: Status; balasan: string | null; hargaTawar: number | null;
+  pesan: string; status: Status; balasan: string | null; hargaTawar: number | null; diterima: string | null;
 };
 
 export const formatRp = (n: number) => "Rp" + Number(n || 0).toLocaleString("id-ID");
@@ -19,3 +19,6 @@ export const STATUS_META: Record<Status, { label: string; cls: string; dot: stri
   ditolak: { label: 'Ditolak', cls: 'bg-price-down/10 border border-price-down/30 text-price-down', dot: 'bg-price-down' }
 };
 
+
+// Tampilan status: kesepakatan yang barangnya sudah diterima ditandai selesai.
+export const metaPenawaran = (o: Offer) => o.diterima ? { ...STATUS_META.kesepakatan, label: "Selesai, Diterima Pembeli" } : STATUS_META[o.status];

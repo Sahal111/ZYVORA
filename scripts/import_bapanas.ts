@@ -8,6 +8,7 @@
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
+import { fetchApify } from "../src/lib/apify";
 import { daftarProvinsi, isRealDate, upsertByDate } from "../src/lib/importPrices";
 
 type Baris = { date: string; province: string; city: string; commodity: string; unit: string; priceIdr: number; priceLevel: string };
@@ -42,9 +43,8 @@ async function dariApify(): Promise<Baris[]> {
   const token = process.env.APIFY_TOKEN;
   if (!token) throw new Error("APIFY_TOKEN belum diisi.");
   const provinces = daftarProvinsi(process.env.BAPANAS_PROVINCES);
-  const res = await fetch("https://api.apify.com/v2/acts/fuschia_flyer~indonesia-food-prices/run-sync-get-dataset-items", {
+  const res = await fetchApify(token, "https://api.apify.com/v2/acts/fuschia_flyer~indonesia-food-prices/run-sync-get-dataset-items", {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     // maxItems membatasi biaya (Apify menagih per baris); Jawa Barat sekitar 540 baris sekali ambil.
     // shortcut: satu panggilan sinkron untuk semua provinsi; pecah per provinsi bila kena batas waktu.
     body: JSON.stringify({ geography: "city", provinces, priceLevels: ["consumer"], maxItems: 800 * provinces.length }),

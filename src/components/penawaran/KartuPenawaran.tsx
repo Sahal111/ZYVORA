@@ -160,7 +160,7 @@ export function KartuKesepakatan({ o, onDetail }: { o: Offer } & Aksi) {
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
-      <Kepala id={o.id} info="Disepakati" judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks="Kesepakatan Final" />} />
+      <Kepala id={o.id} info={o.diterima ? `Diterima ${o.diterima}` : "Disepakati"} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={o.diterima ? "Selesai, Diterima" : "Kesepakatan Final"} />} />
       <Angka o={o} />
       <div className={KAKI_LIPAT}>
         <TombolDetail onClick={() => onDetail(o.id)} />

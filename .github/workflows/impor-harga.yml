@@ -2,7 +2,7 @@ name: Impor harga bulanan
 
 on:
   schedule:
-    - cron: "0 3 25 * *" # tanggal 25, 10.00 WIB
+    - cron: "0 3 10,25 * *" # tanggal 10 dan 25, 10.00 WIB; terbitan HDX bisa terlambat
   workflow_dispatch: # tombol "Run workflow"
 
 permissions:

@@ -73,7 +73,7 @@ npm run import -- data/wfp_food_prices_idn.csv --retrieved=2026-12-24
 ```
 **Perhatian:** setiap impor **mengganti semua data WFP** di database. Jangan mengimpor berkas subset (mis. data uji di `src/test/fixtures/`).
 
-**Impor otomatis:** `.github/workflows/impor-harga.yml` mengunduh data HDX dan mengimpornya tiap tanggal 25. Perlu secret `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di GitHub (Settings → Secrets and variables → Actions).
+**Impor otomatis:** `.github/workflows/impor-harga.yml` mengunduh data HDX dan mengimpornya tiap tanggal 10 dan 25. Perlu secret `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di GitHub (Settings → Secrets and variables → Actions).
 
 **Harga Bapanas (bawaan Jawa Barat):** `.github/workflows/impor-bapanas.yml` mengambil semua komoditas tiap 5 hari lewat Apify (berbayar per baris). Tambahkan secret `APIFY_TOKEN`. Untuk provinsi lain, isi variable `BAPANAS_PROVINCES` (dipisah koma); biaya naik mengikuti jumlah baris.
 

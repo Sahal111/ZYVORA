@@ -358,12 +358,12 @@ Dampak ke route, API, DB, env, penyimpanan: **tidak ada**, karena nama lama tida
 - Aktual: CSV WFP di repo berakhir **15 November 2026**. Bila database sama, mulai sekitar **16 Januari 2027** data WFP berlabel LAMA.
 - Akar: sumber bulanan/terlambat. Dampak: agen menolak menyarankan harga untuk wilayah tanpa Bapanas. Isi database asli Unverified: cek sebelum demo.
 
-**F11 · Hasil pencarian pembeli tidak disaring** — Confirmed
+**F11 · Hasil pencarian pembeli tidak disaring** — Selesai (lolos uji web 29 Des 2026)
 - Jaringan Pembeli · `cariProspek` · `prospek.ts:302-350`
 - Aktual: kata kunci `grosir <komoditas>` di kabupaten petani, 5 hasil, semua disimpan; tidak ada pemeriksaan relevansi. Dedup hanya nama+lokasi+komoditas persis.
 - Dampak: toko tidak relevan masuk daftar (diberi status "perlu ditinjau"). Akar: tidak ada filter kategori.
 
-**F12 · Status pengiriman terpisah dari penawaran** — Confirmed
+**F12 · Status pengiriman terpisah dari penawaran** — Selesai (lolos uji web 29 Des 2026)
 - Jadwal · `selesaikanPengiriman` · `jadwal.ts:269`
 - Aktual: pengiriman selesai hanya tersimpan di JSON jadwal; penawaran tetap `kesepakatan`. Server menolak pembatalan, tetapi status di Penawaran tidak menunjukkan selesai.
 - Akar: dua penyimpanan. Dampak: petani tidak tahu dari Penawaran bahwa barang sudah diterima. Saran: tampilkan status dari jadwal (tanpa tabel baru).

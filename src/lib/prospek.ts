@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
+import { fetchApify } from "./apify";
 import { idKesepakatan } from "./jadwal";
 import { cekStok } from "./panen";
 import { getSupabase } from "./supabase";
@@ -342,9 +343,8 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
     if (jatah.error) throw new Error(jatah.error.message);
     if (!jatah.data) return { ok: false as const, galat: `Batas ${BATAS_CARI_HARIAN} pencarian per hari sudah tercapai. Coba lagi besok.` };
     // fields: hanya kolom yang dipakai, supaya respons tetap kecil.
-    const res = await fetch("https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?fields=title,address,city,categoryName,phone,location", {
+    const res = await fetchApify(token, "https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?fields=title,address,city,categoryName,phone,location", {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       // maxCrawledPlacesPerSearch membatasi biaya: Apify menagih per tempat.
       body: JSON.stringify({
         searchStringsArray: [`grosir ${komoditas}`],

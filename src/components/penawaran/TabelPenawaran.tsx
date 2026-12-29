@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatRp, STATUS_META, type Offer } from "./data";
+import { formatRp, metaPenawaran, STATUS_META, type Offer } from "./data";
 import { IkonCari, IkonPanahTabel } from "./ikon";
 
 const PILIHAN = "border-0 bg-transparent py-1 pl-1 pr-6 text-xs font-semibold text-light-on-surface focus:ring-0 cursor-pointer";
@@ -63,7 +63,7 @@ export function TabelPenawaran({ daftar, onDetail }: { daftar: Offer[]; onDetail
                 </tr>
               )}
               {tampil.map((o) => {
-                const st = STATUS_META[o.status];
+                const st = metaPenawaran(o);
                 return (
                   <tr key={o.id} className="group hover:bg-light-surface-variant/75 transition-colors">
                     <td className="py-3.5 px-lg whitespace-nowrap">
