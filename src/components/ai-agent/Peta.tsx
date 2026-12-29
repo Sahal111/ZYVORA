@@ -42,8 +42,18 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
   const [mati, setMati] = useState<string[]>([]);
   const [info, setInfo] = useState<string[] | null>(null);
   const [galat, setGalat] = useState("");
+  const [siap, setSiap] = useState(false);
+  // data jadi objek baru tiap router.refresh(); bandingkan isinya supaya peta tidak disusun ulang.
+  const isi = JSON.stringify(data);
+
+  // Menyusun peta 3D membekukan browser sebentar: tampilkan halaman dulu.
+  useEffect(() => {
+    const t = setTimeout(() => setSiap(true), 100);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
+    if (!siap) return;
     const el = wadah.current!;
     let r: T.WebGLRenderer;
     try {
@@ -258,7 +268,7 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
       r.dispose();
       r.domElement.remove();
     };
-  }, [data]);
+  }, [isi, siap]);
 
   useEffect(() => {
     kini.current = kegiatan;
@@ -267,7 +277,7 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
 
   useEffect(() => {
     pin.current.forEach((o) => (o.visible = !mati.includes(o.userData.status)));
-  }, [mati, data]);
+  }, [mati, isi, siap]);
 
   return (
     <div className="flex flex-col gap-2">
@@ -284,6 +294,7 @@ export function Peta({ data, kegiatan }: { data: DataPeta; kegiatan: Aktivitas }
           className="w-full cursor-grab overflow-hidden rounded-[20px] bg-[#F5F4F0] active:cursor-grabbing"
           style={{ height: 660 }}
         />
+        {!siap && <p className="pointer-events-none absolute inset-0 m-0 grid place-items-center text-sm text-[#3F4142]">Memuat peta…</p>}
         <div ref={lapisan} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" />
         {kegiatan.teks && (
           <p
