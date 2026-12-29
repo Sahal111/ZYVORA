@@ -167,9 +167,13 @@ export default async function Dasbor() {
 
   const kartu: {
     judul: string;
+    judulMobile?: string;
     nilai: string;
+    nilaiMobile?: string;
     lencana: string;
+    lencanaMobile?: string;
     ket: string;
+    ketMobile?: string;
     varian: "netral" | "siap" | "kontras" | "tinjau" | "gelap";
     ikon: React.ReactNode;
   }[] = [
@@ -178,6 +182,7 @@ export default async function Dasbor() {
       nilai: kg(dipetik.reduce((n, l) => n + l.volume_kg, 0)),
       lencana: `${komoditasDipetik} komoditas`,
       ket: `${dipetik.length} lot dipetik`,
+      ketMobile: `${dipetik.length} lot`,
       varian: "netral",
       ikon: (
         <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
@@ -193,6 +198,7 @@ export default async function Dasbor() {
     },
     {
       judul: "Jaringan Pembeli",
+      judulMobile: "Pembeli",
       nilai: `${calon.length} Prospek`,
       lencana: `${berminat} berminat`,
       ket: `${adaKontak} ada kontak`,
@@ -206,9 +212,13 @@ export default async function Dasbor() {
     },
     {
       judul: "Penawaran Aktif",
+      judulMobile: "Penawaran",
       nilai: `${tawaran.length} Penawaran`,
+      nilaiMobile: `${tawaran.length} Aktif`,
       lencana: `${nPersetujuan} perlu tinjau`,
+      lencanaMobile: `${nPersetujuan} tinjau`,
       ket: `${nDisetujui} disetujui`,
+      ketMobile: `${nDisetujui} setuju`,
       varian: "tinjau",
       ikon: (
         <>
@@ -236,7 +246,7 @@ export default async function Dasbor() {
     <section
       id="ringkasan"
       aria-label="Ringkasan Metrik"
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
+      className="grid grid-cols-3 gap-1.5 min-[390px]:gap-2 sm:gap-3 @[940px]:grid-cols-5 @[940px]:gap-3.5 @[1080px]:gap-4"
     >
       {kartu.map((k) => {
         const gelap = k.varian === "gelap";
@@ -250,35 +260,117 @@ export default async function Dasbor() {
           k.varian === "siap"
             ? "bg-[#161917] text-white"
             : k.varian === "kontras"
-              ? "bg-white ring-1 ring-inset ring-[#E5E8E3] shadow-[0_1px_2px_rgba(22,25,23,0.05)] text-[#161917]"
+              ? "bg-[#EBF5E9] text-[#27642A] sm:bg-white sm:text-[#161917] sm:ring-1 sm:ring-inset sm:ring-[#E5E8E3] sm:shadow-[0_1px_2px_rgba(22,25,23,0.05)]"
               : k.varian === "tinjau"
                 ? "bg-[#F6F8F5] ring-1 ring-inset ring-[#E5E8E3] text-[#161917]"
                 : gelap
                   ? "bg-white/10 ring-1 ring-inset ring-white/20 text-white"
                   : "bg-[#F6F8F5] ring-1 ring-inset ring-[#E5E8E3] text-[#525652]";
+        const tampilBadgeMobile = k.varian === "siap" || k.varian === "kontras";
+
+        if (gelap) {
+          return (
+            <article
+              key={k.judul}
+              className="relative col-span-2 flex min-w-0 flex-row items-center justify-between gap-2 overflow-hidden rounded-[16px] border border-[#161917] bg-[#161917] p-2.5 text-white shadow-[0_2px_6px_rgba(23,25,24,0.08)] sm:p-3.5 @[940px]:col-span-1 @[940px]:flex-col @[940px]:items-stretch @[940px]:justify-between @[940px]:gap-2.5 @[940px]:rounded-[20px] @[940px]:p-3 @[1080px]:gap-3 @[1080px]:p-4"
+            >
+              <div className="relative z-10 flex min-w-0 flex-col gap-0.5 @[940px]:contents">
+                <div className="flex min-w-0 items-center justify-between gap-1.5 @[1080px]:gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 @[940px]:flex-nowrap">
+                    <span className="min-w-0 truncate text-[8.5px] font-semibold uppercase tracking-[0.015em] text-white/80 min-[400px]:text-[9px] sm:text-[10.5px] sm:tracking-wider @[940px]:text-[10px] @[940px]:tracking-[0.015em] @[1080px]:text-xs @[1080px]:tracking-wider">
+                      {k.judul}
+                    </span>
+                    <span
+                      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-[8.5px] font-semibold tabular-nums min-[400px]:text-[9px] @[940px]:hidden ${lencanaKelas}`}
+                    >
+                      {k.lencana}
+                    </span>
+                  </div>
+                  <span
+                    className={`hidden h-7 w-7 shrink-0 items-center justify-center rounded-full @[940px]:inline-flex @[1080px]:h-8 @[1080px]:w-8 ${ikonKelas}`}
+                    aria-hidden="true"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      {k.ikon}
+                    </svg>
+                  </span>
+                </div>
+                <div className="relative z-10 flex min-w-0 flex-col gap-0.5 @[940px]:gap-1">
+                  <p className="m-0 min-w-0 truncate font-rubik text-[15px] leading-tight font-bold tabular-nums text-white sm:text-[18px] @[940px]:text-[16px] @[1040px]:text-[18px] @[1120px]:text-[21px]">
+                    {k.nilai}
+                    {harga && (
+                      <span className="text-[10px] font-normal text-white/70 sm:text-xs @[940px]:hidden">
+                        /kg
+                      </span>
+                    )}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span
+                      className={`hidden items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-semibold tabular-nums @[940px]:inline-flex @[1080px]:px-2.5 @[1080px]:text-xs ${lencanaKelas}`}
+                    >
+                      {k.lencana}
+                    </span>
+                    <span
+                      className="max-w-full truncate text-[9.5px] text-white/75 sm:text-[11px] @[1080px]:text-xs"
+                      title={k.ket}
+                    >
+                      {k.ket}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`relative z-10 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 @[940px]:hidden ${ikonKelas}`}
+                aria-hidden="true"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  {k.ikon}
+                </svg>
+              </span>
+            </article>
+          );
+        }
 
         return (
           <article
             key={k.judul}
-            className={
-              gelap
-                ? "relative flex flex-col justify-between gap-3 overflow-hidden rounded-[20px] border border-[#161917] bg-[#161917] p-4 text-white shadow-[0_2px_6px_rgba(23,25,24,0.08)]"
-                : "group relative flex flex-col justify-between gap-3 overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all duration-200 hover:border-[#5E9E4E]/50 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)]"
-            }
+            className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#E5E8E3] bg-white p-2 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all duration-200 hover:border-[#5E9E4E]/50 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)] min-[390px]:p-2.5 sm:gap-2.5 sm:p-3.5 @[940px]:gap-2.5 @[940px]:rounded-[20px] @[940px]:p-3 @[1080px]:gap-3 @[1080px]:p-4"
           >
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <span
-                className={`text-xs font-semibold uppercase tracking-wider ${gelap ? "text-white/80" : "text-[#525652]"}`}
-              >
-                {k.judul}
+            <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-1.5 @[1080px]:gap-2">
+              <span className="min-w-0 truncate text-[8.5px] font-semibold uppercase tracking-normal text-[#525652] min-[400px]:text-[9px] sm:text-[10.5px] sm:tracking-wider @[940px]:text-[10px] @[940px]:tracking-[0.015em] @[1080px]:text-xs @[1080px]:tracking-wider">
+                {k.judulMobile ? (
+                  <>
+                    <span className="sm:hidden">{k.judulMobile}</span>
+                    <span className="hidden sm:inline">{k.judul}</span>
+                  </>
+                ) : (
+                  k.judul
+                )}
               </span>
               <span
-                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${ikonKelas}`}
+                className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full min-[400px]:h-5 min-[400px]:w-5 sm:h-7 sm:w-7 @[1080px]:h-8 @[1080px]:w-8 ${ikonKelas}`}
                 aria-hidden="true"
               >
                 <svg
-                  width="14"
-                  height="14"
+                  className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -290,24 +382,53 @@ export default async function Dasbor() {
                 </svg>
               </span>
             </div>
-            <div className="relative z-10 flex flex-col gap-1">
+            <div className="relative z-10 flex min-w-0 flex-col gap-1">
               <p
-                className={`m-0 whitespace-nowrap font-rubik text-[18px] leading-tight font-bold tabular-nums xl:text-[21px] ${gelap ? "text-white" : "text-[#161917]"}`}
+                className="m-0 min-w-0 truncate font-rubik text-[12px] leading-tight font-bold tabular-nums text-[#161917] min-[390px]:text-[13.5px] sm:text-[17px] @[940px]:text-[16px] @[1040px]:text-[18px] @[1120px]:text-[21px]"
+                title={k.nilai}
               >
-                {k.nilai}
+                {k.nilaiMobile ? (
+                  <>
+                    <span className="sm:hidden">{k.nilaiMobile}</span>
+                    <span className="hidden sm:inline">{k.nilai}</span>
+                  </>
+                ) : (
+                  k.nilai
+                )}
               </p>
               <div className="flex flex-wrap items-center justify-between gap-1">
-                <span
-                  className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${lencanaKelas}`}
-                >
-                  {k.lencana}
-                </span>
-                <span
-                  className={`max-w-[116px] truncate whitespace-nowrap text-xs ${gelap ? "text-white/75" : "text-[#525652]"}`}
-                  title={k.ket}
-                >
-                  {k.ket}
-                </span>
+                {tampilBadgeMobile ? (
+                  <>
+                    <span
+                      className={`inline-flex items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-semibold tabular-nums sm:px-2.5 sm:text-[11px] @[940px]:px-2 @[940px]:text-[10.5px] @[1080px]:px-2.5 @[1080px]:text-xs ${lencanaKelas}`}
+                    >
+                      {k.lencana}
+                    </span>
+                    <span
+                      className="hidden max-w-full truncate whitespace-nowrap text-[11px] text-[#525652] sm:inline @[940px]:text-[10.5px] @[1080px]:text-xs"
+                      title={k.ket}
+                    >
+                      {k.ket}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[9px] leading-tight text-[#525652] min-[390px]:text-[9.5px] sm:hidden">
+                      {k.lencanaMobile ?? k.lencana} · {k.ketMobile ?? k.ket}
+                    </span>
+                    <span
+                      className={`hidden items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums sm:inline-flex @[940px]:px-2 @[940px]:text-[10.5px] @[1080px]:px-2.5 @[1080px]:text-xs ${lencanaKelas}`}
+                    >
+                      {k.lencana}
+                    </span>
+                    <span
+                      className="hidden max-w-full truncate whitespace-nowrap text-[11px] text-[#525652] sm:inline @[940px]:text-[10.5px] @[1080px]:text-xs"
+                      title={k.ket}
+                    >
+                      {k.ket}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </article>

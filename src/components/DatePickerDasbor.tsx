@@ -51,6 +51,7 @@ export function DatePickerDasbor({
   open,
   onOpenChange,
   onSelectDate,
+  idSuffix = "",
 }: {
   todayIso: string;
   selectedIso: string;
@@ -60,6 +61,7 @@ export function DatePickerDasbor({
   open: boolean;
   onOpenChange: (next: boolean) => void;
   onSelectDate: (iso: string) => void;
+  idSuffix?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const initView = parseIso(selectedIso);
@@ -67,6 +69,9 @@ export function DatePickerDasbor({
 
   useEffect(() => {
     if (!open) return;
+    if (!wrapRef.current || wrapRef.current.getClientRects().length === 0) {
+      return;
+    }
     const p = parseIso(selectedIso);
     setView({ y: p.y, m: p.m });
     const onDocClick = (e: MouseEvent) => {
@@ -109,26 +114,29 @@ export function DatePickerDasbor({
   };
 
   return (
-    <div ref={wrapRef} id="dashboard-date-picker" className="relative">
+    <div
+      ref={wrapRef}
+      id={`dashboard-date-picker${idSuffix}`}
+      className="relative"
+    >
       <button
         type="button"
-        id="date-picker-btn"
+        id={`date-picker-btn${idSuffix}`}
         aria-haspopup="true"
         aria-expanded={open}
-        aria-controls="date-picker-popover"
+        aria-controls={`date-picker-popover${idSuffix}`}
         onClick={(e) => {
           e.stopPropagation();
           onOpenChange(!open);
         }}
-        className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#E5E8E3] bg-white py-1.5 pl-1.5 pr-3.5 text-[14px] leading-5 text-[#161917] shadow-[0_1px_2px_rgba(17,21,18,0.03)] transition-all duration-200 hover:border-[#3D8B40]/45 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)] focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/25"
+        className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E5E8E3] bg-white py-1 pl-1.5 pr-2.5 text-xs leading-4 text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all duration-200 hover:border-[#3D8B40]/45 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)] focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/25 lg:gap-2.5 lg:py-1.5 lg:pr-3.5 lg:text-[14px] lg:leading-5"
       >
         <span
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#27642A] transition-colors duration-200 group-hover:bg-[#3D8B40] group-hover:text-white"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#27642A] transition-colors duration-200 group-hover:bg-[#3D8B40] group-hover:text-white lg:h-7 lg:w-7"
           aria-hidden="true"
         >
           <svg
-            width="14"
-            height="14"
+            className="h-3 w-3 lg:h-3.5 lg:w-3.5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -142,7 +150,10 @@ export function DatePickerDasbor({
             <line x1="3" y1="10" x2="21" y2="10" />
           </svg>
         </span>
-        <span id="date-picker-label" className="font-semibold tabular-nums">
+        <span
+          id={`date-picker-label${idSuffix}`}
+          className="whitespace-nowrap font-semibold tabular-nums"
+        >
           {labelPendek(selectedIso)}
         </span>
         <svg
@@ -154,7 +165,7 @@ export function DatePickerDasbor({
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className={`text-[#525652] transition-transform duration-200 group-hover:text-[#27642A] ${open ? "rotate-180" : ""}`}
+          className={`h-3.5 w-3.5 shrink-0 text-[#525652] transition-transform duration-200 group-hover:text-[#27642A] ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         >
           <polyline points="6 9 12 15 18 9" />
@@ -163,10 +174,10 @@ export function DatePickerDasbor({
 
       {open && (
         <div
-          id="date-picker-popover"
+          id={`date-picker-popover${idSuffix}`}
           role="dialog"
           aria-label="Pilih tanggal dashboard"
-          className="dasbor-drawer-enter absolute right-0 top-full z-50 mt-2.5 w-[304px] max-w-[calc(100vw-2rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_16px_36px_rgba(23,25,24,0.12),0_2px_8px_rgba(23,25,24,0.04)]"
+          className="dasbor-drawer-enter absolute right-0 top-full z-50 mt-2 w-[296px] max-w-[calc(100vw-2rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-3 shadow-[0_16px_36px_rgba(23,25,24,0.14),0_2px_8px_rgba(23,25,24,0.05)] lg:mt-2.5 lg:w-[304px] lg:p-4 lg:shadow-[0_16px_36px_rgba(23,25,24,0.12),0_2px_8px_rgba(23,25,24,0.04)]"
         >
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#E5E8E3] pb-3">
             <div className="flex min-w-0 items-center gap-2.5">

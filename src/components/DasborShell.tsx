@@ -9,10 +9,24 @@ type MenuCtx = {
   open: boolean;
   toggle: () => void;
   close: () => void;
+  brand: React.ReactNode;
   mobileFooter: React.ReactNode;
 };
 
 const DasborMenuContext = createContext<MenuCtx | null>(null);
+
+export function MobileBrand() {
+  const ctx = useContext(DasborMenuContext);
+  if (!ctx) return null;
+  return (
+    <Link
+      href="/"
+      className="inline-flex min-w-0 items-center gap-2 text-[#161917]"
+    >
+      {ctx.brand}
+    </Link>
+  );
+}
 
 export function MobileMenuButton() {
   const ctx = useContext(DasborMenuContext);
@@ -25,16 +39,16 @@ export function MobileMenuButton() {
       aria-expanded={ctx.open}
       aria-controls="mobile-nav-drawer"
       onClick={ctx.toggle}
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E5E8E3] bg-white text-[#161917] transition-colors duration-[180ms] hover:border-[#3D8B40]/40 lg:hidden"
+      className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-white text-[#161917] transition-colors duration-[180ms] hover:bg-[#F6F8F5] lg:hidden"
     >
       {ctx.open ? (
         <svg
-          width="18"
-          height="18"
+          width="17"
+          height="17"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -44,19 +58,19 @@ export function MobileMenuButton() {
         </svg>
       ) : (
         <svg
-          width="18"
-          height="18"
+          width="17"
+          height="17"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
         >
-          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="7" x2="20" y2="7" />
           <line x1="4" y1="12" x2="20" y2="12" />
-          <line x1="4" y1="18" x2="20" y2="18" />
+          <line x1="4" y1="17" x2="20" y2="17" />
         </svg>
       )}
     </button>
@@ -67,18 +81,27 @@ export function MobileNavDrawer() {
   const ctx = useContext(DasborMenuContext);
   if (!ctx || !ctx.open) return null;
   return (
-    <div
-      id="mobile-nav-drawer"
-      className="dasbor-drawer-enter flex flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-3 shadow-[0_2px_6px_rgba(23,25,24,0.05)] lg:hidden"
-    >
-      <MenuDasbor variant="drawer" onNavigate={ctx.close} />
-      {ctx.mobileFooter && (
-        <>
-          <div className="h-px bg-[#E5E8E3]" aria-hidden="true" />
-          {ctx.mobileFooter}
-        </>
-      )}
-    </div>
+    <>
+      <div
+        id="mobile-nav-backdrop"
+        aria-hidden="true"
+        onClick={ctx.close}
+        className="fixed inset-0 z-40 bg-[#161917]/25 backdrop-blur-[1px] lg:hidden"
+      />
+      <div
+        id="mobile-nav-drawer"
+        role="dialog"
+        aria-label="Menu Navigasi Mobile"
+        className="dasbor-drawer-enter sidebar-scroll fixed inset-x-4 top-[68px] z-50 flex max-h-[calc(100dvh-84px)] flex-col gap-3 overflow-y-auto rounded-[20px] border border-white/10 bg-[#161917] p-4 text-white shadow-[0_20px_44px_rgba(22,25,23,0.34)] lg:hidden"
+      >
+        <MenuDasbor variant="drawer" onNavigate={ctx.close} />
+        {ctx.mobileFooter && (
+          <div className="border-t border-white/10 pt-3">
+            {ctx.mobileFooter}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -101,12 +124,22 @@ export function DasborShell({
     setOpen(false);
   }, [path]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <DasborMenuContext.Provider
       value={{
         open,
         toggle: () => setOpen((v) => !v),
         close: () => setOpen(false),
+        brand,
         mobileFooter,
       }}
     >
@@ -116,18 +149,20 @@ export function DasborShell({
         <div className="flex min-w-0 flex-1 flex-col bg-white">
           {/* Pada sub-halaman (/dasbor/*), tampilkan bar ringkas agar navigasi mobile tetap tersedia. */}
           {!isHome && (
-            <div className="flex flex-col gap-3 border-b border-[#E5E8E3] bg-white px-4 py-3 lg:hidden print:hidden">
-              <div className="flex items-center justify-between gap-3">
-                <Link
-                  href="/"
-                  className="inline-flex min-w-0 items-center gap-2.5 text-[#161917]"
-                >
-                  {brand}
-                </Link>
-                <MobileMenuButton />
+            <>
+              <div className="sticky top-0 z-50 flex h-[60px] items-center justify-between gap-3 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden print:hidden">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <MobileMenuButton />
+                  <Link
+                    href="/"
+                    className="inline-flex min-w-0 items-center gap-2 text-[#161917]"
+                  >
+                    {brand}
+                  </Link>
+                </div>
               </div>
               <MobileNavDrawer />
-            </div>
+            </>
           )}
           {children}
         </div>

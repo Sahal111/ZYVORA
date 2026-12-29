@@ -134,11 +134,12 @@ export function MenuDasbor({
         {MENU.map((item) => {
           const aktif = item.href === path;
           return (
-            <div key={item.href} className="flex flex-col">
+            <div
+              key={item.href}
+              className={`flex flex-col ${item.section === "Preferensi" ? "mt-2 border-t border-white/10 pt-2" : ""}`}
+            >
               {item.section && (
-                <p
-                  className={`m-0 px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[#525652] ${item.section === "Preferensi" ? "pt-2" : "pt-1"}`}
-                >
+                <p className="m-0 px-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/50">
                   {item.section}
                 </p>
               )}
@@ -147,13 +148,19 @@ export function MenuDasbor({
                 prefetch
                 onClick={onNavigate}
                 aria-current={aktif ? "page" : undefined}
-                className={`rounded-full px-3 py-2 text-[14px] leading-5 transition-colors duration-[180ms] ${
+                className={`flex items-center justify-between rounded-full px-3 py-2 text-xs transition-colors duration-[180ms] ${
                   aktif
-                    ? "bg-[#27642A] font-semibold text-white"
-                    : "text-[#525652] hover:bg-[#F6F8F5] hover:text-[#161917]"
+                    ? "bg-[#3D8B40] font-semibold text-white"
+                    : "font-medium text-white/80 hover:bg-white/[0.08] hover:text-white"
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {aktif && (
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-white"
+                    aria-hidden="true"
+                  />
+                )}
               </Link>
             </div>
           );

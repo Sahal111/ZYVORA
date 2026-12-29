@@ -156,12 +156,32 @@ export default async function DasborLayout({
 
   const mobileBrand = (
     <>
-      {logoIcon}
+      <span
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white"
+        aria-hidden="true"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M12 10V4" />
+          <path d="M12 6c2.5-2 5-1.5 5 1-2.5 2-5 1.5-5-1z" />
+          <path d="M12 8c-2.5-2-5-1.5-5 1 2.5 2 5 1.5 5-1z" />
+          <path d="M4 15c4-2 12-2 16 0" />
+          <path d="M6 18.5c3.5-1.5 8.5-1.5 12 0" />
+        </svg>
+      </span>
       <span className="flex min-w-0 flex-col leading-none">
-        <span className="truncate font-rubik text-[14px] leading-5 font-bold tracking-wide text-[#161917]">
+        <span className="truncate font-rubik text-xs font-bold text-[#161917]">
           Zyvoplan
         </span>
-        <span className="mt-0.5 truncate text-[11px] font-semibold text-[#525652]">
+        <span className="mt-0.5 truncate text-[10px] font-medium text-[#525652]">
           by ZYVORA
         </span>
       </span>
@@ -169,20 +189,23 @@ export default async function DasborLayout({
   );
 
   const mobileFooter = (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-2">
       <Link href="/profil" className="flex min-w-0 items-center gap-2.5">
-        <Inisial nama={nama} className="h-9 w-9 shrink-0 rounded-full ring-1 ring-[#E5E8E3]" />
+        <Inisial
+          nama={nama}
+          className="h-9 w-9 shrink-0 rounded-full ring-1 ring-white/20"
+        />
         <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-sm font-semibold text-[#161917]">
+          <span className="truncate text-xs font-semibold text-white">
             {nama}
           </span>
-          <span className="truncate text-xs text-[#525652]">{daerah}</span>
+          <span className="truncate text-[10px] text-white/65">{daerah}</span>
         </span>
       </Link>
       <form action={keluar}>
         <button
           type="submit"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#161917] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors duration-200 hover:bg-[#3D8B40]"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white transition-colors duration-200 hover:bg-white/20"
         >
           Keluar
         </button>

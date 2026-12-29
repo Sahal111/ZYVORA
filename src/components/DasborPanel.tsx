@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import type { Analisis } from "@/lib/analisis";
 import { CommodityDropdown, type CommodityOption } from "./CommodityDropdown";
-import { MobileMenuButton, MobileNavDrawer } from "./DasborShell";
+import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 import { DatePickerDasbor } from "./DatePickerDasbor";
 import { bulan, kota, ribu, rp, sumberData, tgl } from "./format";
 
@@ -50,8 +50,8 @@ const PERIODE_OPSI = [
 
 const CHART_LEFT = 56;
 const CHART_RIGHT = 624;
-const CHART_TOP = 38;
-const CHART_BASELINE = 168;
+const CHART_TOP = 34;
+const CHART_BASELINE = 228;
 const CHART_WIDTH = CHART_RIGHT - CHART_LEFT;
 
 const HBAR_X0 = 82;
@@ -210,7 +210,7 @@ function IkonTugas({ jenis }: { jenis: TugasItem["key"] }) {
 function BadgeTren({ n, tag }: { n: number | null; tag?: string }) {
   if (n === null) {
     return (
-      <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#F6F8F5] px-3 py-1.5 text-[11px] font-semibold tabular-nums text-[#525652] ring-1 ring-inset ring-[#E5E8E3]">
+      <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#F6F8F5] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#525652] ring-1 ring-inset ring-[#E5E8E3] sm:px-3 sm:py-1.5 sm:text-[11px]">
         –
       </span>
     );
@@ -218,7 +218,7 @@ function BadgeTren({ n, tag }: { n: number | null; tag?: string }) {
   const turun = n < 0;
   return (
     <span
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold tabular-nums shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ${
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset sm:px-3 sm:py-1.5 sm:text-[11px] ${
         turun
           ? "bg-rose-500/10 text-[#B3261E] ring-rose-600/20"
           : "bg-[#3D8B40]/10 text-[#27642A] ring-[#3D8B40]/25"
@@ -475,7 +475,7 @@ export function DasborPanel({
     CHART_LEFT,
     Math.min(CHART_RIGHT - highlightW, activeCx - highlightW / 2),
   );
-  const tooltipLeftPct = Math.max(16, Math.min(84, (activeCx / 640) * 100));
+  const tooltipLeftPct = Math.max(12, Math.min(88, (activeCx / 640) * 100));
 
   const heroValues = seri.map((t) => (hasProdusen ? t.produsen! : t.eceran));
   const avgHero = heroValues.length
@@ -559,24 +559,16 @@ export function DasborPanel({
   const totalTugasItem = tugas.length;
 
   return (
-    <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
-      {/* Top Greeting & Interactive Date Picker + Action Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E8E3] pb-4">
-        <div className="flex items-center gap-3">
-          <MobileMenuButton />
-          <div className="flex flex-col gap-1">
-            <h1 className="m-0 font-rubik text-[26px] leading-[34px] font-bold tracking-normal text-[#161917]">
-              Selamat {salam}
-              {namaDepan ? `, ${namaDepan}` : ""}!
-            </h1>
-            <p className="m-0 text-[14px] leading-5 text-[#525652]">
-              Ringkasan kondisi usaha tani, kesiapan panen, dan aktivitas
-              penjualan.
-            </p>
-          </div>
-        </div>
+    <>
+      <MobileNavDrawer />
 
-        <div className="flex flex-wrap items-center gap-3">
+      {/* Mobile / Tablet Sticky Top Bar (< lg) — pure flexbox, zero display:contents/grid overlap */}
+      <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <MobileMenuButton />
+          <MobileBrand />
+        </div>
+        <div className="shrink-0">
           <DatePickerDasbor
             todayIso={todayIso}
             selectedIso={selectedDate}
@@ -587,18 +579,32 @@ export function DasborPanel({
             onOpenChange={setDateOpen}
             onSelectDate={handleSelectDate}
           />
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-5 lg:px-8 lg:py-6">
+        {/* Mobile / Tablet Greeting & Primary CTA (< lg) */}
+        <section className="flex items-center justify-between gap-2 lg:hidden">
+          <div className="min-w-0">
+            <h1 className="m-0 font-rubik text-[15.5px] leading-[1.2] font-bold tracking-[-0.02em] text-[#161917] min-[390px]:text-[17px] min-[430px]:text-[19px] sm:text-[22px]">
+              Selamat {salam}
+              {namaDepan ? `, ${namaDepan}` : ""}!
+            </h1>
+            <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#525652] sm:text-[13px]">
+              Ringkasan usaha tani &amp; penjualan
+            </p>
+          </div>
           <Link
             href="/dasbor/ai-agent"
-            className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#161917] py-1.5 pl-5 pr-1.5 text-[14px] leading-5 font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40]"
+            className="group inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-2.5 pr-1 text-[10.5px] leading-4 font-semibold text-white shadow-[0_2px_6px_rgba(23,25,24,0.12)] transition-colors duration-200 hover:bg-[#3D8B40] min-[390px]:gap-1.5 min-[390px]:pl-3 sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
           >
             <span>Jalankan AI Agent</span>
             <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform duration-200 group-hover:translate-x-0.5"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform duration-200 group-hover:translate-x-0.5 min-[390px]:h-6 min-[390px]:w-6"
               aria-hidden="true"
             >
               <svg
-                width="14"
-                height="14"
+                className="h-3 w-3"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -611,46 +617,102 @@ export function DasborPanel({
               </svg>
             </span>
           </Link>
-        </div>
-      </header>
+        </section>
 
-      <MobileNavDrawer />
+        {/* Desktop Header (lg+) */}
+        <header className="hidden flex-wrap items-center justify-between gap-4 border-b border-[#E5E8E3] pb-4 lg:flex">
+          <div className="flex flex-col gap-1">
+            <h1 className="m-0 font-rubik text-[26px] leading-[34px] font-bold tracking-normal text-[#161917]">
+              Selamat {salam}
+              {namaDepan ? `, ${namaDepan}` : ""}!
+            </h1>
+            <p className="m-0 text-[14px] leading-5 text-[#525652]">
+              Ringkasan kondisi usaha tani, kesiapan panen, dan aktivitas
+              penjualan.
+            </p>
+          </div>
 
-      {topBanner}
+          <div className="flex flex-wrap items-center gap-3">
+            <DatePickerDasbor
+              idSuffix="-desktop"
+              todayIso={todayIso}
+              selectedIso={selectedDate}
+              latestDataIso={latestDataIso}
+              activeMonths={activeMonths}
+              rangeLabel={rangeLabel}
+              open={openMenu === "date"}
+              onOpenChange={setDateOpen}
+              onSelectDate={handleSelectDate}
+            />
+            <Link
+              href="/dasbor/ai-agent"
+              className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161917] py-1.5 pl-5 pr-1.5 text-[14px] leading-5 font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40]"
+            >
+              <span>Jalankan AI Agent</span>
+              <span
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </span>
+            </Link>
+          </div>
+        </header>
 
-      {kpiSlot}
+        <div className="@container flex min-w-0 flex-col gap-4 lg:gap-5">
+          {topBanner}
 
-      {/* Row 2: Unified Analytics & Operations Panel (8 cols Chart | 4 cols Stock + Action Rail) */}
+          {kpiSlot}
+
+      {/* Row 2: Unified Analytics & Operations Panel (container query: <640 Actions->Chart->Stock | 640-939 Chart full + Stock|Actions | 940+ 8/4 desktop) */}
       <section
         id="rencana-panen"
-        className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12"
+        className="grid grid-cols-1 items-stretch gap-4 @[640px]:grid-cols-2 @[940px]:grid-cols-12"
       >
-        {/* Left 8 cols: Grafik Harga per Komoditas */}
-        <article className="relative flex min-w-0 flex-col justify-between gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] lg:col-span-8">
-          <div className="flex flex-col gap-3">
+        {/* Grafik Harga per Komoditas */}
+        <article className="relative order-2 flex min-w-0 flex-col justify-start gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:gap-4 sm:p-5 @[640px]:order-1 @[640px]:col-span-2 @[940px]:col-span-8">
+          <div className="flex flex-col gap-2.5 sm:gap-3">
             {/* Header with Icon Badge + Commodity Count + Trend Pill */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-3">
-                <span
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#EBF5E9] text-[#3D8B40] ring-1 ring-inset ring-[#3D8B40]/15"
-                  aria-hidden="true"
-                >
-                  <svg
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
+              <div className="contents sm:flex sm:min-w-0 sm:items-center sm:gap-3">
+                <div className="col-span-2 flex min-w-0 items-center gap-2 sm:contents">
+                  <span
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EBF5E9] text-[#3D8B40] ring-1 ring-inset ring-[#3D8B40]/15 sm:h-9 sm:w-9 sm:rounded-2xl"
+                    aria-hidden="true"
                   >
-                    <path d="M3 3v18h18" />
-                    <path d="m19 9-5 5-4-4-3 3" />
-                  </svg>
-                </span>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+                    <svg
+                      className="h-3.5 w-3.5 sm:h-[17px] sm:w-[17px]"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M3 3v18h18" />
+                      <path d="m19 9-5 5-4-4-3 3" />
+                    </svg>
+                  </span>
+                  <div className="flex min-w-0 flex-wrap items-center gap-2 sm:hidden">
+                    <h2 className="m-0 font-rubik text-[15px] leading-tight font-bold tracking-tight text-[#161917]">
+                      Grafik Harga per Komoditas
+                    </h2>
+                  </div>
+                </div>
+                <div className="col-start-1 row-start-2 min-w-0 sm:col-auto sm:row-auto">
+                  <div className="hidden flex-wrap items-center gap-2 sm:flex">
                     <h2 className="m-0 font-rubik text-[16px] leading-[23px] font-bold tracking-tight text-[#161917]">
                       Grafik Harga per Komoditas
                     </h2>
@@ -660,9 +722,9 @@ export function DasborPanel({
                       </span>
                     )}
                   </div>
-                  <p className="m-0 mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#525652]">
+                  <p className="m-0 flex flex-wrap items-center gap-1 text-[10.5px] text-[#525652] sm:mt-0.5 sm:gap-1.5 sm:text-xs">
                     <svg
-                      className="h-3.5 w-3.5 shrink-0 text-[#626662]"
+                      className="hidden h-3.5 w-3.5 shrink-0 text-[#626662] sm:inline"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -687,10 +749,15 @@ export function DasborPanel({
                         <span>{sumberData(d.sumber)}</span>
                         {d.wilayah === null && (
                           <>
-                            <span className="text-[#9A9E99]" aria-hidden="true">
+                            <span
+                              className="hidden text-[#9A9E99] sm:inline"
+                              aria-hidden="true"
+                            >
                               ·
                             </span>
-                            <span>Rata-rata semua pasar</span>
+                            <span className="hidden sm:inline">
+                              Rata-rata semua pasar
+                            </span>
                           </>
                         )}
                       </>
@@ -705,10 +772,15 @@ export function DasborPanel({
                         <span>{sumberData(hargaKiniFallback.sumber)}</span>
                         {d.wilayah === null && (
                           <>
-                            <span className="text-[#9A9E99]" aria-hidden="true">
+                            <span
+                              className="hidden text-[#9A9E99] sm:inline"
+                              aria-hidden="true"
+                            >
                               ·
                             </span>
-                            <span>{kota(hargaKiniFallback.admin2)}</span>
+                            <span className="hidden sm:inline">
+                              {kota(hargaKiniFallback.admin2)}
+                            </span>
                           </>
                         )}
                       </>
@@ -719,12 +791,16 @@ export function DasborPanel({
                 </div>
               </div>
 
-              {d && <BadgeTren n={ubahPeriode} tag={pCfg.tag} />}
+              {d && (
+                <div className="col-start-2 row-start-2 justify-self-end sm:col-auto sm:row-auto">
+                  <BadgeTren n={ubahPeriode} tag={pCfg.tag} />
+                </div>
+              )}
             </div>
 
             {/* Unified Control Toolbar */}
             {d && (
-              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F6F8F5]/85 px-2.5 py-2 ring-1 ring-inset ring-[#E5E8E3]">
+              <div className="flex min-w-0 items-center justify-between gap-1.5 rounded-full bg-[#F6F8F5]/85 p-1 ring-1 ring-inset ring-[#E5E8E3] sm:flex-wrap sm:gap-2 sm:rounded-2xl sm:px-2.5 sm:py-2">
                 <CommodityDropdown
                   idPrefix="price-commodity"
                   ariaLabel="Pilih komoditas grafik harga"
@@ -735,10 +811,11 @@ export function DasborPanel({
                   open={openMenu === "price"}
                   onOpenChange={setPriceOpen}
                   onSelect={pilihKomoditas}
+                  fullWidthMobile
                 />
 
                 <div
-                  className="inline-flex items-center gap-0.5 rounded-full bg-white p-0.5 shadow-[0_1px_2px_rgba(22,25,23,0.03)] ring-1 ring-inset ring-[#E5E8E3]"
+                  className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white p-0.5 shadow-[0_1px_2px_rgba(22,25,23,0.03)] ring-1 ring-inset ring-[#E5E8E3]"
                   role="tablist"
                   aria-label="Periode tren harga"
                 >
@@ -747,19 +824,21 @@ export function DasborPanel({
                       key={p.n}
                       type="button"
                       role="tab"
+                      aria-label={p.label}
                       aria-selected={periode === p.n}
                       onClick={() => {
                         setPeriode(p.n);
                         setSelectedIdx(null);
                         setHoverIdx(null);
                       }}
-                      className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-200 ${
+                      className={`cursor-pointer rounded-full px-2 py-1 text-[10px] font-semibold transition-all duration-200 sm:px-3 sm:text-[11px] ${
                         periode === p.n
                           ? "bg-[#161917] text-white shadow-[0_1px_2px_rgba(22,25,23,0.12)]"
                           : "text-[#525652] hover:text-[#161917]"
                       }`}
                     >
-                      {p.label}
+                      <span className="sm:hidden">{p.tag}</span>
+                      <span className="hidden sm:inline">{p.label}</span>
                     </button>
                   ))}
                 </div>
@@ -768,192 +847,218 @@ export function DasborPanel({
 
             {/* Minimal 3-Tier Price Strip with Vertical Dividers */}
             {d && !titikAktif && hargaKiniFallback && (
-              <div className="grid grid-cols-3 divide-x divide-[#E5E8E3] border-y border-[#E5E8E3] py-2">
-                <div className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
-                  <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#525652]">
+              <div className="grid grid-cols-3 divide-x divide-[#E5E8E3] border-y border-[#E5E8E3] py-1.5 sm:py-2">
+                <div className="flex min-w-0 flex-col items-center px-0.5 text-center sm:px-2">
+                  <span className="inline-flex items-center justify-center gap-1 text-[9.5px] leading-tight font-medium text-[#525652] sm:gap-1.5 sm:text-[11px]">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full bg-[#3D8B40]"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3D8B40] sm:h-2 sm:w-2"
                       aria-hidden="true"
                     />
                     <span>Eceran</span>
                   </span>
-                  <div className="mt-0.5 max-w-full truncate font-rubik text-sm font-bold tabular-nums text-[#161917] sm:text-base">
+                  <div className="mt-0.5 font-rubik text-[10.5px] leading-tight font-bold tabular-nums text-[#161917] min-[390px]:text-[11px] sm:text-base">
                     {rp(hargaKiniFallback.avgPrice)}
-                    <span className="text-[11px] font-normal text-[#525652]">
+                    <span className="text-[8px] font-normal text-[#525652] sm:text-[11px]">
                       /kg
                     </span>
                   </div>
-                  <span className="mt-0.5 max-w-full truncate text-[10px] tabular-nums text-[#525652]">
-                    Harga terbaru · {tgl(hargaKiniFallback.date)}
+                  <span className="mt-0.5 text-[8.5px] leading-tight tabular-nums text-[#525652] sm:text-[10px]">
+                    {tgl(hargaKiniFallback.date)}
                   </span>
                 </div>
 
-                <div className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
-                  <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#525652]">
+                <div className="flex min-w-0 flex-col items-center px-0.5 text-center sm:px-2">
+                  <span className="inline-flex items-center justify-center gap-1 text-[9.5px] leading-tight font-medium text-[#525652] sm:gap-1.5 sm:text-[11px]">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full bg-[#161917]"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#161917] sm:h-2 sm:w-2"
                       aria-hidden="true"
                     />
-                    <span>Grosir (Asumsi)</span>
+                    <span>
+                      Grosir
+                      <span className="hidden sm:inline"> (Asumsi)</span>
+                    </span>
                   </span>
-                  <div className="mt-0.5 max-w-full truncate font-rubik text-sm font-bold tabular-nums text-[#161917] sm:text-base">
+                  <div className="mt-0.5 font-rubik text-[10.5px] leading-tight font-bold tabular-nums text-[#161917] min-[390px]:text-[11px] sm:text-base">
                     {rp(grosirKiniFallback)}
-                    <span className="text-[11px] font-normal text-[#525652]">
+                    <span className="text-[8px] font-normal text-[#525652] sm:text-[11px]">
                       /kg
                     </span>
                   </div>
-                  <span className="mt-0.5 max-w-full truncate text-[10px] text-[#525652]">
+                  <span className="mt-0.5 text-[8.5px] leading-tight text-[#525652] sm:text-[10px]">
                     Asumsi -{asumsiPersen}%
                   </span>
                 </div>
 
-                <div className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
-                  <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#525652]">
+                <div className="flex min-w-0 flex-col items-center px-0.5 text-center sm:px-2">
+                  <span className="inline-flex items-center justify-center gap-1 text-[9.5px] leading-tight font-medium text-[#525652] sm:gap-1.5 sm:text-[11px]">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full bg-[#A2A8A1]"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#A2A8A1] sm:h-2 sm:w-2"
                       aria-hidden="true"
                     />
                     <span>Selisih</span>
                   </span>
-                  <div className="mt-0.5 max-w-full truncate font-rubik text-sm font-bold tabular-nums text-[#27642A] sm:text-base">
+                  <div className="mt-0.5 font-rubik text-[10.5px] leading-tight font-bold tabular-nums text-[#27642A] min-[390px]:text-[11px] sm:text-base">
                     +{rp(selisihKiniFallback)}
-                    <span className="text-[11px] font-normal text-[#525652]">
+                    <span className="text-[8px] font-normal text-[#525652] sm:text-[11px]">
                       /kg
                     </span>
                   </div>
-                  <span className="mt-0.5 max-w-full truncate text-[10px] tabular-nums text-[#525652]">
-                    +{marginKiniFallback}% margin (asumsi)
+                  <span className="mt-0.5 text-[8.5px] leading-tight tabular-nums text-[#525652] sm:text-[10px]">
+                    +{marginKiniFallback}%{" "}
+                    <span className="hidden sm:inline">margin </span>(asumsi)
                   </span>
                 </div>
               </div>
             )}
 
             {d && titikAktif && (
-              <div className="grid grid-cols-3 divide-x divide-[#E5E8E3] border-y border-[#E5E8E3] py-2">
+              <div className="grid grid-cols-3 divide-x divide-[#E5E8E3] border-y border-[#E5E8E3] py-1.5 sm:py-2">
                 {hasProdusen ? (
                   <>
-                    <div className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
-                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#525652]">
+                    <div className="flex min-w-0 flex-col items-center px-0.5 text-center sm:px-2">
+                      <span className="inline-flex items-center justify-center gap-1 text-[9.5px] leading-tight font-medium text-[#525652] sm:gap-1.5 sm:text-[11px]">
                         <span
-                          className="h-2 w-2 shrink-0 rounded-full bg-[#3D8B40]"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3D8B40] sm:h-2 sm:w-2"
                           aria-hidden="true"
                         />
                         <span>Produsen</span>
                       </span>
-                      <div className="mt-0.5 max-w-full truncate font-rubik text-sm font-bold tabular-nums text-[#161917] sm:text-base">
+                      <div className="mt-0.5 font-rubik text-[10.5px] leading-tight font-bold tabular-nums text-[#161917] min-[390px]:text-[11px] sm:text-base">
                         {rp(titikAktif.produsen!)}
-                        <span className="text-[11px] font-normal text-[#525652]">
+                        <span className="text-[8px] font-normal text-[#525652] sm:text-[11px]">
                           /kg
                         </span>
                       </div>
-                      <span className="mt-0.5 max-w-full truncate text-[10px] tabular-nums text-[#525652]">
-                        Avg {rp(avgHero)} · Min {rp(minHero)}
+                      <span className="mt-0.5 text-[8.5px] leading-tight tabular-nums text-[#525652] sm:text-[10px]">
+                        Avg {rp(avgHero)}
+                        <span className="hidden sm:inline">
+                          {" "}
+                          · Min {rp(minHero)}
+                        </span>
                       </span>
                     </div>
 
-                    <div className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
-                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#525652]">
+                    <div className="flex min-w-0 flex-col items-center px-0.5 text-center sm:px-2">
+                      <span className="inline-flex items-center justify-center gap-1 text-[9.5px] leading-tight font-medium text-[#525652] sm:gap-1.5 sm:text-[11px]">
                         <span
-                          className="h-2 w-2 shrink-0 rounded-full bg-[#161917]"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#161917] sm:h-2 sm:w-2"
                           aria-hidden="true"
                         />
                         <span>
-                          {d.grosirAsumsi ? "Grosir (Asumsi)" : "Grosir"}
+                          Grosir
+                          {d.grosirAsumsi && (
+                            <span className="hidden sm:inline"> (Asumsi)</span>
+                          )}
                         </span>
                       </span>
-                      <div className="mt-0.5 max-w-full truncate font-rubik text-sm font-bold tabular-nums text-[#161917] sm:text-base">
+                      <div className="mt-0.5 font-rubik text-[10.5px] leading-tight font-bold tabular-nums text-[#161917] min-[390px]:text-[11px] sm:text-base">
                         {rp(titikAktif.grosir)}
-                        <span className="text-[11px] font-normal text-[#525652]">
+                        <span className="text-[8px] font-normal text-[#525652] sm:text-[11px]">
                           /kg
                         </span>
                       </div>
-                      <span className="mt-0.5 max-w-full truncate text-[10px] text-[#525652]">
+                      <span className="mt-0.5 text-[8.5px] leading-tight text-[#525652] sm:text-[10px]">
                         {d.grosirAsumsi
                           ? `Asumsi -${asumsiPersen}%`
                           : "Referensi Pasar"}
                       </span>
                     </div>
 
-                    <div className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
-                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#525652]">
+                    <div className="flex min-w-0 flex-col items-center px-0.5 text-center sm:px-2">
+                      <span className="inline-flex items-center justify-center gap-1 text-[9.5px] leading-tight font-medium text-[#525652] sm:gap-1.5 sm:text-[11px]">
                         <span
-                          className="h-2 w-2 shrink-0 rounded-full bg-[#A2A8A1]"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#A2A8A1] sm:h-2 sm:w-2"
                           aria-hidden="true"
                         />
                         <span>Eceran</span>
                       </span>
-                      <div className="mt-0.5 max-w-full truncate font-rubik text-sm font-bold tabular-nums text-[#27642A] sm:text-base">
+                      <div className="mt-0.5 font-rubik text-[10.5px] leading-tight font-bold tabular-nums text-[#27642A] min-[390px]:text-[11px] sm:text-base">
                         {rp(titikAktif.eceran)}
-                        <span className="text-[11px] font-normal text-[#525652]">
+                        <span className="text-[8px] font-normal text-[#525652] sm:text-[11px]">
                           /kg
                         </span>
                       </div>
-                      <span className="mt-0.5 max-w-full truncate text-[10px] tabular-nums text-[#525652]">
-                        Selisih +{rp(selisihAktif)}/kg
+                      <span className="mt-0.5 text-[8.5px] leading-tight tabular-nums text-[#525652] sm:text-[10px]">
+                        +{rp(selisihAktif)}/kg
                       </span>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
-                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#525652]">
+                    <div className="flex min-w-0 flex-col items-center px-0.5 text-center sm:px-2">
+                      <span className="inline-flex items-center justify-center gap-1 text-[9.5px] leading-tight font-medium text-[#525652] sm:gap-1.5 sm:text-[11px]">
                         <span
-                          className="h-2 w-2 shrink-0 rounded-full bg-[#3D8B40]"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3D8B40] sm:h-2 sm:w-2"
                           aria-hidden="true"
                         />
                         <span>Eceran</span>
                       </span>
-                      <div className="mt-0.5 max-w-full truncate font-rubik text-sm font-bold tabular-nums text-[#161917] sm:text-base">
+                      <div className="mt-0.5 font-rubik text-[10.5px] leading-tight font-bold tabular-nums text-[#161917] min-[390px]:text-[11px] sm:text-base">
                         {rp(titikAktif.eceran)}
-                        <span className="text-[11px] font-normal text-[#525652]">
+                        <span className="text-[8px] font-normal text-[#525652] sm:text-[11px]">
                           /kg
                         </span>
                       </div>
-                      <span className="mt-0.5 max-w-full truncate text-[10px] tabular-nums text-[#525652]">
-                        Avg {rp(avgHero)} · Min {rp(minHero)}
+                      <span className="mt-0.5 text-[8.5px] leading-tight tabular-nums text-[#525652] sm:text-[10px]">
+                        Avg {rp(avgHero)}
+                        <span className="hidden sm:inline">
+                          {" "}
+                          · Min {rp(minHero)}
+                        </span>
                       </span>
                     </div>
 
-                    <div className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
-                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#525652]">
+                    <div className="flex min-w-0 flex-col items-center px-0.5 text-center sm:px-2">
+                      <span className="inline-flex items-center justify-center gap-1 text-[9.5px] leading-tight font-medium text-[#525652] sm:gap-1.5 sm:text-[11px]">
                         <span
-                          className="h-2 w-2 shrink-0 rounded-full bg-[#161917]"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#161917] sm:h-2 sm:w-2"
                           aria-hidden="true"
                         />
                         <span>
-                          {d.grosirAsumsi ? "Grosir (Asumsi)" : "Grosir"}
+                          Grosir
+                          {d.grosirAsumsi && (
+                            <span className="hidden sm:inline"> (Asumsi)</span>
+                          )}
                         </span>
                       </span>
-                      <div className="mt-0.5 max-w-full truncate font-rubik text-sm font-bold tabular-nums text-[#161917] sm:text-base">
+                      <div className="mt-0.5 font-rubik text-[10.5px] leading-tight font-bold tabular-nums text-[#161917] min-[390px]:text-[11px] sm:text-base">
                         {rp(titikAktif.grosir)}
-                        <span className="text-[11px] font-normal text-[#525652]">
+                        <span className="text-[8px] font-normal text-[#525652] sm:text-[11px]">
                           /kg
                         </span>
                       </div>
-                      <span className="mt-0.5 max-w-full truncate text-[10px] text-[#525652]">
+                      <span className="mt-0.5 text-[8.5px] leading-tight text-[#525652] sm:text-[10px]">
                         {d.grosirAsumsi
                           ? `Asumsi -${asumsiPersen}%`
                           : "Referensi Pasar"}
                       </span>
                     </div>
 
-                    <div className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
-                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#525652]">
+                    <div className="flex min-w-0 flex-col items-center px-0.5 text-center sm:px-2">
+                      <span className="inline-flex items-center justify-center gap-1 text-[9.5px] leading-tight font-medium text-[#525652] sm:gap-1.5 sm:text-[11px]">
                         <span
-                          className="h-2 w-2 shrink-0 rounded-full bg-[#A2A8A1]"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#A2A8A1] sm:h-2 sm:w-2"
                           aria-hidden="true"
                         />
                         <span>Selisih</span>
                       </span>
-                      <div className="mt-0.5 max-w-full truncate font-rubik text-sm font-bold tabular-nums text-[#27642A] sm:text-base">
+                      <div className="mt-0.5 font-rubik text-[10.5px] leading-tight font-bold tabular-nums text-[#27642A] min-[390px]:text-[11px] sm:text-base">
                         +{rp(selisihAktif)}
-                        <span className="text-[11px] font-normal text-[#525652]">
+                        <span className="text-[8px] font-normal text-[#525652] sm:text-[11px]">
                           /kg
                         </span>
                       </div>
-                      <span className="mt-0.5 max-w-full truncate text-[10px] tabular-nums text-[#525652]">
-                        +{marginPersen}% margin
-                        {d.grosirAsumsi ? " (asumsi)" : ""}
+                      <span className="mt-0.5 text-[8.5px] leading-tight tabular-nums text-[#525652] sm:text-[10px]">
+                        +{marginPersen}%
+                        {d.grosirAsumsi ? (
+                          <>
+                            {" "}
+                            <span className="hidden sm:inline">margin </span>
+                            (asumsi)
+                          </>
+                        ) : (
+                          " margin"
+                        )}
                       </span>
                     </div>
                   </>
@@ -967,8 +1072,10 @@ export function DasborPanel({
             <div className="relative w-full">
               <div
                 id="price-hover-tooltip"
-                style={{ left: `${tooltipLeftPct}%` }}
-                className={`pointer-events-none absolute top-1 z-20 min-w-[178px] -translate-x-1/2 rounded-2xl bg-[#161917]/95 px-3 py-2.5 text-white shadow-[0_12px_28px_rgba(22,25,23,0.24)] ring-1 ring-white/10 backdrop-blur-sm transition-all duration-200 ease-out ${
+                style={
+                  { "--tt-x": `${tooltipLeftPct}%` } as React.CSSProperties
+                }
+                className={`pointer-events-none absolute left-[clamp(80px,var(--tt-x),calc(100%-80px))] top-1 z-20 min-w-[152px] -translate-x-1/2 rounded-2xl bg-[#161917]/95 px-2.5 py-2 text-white shadow-[0_12px_28px_rgba(22,25,23,0.24)] ring-1 ring-white/10 backdrop-blur-sm transition-all duration-200 ease-out sm:left-[clamp(96px,var(--tt-x),calc(100%-96px))] sm:min-w-[178px] sm:px-3 sm:py-2.5 ${
                   isHovering
                     ? "scale-100 opacity-100"
                     : "scale-95 opacity-0"
@@ -1048,7 +1155,7 @@ export function DasborPanel({
 
               <svg
                 id="commodity-price-svg"
-                viewBox="0 0 640 212"
+                viewBox="0 0 640 272"
                 className="block h-auto w-full select-none"
                 role="img"
                 aria-label={`Grafik batang berkelompok harga ${d.nama} ${seri.length} bulan terakhir`}
@@ -1069,9 +1176,9 @@ export function DasborPanel({
 
                 {/* Horizontal Dashed Gridlines & Solid Baseline */}
                 <g stroke="#E5E8E3" strokeWidth="1" strokeDasharray="4 4">
-                  <line x1={CHART_LEFT} y1={38} x2={CHART_RIGHT} y2={38} />
-                  <line x1={CHART_LEFT} y1={81} x2={CHART_RIGHT} y2={81} />
-                  <line x1={CHART_LEFT} y1={125} x2={CHART_RIGHT} y2={125} />
+                  <line x1={CHART_LEFT} y1={34} x2={CHART_RIGHT} y2={34} />
+                  <line x1={CHART_LEFT} y1={99} x2={CHART_RIGHT} y2={99} />
+                  <line x1={CHART_LEFT} y1={163} x2={CHART_RIGHT} y2={163} />
                 </g>
                 <line
                   x1={CHART_LEFT}
@@ -1086,9 +1193,9 @@ export function DasborPanel({
                 <rect
                   id="price-active-col"
                   x={activeColX}
-                  y={28}
+                  y={26}
                   width={highlightW}
-                  height={140}
+                  height={CHART_BASELINE - 26}
                   rx="12"
                   fill="url(#activeColGrad)"
                   stroke="#3D8B40"
@@ -1098,7 +1205,7 @@ export function DasborPanel({
                 <line
                   id="price-crosshair"
                   x1={activeCx}
-                  y1={22}
+                  y1={20}
                   x2={activeCx}
                   y2={CHART_BASELINE}
                   stroke="#3D8B40"
@@ -1111,15 +1218,15 @@ export function DasborPanel({
                 <g
                   id="price-y-labels"
                   fill="#626662"
-                  fontSize="10.5"
                   fontWeight="500"
                   fontFamily="var(--font-rubik)"
                   textAnchor="end"
+                  className="text-[13px] sm:text-[10.5px]"
                 >
-                  <text x="48" y="42">{formatAxisRp(scaleY.ticks[0])}</text>
-                  <text x="48" y="85">{formatAxisRp(scaleY.ticks[1])}</text>
-                  <text x="48" y="129">{formatAxisRp(scaleY.ticks[2])}</text>
-                  <text x="48" y="168">{formatAxisRp(scaleY.ticks[3])}</text>
+                  <text x="50" y="38">{formatAxisRp(scaleY.ticks[0])}</text>
+                  <text x="50" y="103">{formatAxisRp(scaleY.ticks[1])}</text>
+                  <text x="50" y="167">{formatAxisRp(scaleY.ticks[2])}</text>
+                  <text x="50" y="228">{formatAxisRp(scaleY.ticks[3])}</text>
                 </g>
 
                 {/* Grouped Rounded Columns with Hover Lift & Dimming */}
@@ -1184,7 +1291,7 @@ export function DasborPanel({
                         x={CHART_LEFT + slotW * i}
                         y={18}
                         width={slotW}
-                        height={154}
+                        height={CHART_BASELINE - 14}
                         role="button"
                         tabIndex={0}
                         aria-label={ringkas}
@@ -1216,9 +1323,13 @@ export function DasborPanel({
                 {/* X-Axis Labels */}
                 <g
                   id="price-x-labels"
-                  fontSize={count >= 12 ? "10" : "11"}
                   fontFamily="var(--font-rubik)"
                   textAnchor="middle"
+                  className={
+                    count >= 12
+                      ? "text-[11px] sm:text-[10px]"
+                      : "text-[13px] sm:text-[11px]"
+                  }
                 >
                   {seri.map((t, i) => {
                     const isAct = i === idx;
@@ -1226,7 +1337,7 @@ export function DasborPanel({
                       <text
                         key={t.bulan}
                         x={getCx(i)}
-                        y={194}
+                        y={254}
                         fill={isAct ? "#161917" : "#626662"}
                         fontWeight={isAct ? "700" : "500"}
                       >
@@ -1269,29 +1380,60 @@ export function DasborPanel({
           )}
         </article>
 
-        {/* Right 4 cols: Stok Panen per Komoditas + Perlu Ditindaklanjuti */}
-        <div className="flex flex-col gap-3 lg:col-span-4">
+        {/* Right rail on @[940px]+ (Stock above Actions); flat grid order on narrower containers */}
+        <div className="contents @[940px]:order-2 @[940px]:col-span-4 @[940px]:flex @[940px]:flex-col @[940px]:gap-3">
           {/* Card 1: Stok Panen per Komoditas */}
-          <aside className="flex flex-col justify-between gap-2 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
+          <aside className="order-3 flex min-w-0 flex-col justify-between gap-2.5 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:p-4 @[640px]:order-2 @[640px]:col-span-1 @[940px]:order-none @[940px]:gap-2">
             <div className="flex min-h-0 flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <h2 className="m-0 truncate font-rubik text-sm font-bold tracking-normal text-[#161917]">
+              <div className="flex flex-col gap-1.5 @[940px]:flex-row @[940px]:items-center @[940px]:justify-between @[940px]:gap-2">
+                <div className="flex items-center justify-between gap-2 @[940px]:block @[940px]:min-w-0">
+                  <h2 className="m-0 truncate font-rubik text-sm font-bold leading-snug tracking-normal text-[#161917]">
                     Stok Panen per Komoditas
                   </h2>
-                  <p className="m-0 mt-0.5 text-[11px] text-[#525652]">
+                  <Link
+                    href="/dasbor/data-panen"
+                    className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-2.5 pr-1 text-[11px] font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40] @[940px]:hidden"
+                  >
+                    <span>Kelola Stok</span>
+                    <span
+                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </span>
+                  </Link>
+                  <p className="m-0 mt-0.5 hidden text-[11px] text-[#525652] @[940px]:block">
                     {stok.length} komoditas aktif
                     {jumlahLokasi > 0 ? ` · ${jumlahLokasi} lokasi` : ""}
                   </p>
                 </div>
-                <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#F6F8F5] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#161917] ring-1 ring-inset ring-[#E5E8E3]">
+                <p className="m-0 truncate text-[11px] text-[#525652] @[940px]:hidden">
+                  <strong className="font-semibold tabular-nums text-[#161917]">
+                    {totalStok.toLocaleString("id-ID")} kg
+                  </strong>{" "}
+                  · {stok.length} komoditas aktif
+                  {jumlahLokasi > 0 ? ` · ${jumlahLokasi} lokasi` : ""}
+                </p>
+                <span className="hidden shrink-0 items-center whitespace-nowrap rounded-full bg-[#F6F8F5] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#161917] ring-1 ring-inset ring-[#E5E8E3] @[940px]:inline-flex">
                   {totalStok.toLocaleString("id-ID")} kg
                 </span>
               </div>
 
               {/* 6-Segment Proportional Distribution Bar */}
               <div
-                className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-[#F6F8F5]"
+                className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-[#F6F8F5] sm:h-2"
                 role="img"
                 aria-label={
                   stok.length
@@ -1322,8 +1464,8 @@ export function DasborPanel({
                 )}
               </div>
 
-              {/* Compact Search Input */}
-              <div className="relative">
+              {/* Compact Search Input (hidden on mobile to match template) */}
+              <div className="relative hidden sm:block">
                 <label htmlFor="stock-commodity-search" className="sr-only">
                   Cari komoditas stok
                 </label>
@@ -1348,10 +1490,10 @@ export function DasborPanel({
                 />
               </div>
 
-              {/* Compact Scrollable Stock List (max-h-[156px] matching template) */}
+              {/* Compact Scrollable Stock List */}
               <ul
                 id="stock-commodity-list"
-                className="stock-scroll m-0 flex max-h-[156px] list-none flex-col gap-1.5 overflow-y-auto p-0 pb-0.5 pr-1.5 text-xs"
+                className="stock-scroll m-0 flex max-h-[204px] list-none flex-col gap-1.5 overflow-y-auto px-0 py-0.5 pr-1 text-xs @[940px]:max-h-[156px] @[940px]:pr-1.5"
               >
                 {stokFilter.length > 0 ? (
                   stokFilter.map((s) => {
@@ -1367,7 +1509,7 @@ export function DasborPanel({
                           onClick={() => {
                             if (adaHarga) pilihKomoditas(s.nama);
                           }}
-                          className={`flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-colors duration-[180ms] ${
+                          className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors duration-[180ms] @[940px]:px-2.5 @[940px]:py-1.5 ${
                             adaHarga ? "cursor-pointer" : "cursor-default"
                           } ${
                             isSel
@@ -1375,16 +1517,16 @@ export function DasborPanel({
                               : "border-[#E5E8E3] bg-[#F6F8F5]/60 hover:bg-[#F6F8F5]"
                           }`}
                         >
-                          <div className="flex min-w-0 items-center gap-2">
+                          <div className="flex min-w-0 items-center gap-2.5 @[940px]:gap-2">
                             <span
                               className={`h-2 w-2 shrink-0 rounded-full ${dot}`}
                               aria-hidden="true"
                             />
                             <div className="min-w-0">
-                              <div className="truncate font-semibold leading-tight text-[#161917]">
+                              <div className="truncate font-semibold leading-snug text-[#161917] @[940px]:leading-tight">
                                 {s.nama}
                               </div>
-                              <div className="truncate text-[10px] text-[#525652]">
+                              <div className="truncate text-[11px] leading-snug text-[#525652] @[940px]:text-[10px]">
                                 {s.ket}
                               </div>
                             </div>
@@ -1393,7 +1535,7 @@ export function DasborPanel({
                             <span className="font-rubik font-bold text-[#161917]">
                               {s.kg.toLocaleString("id-ID")} kg
                             </span>
-                            <span className="ml-1 text-[10px] text-[#525652]">
+                            <span className="ml-1 text-[11px] text-[#525652] @[940px]:text-[10px]">
                               {persenStok(s.kg)}%
                             </span>
                           </div>
@@ -1413,7 +1555,7 @@ export function DasborPanel({
 
             <Link
               href="/dasbor/data-panen"
-              className="group inline-flex w-full items-center justify-between gap-2 rounded-full bg-[#161917] py-1.5 pl-3 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40]"
+              className="group hidden w-full items-center justify-between gap-2 rounded-full bg-[#161917] py-1.5 pl-3 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40] @[940px]:inline-flex"
             >
               <span>Kelola Stok Panen</span>
               <span
@@ -1437,35 +1579,43 @@ export function DasborPanel({
             </Link>
           </aside>
 
-          {/* Card 2: Compact Perlu Ditindaklanjuti (stacked below Stok Panen!) */}
+          {/* Card 2: Compact Perlu Ditindaklanjuti (above chart on <640 container, beside stock on 640-939, below stock on 940+) */}
           <aside
             id="tindak-lanjut"
             aria-label="Perlu Ditindaklanjuti"
-            className="flex flex-1 flex-col justify-between gap-2 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)]"
+            className="order-1 flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#E5E8E3] bg-white p-2.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:p-4 @[640px]:order-3 @[640px]:col-span-1 @[640px]:rounded-[20px] @[940px]:order-none @[940px]:flex-1"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="m-0 truncate font-rubik text-sm font-bold tracking-normal text-[#161917]">
+              <div className="flex min-w-0 items-center gap-1.5 @[940px]:block">
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full bg-[#3D8B40] @[940px]:hidden"
+                  aria-hidden="true"
+                />
+                <h2 className="m-0 truncate font-rubik text-xs font-bold tracking-normal text-[#161917] sm:text-sm">
                   Perlu Ditindaklanjuti
                 </h2>
-                <p className="m-0 mt-0.5 text-[11px] text-[#525652]">
+                <p className="m-0 mt-0.5 hidden text-[11px] text-[#525652] @[940px]:block">
                   Prioritas pengiriman &amp; kontak mitra
                 </p>
               </div>
-              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#F6F8F5] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#161917] ring-1 ring-inset ring-[#E5E8E3]">
+              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#EBF5E9] px-2 py-0.5 text-[9.5px] font-bold tabular-nums text-[#27642A] sm:text-[11px] @[940px]:bg-[#F6F8F5] @[940px]:px-2.5 @[940px]:text-[#161917] @[940px]:ring-1 @[940px]:ring-inset @[940px]:ring-[#E5E8E3]">
                 {totalTugasItem} Aksi
               </span>
             </div>
 
             {tugas.length > 0 ? (
-              <div className="stock-scroll flex max-h-[164px] flex-col gap-1.5 overflow-y-auto pr-0.5">
+              <div className="stock-scroll grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2.5 @[640px]:flex @[640px]:flex-col @[640px]:gap-1.5 @[940px]:max-h-[164px] @[940px]:overflow-y-auto @[940px]:pr-0.5">
                 {tugas.map((item, i) => (
                   <Link
                     key={item.key}
                     href={item.href}
-                    className="group flex items-center justify-between gap-2 rounded-xl border border-[#E5E8E3] bg-[#F6F8F5]/60 px-2.5 py-2 transition-all duration-200 hover:border-[#3D8B40]/40 hover:bg-[#EBF5E9]/60"
+                    className={`group flex min-w-0 items-center gap-2.5 rounded-xl border border-[#E5E8E3] bg-[#F6F8F5]/60 px-2.5 py-2 transition-all duration-200 hover:border-[#3D8B40]/40 hover:bg-[#EBF5E9]/60 @[940px]:justify-between ${
+                      tugas.length % 2 === 1 && i === tugas.length - 1
+                        ? "sm:col-span-2 @[640px]:col-span-1"
+                        : ""
+                    }`}
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <span
                         className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
                           i % 2 === 0
@@ -1476,17 +1626,31 @@ export function DasborPanel({
                       >
                         <IkonTugas jenis={item.key} />
                       </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-xs font-semibold leading-tight text-[#161917]">
-                          {item.judul}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2 @[940px]:block">
+                          <span className="text-xs leading-tight font-semibold text-[#161917]">
+                            {item.judul}
+                          </span>
+                          <svg
+                            className="h-3.5 w-3.5 shrink-0 text-[#525652] transition-transform group-hover:translate-x-0.5 group-hover:text-[#3D8B40] @[940px]:hidden"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
                         </div>
-                        <div className="mt-0.5 truncate text-[10px] text-[#525652]">
+                        <div className="mt-0.5 text-[10.5px] leading-snug text-[#525652] sm:text-[10px]">
                           {item.ket}
                         </div>
                       </div>
                     </div>
                     <span
-                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-[#3D8B40]"
+                      className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-[#3D8B40] @[940px]:inline-flex"
                       aria-hidden="true"
                     >
                       <svg
@@ -1543,28 +1707,28 @@ export function DasborPanel({
       {semuaDaftar.length > 0 && (
         <section
           aria-label="Perbandingan Wilayah dan Ringkasan Analisis Pasar"
-          className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12"
+          className="grid grid-cols-1 items-stretch gap-4 @[940px]:grid-cols-12"
         >
           {/* Left 5 cols: Regional Price Comparison with Independent Filter Toolbar */}
-          <article className="flex flex-col justify-between gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] lg:col-span-5">
+          <article className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:gap-3 sm:p-5 @[940px]:col-span-5">
             <div className="flex flex-col gap-2">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-2 sm:gap-3">
                 <div className="min-w-0">
-                  <h2 className="m-0 font-rubik text-[16px] leading-[23px] font-bold tracking-normal text-[#161917]">
+                  <h2 className="m-0 font-rubik text-sm font-bold leading-snug tracking-normal text-[#161917] sm:text-[16px] sm:leading-[23px]">
                     Perbandingan Antarwilayah
                   </h2>
-                  <p className="m-0 mt-1 text-xs text-[#525652]">
+                  <p className="m-0 mt-0.5 text-[11px] text-[#525652] sm:mt-1 sm:text-xs">
                     Harga wilayah Anda vs wilayah lain (Rp/kg)
                   </p>
                 </div>
-                <span className="inline-flex shrink-0 items-center rounded-full border border-[#E5E8E3] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#525652]">
+                <span className="inline-flex shrink-0 items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2 py-0.5 text-[10px] font-semibold text-[#525652] sm:bg-white sm:px-2.5 sm:text-[11px]">
                   {banding.length} Wilayah
                 </span>
               </div>
 
               {/* Independent Commodity Filter Toolbar */}
               {dReg && (
-                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F6F8F5]/85 px-2.5 py-1.5 ring-1 ring-inset ring-[#E5E8E3]">
+                <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl bg-[#F6F8F5]/85 p-1.5 ring-1 ring-inset ring-[#E5E8E3] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:px-2.5 sm:py-1.5">
                   <CommodityDropdown
                     idPrefix="regional-commodity"
                     ariaLabel="Filter komoditas perbandingan antarwilayah"
@@ -1575,20 +1739,40 @@ export function DasborPanel({
                     open={openMenu === "regional"}
                     onOpenChange={setRegionalOpen}
                     onSelect={(val) => setRegionalNama(val)}
+                    fullWidthMobile
+                    fullWidthPopoverMobile
                   />
-                  {basisItem && (
-                    <span className="px-1.5 text-[11px] font-semibold tabular-nums text-[#27642A]">
-                      Basis: {kota(basisItem.wilayah)} {ribu(basisItem.harga)}
-                    </span>
-                  )}
+                  <div className="flex items-center justify-between gap-2 px-1 text-[10.5px] sm:contents">
+                    <div className="flex items-center gap-2.5 sm:hidden">
+                      <span className="inline-flex items-center gap-1 font-medium text-[#161917]">
+                        <span
+                          className="h-2 w-2 rounded-full bg-[#3D8B40]"
+                          aria-hidden="true"
+                        />
+                        <span>Wilayah Anda</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-medium text-[#161917]">
+                        <span
+                          className="h-2 w-2 rounded-full bg-[#161917]"
+                          aria-hidden="true"
+                        />
+                        <span>Wilayah Lain</span>
+                      </span>
+                    </div>
+                    {basisItem && (
+                      <span className="shrink-0 font-semibold tabular-nums text-[#27642A] sm:px-1.5 sm:text-[11px]">
+                        Basis: {kota(basisItem.wilayah)} {ribu(basisItem.harga)}
+                      </span>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
 
             {dReg && banding.length > 0 && basisItem ? (
               <>
-                {/* Legend */}
-                <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                {/* Legend (tablet/desktop; inline in toolbar on mobile) */}
+                <div className="hidden flex-wrap items-center gap-3 text-[11px] sm:flex">
                   <span className="inline-flex items-center gap-1.5 font-medium text-[#161917]">
                     <span
                       className="h-2.5 w-2.5 rounded-full bg-[#3D8B40]"
@@ -1664,8 +1848,8 @@ export function DasborPanel({
                         y={hbarSvgHeight - 14}
                         textAnchor="middle"
                         fill="#626662"
-                        fontSize="10"
                         fontFamily="var(--font-rubik)"
+                        className="text-[11px] sm:text-[10px]"
                       >
                         {formatAxisK(tick)}
                       </text>
@@ -1693,9 +1877,9 @@ export function DasborPanel({
                             x={0}
                             y={y + 8}
                             fill="#161917"
-                            fontSize="11.5"
                             fontWeight="600"
                             fontFamily="var(--font-rubik)"
+                            className="text-[12.5px] sm:text-[11.5px]"
                           >
                             {labelRingkas}
                           </text>
@@ -1703,9 +1887,9 @@ export function DasborPanel({
                             x={0}
                             y={y + 20}
                             fill={isAsal ? "#27642A" : "#626662"}
-                            fontSize="9"
                             fontWeight={isAsal ? "600" : "500"}
                             fontFamily="var(--font-rubik)"
+                            className="text-[10px] sm:text-[9px]"
                           >
                             {isAsal ? "Wilayah Anda" : "Wilayah Lain"}
                           </text>
@@ -1735,17 +1919,17 @@ export function DasborPanel({
                             fillOpacity="0.95"
                           />
                           <text
-                            x={348}
+                            x={346}
                             y={y + 11}
                             fill={isAsal ? "#27642A" : "#161917"}
-                            fontSize="11"
                             fontWeight="700"
                             fontFamily="var(--font-rubik)"
+                            className="text-[11.5px] sm:text-[11px]"
                           >
                             {ribu(b.harga)}
                           </text>
                           <text
-                            x={386}
+                            x={387}
                             y={y + 11}
                             fill={
                               isBasis
@@ -1754,9 +1938,9 @@ export function DasborPanel({
                                   ? "#B3261E"
                                   : "#626662"
                             }
-                            fontSize="9.5"
                             fontWeight={isBasis ? "600" : "500"}
                             fontFamily="var(--font-rubik)"
+                            className="text-[10.5px] sm:text-[9.5px]"
                           >
                             {isBasis
                               ? "Basis"
@@ -1774,12 +1958,13 @@ export function DasborPanel({
               </p>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E8E3] pt-3 text-[11px] text-[#525652]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E8E3] pt-2.5 text-[10.5px] text-[#525652] sm:pt-3 sm:text-[11px]">
               <span>
                 {tujuanOngkir ? (
                   <>
-                    Estimasi ongkir {kota(data!.asal)} →{" "}
-                    {kota(tujuanOngkir.wilayah)}:{" "}
+                    <span className="sm:hidden">Ongkir </span>
+                    <span className="hidden sm:inline">Estimasi ongkir </span>
+                    {kota(data!.asal)} → {kota(tujuanOngkir.wilayah)}:{" "}
                     <strong className="text-[#161917]">
                       {rp(data!.ongkosWilayah[tujuanOngkir.wilayah])}/kg
                     </strong>{" "}
@@ -1794,7 +1979,7 @@ export function DasborPanel({
                   </>
                 )}
               </span>
-              <span className="font-semibold text-[#27642A]">
+              <span className="shrink-0 font-semibold text-[#27642A]">
                 {dReg
                   ? `${dReg.sumberBanding.map(sumberData).join(" + ") || "–"} · ${tgl(dReg.tanggalBanding)}`
                   : "–"}
@@ -1805,40 +1990,50 @@ export function DasborPanel({
           {/* Right 7 cols: Ringkasan Analisis Pasar */}
           <article
             id="harga-pasar"
-            className="relative flex flex-col justify-between gap-3 overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white p-5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] lg:col-span-7"
+            className="relative flex min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:gap-3 sm:p-5 @[940px]:col-span-7"
           >
-            <div className="relative z-10 flex flex-col gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="relative z-10 flex flex-col gap-2.5 sm:gap-3">
+              <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <h2 className="m-0 font-rubik text-[16px] leading-[23px] font-bold tracking-normal text-[#161917]">
+                    <h2 className="m-0 font-rubik text-sm font-bold leading-snug tracking-normal text-[#161917] sm:text-[16px] sm:leading-[23px]">
                       Ringkasan Analisis Pasar
                     </h2>
-                    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#F6F8F5] px-2.5 py-0.5 text-[10px] font-semibold text-[#525652] ring-1 ring-inset ring-[#E5E8E3]">
+                    <span className="hidden items-center whitespace-nowrap rounded-full bg-[#F6F8F5] px-2.5 py-0.5 text-[10px] font-semibold text-[#525652] ring-1 ring-inset ring-[#E5E8E3] sm:inline-flex">
                       {kota(data!.asal)}
                     </span>
                   </div>
-                  <p className="m-0 mt-1 text-xs text-[#525652]">
-                    Harga komoditas eceran, estimasi grosir, dan biaya distribusi
-                    per kg
+                  <p className="m-0 mt-0.5 text-[11px] text-[#525652] sm:mt-1 sm:text-xs">
+                    <span className="sm:hidden">
+                      <span className="font-semibold text-[#161917]">
+                        {kota(data!.asal)}
+                      </span>{" "}
+                      · Eceran, grosir, &amp; distribusi/kg
+                    </span>
+                    <span className="hidden sm:inline">
+                      Harga komoditas eceran, estimasi grosir, dan biaya
+                      distribusi per kg
+                    </span>
                   </p>
                 </div>
                 <Link
                   href="/dasbor/analisis-pasar"
-                  className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-3 pr-1 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40]"
+                  className="group inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-2.5 pr-1 text-[11px] font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40] sm:gap-2 sm:pl-3 sm:text-xs"
                 >
-                  <span>Analisis Pasar</span>
+                  <span>
+                    Analisis
+                    <span className="hidden sm:inline"> Pasar</span>
+                  </span>
                   <span
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform duration-200 group-hover:translate-x-0.5"
+                    className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform duration-200 group-hover:translate-x-0.5 sm:h-6 sm:w-6"
                     aria-hidden="true"
                   >
                     <svg
-                      width="11"
-                      height="11"
+                      className="h-2.5 w-2.5 sm:h-[11px] sm:w-[11px]"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="2.2"
+                      strokeWidth="2.4"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     >
@@ -1849,7 +2044,94 @@ export function DasborPanel({
                 </Link>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-[#E5E8E3] bg-white">
+              {/* Mobile Compact Card List (< md) */}
+              <div className="flex flex-col gap-1.5 md:hidden">
+                {semuaDaftar.slice(0, 5).map((k, i) => {
+                  const t = k.seri[k.seri.length - 1];
+                  const bisaPilih = komoditasSet.has(k.nama.toLowerCase());
+                  const aktifRow = !!d && k.nama === d.nama;
+                  const turun = (k.ubahPct ?? 0) < 0;
+                  const ongkosAsal = data!.ongkosWilayah[data!.asal] ?? 0;
+                  return (
+                    <div
+                      key={k.nama}
+                      role={bisaPilih ? "button" : undefined}
+                      tabIndex={bisaPilih ? 0 : undefined}
+                      onClick={() => {
+                        if (bisaPilih) pilihKomoditas(k.nama);
+                      }}
+                      onKeyDown={(e) => {
+                        if (bisaPilih && (e.key === "Enter" || e.key === " ")) {
+                          e.preventDefault();
+                          pilihKomoditas(k.nama);
+                        }
+                      }}
+                      className={`flex flex-col gap-1.5 rounded-2xl border px-3 py-2.5 transition-colors duration-[180ms] ${
+                        bisaPilih ? "cursor-pointer" : "cursor-default"
+                      } ${
+                        aktifRow
+                          ? "border-[#3D8B40]/45 bg-[#EBF5E9]/50"
+                          : "border-[#E5E8E3] bg-[#F6F8F5]/60"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className={`h-2 w-2 shrink-0 rounded-full ${DOT_TABEL[i % DOT_TABEL.length]}`}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate text-xs font-semibold text-[#161917]">
+                            {k.nama}
+                          </span>
+                        </div>
+                        {k.ubahPct === null ? (
+                          <span className="shrink-0 text-[10px] font-semibold text-[#525652]">
+                            –
+                          </span>
+                        ) : (
+                          <span
+                            className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ring-1 ring-inset ${
+                              turun
+                                ? "bg-rose-500/10 text-[#B3261E] ring-rose-600/20"
+                                : "bg-[#3D8B40]/10 text-[#27642A] ring-[#3D8B40]/20"
+                            }`}
+                          >
+                            {formatPersen(k.ubahPct)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 border-t border-[#E5E8E3]/70 pt-1.5 text-[11px] tabular-nums">
+                        <div className="min-w-0">
+                          <div className="text-[10px] text-[#525652]">Eceran</div>
+                          <div className="truncate font-bold text-[#161917]">
+                            {rp(k.kini?.avgPrice ?? t.eceran)}
+                          </div>
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-[10px] text-[#525652]">
+                            Grosir
+                            {k.grosirAsumsi ? ` (-${asumsiPersen}%)` : ""}
+                          </div>
+                          <div className="truncate font-semibold text-[#161917]">
+                            {rp(t.grosir)}
+                          </div>
+                        </div>
+                        <div className="min-w-0 text-right">
+                          <div className="text-[10px] text-[#525652]">
+                            Distribusi
+                          </div>
+                          <div className="truncate font-medium text-[#525652]">
+                            {rp(ongkosAsal)}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Tablet & Desktop Table (md+) */}
+              <div className="hidden overflow-x-auto rounded-2xl border border-[#E5E8E3] bg-white md:block">
                 <table className="w-full min-w-[540px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-[#E5E8E3] bg-[#F6F8F5] text-[10px] leading-tight font-semibold uppercase tracking-wide text-[#525652]">
@@ -1975,19 +2257,27 @@ export function DasborPanel({
               </div>
             </div>
 
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E8E3] pt-3 text-[11px] text-[#525652]">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E8E3] pt-2.5 text-[10.5px] text-[#525652] sm:pt-3 sm:text-[11px]">
               <span>
                 Sumber:{" "}
                 <strong className="text-[#161917]">
                   {sumberTabel || "–"}
                 </strong>{" "}
-                · {kota(data!.asal)} · {tgl(tanggalTabel)}
+                · {kota(data!.asal)}
+                <span className="hidden sm:inline"> · {tgl(tanggalTabel)}</span>
               </span>
-              <span>Grosir &amp; biaya distribusi merupakan asumsi/kg</span>
+              <span className="shrink-0 font-semibold text-[#27642A] sm:hidden">
+                {tgl(tanggalTabel)}
+              </span>
+              <span className="w-full text-[10px] text-[#525652] sm:w-auto sm:text-[11px]">
+                Grosir &amp; biaya distribusi merupakan asumsi/kg
+              </span>
             </div>
           </article>
         </section>
       )}
-    </main>
+        </div>
+      </main>
+    </>
   );
 }

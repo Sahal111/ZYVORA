@@ -4,6 +4,13 @@
 
 ## [Belum dirilis] — 2026-12-29
 
+### UI responsif halaman Dasbor (mengikuti template mobile)
+
+- `src/components/DasborShell.tsx`, `src/components/MenuDasbor.tsx`, `src/app/dasbor/layout.tsx`: menambahkan `MobileBrand`, top bar sticky `60px` pada `< lg` (dengan `backdrop-blur-sm`), dan drawer navigasi mobile gelap (`#161917`) dengan backdrop, dukungan tutup via klik luar/`Escape`, serta tautan akun & tombol keluar ringkas.
+- `src/components/DatePickerDasbor.tsx`, `src/components/CommodityDropdown.tsx`: penyesuaian ukuran tombol, padding, serta opsi lebar penuh mobile (`fullWidthMobile`, `fullWidthPopoverMobile`).
+- `src/app/dasbor/page.tsx`: grid KPI responsif 3 kolom pada `< xl` (baris 1: 3 kartu; baris 2: 1 kartu + kartu gelap Referensi Pasar `col-span-2`) dan kembali ke 5 kolom utuh pada `xl+` tanpa mengubah logika data; label/nilai singkat khusus `< sm` agar tidak terpotong di layar sempit (`320–360px`).
+- `src/components/DasborPanel.tsx`: header mobile sticky terpadu (hamburger + brand + pemilih tanggal), baris sapaan & CTA `Jalankan AI Agent` sejajar, urutan section mobile `Perlu Ditindaklanjuti` → `Grafik Harga` → `Stok Panen` (kembali ke layout 8/4 dan 5/7 pada `xl+`), toolbar filter pill ringkas, tooltip grafik di-clamp agar tidak terpotong tepi layar, serta daftar kartu ringkas untuk `Ringkasan Analisis Pasar` pada `< md` (tabel penuh tetap tampil pada `md+`).
+
 ### Draf gagal karena prospectId karangan model
 
 - Pesan galat dan prompt kini menyuruh agen memanggil `list_buyers` lalu mengulang.

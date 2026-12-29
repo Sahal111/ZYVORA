@@ -19,6 +19,8 @@ export function CommodityDropdown({
   open,
   onOpenChange,
   onSelect,
+  fullWidthMobile = false,
+  fullWidthPopoverMobile = false,
 }: {
   idPrefix: string;
   ariaLabel: string;
@@ -29,6 +31,8 @@ export function CommodityDropdown({
   open: boolean;
   onOpenChange: (next: boolean) => void;
   onSelect: (val: string) => void;
+  fullWidthMobile?: boolean;
+  fullWidthPopoverMobile?: boolean;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -53,7 +57,11 @@ export function CommodityDropdown({
   const current = options.find((o) => o.value === value) ?? options[0];
 
   return (
-    <div ref={wrapRef} id={`${idPrefix}-dropdown`} className="relative min-w-0">
+    <div
+      ref={wrapRef}
+      id={`${idPrefix}-dropdown`}
+      className={`relative min-w-0 ${fullWidthMobile ? "flex-1 sm:flex-none" : ""}`}
+    >
       <button
         type="button"
         id={`${idPrefix}-btn`}
@@ -65,29 +73,32 @@ export function CommodityDropdown({
           e.stopPropagation();
           onOpenChange(!open);
         }}
-        className="group inline-flex max-w-full cursor-pointer items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3] transition-all duration-200 hover:ring-[#3D8B40]/45 focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/25"
+        className={`group inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-2 text-[11px] font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3] transition-all duration-200 hover:ring-[#3D8B40]/45 focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/25 sm:gap-2 sm:pl-1.5 sm:pr-3 sm:text-xs ${
+          fullWidthMobile ? "w-full justify-between sm:w-auto sm:justify-start" : ""
+        }`}
       >
-        <span
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#3D8B40] transition-colors duration-200 group-hover:bg-[#3D8B40] group-hover:text-white"
-          aria-hidden="true"
-        >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <span
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#3D8B40] transition-colors duration-200 group-hover:bg-[#3D8B40] group-hover:text-white sm:h-6 sm:w-6"
+            aria-hidden="true"
           >
-            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-          </svg>
+            <svg
+              className="h-2.5 w-2.5 sm:h-3 sm:w-3"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </span>
+          <span className="truncate">{current?.label ?? "Pilih komoditas"}</span>
         </span>
-        <span className="truncate">{current?.label ?? "Pilih komoditas"}</span>
         <svg
-          className={`h-3.5 w-3.5 shrink-0 text-[#525652] transition-transform duration-200 group-hover:text-[#27642A] ${open ? "rotate-180" : ""}`}
+          className={`h-3 w-3 shrink-0 text-[#525652] transition-transform duration-200 group-hover:text-[#27642A] sm:h-3.5 sm:w-3.5 ${open ? "rotate-180" : ""}`}
           viewBox="0 0 20 20"
           fill="currentColor"
           aria-hidden="true"
@@ -105,7 +116,11 @@ export function CommodityDropdown({
           id={`${idPrefix}-popover`}
           role="listbox"
           aria-label={ariaLabel}
-          className="dasbor-drawer-enter absolute left-0 top-full z-50 mt-2 w-[300px] max-w-[calc(100vw-3rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-3 shadow-[0_16px_36px_rgba(23,25,24,0.12),0_2px_8px_rgba(23,25,24,0.04)]"
+          className={`dasbor-drawer-enter absolute left-0 top-full z-50 mt-2 rounded-[20px] border border-[#E5E8E3] bg-white p-3 shadow-[0_16px_36px_rgba(23,25,24,0.12),0_2px_8px_rgba(23,25,24,0.04)] ${
+            fullWidthPopoverMobile
+              ? "right-0 sm:right-auto sm:w-[300px]"
+              : "w-[290px] max-w-[calc(100vw-2.5rem)] sm:w-[300px]"
+          }`}
         >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-[#E5E8E3] pb-2">
             <span className="font-rubik text-xs font-bold text-[#161917]">
