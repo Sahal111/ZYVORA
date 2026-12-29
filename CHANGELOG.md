@@ -2,6 +2,17 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2026-12-29
+
+### Redesign 1:1 halaman dasbor mengikuti template visual
+
+- Ambil daftar dropdown komoditas & perbandingan wilayah di [src/app/dasbor/page.tsx](src/app/dasbor/page.tsx) dan [src/components/DasborPanel.tsx](src/components/DasborPanel.tsx) **khusus** dari komoditas aktif di Profil Petani (`farmer_crops`, tanpa mencampur Data Panen `lots`). Komoditas tanpa riwayat bulanan (mis. hanya Bapanas) tetap muncul di dropdown beserta harga terbaru dan perbandingan wilayah dari `data.semua`, sementara area grafik menampilkan pesan jujur tanpa batang fiktif.
+- Hapus kolom pencarian di [src/components/CommodityDropdown.tsx](src/components/CommodityDropdown.tsx) sehingga dropdown komoditas pada grafik dasbor langsung menampilkan seluruh komoditas dari data akun tanpa filter pencarian (`max-h-[280px]`, sama seperti template).
+- Tambah [src/components/DatePickerDasbor.tsx](src/components/DatePickerDasbor.tsx) (popover kalender interaktif dinamis dengan preset `Hari Ini` / `Kemarin` / `Terbaru`, navigasi bulan, sorotan bulan data aktif, dan sinkronisasi ke bulan grafik) serta [src/components/CommodityDropdown.tsx](src/components/CommodityDropdown.tsx) (popover komoditas kustom berikon daun, harga di kanan, dan tanda centang aktif).
+- Tambah animasi hover grafik SVG (`#price-active-col`, `#price-crosshair`, `#price-active-dot`, angkat batang `.is-hovered`, redup `.is-dimmed`) di [src/app/globals.css](src/app/globals.css) dengan dukungan `prefers-reduced-motion`, bersama gaya navigasi sidebar lengkung putih (`.sidebar-nav-item`) dan scrollbar tipis.
+- Perbarui [src/components/DasborPanel.tsx](src/components/DasborPanel.tsx) dan [src/app/dasbor/page.tsx](src/app/dasbor/page.tsx) mengikuti template v2: toolbar kontrol grafik terpadu, strip 3 metrik bersekat vertikal (`divide-x`), grafik 3 batang dengan gradien kolom aktif, crosshair, titik baseline, & tooltip kaca 3-tingkat saat hover; kolom kanan bertumpuk (**Stok Panen per Komoditas** + **Perlu Ditindaklanjuti** berikon aksi); serta filter komoditas independen di **Perbandingan Antarwilayah**.
+- Tetap pakai navigasi sidebar gelap 1:1 dari [src/components/MenuDasbor.tsx](src/components/MenuDasbor.tsx), [src/components/DasborShell.tsx](src/components/DasborShell.tsx), [src/app/dasbor/layout.tsx](src/app/dasbor/layout.tsx), dan skeleton [src/app/dasbor/loading.tsx](src/app/dasbor/loading.tsx) — seluruhnya tersambung data nyata Supabase tanpa angka dummy dan tetap menandai `Asumsi` / `Eceran`.
+
 ## [Belum dirilis] — 2026-12-28
 
 ### Dependensi tak terpakai dan dokumen usang dibersihkan

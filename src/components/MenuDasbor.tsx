@@ -3,69 +3,186 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const MENU = [
-  ["Dashboard", "/dasbor", "M3 11l9-8 9 8v10h-6v-6H9v6H3z"],
-  [
-    "Data Panen",
-    "/dasbor/data-panen",
-    "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.500-4.800 10-10 10zM2 21c0-3 1.800-5.400 5-6 2.500-.5 5-2 6-3",
-  ],
-  [
-    "Jaringan Pembeli",
-    "/dasbor/jaringan-pembeli",
-    "M3 21v-2a5 5 0 0 1 10 0v2M4 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M16 4a4 4 0 0 1 0 7M21 21v-2a5 5 0 0 0-3-4.500",
-  ],
-  ["Analisis Pasar", "/dasbor/analisis-pasar", "M3 3v18h18M19 9l-5 5-4-4-3 3"],
-  [
-    "AI Agent",
-    "/dasbor/ai-agent",
-    "M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v4M12 18v4M5 5l3 3M16 16l3 3M2 12h4M18 12h4",
-  ],
-  ["Penawaran", "/dasbor/penawaran", "M3 3h8l10 10-8 8L3 11zM7.500 7.500h.01"],
-  [
-    "Jadwal & Pengiriman",
-    "/dasbor/jadwal-pengiriman",
-    "M1 3h15v13H1zM16 8h4l3 3v5h-7M3 18.500a2.500 2.500 0 1 0 5 0M16 18.500a2.500 2.500 0 1 0 5 0",
-  ],
-  ["Laporan", "/dasbor/laporan", "M6 2h8l6 6v14H4V4zM14 2v6h6"],
-  [
-    "Pengaturan",
-    "/dasbor/pengaturan",
-    "M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
-  ],
-  [
-    "Profil Petani",
-    "/profil",
-    "M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
-  ],
+type NavItem = {
+  label: string;
+  href: string;
+  section?: string;
+  icon: React.ReactNode;
+};
+
+const MENU: NavItem[] = [
+  {
+    label: "Dashboard",
+    href: "/dasbor",
+    section: "Menu Utama",
+    icon: (
+      <>
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <polyline points="9 22 9 12 15 12 15 22" />
+      </>
+    ),
+  },
+  {
+    label: "Data Panen",
+    href: "/dasbor/data-panen",
+    icon: (
+      <>
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+      </>
+    ),
+  },
+  {
+    label: "Jaringan Pembeli",
+    href: "/dasbor/jaringan-pembeli",
+    icon: (
+      <>
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </>
+    ),
+  },
+  {
+    label: "Analisis Pasar",
+    href: "/dasbor/analisis-pasar",
+    icon: (
+      <>
+        <path d="M3 3v18h18" />
+        <path d="m19 9-5 5-4-4-3 3" />
+      </>
+    ),
+  },
+  {
+    label: "AI Agent",
+    href: "/dasbor/ai-agent",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" />
+      </>
+    ),
+  },
+  {
+    label: "Penawaran",
+    href: "/dasbor/penawaran",
+    icon: (
+      <>
+        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+        <line x1="7" y1="7" x2="7.01" y2="7" />
+      </>
+    ),
+  },
+  {
+    label: "Jadwal & Pengiriman",
+    href: "/dasbor/jadwal-pengiriman",
+    icon: (
+      <>
+        <rect x="1" y="3" width="15" height="13" />
+        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+        <circle cx="5.5" cy="18.5" r="2.5" />
+        <circle cx="18.5" cy="18.5" r="2.5" />
+      </>
+    ),
+  },
+  {
+    label: "Laporan",
+    href: "/dasbor/laporan",
+    icon: (
+      <>
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+      </>
+    ),
+  },
+  {
+    label: "Pengaturan",
+    href: "/dasbor/pengaturan",
+    section: "Preferensi",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+      </>
+    ),
+  },
+  {
+    label: "Profil Petani",
+    href: "/profil",
+    icon: (
+      <>
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </>
+    ),
+  },
 ];
 
-export function MenuDasbor() {
+export function MenuDasbor({
+  variant = "sidebar",
+  onNavigate,
+}: {
+  variant?: "sidebar" | "drawer";
+  onNavigate?: () => void;
+}) {
   const path = usePathname();
+
+  if (variant === "drawer") {
+    return (
+      <nav aria-label="Navigasi Dashboard" className="flex flex-col gap-1">
+        {MENU.map((item) => {
+          const aktif = item.href === path;
+          return (
+            <div key={item.href} className="flex flex-col">
+              {item.section && (
+                <p
+                  className={`m-0 px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[#525652] ${item.section === "Preferensi" ? "pt-2" : "pt-1"}`}
+                >
+                  {item.section}
+                </p>
+              )}
+              <Link
+                href={item.href}
+                prefetch
+                onClick={onNavigate}
+                aria-current={aktif ? "page" : undefined}
+                className={`rounded-full px-3 py-2 text-[14px] leading-5 transition-colors duration-[180ms] ${
+                  aktif
+                    ? "bg-[#27642A] font-semibold text-white"
+                    : "text-[#525652] hover:bg-[#F6F8F5] hover:text-[#161917]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            </div>
+          );
+        })}
+      </nav>
+    );
+  }
+
   return (
     <nav aria-label="Navigasi Dashboard" className="flex flex-col gap-1">
-      {MENU.map(([label, href, ikon], i) => {
-        const aktif = href === path;
+      {MENU.map((item) => {
+        const aktif = item.href === path;
         return (
-          <div key={label}>
-            {(i === 0 || i === 8) && (
-              <p className="m-0 px-5 pb-2 pt-3 text-[10px] font-semibold uppercase tracking-widest text-white/50">
-                {i ? "Preferensi" : "Menu Utama"}
+          <div key={item.href} className="contents">
+            {item.section && (
+              <p
+                className={`m-0 px-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/50 ${item.section === "Preferensi" ? "pt-3" : "pt-1"}`}
+              >
+                {item.section}
               </p>
             )}
             <Link
-              href={href || "/dasbor"}
-              prefetch // semua halaman dimuat di belakang layar, jadi klik langsung tampil
+              href={item.href}
+              prefetch
+              onClick={onNavigate}
               aria-current={aktif ? "page" : undefined}
-              className={`relative ml-3.5 flex items-center gap-[11px] whitespace-nowrap rounded-l-full py-1 pl-1 pr-3.5 text-[11px] font-semibold uppercase tracking-wider transition-colors duration-200 ${
-                aktif
-                  ? "bg-white text-[#161917] before:pointer-events-none before:absolute before:-top-5 before:right-0 before:size-5 before:rounded-br-[20px] before:shadow-[6px_6px_0_6px_#fff] after:pointer-events-none after:absolute after:-bottom-5 after:right-0 after:size-5 after:rounded-tr-[20px] after:shadow-[6px_-6px_0_6px_#fff]"
-                  : "text-[#D4D8D4] hover:bg-white/10 hover:text-white"
-              }`}
+              className={`sidebar-nav-item ${aktif ? "is-active" : ""}`}
             >
-              <span
-                className={`flex size-[34px] shrink-0 items-center justify-center rounded-full ${aktif ? "bg-[#3D8B40] text-white shadow-[0_4px_12px_rgba(61,139,64,0.35)]" : ""}`}
-              >
+              <span className="sidebar-nav-icon">
                 <svg
                   width="17"
                   height="17"
@@ -77,10 +194,10 @@ export function MenuDasbor() {
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <path d={ikon} />
+                  {item.icon}
                 </svg>
               </span>
-              {label}
+              <span>{item.label}</span>
             </Link>
           </div>
         );

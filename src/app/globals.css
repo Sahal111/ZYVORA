@@ -106,3 +106,187 @@
 .napas { animation: napas 18s ease-in-out infinite; }
 @keyframes napas { 0%, 100% { transform: scale(1.01); } 50% { transform: scale(1.04) translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .napas { animation: none; } }
+
+/* Dasbor: navigasi sidebar gelap dengan lekukan putih (curved cutout) 1:1 sesuai template. */
+.sidebar-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-left: 14px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 9999px 0 0 9999px;
+  color: #D4D8D4;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+.sidebar-nav-item:hover:not(.is-active) {
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.sidebar-nav-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #D4D8D4;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.sidebar-nav-item:hover:not(.is-active) .sidebar-nav-icon {
+  color: #FFFFFF;
+}
+.sidebar-nav-item.is-active {
+  background-color: #FFFFFF;
+  color: #161917;
+  font-weight: 600;
+}
+.sidebar-nav-item.is-active .sidebar-nav-icon {
+  background-color: #3D8B40;
+  color: #FFFFFF;
+}
+.sidebar-nav-item.is-active::before,
+.sidebar-nav-item.is-active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  pointer-events: none;
+}
+.sidebar-nav-item.is-active::before {
+  top: -20px;
+  border-bottom-right-radius: 20px;
+  box-shadow: 6px 6px 0 6px #FFFFFF;
+}
+.sidebar-nav-item.is-active::after {
+  bottom: -20px;
+  border-top-right-radius: 20px;
+  box-shadow: 6px -6px 0 6px #FFFFFF;
+}
+
+/* Scrollbar tipis untuk daftar stok komoditas dan sidebar pada layar pendek. */
+.stock-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #D2D7D0 transparent;
+}
+.stock-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.stock-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.stock-scroll::-webkit-scrollbar-thumb {
+  background-color: #D2D7D0;
+  border-radius: 9999px;
+}
+.stock-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #9A9E99;
+}
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+/* Transisi grafik SVG dasbor mengikuti kurva modal-enter template (cubic-bezier(0.2, 0, 0, 1)). */
+.dasbor-bar-group {
+  transition: opacity 180ms ease-out;
+}
+.dasbor-bar-rect {
+  transition: x 260ms cubic-bezier(0.2, 0, 0, 1),
+              y 320ms cubic-bezier(0.2, 0, 0, 1),
+              width 260ms cubic-bezier(0.2, 0, 0, 1),
+              height 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dasbor-active-col {
+  transition: x 220ms cubic-bezier(0.2, 0, 0, 1),
+              width 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dasbor-callout {
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dasbor-hbar-rect {
+  transition: width 360ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dasbor-hbar-dot {
+  transition: cx 360ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dasbor-ref-line {
+  transition: x1 360ms cubic-bezier(0.2, 0, 0, 1),
+              x2 360ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dasbor-drawer-enter {
+  animation: dasbor-drawer-in 220ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes dasbor-drawer-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Interactive Chart Hover Transitions (sesuai template) */
+#price-active-col,
+#price-crosshair,
+#price-active-dot,
+#price-callout-group {
+  transition: all 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#price-bar-groups g {
+  transition: opacity 200ms ease,
+              transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 200ms ease;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+#price-bar-groups g.is-hovered {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 4px 8px rgba(22, 25, 23, 0.12));
+}
+#price-bar-groups g.is-dimmed {
+  opacity: 0.42;
+}
+#price-x-labels text {
+  transition: fill 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dasbor-bar-group,
+  .dasbor-bar-rect,
+  .dasbor-active-col,
+  .dasbor-callout,
+  .dasbor-hbar-rect,
+  .dasbor-hbar-dot,
+  .dasbor-ref-line,
+  #price-active-col,
+  #price-crosshair,
+  #price-active-dot,
+  #price-callout-group,
+  #price-bar-groups g,
+  #price-x-labels text {
+    transition: none;
+  }
+  #price-bar-groups g.is-hovered {
+    transform: none;
+    filter: none;
+  }
+  .dasbor-drawer-enter {
+    animation: none;
+  }
+}
