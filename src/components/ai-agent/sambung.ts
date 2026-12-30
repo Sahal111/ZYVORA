@@ -39,8 +39,8 @@ export function bersihkanJawaban(t: string) {
 // Model kadang berhenti di "berikut perbandingannya:" tanpa daftar; daftarnya disusun dari hasil tool.
 export function lengkapiJawaban(teks: string, p: any) {
   if (!teks.endsWith(":") || !p?.ranking.length) return teks;
-  const baris = p.ranking.slice(0, 3).map((r: any) => `• ${huruf(r.admin2)}: ${rp(r.netPerKg)}/kg`);
-  return `${teks}\n${baris.join("\n")}\nINDIKATIF, memakai ASUMSI. Data harga per ${p.priceDate}.${p.usang ? " DATA LAMA, jangan dipakai sebagai harga sekarang." : ""}`;
+  const baris = p.ranking.slice(0, 3).map((r: any) => `• ${huruf(r.admin2)}: ${rp(r.netPerKg)}/kg${r.usang ? " (DATA LAMA)" : ""}`);
+  return `${teks}\n${baris.join("\n")}\nINDIKATIF, memakai ASUMSI. Data harga per ${p.priceDate}.${p.usang ? " Kota bertanda DATA LAMA jangan dipakai sebagai harga sekarang." : ""}`;
 }
 
 export function ekstrakPeringkat(steps: any[]) {

@@ -96,10 +96,10 @@ export const TOOLS = [
     name: "list_buyers",
     description:
       "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). volumeKg, pricePerKg, needDate = catatan petani yang BELUM dikonfirmasi pembeli; null = belum diketahui. Bila kebutuhanTerkonfirmasi=true, volumeKg adalah permintaan yang dicatat petani sebagai dikonfirmasi pembeli (berlaku sampai berlakuSampai), cocokKg = bagian yang tertutup stok, jarakKm = garis lurus dari lahan; daftar sudah diurutkan dari yang paling cocok. " +
-      "buyers kosong = belum ada calon pembeli berkontak. tidakBisaDitawari = pembeli milik petani yang tidak bisa dibuatkan draf, beserta alasannya.",
+      "drafObrolanIni = draf dari obrolan ini yang belum disetujui. buyers kosong = belum ada calon pembeli berkontak. tidakBisaDitawari = pembeli milik petani yang tidak bisa dibuatkan draf, beserta alasannya.",
     risk: "low",
     schema: z.object({}),
-    run: (_a, ctx) => listOfferableBuyers(ctx.farmerId),
+    run: (_a, ctx) => listOfferableBuyers(ctx.farmerId, ctx.runId),
   }),
   defineTool({
     name: "search_buyers",
@@ -166,7 +166,7 @@ export const TOOLS = [
     name: "create_offer_draft",
     description:
       "Buat DRAFT penawaran ke satu calon pembeli (belum dikirim, tampil di halaman Penawaran). prospectId dari list_buyers. " +
-      "pricePerKg wajib berasal dari angka di pesan petani, suggestedPrice estimate_net_return terbaru (usang=false), pricePerKg pembeli dari list_buyers, atau minPriceIdr petani; server menolak selain itu. " +
+      "pricePerKg wajib berasal dari angka di pesan petani, suggestedPrice estimate_net_return terbaru (dari kota dengan usang=false), pricePerKg pembeli dari list_buyers, atau minPriceIdr petani; server menolak selain itu. " +
       "Hasil berisi offerId, priceSource, dan belowFarmerMin (true bila harga di bawah harga minimal petani).",
     risk: "medium",
     schema: z.object({
@@ -197,7 +197,7 @@ export const TOOLS = [
         .number()
         .int()
         .positive()
-        .describe("offerId dari create_offer_draft"),
+        .describe("offerId dari create_offer_draft atau drafObrolanIni"),
     }),
     approvalParams: (a, ctx) =>
       offerApprovalParams(a.offerId, requireRun(ctx.runId), ctx.farmerId),

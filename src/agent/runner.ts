@@ -1,5 +1,6 @@
 import type { Content, FunctionCall } from "@google/genai";
 import { getSupabase } from "../lib/supabase";
+import { rantaiObrolan } from "./approvals";
 import { callTool } from "./registry";
 
 // Model = satu panggilan ke LLM: riwayat masuk, satu giliran model keluar (teks dan/atau panggilan tool).
@@ -93,23 +94,6 @@ function replay(input: string, steps: Step[], sebelum: Content[]) {
 // Memori percakapan: pertanyaan dan jawaban run sebelumnya milik petani yang sama, sebagai teks saja.
 // Dibatasi 3 run dalam 30 menit supaya angka lama tidak ikut terbawa. Dipatok ke waktu run ini, jadi sama saat dilanjutkan.
 // Balasan di obrolan (parsed.lanjutanDari) menelusuri rantai obrolan itu, berapa pun umurnya.
-async function rantaiObrolan(userId: string, id: string | undefined) {
-  const runs: { id: string; input_text: string; status: string }[] = [];
-  while (id && runs.length < 6) {
-    const { data, error } = await getSupabase()
-      .from("agent_runs")
-      .select("id,input_text,status,parsed")
-      .eq("id", id)
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!data) break;
-    runs.push(data);
-    id = data.parsed?.lanjutanDari;
-  }
-  return runs; // terbaru dulu, seperti kueri di bawah
-}
-
 async function percakapanSebelumnya(userId: string | null | undefined, sampai: string, lanjutanDari?: string | null): Promise<Content[]> {
   if (!userId || lanjutanDari === null) return [];
   const db = getSupabase();

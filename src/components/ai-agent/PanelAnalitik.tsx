@@ -97,7 +97,7 @@ export function PanelAnalitik({ peringkat: p, stok, ditawarkan = {}, persetujuan
             <DaftarPeringkat p={p} />
           </div>
           {p?.priceDate && <p className="m-0 text-[10px] text-[#3F4142]">{`Data harga per ${p.oldestPriceDate && p.oldestPriceDate !== p.priceDate ? `${p.oldestPriceDate} s.d. ` : ""}${p.priceDate}`}</p>}
-          {p?.usang && <p className="m-0 text-[10px] font-semibold text-[#C62828]">Data harga LAMA (lebih dari 62 hari). Jangan dipakai sebagai harga sekarang.</p>}
+          {p?.usang && <p className="m-0 text-[10px] font-semibold text-[#C62828]">Sebagian kota memakai data harga LAMA (lebih dari 62 hari). Jangan dipakai sebagai harga sekarang.</p>}
           {p && <p className="m-0 text-[10px] text-[#3F4142]">INDIKATIF: harga per kg dan usulan memakai ASUMSI susut, faktor grosir, dan ongkos angkut.</p>}
           <div className="grid grid-cols-3 gap-1 pt-2 border-t border-white/45 text-center">
             {[

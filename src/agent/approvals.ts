@@ -19,6 +19,24 @@ function canonical(v: unknown): string {
 export const hashParams = (p: Params) =>
   createHash("sha256").update(canonical(p)).digest("hex");
 
+// Rantai obrolan milik petani, dari run `id` ke pendahulunya, terbaru dulu.
+export async function rantaiObrolan(userId: string, id: string | undefined) {
+  const runs: { id: string; input_text: string; status: string }[] = [];
+  while (id && runs.length < 6) {
+    const { data, error } = await getSupabase()
+      .from("agent_runs")
+      .select("id,input_text,status,parsed")
+      .eq("id", id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) break;
+    runs.push(data);
+    id = data.parsed?.lanjutanDari;
+  }
+  return runs; // terbaru dulu, seperti kueri di bawah
+}
+
 // Persetujuan terbaru untuk (run, aksi, isi). Isi berubah => hash berubah => tidak ketemu => harus minta lagi.
 export async function findApproval(
   runId: string,

@@ -2,7 +2,7 @@ import { cocokkan, tahapPembeli, urutCocok } from "../../lib/matching";
 import { getSupabase } from "../../lib/supabase";
 import { cekStok } from "../../lib/panen";
 import { bahanCocok, cariProspek, hariIni, pesanPenawaran, tanggalButuh } from "../../lib/prospek";
-import { findApproval, hashParams } from "../approvals";
+import { findApproval, hashParams, rantaiObrolan } from "../approvals";
 import { getFarmer, getFarmerMinPrice } from "./context";
 import { assertKnownOptions } from "./options";
 
@@ -43,8 +43,42 @@ function kebutuhan(p: { volume_kg: unknown; price_per_kg: unknown; need_date: st
   return { volumeKg: angka(p.volume_kg), pricePerKg: angka(p.price_per_kg), needDate: usang ? null : p.need_date ?? null };
 }
 
+// Run sebelumnya di obrolan yang sama (bukan run ini). Kosong untuk obrolan baru.
+async function runSebelumnya(runId: string) {
+  const { data, error } = await getSupabase().from("agent_runs").select("user_id,parsed").eq("id", runId).maybeSingle();
+  if (error) throw new Error(error.message);
+  const induk = data?.parsed?.lanjutanDari;
+  if (!data?.user_id || !induk) return [];
+  return (await rantaiObrolan(data.user_id, induk)).map((r) => r.id);
+}
+
+// Draf yang dibuat di giliran sebelumnya dipindahkan ke run ini, supaya kartu persetujuan dan halaman Penawaran menunjuk run yang sama.
+// Draf yang persetujuannya masih menunggu tidak dipindah: kartu lamanya masih berlaku.
+async function ambilDraf(offerId: number, runId: string, farmerId: string) {
+  const lama = await runSebelumnya(runId);
+  if (!lama.length) return;
+  const db = getSupabase();
+  const { data: o, error } = await db
+    .from("prospect_offers")
+    .select("run_id")
+    .eq("id", offerId)
+    .eq("farmer_id", farmerId)
+    .eq("status", "persetujuan")
+    .eq("is_current", true)
+    .in("run_id", lama)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!o) return;
+  const tunggu = await db.from("approvals").select("params").eq("run_id", o.run_id).eq("action", "send_offer").eq("status", "pending");
+  if (tunggu.error) throw new Error(tunggu.error.message);
+  if ((tunggu.data ?? []).some((a) => Number(a.params?.offerId) === offerId))
+    throw new Error("Draf ini sudah menunggu persetujuan dari pesan sebelumnya. Setujui di halaman Penawaran.");
+  const pindah = await db.from("prospect_offers").update({ run_id: runId }).eq("id", offerId).eq("farmer_id", farmerId).eq("run_id", o.run_id).eq("status", "persetujuan");
+  if (pindah.error) throw new Error(pindah.error.message);
+}
+
 // ---------- TOOL: list_buyers ----------
-export async function listOfferableBuyers(farmerId: string) {
+export async function listOfferableBuyers(farmerId: string, runId?: string) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
     .select(KOLOM)
@@ -55,6 +89,18 @@ export async function listOfferableBuyers(farmerId: string) {
   const semua = (data ?? []).filter(bisa).map((p) => ({ ...p, tahap: tahapPembeli(p, hariIni()) }));
   const bahan = semua.some((p) => p.tahap === "active") ? await bahanCocok(farmerId) : null;
   const urut = semua.map((p) => ({ ...p, cocok: bahan && cocokkan(p, bahan.stok, bahan.lahan) })).sort(urutCocok);
+  // Riwayat obrolan hanya berupa teks, jadi offerId draf yang belum disetujui diambil lewat sini.
+  const runIds = runId ? [runId, ...(await runSebelumnya(runId))] : [];
+  const draf = runIds.length
+    ? await getSupabase()
+        .from("prospect_offers")
+        .select("id,prospect_id,commodity,volume_kg,price_per_kg")
+        .eq("farmer_id", farmerId)
+        .eq("status", "persetujuan")
+        .eq("is_current", true)
+        .in("run_id", runIds)
+    : { data: [], error: null };
+  if (draf.error) throw new Error(draf.error.message);
   return {
     // Ikut dikirim supaya model tahu pembeli yang disebut petani ada, dan tidak menggantinya dengan yang lain.
     tidakBisaDitawari: (data ?? []).filter((p) => !bisa(p)).map((p) => ({
@@ -70,6 +116,9 @@ export async function listOfferableBuyers(farmerId: string) {
       // null = belum diketahui; jangan ditebak sebagai kebutuhan pembeli.
       ...kebutuhan(p),
       tahap: p.tahap,
+      drafObrolanIni: (draf.data ?? [])
+        .filter((d) => d.prospect_id === p.id)
+        .map((d) => ({ offerId: Number(d.id), commodity: d.commodity, volumeKg: Number(d.volume_kg), pricePerKg: Number(d.price_per_kg) })),
       kebutuhanTerkonfirmasi: !!p.cocok,
       // Permintaan terkonfirmasi menggantikan catatan lama.
       ...(p.cocok && { volumeKg: Number(p.demand_kg), needDate: null, berlakuSampai: p.demand_until, ...p.cocok }),
@@ -106,18 +155,25 @@ export async function searchBuyers(
   };
 }
 
-// Ambil angka harga dari pesan petani (mis. "70000", "70.000", "70rb", "14,5 ribu", "70k"); abaikan volume "kg".
-function angkaDariTeks(teks: string): Set<number> {
+// Ambil harga dari pesan petani (mis. "70000", "70.000", "70rb", "14,5 ribu", "1,5 juta").
+// Bukan harga: volume (kg, ton, ...), harga per satuan selain kg, dan angka di bawah 1.000 (nomor, tanggal).
+// shortcut: angka >= 1.000 lain (mis. tahun) masih lolos; petani tetap melihat harganya saat menyetujui.
+export function angkaDariTeks(teks: string): Set<number> {
   const out = new Set<number>();
-  const re = /(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*(ribu|rb|k)?\b/gi;
+  const re = /(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*(ribu|rb|k|juta|jt)?\b/gi;
   for (const m of teks.matchAll(re)) {
-    if (/^\s*kg\b/i.test(teks.slice((m.index ?? 0) + m[0].length))) continue;
+    const sisa = teks.slice((m.index ?? 0) + m[0].length);
+    // "/kg" berarti harga per kg; selain itu satuan berat menandai volume atau harga per satuan lain.
+    if (/^\s*(?:(?:kilogram|kilo|kg|ton|kuintal|kwintal)\b|(?:\/|per\s)\s*(?:ton|kuintal|kwintal)\b)/i.test(sisa))
+      continue;
     const mentah = m[1];
-    const pengali = m[2] ? 1000 : 1;
+    const satuan = m[2]?.toLowerCase();
+    const pengali = !satuan ? 1 : satuan.startsWith("j") ? 1_000_000 : 1000;
     const n = /\.\d{3}(?!\d)/.test(mentah) && !mentah.includes(",")
       ? Number(mentah.replace(/\./g, ""))
       : Number(mentah.replace(",", "."));
-    if (Number.isFinite(n) && n > 0) out.add(Math.round(n * pengali));
+    const harga = Math.round(n * pengali);
+    if (harga >= 1000) out.add(harga);
   }
   return out;
 }
@@ -139,9 +195,10 @@ async function sumberHarga(
   if (angkaDariTeks(String(runRes.data?.input_text ?? "")).has(input.pricePerKg)) return "petani";
   const komoditas = input.commodity.trim().toLowerCase();
   const cocokEstimasi = (stepRes.data ?? []).some((s) => {
-    const o = (s.result as { response?: { output?: { commodity?: string; usang?: boolean; ranking?: { suggestedPrice?: number }[] } } })?.response?.output;
-    return !o?.usang && String(o?.commodity ?? "").trim().toLowerCase() === komoditas &&
-      (o?.ranking ?? []).some((r) => Number(r.suggestedPrice) === input.pricePerKg);
+    const o = (s.result as { response?: { output?: { commodity?: string; usang?: boolean; ranking?: { suggestedPrice?: number; usang?: boolean }[] } } })?.response?.output;
+    return String(o?.commodity ?? "").trim().toLowerCase() === komoditas &&
+      // Usang dinilai per kota; hasil lama tanpa tanda per kota memakai tanda keseluruhan.
+      (o?.ranking ?? []).some((r) => !(r.usang ?? o?.usang) && Number(r.suggestedPrice) === input.pricePerKg);
   });
   if (cocokEstimasi) return "estimasi";
   if (buyer.price_per_kg != null && buyer.price_per_kg === input.pricePerKg) return "pembeli";
@@ -243,7 +300,10 @@ async function loadOffer(offerId: number, runId: string, farmerId: string) {
 }
 
 // Isi yang dilihat dan disetujui petani. Diambil dari database, bukan dari model; hash-nya dikunci di gerbang.
-export const offerApprovalParams = loadOffer;
+export async function offerApprovalParams(offerId: number, runId: string, farmerId: string) {
+  await ambilDraf(offerId, runId, farmerId);
+  return loadOffer(offerId, runId, farmerId);
+}
 
 // ---------- TOOL: send_offer (risiko TINGGI: hanya dipanggil setelah gerbang meloloskan) ----------
 // Hanya mencatat persetujuan; pesan belum terkirim dan petani sendiri yang mengirim lewat WhatsApp atau email.

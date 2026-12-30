@@ -24,8 +24,9 @@ export async function estimateNetReturn(
     transportPerKg: ongkosPerKg(farmer.admin2, p.admin2, [...lokasi, { admin1: farmer.admin1, admin2: farmer.admin2 }]),
   }));
 
-  // Satu kota berdata lama sudah cukup untuk memperingatkan.
-  const usang = snap.prices.some((p) => dataUsang(p.date));
+  // Kota berdata lama ditandai sendiri supaya kota lain tetap bisa dipakai; usang di atas = ada yang lama.
+  const lama = new Set(snap.prices.filter((p) => dataUsang(p.date)).map((p) => p.admin2));
+  const usang = lama.size > 0;
 
   return {
     commodity: input.commodity,
@@ -35,7 +36,7 @@ export async function estimateNetReturn(
     oldestPriceDate: snap.prices.map((x) => x.date).sort()[0] ?? snap.date,
     volumeKg: input.volumeKg,
     farmerMinPrice: minPrice,
-    ranking: rankDestinations(destinations, minPrice, settings, input.volumeKg),
+    ranking: rankDestinations(destinations, minPrice, settings, input.volumeKg).map((r) => ({ ...r, usang: lama.has(r.admin2) })),
     noPriceData: snap.missing,
     // Komoditas berbeda mutu: ditampilkan, tidak diperingkat.
     varianLain: snap.varianLain,

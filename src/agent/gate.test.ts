@@ -253,6 +253,17 @@ describe("create_offer_draft", () => {
       ok: true,
       result: { priceSource: "estimasi" },
     });
+    // Satu kota lama tidak membatalkan kota lain yang datanya masih baru.
+    Object.assign(t.agent_steps[0].result.response.output, {
+      usang: true,
+      ranking: [{ suggestedPrice: 61000, usang: true }, { suggestedPrice: 62000, usang: false }],
+    });
+    t.prospect_offers.length = 1;
+    expect(await callTool("create_offer_draft", { ...args, pricePerKg: 61000 }, ctx)).toMatchObject({ ok: false });
+    expect(await callTool("create_offer_draft", { ...args, pricePerKg: 62000 }, ctx)).toMatchObject({
+      ok: true,
+      result: { priceSource: "estimasi" },
+    });
     t.agent_runs[0].input_text = "tawarkan harga 40rb/kg";
     expect(await callTool("create_offer_draft", args, ctx)).toMatchObject({
       ok: true,
@@ -353,5 +364,35 @@ describe("registri", () => {
       hashParams({ b: { d: 3, c: 2 }, a: 1 }),
     );
     expect(hashParams({ a: 1 })).not.toBe(hashParams({ a: 2 }));
+  });
+});
+
+describe("draf dari giliran sebelumnya", () => {
+  const UID = "user-1";
+  beforeEach(() => {
+    t.agent_runs = [
+      { id: OTHER_RUN, user_id: UID, status: "completed" },
+      { id: RUN, user_id: UID, status: "running", parsed: { lanjutanDari: OTHER_RUN } },
+    ];
+    t.prospect_offers[0].run_id = OTHER_RUN;
+  });
+
+  it("list_buyers memberi offerId, send_offer tetap menunggu persetujuan", async () => {
+    const list = await callTool("list_buyers", {}, ctx);
+    expect(list).toMatchObject({ ok: true, result: { buyers: [{ drafObrolanIni: [{ offerId: OFFER }] }] } });
+    await decideApproval(await awaitingId(), { decision: "approve" });
+    expect(t.prospect_offers[0]).toMatchObject({ run_id: RUN, status: "persetujuan" });
+    expect((await send()).ok).toBe(true);
+    expect(t.prospect_offers[0].status).toBe("disetujui");
+  });
+
+  it.each([
+    ["obrolan baru", () => (t.agent_runs[1].parsed = { lanjutanDari: null })],
+    ["run milik akun lain", () => (t.agent_runs[0].user_id = "user-2")],
+    ["masih menunggu di kartu lama", () => t.approvals.push({ id: "a", run_id: OTHER_RUN, action: "send_offer", status: "pending", params: { offerId: OFFER } })],
+  ])("%s: draf tidak dipindah", async (_n, siapkan) => {
+    siapkan();
+    expect((await send()).ok).toBe(false);
+    expect(t.prospect_offers[0].run_id).toBe(OTHER_RUN);
   });
 });
