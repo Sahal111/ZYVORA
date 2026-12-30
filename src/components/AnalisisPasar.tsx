@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
-import { simpan, type SimpanState } from "@/app/dasbor/analisis-pasar/actions";
+import { useState } from "react";
 import type { Analisis } from "@/lib/analisis";
 import { kota, perKg, rp, sumberData, tgl, bulan } from "./format";
 import { dataUsang } from "@/lib/pricing";
@@ -31,18 +30,9 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
       ) ?? data.komoditas[0]
     )?.nama ?? "",
   );
-  const [panel, setPanel] = useState("referensi");
-  const [buka, setBuka] = useState(false);
   const [fKomoditas, setFKomoditas] = useState("");
   const [fWilayah, setFWilayah] = useState(data.asal);
   const [halaman, setHalaman] = useState(1);
-  const [state, aksi, menyimpan] = useActionState<SimpanState, FormData>(
-    simpan,
-    {},
-  );
-  useEffect(() => {
-    if (state.ok) setBuka(false);
-  }, [state]);
   const d =
     data.komoditas.find((k) => k.nama === fKomoditas) ??
     data.komoditas.find((k) => k.nama === bawaan) ??
@@ -116,32 +106,6 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
             </svg>
             <span className="font-medium">Data: {tgl(tanggalKini)}</span>
           </div>
-          <button
-            type="button"
-            id="open-analysis-modal"
-            onClick={() => setBuka(true)}
-            className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#121315] hover:bg-[#252C24] text-white text-[14px] leading-5 font-semibold pl-5 pr-1.5 py-1.5 shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors"
-          >
-            <span>Simpan Analisis</span>
-            <span
-              className="w-7 h-7 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-            </span>
-          </button>
         </div>
       </header>
 
@@ -504,59 +468,34 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
       >
         {/* Panel Header & View Switcher */}
         <div className="px-5 pt-5 pb-4 border-b border-[#EFEFEF] flex flex-wrap items-center justify-between gap-3 bg-gradient-to-b from-[#F7F8F7]/35 to-white">
-          <div
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[#F7F8F7]/80 border border-[#EFEFEF]"
-            role="tablist"
-            aria-label="Tampilan data analisis pasar"
-          >
-            <button
-              type="button"
-              aria-pressed={panel === "referensi"}
-              onClick={() => setPanel("referensi")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${panel === "referensi" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
-            >
-              Referensi Harga Komoditas ({baris.length})
-            </button>
-            <button
-              type="button"
-              aria-pressed={panel === "riwayat"}
-              onClick={() => setPanel("riwayat")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${panel === "riwayat" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
-            >
-              Riwayat Analisis Pasar ({data.riwayat?.length ?? 0})
-            </button>
+          <h2 className="text-sm font-bold text-[#121315] m-0">
+            Referensi Harga Komoditas ({baris.length})
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            {pilihanFilter.map((f) => (
+              <select
+                key={f.label}
+                aria-label={`Filter ${f.label}`}
+                value={f.nilai}
+                onChange={(e) => {
+                  f.set(e.target.value);
+                  setHalaman(1);
+                }}
+                className="rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-xs font-semibold text-[#121315]"
+              >
+                <option value="">{f.semua}</option>
+                {f.opsi.map((o) => (
+                  <option key={o} value={o}>
+                    {f.label === "Wilayah" ? kota(o) : o}
+                  </option>
+                ))}
+              </select>
+            ))}
           </div>
-          {panel === "referensi" && (
-            <div className="flex flex-wrap items-center gap-2">
-              {pilihanFilter.map((f) => (
-                <select
-                  key={f.label}
-                  aria-label={`Filter ${f.label}`}
-                  value={f.nilai}
-                  onChange={(e) => {
-                    f.set(e.target.value);
-                    setHalaman(1);
-                  }}
-                  className="rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-xs font-semibold text-[#121315]"
-                >
-                  <option value="">{f.semua}</option>
-                  {f.opsi.map((o) => (
-                    <option key={o} value={o}>
-                      {f.label === "Wilayah" ? kota(o) : o}
-                    </option>
-                  ))}
-                </select>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* View 1: Commodity Price Reference Table */}
-        <div
-          id="view-referensi"
-          hidden={panel !== "referensi"}
-          className="overflow-x-auto"
-        >
+        <div id="view-referensi" className="overflow-x-auto">
           <table className="w-full min-w-[780px] lg:min-w-0 text-left border-collapse">
             <thead>
               <tr className="border-b border-[#EFEFEF] text-[10px] font-semibold uppercase tracking-wider text-[#3F4142] bg-[#F7F8F7]/45">
@@ -648,200 +587,39 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
           </table>
         </div>
 
-        {/* View 2: Riwayat Analisis Pasar (Hidden by default, toggled via tab) */}
-        <div
-          id="view-riwayat"
-          hidden={panel !== "riwayat"}
-          className="overflow-x-auto"
-        >
-          <table className="w-full min-w-[760px] lg:min-w-0 text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#EFEFEF] text-[10px] font-semibold uppercase tracking-wider text-[#3F4142] bg-[#F7F8F7]/45">
-                <th className="py-3.5 pl-4 pr-2.5">Disimpan</th>
-                <th className="py-3.5 px-2.5">Komoditas &amp; Wilayah</th>
-                <th className="py-3.5 px-2.5">Harga Eceran Saat Itu</th>
-                <th className="py-3.5 pl-2.5 pr-4">Catatan Strategi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFEFEF] text-xs">
-              {data.riwayat?.map((r) => (
-                <tr key={r.id}>
-                  <td className="py-4 pl-4 pr-2.5 whitespace-nowrap font-semibold text-[#121315]">
-                    {tgl(r.dibuat)}
-                  </td>
-                  <td className="py-4 px-2.5">
-                    <p className="font-semibold text-[#121315] m-0">
-                      {r.komoditas}
-                    </p>
-                    <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                      {kota(r.wilayah)}
-                    </p>
-                  </td>
-                  <td className="py-4 px-2.5 tabular-nums">
-                    <p className="font-bold text-[#121315] m-0">
-                      {perKg(r.harga)}
-                    </p>
-                    <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                      Data {tgl(r.tanggalHarga)}
-                    </p>
-                  </td>
-                  <td className="py-4 pl-2.5 pr-4">{r.catatan}</td>
-                </tr>
-              ))}
-              {!data.riwayat?.length && (
-                <tr>
-                  <td colSpan={4} className="py-6 text-center text-[#3F4142]">
-                    {data.riwayat
-                      ? "Belum ada analisis tersimpan."
-                      : "Riwayat belum aktif: jalankan migrasi 0008 di Supabase."}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
         {/* Footer Summary */}
         <div className="px-5 py-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3F4142]">
           <span>
             Menampilkan {baris.length ? awal + 1 : 0}–{Math.min(awal + PER_HALAMAN, baris.length)} dari {baris.length} harga
           </span>
-          {panel === "referensi" && (
-            <nav aria-label="Halaman tabel harga" className="flex items-center gap-1.5">
-              {[
-                { teks: "‹", ke: halaman - 1, label: "Halaman sebelumnya" },
-                ...nomor.flatMap((n, i) => [
-                  ...(i && n - nomor[i - 1] > 1 ? [{ teks: "…", ke: 0, label: "" }] : []),
-                  { teks: String(n), ke: n, label: `Halaman ${n}` },
-                ]),
-                { teks: "›", ke: halaman + 1, label: "Halaman berikutnya" },
-              ].map((t, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-label={t.label || undefined}
-                  aria-current={t.teks === String(halaman) ? "page" : undefined}
-                  disabled={t.ke < 1 || t.ke > jumlahHalaman}
-                  onClick={() => setHalaman(t.ke)}
-                  className={`min-w-8 h-8 rounded-full border border-[#EFEFEF] px-2 font-semibold disabled:opacity-40 ${t.teks === String(halaman) ? "bg-[#121315] text-white" : "bg-white text-[#121315]"}`}
-                >
-                  {t.teks}
-                </button>
-              ))}
-            </nav>
-          )}
+          <nav aria-label="Halaman tabel harga" className="flex items-center gap-1.5">
+            {[
+              { teks: "‹", ke: halaman - 1, label: "Halaman sebelumnya" },
+              ...nomor.flatMap((n, i) => [
+                ...(i && n - nomor[i - 1] > 1 ? [{ teks: "…", ke: 0, label: "" }] : []),
+                { teks: String(n), ke: n, label: `Halaman ${n}` },
+              ]),
+              { teks: "›", ke: halaman + 1, label: "Halaman berikutnya" },
+            ].map((t, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={t.label || undefined}
+                aria-current={t.teks === String(halaman) ? "page" : undefined}
+                disabled={t.ke < 1 || t.ke > jumlahHalaman}
+                onClick={() => setHalaman(t.ke)}
+                className={`min-w-8 h-8 rounded-full border border-[#EFEFEF] px-2 font-semibold disabled:opacity-40 ${t.teks === String(halaman) ? "bg-[#121315] text-white" : "bg-white text-[#121315]"}`}
+              >
+                {t.teks}
+              </button>
+            ))}
+          </nav>
           <span>
             Catatan: Harga eceran hanya referensi konsumen akhir, bukan harga
             jual petani.
           </span>
         </div>
       </section>
-
-      {buka && (
-        <div
-          id="analysis-modal"
-          className="fixed inset-0 z-50 bg-[#121315]/50 flex items-center justify-center p-4"
-        >
-          <div className="w-full max-w-lg rounded-[20px] bg-white border border-[#EFEFEF] p-6 shadow-[0_24px_48px_rgba(18,19,21,0.18)] flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#EFEFEF]">
-              <div>
-                <h3 className=" font-bold text-[16px] leading-[23px] text-[#121315] m-0">
-                  Simpan Snapshot Analisis Pasar
-                </h3>
-                <p className="text-xs text-[#3F4142] m-0 mt-0.5">
-                  Catat kondisi harga eceran &amp; wilayah ke riwayat
-                  analisis.
-                </p>
-              </div>
-              <button
-                type="button"
-                id="close-analysis-modal"
-                onClick={() => setBuka(false)}
-                aria-label="Tutup modal"
-                className="w-8 h-8 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] inline-flex items-center justify-center text-[#121315]"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-              </button>
-            </div>
-            <form
-              action={aksi}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
-            >
-              <div>
-                <p className="m-0 font-semibold text-[#121315] mb-1">
-                  Komoditas
-                </p>
-                <p className="m-0 rounded-2xl border border-[#EFEFEF] bg-[#F7F8F7]/60 px-3 py-2 text-xs text-[#121315]">
-                  {d.nama}
-                </p>
-                <input type="hidden" name="commodity" value={d.nama} />
-              </div>
-              <div>
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Wilayah Tujuan
-                </label>
-                <select
-                  name="region"
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                >
-                  {d.banding.map((b) => (
-                    <option key={b.wilayah} value={b.wilayah}>
-                      {kota(b.wilayah)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="sm:col-span-2">
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Catatan Strategi Penjualan
-                </label>
-                <input
-                  name="note"
-                  type="text"
-                  required
-                  maxLength={300}
-                  placeholder="Contoh: tahan dulu, tunggu harga bulan depan"
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                />
-              </div>
-              {state.galat && (
-                <p role="alert" className="sm:col-span-2 m-0 text-[#C62828]">
-                  {state.galat}
-                </p>
-              )}
-              <div className="sm:col-span-2 flex items-center justify-end gap-2 pt-2 border-t border-[#EFEFEF]">
-                <button
-                  type="button"
-                  id="cancel-analysis-modal"
-                  onClick={() => setBuka(false)}
-                  className="rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-2 text-xs font-semibold text-[#121315]"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={menyimpan}
-                  className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-5 py-2 text-xs font-semibold"
-                >
-                  {menyimpan ? "Menyimpan…" : "Simpan ke Riwayat"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

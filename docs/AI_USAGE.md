@@ -132,6 +132,7 @@
 | 2026-12-29 | Claude (Claude Sonnet 5.6) | Perbaikan F19, F25, F28: Beranda, header CSP, dokumen | Debugging, pembuatan kode, dokumentasi | (isi nama) |
 | 2026-12-29 | Antigravity (Gemini Helium) | Penggabungan Pengaturan ke Profil Petani: `src/app/profil/`, `src/components/profil/ProfilPetani.tsx`, `src/components/MenuDasbor.tsx`, `src/app/dasbor/pengaturan/page.tsx`, hapus `src/components/Pengaturan.tsx` & `src/app/dasbor/pengaturan/actions.ts` | Refactoring, pembuatan kode, dokumentasi | (isi nama) |
 | 2026-12-30 | Claude (Claude Sonnet 5.6) | Tahap pembeli, verifikasi, konfirmasi permintaan, pencocokan volume/jarak: migrasi 0043, `matching.ts`, `prospek.ts`, `offers.ts`, Jaringan Pembeli, uji | Pembuatan kode | (isi nama) |
+| 2026-12-30 | Claude (Claude Sonnet 5.6) | Menghapus Riwayat Analisis Pasar: `AnalisisPasar.tsx`, `lib/analisis.ts` dan ujinya, `analisis-pasar/actions.ts`, `CHANGELOG.md` | Pembuatan kode, dokumentasi | (isi nama) |
 
 ## Cara mengisi
 

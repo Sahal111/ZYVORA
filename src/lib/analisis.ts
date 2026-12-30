@@ -1,6 +1,5 @@
 // Data halaman Analisis Pasar. Semua angka dari database; yang bukan data diberi penanda (ASUMSI) atau null.
 import { unstable_cache } from "next/cache";
-import { z } from "zod";
 import { knownCommodities } from "../agent/tools/options";
 import { getFarmerProfile, getSettings } from "../agent/tools/context";
 import { getPriceSnapshot, getPriceTrend } from "../agent/tools/prices";
@@ -173,38 +172,14 @@ function calonWilayah(lokasi: Awaited<ReturnType<typeof listLocations>>, asal: s
   return [...new Set([asal, ...lokasi.filter((l) => l.admin1 === provinsi).map((l) => l.admin2)])].slice(0, 15);
 }
 
-export async function ambilRiwayat(farmerId: string) {
-  const { data, error } = await getSupabase()
-    .from("market_analyses")
-    .select("id,commodity,region,retail_price,price_date,note,created_at")
-    .eq("farmer_id", farmerId)
-    .order("created_at", { ascending: false })
-    .limit(20);
-  // Tabel belum ada (migrasi 0008 belum dijalankan): halaman tetap tampil.
-  if (error) {
-    console.error("riwayat analisis:", error.message);
-    return null;
-  }
-  return (data ?? []).map((r) => ({
-    id: String(r.id),
-    komoditas: String(r.commodity),
-    wilayah: String(r.region),
-    harga: Number(r.retail_price),
-    tanggalHarga: String(r.price_date),
-    catatan: String(r.note),
-    dibuat: String(r.created_at),
-  }));
-}
-
-// ringkas: Beranda tidak menampilkan riwayat dan cuaca, jadi tidak perlu menunggu BMKG.
+// ringkas: Beranda tidak menampilkan cuaca, jadi tidak perlu menunggu BMKG.
 export async function ambilAnalisis(farmerId: string, { ringkas = false } = {}) {
-  const [profil, tersedia, lokasi, settings, riwayat, cuaca] =
+  const [profil, tersedia, lokasi, settings, cuaca] =
     await Promise.all([
       getFarmerProfile(farmerId),
       knownCommodities(),
       listLocations(),
       getSettings(),
-      ringkas ? null : ambilRiwayat(farmerId),
       ringkas ? null : getWeatherForecast({ days: 1 }, farmerId).catch(() => null),
     ]);
   const asal = profil.admin2;
@@ -238,48 +213,6 @@ export async function ambilAnalisis(farmerId: string, { ringkas = false } = {}) 
         }
       : null,
     faktorGrosir: settings.wholesaleFactor,
-    riwayat,
   };
 }
 export type Analisis = Awaited<ReturnType<typeof ambilAnalisis>>;
-
-const Isian = z.object({
-  commodity: z.string().min(1).max(80),
-  region: z.string().min(1).max(80),
-  note: z
-    .string()
-    .trim()
-    .min(1, "Catatan wajib diisi")
-    .max(300, "Catatan terlalu panjang"),
-});
-
-// farmerId dari sesi. Harga diambil ulang di server, tidak pernah dipercaya dari formulir.
-export async function simpanAnalisis(farmerId: string, raw: unknown) {
-  const f = Isian.safeParse(raw);
-  if (!f.success)
-    return { ok: false as const, galat: f.error.issues[0].message };
-  const { commodity, region, note } = f.data;
-  const snap = await getPriceSnapshot({ commodity, admin2List: [region] });
-  const harga = snap.prices[0];
-  if (!harga || !snap.date)
-    return {
-      ok: false as const,
-      galat: "Tidak ada data harga untuk komoditas dan wilayah itu.",
-    };
-  const { error } = await getSupabase().from("market_analyses").insert({
-    farmer_id: farmerId,
-    commodity,
-    region,
-    retail_price: harga.avgPrice,
-    price_date: snap.date,
-    note,
-  });
-  if (error) {
-    console.error("simpan analisis:", error.message);
-    return {
-      ok: false as const,
-      galat: "Gagal menyimpan. Pastikan migrasi 0008 sudah dijalankan.",
-    };
-  }
-  return { ok: true as const };
-}

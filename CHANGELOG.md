@@ -4,6 +4,10 @@
 
 ## [Belum dirilis] — 2026-12-30
 
+### Riwayat Analisis Pasar dihapus
+
+- Tombol `Simpan Analisis`, dialog, dan tab riwayat dihapus dari `/dasbor/analisis-pasar`, beserta `ambilRiwayat`/`simpanAnalisis`. Tabel `market_analyses` dan datanya dibiarkan.
+
 ### Modal detail & perampingan tabel Jaringan Pembeli
 
 - `src/lib/prospek.ts`: `daftarProspek()` ikut memilih kolom bukti/waktu yang sudah ada di skema (`created_at`, `qualified_note`, `verify_method`, `verify_note`, `demand_note` pada `buyer_prospects` dan `created_at` pada `prospect_offers`). Tanpa migrasi baru.
