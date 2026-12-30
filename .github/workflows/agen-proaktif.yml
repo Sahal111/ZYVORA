@@ -1,0 +1,32 @@
+name: Agen proaktif
+
+on:
+  schedule:
+    - cron: "0 1 * * *" # tiap hari 08.00 WIB
+  workflow_dispatch: # tombol "Run workflow" untuk demo
+
+permissions:
+  contents: read
+
+concurrency: agen-proaktif
+
+jobs:
+  proaktif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run proaktif
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
+          GEMINI_THINKING: ${{ vars.GEMINI_THINKING }}
+          DAILY_RUN_LIMIT: ${{ vars.DAILY_RUN_LIMIT }}
+          PROAKTIF_USER_IDS: ${{ vars.PROAKTIF_USER_IDS }}
