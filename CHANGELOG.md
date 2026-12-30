@@ -2,6 +2,13 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2026-12-30
+
+### Modal detail & perampingan tabel Jaringan Pembeli
+
+- `src/lib/prospek.ts`: `daftarProspek()` ikut memilih kolom bukti/waktu yang sudah ada di skema (`created_at`, `qualified_note`, `verify_method`, `verify_note`, `demand_note` pada `buyer_prospects` dan `created_at` pada `prospect_offers`). Tanpa migrasi baru.
+- `src/components/JaringanPembeli.tsx` & `src/components/ProspekTersimpan.tsx`: tabel dirampingkan dari 6 kolom menjadi 5 kolom (`Pembeli`, `Komoditas`, `Sumber & Kontak`, `Tahap`, `Aksi`) dengan nama pembeli dapat diklik + tombol `Detail`. Menambahkan modal `DetailProspek` (stepper 4 tahap `Prospect → Qualified → Verified → Active` beserta bukti/catatan DB, kartu Kontak & Sumber lengkap dengan `Periksa ↗`/`Isi Kontak`/`WhatsApp`/`Email`, kartu Kebutuhan & Pencocokan, riwayat lengkap `prospect_offers`, dan seluruh aksi sekunder `Berminat`/`Tidak`/`Hapus`/`Ubah Permintaan`/`Buat Penawaran`) serta helper `Modal` bersama untuk 4 dialog di `ProspekTersimpan.tsx`.
+
 ## [Belum dirilis] — 2026-12-29
 
 ### Penggabungan Pengaturan dan Profil

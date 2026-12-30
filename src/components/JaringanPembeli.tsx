@@ -411,22 +411,19 @@ export function JaringanPembeli({
           </div>
         </div>
 
-        {/* Responsive Table (5 Clean Columns covering all 10 Buyer Fields) */}
+        {/* Responsive Table (5 Scannable Columns; full evidence & secondary actions inside Detail modal) */}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] lg:min-w-0 text-left border-collapse">
+          <table className="w-full min-w-[700px] lg:min-w-0 text-left border-collapse">
             <thead>
               <tr className="border-b border-[#EFEFEF] bg-[#F7F8F7]/40 text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">
                 <th className="py-3.5 pl-4 pr-2.5 font-semibold">
-                  Usaha &amp; Lokasi
+                  Pembeli
                 </th>
-                <th className="py-3.5 px-2.5 font-semibold">Kebutuhan</th>
+                <th className="py-3.5 px-2.5 font-semibold">Komoditas</th>
                 <th className="py-3.5 px-2.5 font-semibold">
-                  Sumber &amp; Bukti
+                  Sumber &amp; Kontak
                 </th>
-                <th className="py-3.5 px-2.5 font-semibold">Status</th>
-                <th className="py-3.5 px-2.5 font-semibold">
-                  Permintaan &amp; Penawaran
-                </th>
+                <th className="py-3.5 px-2.5 font-semibold">Tahap</th>
                 <th className="py-3.5 pl-2.5 pr-4 font-semibold text-right">
                   Aksi
                 </th>
@@ -446,7 +443,7 @@ export function JaringanPembeli({
               ))}
               {!tampilCount && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-[#3F4142]">
+                  <td colSpan={5} className="py-8 text-center text-[#3F4142]">
                     Belum ada prospek di sini. Cari di Google Maps atau tambah
                     manual.
                   </td>

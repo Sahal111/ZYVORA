@@ -27,7 +27,7 @@ export const hariIni = () => new Date().toLocaleDateString("en-CA", { timeZone: 
 export async function daftarProspek(farmerId: string | number) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,lat,lng,qualified_at,verified_at,demand_kg,demand_until,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,approved_at,sent_at,is_current,reply_message,counter_price)")
+    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,lat,lng,created_at,qualified_at,qualified_note,verified_at,verify_method,verify_note,demand_kg,demand_until,demand_note,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,approved_at,sent_at,is_current,reply_message,counter_price,created_at)")
     .eq("farmer_id", farmerId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
