@@ -126,18 +126,35 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
   };
 }
 
+export const AWALAN_OTOMATIS = "[Otomatis]";
+
 // ---------- TOOL: search_buyers (risiko SEDANG: panggil Apify berkuota + tulis prospek perlu_ditinjau) ----------
 export async function searchBuyers(
   input: { commodity: string; admin2?: string },
   farmerId: string,
+  runId?: string,
 ) {
+  // Apify berbayar: run yang dipicu jadwal tidak boleh memakainya.
+  if (runId) {
+    const { data, error } = await getSupabase()
+      .from("agent_runs")
+      .select("input_text")
+      .eq("id", runId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (String(data?.input_text ?? "").startsWith(AWALAN_OTOMATIS))
+      throw new Error(
+        "Run otomatis tidak boleh mencari pembeli baru. Pakai list_buyers.",
+      );
+  }
   if (input.admin2) await assertKnownOptions({ admin2List: [input.admin2] });
   const wilayah = input.admin2 || (await getFarmer(farmerId)).admin2;
   if (!wilayah) throw new Error("Lokasi petani belum diisi di profil");
   const r = await cariProspek(farmerId, wilayah, input.commodity);
   if (!r.ok) {
     // Tidak ada hasil baru ≠ galat Apify; kembalikan daftar yang ada agar agen bisa lanjut.
-    if (!r.galat.startsWith("Tidak ada calon pembeli")) throw new Error(r.galat);
+    if (!r.galat.startsWith("Tidak ada calon pembeli"))
+      throw new Error(r.galat);
     return {
       wilayah,
       commodity: input.commodity,

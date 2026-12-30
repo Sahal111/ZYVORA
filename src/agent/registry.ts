@@ -115,9 +115,11 @@ export const TOOLS = [
         .min(1)
         .max(80)
         .optional()
-        .describe("Kota/kabupaten dari profil atau hasil tool; kosongkan untuk lokasi petani"),
+        .describe(
+          "Kota/kabupaten dari profil atau hasil tool; kosongkan untuk lokasi petani",
+        ),
     }),
-    run: (a, ctx) => searchBuyers(a, ctx.farmerId),
+    run: (a, ctx) => searchBuyers(a, ctx.farmerId, ctx.runId),
   }),
   defineTool({
     name: "estimate_net_return",
@@ -173,7 +175,9 @@ export const TOOLS = [
       prospectId: z
         .number()
         // Model pernah mengarang id raksasa; pesan ini menyuruhnya mengambil id asli lalu mengulang.
-        .int("prospectId bukan dari list_buyers. Panggil list_buyers, lalu ulangi dengan prospectId yang benar.")
+        .int(
+          "prospectId bukan dari list_buyers. Panggil list_buyers, lalu ulangi dengan prospectId yang benar.",
+        )
         .positive()
         .describe("prospectId dari list_buyers"),
       commodity,
