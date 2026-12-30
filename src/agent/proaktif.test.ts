@@ -1,4 +1,4 @@
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { setSupabaseForTests } from "../lib/supabase";
 import { fakeSupabase } from "../test/fakeSupabase";
 import { jalankanProaktif, saring } from "./proaktif";
@@ -53,4 +53,26 @@ it("run otomatis tidak bisa memanggil Apify", async () => {
   t.agent_runs.push({ id: "r1", input_text: "[Otomatis] jual" });
   const r = await callTool("search_buyers", { commodity: K }, { farmerId: FID, runId: "r1" });
   expect(r).toMatchObject({ ok: false, error: expect.stringContaining("otomatis") });
+});
+
+it("email hanya saat menunggu persetujuan; gagal kirim tidak menggagalkan run", async () => {
+  const db = fakeSupabase(t);
+  db.auth = { admin: { getUserById: async () => ({ data: { user: { email: "a@b.c" } }, error: null }) } };
+  setSupabaseForTests(db);
+  const kirim = vi.fn().mockRejectedValue(Object.assign(new Error("x"), { code: "EAUTH" }));
+  expect((await jalankanProaktif(UID, jawab, 20, kirim)).status).toBe("completed");
+  expect(kirim).not.toHaveBeenCalled();
+
+  t.agent_runs.length = 0;
+  t.prospect_offers.length = 0;
+  let giliran = 0;
+  const ajukan = () => async () => {
+    if (giliran++) return { role: "model", parts: [{ text: "menunggu" }] };
+    const run = t.agent_runs[0].id;
+    t.prospect_offers.push({ id: 1, farmer_id: FID, prospect_id: 1, run_id: run, commodity: K, volume_kg: 100, price_per_kg: 60000, message: "halo", status: "persetujuan", is_current: true });
+    return { role: "model", parts: [{ functionCall: { name: "send_offer", args: { offerId: 1 } } }] };
+  };
+  const r = await jalankanProaktif(UID, ajukan, 20, kirim);
+  expect(r).toEqual({ status: "awaiting_approval", alasan: `${K}, email gagal: EAUTH` });
+  expect(kirim).toHaveBeenCalledWith("a@b.c", K);
 });

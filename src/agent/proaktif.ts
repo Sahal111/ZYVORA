@@ -53,7 +53,23 @@ export async function saring(farmerId: string, userId: string): Promise<{ komodi
   return { lewati: "tidak ada stok siap dengan pembeli berkontak tanpa penawaran terbuka" };
 }
 
-export async function jalankanProaktif(userId: string, model: () => Model, batasHarian = 20) {
+export type BeriTahu = (email: string, komoditas: string) => Promise<unknown>;
+
+// Draf sudah tersimpan: email yang gagal tidak boleh menggagalkan run. Galat tidak dicetak utuh karena bisa memuat alamat.
+async function kabari(userId: string, komoditas: string, kirim: BeriTahu) {
+  try {
+    const { data, error } = await getSupabase().auth.admin.getUserById(userId);
+    if (error) throw error;
+    const email = data.user?.email;
+    if (!email) return "akun tanpa email";
+    await kirim(email, komoditas);
+    return "email terkirim";
+  } catch (e) {
+    return `email gagal: ${(e as { code?: string }).code ?? "tidak diketahui"}`;
+  }
+}
+
+export async function jalankanProaktif(userId: string, model: () => Model, batasHarian = 20, kirim?: BeriTahu) {
   const db = getSupabase();
   const { data: petani, error } = await db.from("farmers").select("id").eq("user_id", userId).maybeSingle();
   if (error) throw new Error(error.message);
@@ -73,5 +89,7 @@ export async function jalankanProaktif(userId: string, model: () => Model, batas
   if (e2) throw new Error(e2.message);
 
   const hasil = await runAgent(runId as string, petani.id, model());
-  return { status: hasil.status, alasan: hasil.status === "failed" ? hasil.error : s.komoditas };
+  if (hasil.status === "failed") return { status: hasil.status, alasan: hasil.error };
+  const email = hasil.status === "awaiting_approval" && kirim ? `, ${await kabari(userId, s.komoditas, kirim)}` : "";
+  return { status: hasil.status, alasan: s.komoditas + email };
 }
