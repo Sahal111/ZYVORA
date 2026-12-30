@@ -92,10 +92,30 @@ function replay(input: string, steps: Step[], sebelum: Content[]) {
 
 // Memori percakapan: pertanyaan dan jawaban run sebelumnya milik petani yang sama, sebagai teks saja.
 // Dibatasi 3 run dalam 30 menit supaya angka lama tidak ikut terbawa. Dipatok ke waktu run ini, jadi sama saat dilanjutkan.
-async function percakapanSebelumnya(userId: string | null | undefined, sampai: string): Promise<Content[]> {
-  if (!userId) return [];
+// Balasan di obrolan (parsed.lanjutanDari) menelusuri rantai obrolan itu, berapa pun umurnya.
+async function rantaiObrolan(userId: string, id: string | undefined) {
+  const runs: { id: string; input_text: string; status: string }[] = [];
+  while (id && runs.length < 6) {
+    const { data, error } = await getSupabase()
+      .from("agent_runs")
+      .select("id,input_text,status,parsed")
+      .eq("id", id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) break;
+    runs.push(data);
+    id = data.parsed?.lanjutanDari;
+  }
+  return runs; // terbaru dulu, seperti kueri di bawah
+}
+
+async function percakapanSebelumnya(userId: string | null | undefined, sampai: string, lanjutanDari?: string | null): Promise<Content[]> {
+  if (!userId || lanjutanDari === null) return [];
   const db = getSupabase();
-  const { data: runs, error } = await db
+  const { data: runs, error } = lanjutanDari
+    ? { data: await rantaiObrolan(userId, lanjutanDari), error: null }
+    : await db
     .from("agent_runs")
     .select("id,input_text,status")
     .eq("user_id", userId)
@@ -159,7 +179,7 @@ export async function runAgent(
   const db = getSupabase();
   const { data: run, error } = await db
     .from("agent_runs")
-    .select("input_text,status,user_id,created_at")
+    .select("input_text,status,user_id,created_at,parsed")
     .eq("id", runId)
     .single();
   if (error) throw new Error(error.message);
@@ -190,7 +210,7 @@ export async function runAgent(
   }
 
   try {
-    const sebelum = await percakapanSebelumnya(run.user_id, run.created_at);
+    const sebelum = await percakapanSebelumnya(run.user_id, run.created_at, run.parsed?.lanjutanDari);
     while (true) {
       const st = replay(run.input_text, steps, sebelum);
 

@@ -25,7 +25,7 @@ const buatData = (): DataJadwal => ({
     {
       id: "ORD-0012", dealId: "#OFF-0012", buyer: "Pembeli A", commodity: "Cabai", grade: "Grade A", totalVol: 500, readyVol: 300, pendingVol: 200,
       sortir: "-", packing: "-", storage: "Gudang A", deadline: "28 Desember 2026", status: "Dalam persiapan",
-      steps: [true, true, true, false, false].map((done, i) => ({ label: `Tahap ${i + 1}`, done })),
+      steps: [true, true, false, false].map((done, i) => ({ label: `Tahap ${i + 1}`, done })),
     },
   ],
   activeShipments: [
@@ -48,10 +48,8 @@ function pengiriman(id: string, status: string, handoverProof: boolean): DataJad
 }
 
 describe("jadwal pengiriman", () => {
-  it("menghitung 6 KPI", () => {
+  it("menghitung KPI", () => {
     expect(hitungKpi(buatData())).toEqual({
-      panenMendatang: 1,
-      mendekatiPanen: 1,
       dalamPersiapan: 1,
       sedangBerjalan: 1,
       tungguKonfirmasi: 1,
@@ -60,15 +58,15 @@ describe("jadwal pengiriman", () => {
 
   it("menentukan status persiapan dari jumlah tahapan selesai", () => {
     expect(statusPersiapan(0)).toBe("Belum dimulai");
-    expect(statusPersiapan(2)).toBe("Sebagian siap");
-    expect(statusPersiapan(3)).toBe("Dalam persiapan");
-    expect(statusPersiapan(5)).toBe("Siap dikirim");
+    expect(statusPersiapan(1)).toBe("Sebagian siap");
+    expect(statusPersiapan(2)).toBe("Dalam persiapan");
+    expect(statusPersiapan(4)).toBe("Siap dikirim");
   });
 
   it("memperbarui tahapan persiapan dan statusnya", () => {
-    const hasil = perbaruiTahapanPersiapan(buatData(), "ORD-0012", 3, true);
+    const hasil = perbaruiTahapanPersiapan(buatData(), "ORD-0012", 2, true);
     const order = hasil.prepOrders.find((o) => o.id === "ORD-0012");
-    expect(order?.steps[3].done).toBe(true);
+    expect(order?.steps[2].done).toBe(true);
     expect(order?.status).toBe("Dalam persiapan");
     expect(hitungKpi(hasil).dalamPersiapan).toBe(1);
   });
@@ -125,7 +123,7 @@ it("alur kirim sampai riwayat, tanpa membuat ulang pesanan", async () => {
   const k = [{ id: 9, buyer: "tes F", commodity: "beras", volume: 50, needDate: "2026-12-28" }];
   let d = gabungKesepakatan(kosong, k);
   expect(kirimPesanan(d, "ORD-0009", "2026-12-26").activeShipments).toHaveLength(0);
-  for (let i = 0; i < 5; i++) d = perbaruiTahapanPersiapan(d, "ORD-0009", i, true);
+  for (let i = 0; i < 4; i++) d = perbaruiTahapanPersiapan(d, "ORD-0009", i, true);
   expect(d.prepOrders[0]).toMatchObject({ readyVol: 50, pendingVol: 0 });
   expect(perbaruiTahapanPersiapan(d, "ORD-0009", 0, false).prepOrders[0]).toMatchObject({ readyVol: 0, pendingVol: 50 });
   d = kirimPesanan(d, "ORD-0009", "2026-12-26");
@@ -168,7 +166,7 @@ it("penerimaan wajib nama dan catatan, setelah tiba, dan masuk ke arsip", async 
   const { gabungKesepakatan, kirimPesanan, perbaruiTahapanPersiapan, tandaiTiba, terimaPembeli, selesaikanPengiriman } = await import("./jadwal");
   const kosong = { calendarEvents: [], harvestSchedules: [], prepOrders: [], activeShipments: [], historyShipments: [] };
   let d = gabungKesepakatan(kosong, [{ id: 9, buyer: "B", commodity: "Cabai", volume: 5, needDate: null }]);
-  for (let i = 0; i < 5; i++) d = perbaruiTahapanPersiapan(d, "ORD-0009", i, true);
+  for (let i = 0; i < 4; i++) d = perbaruiTahapanPersiapan(d, "ORD-0009", i, true);
   d = kirimPesanan(d, "ORD-0009", "2026-12-26", { transport: "Diambil pembeli", biaya: 0, asal: "Lahan A", tujuan: "B, Demak" });
   expect(d.activeShipments[0]).toMatchObject({ origin: "Lahan A", destination: "B, Demak", cost: "Rp0" });
   expect(terimaPembeli(d, "SHP-0009", "2026-12-27", "Budi", "ok")).toBe(d); // belum tiba
@@ -176,6 +174,7 @@ it("penerimaan wajib nama dan catatan, setelah tiba, dan masuk ke arsip", async 
   expect(terimaPembeli(d, "SHP-0009", "2026-12-27", " ", "ok")).toBe(d);
   d = selesaikanPengiriman(terimaPembeli(d, "SHP-0009", "2026-12-27", "Budi", "lengkap"), "SHP-0009", "2026-12-27");
   expect(d.historyShipments[0]).toMatchObject({ proof: "Diterima Budi: lengkap", destination: "B, Demak" });
+  expect(buatDetail(d, "riwayat:SHP-0009")?.timeline?.map((t) => t.text)).toEqual(["Dikirim oleh petani", "Tiba di tujuan", "Diterima Budi: lengkap"]);
 });
 
 it("statusKirim mengikuti posisi barang", async () => {
@@ -183,6 +182,25 @@ it("statusKirim mengikuti posisi barang", async () => {
   const kosong = { calendarEvents: [], harvestSchedules: [], prepOrders: [], activeShipments: [], historyShipments: [] };
   let d = gabungKesepakatan(kosong, [{ id: 9, buyer: "B", commodity: "Cabai", volume: 5, needDate: null }]);
   expect(statusKirim(d).get("#OFF-0009")).toBe("Barang disiapkan");
-  for (let i = 0; i < 5; i++) d = perbaruiTahapanPersiapan(d, "ORD-0009", i, true);
+  for (let i = 0; i < 4; i++) d = perbaruiTahapanPersiapan(d, "ORD-0009", i, true);
   expect(statusKirim(kirimPesanan(d, "ORD-0009", "2026-12-26")).get("#OFF-0009")).toBe("Sedang diantar");
+  const { tanggalKirim } = await import("./jadwal");
+  expect(tanggalKirim(d).has("#OFF-0009")).toBe(false);
+  expect(tanggalKirim(kirimPesanan(d, "ORD-0009", "2026-12-26")).get("#OFF-0009")).toBe("26 Des 2026");
+});
+
+describe("tabKirim", () => {
+  it("menunjuk tab tempat pesanan berada", async () => {
+    const { tabKirim } = await import("./jadwal");
+    expect([null, "Barang disiapkan", "Sedang diantar", "Tiba di tujuan", "Diterima pembeli", "Selesai"].map(tabKirim))
+      .toEqual(["persiapan", "persiapan", "pengiriman", "pengiriman", "pengiriman", "riwayat"]);
+  });
+});
+
+it("data lama: tahap Panen dibuang dan status dihitung ulang", () => {
+  const data = buatData();
+  data.prepOrders[0].steps = ["Panen", "Sortir", "Timbang", "Kemas", "Siap muat"].map((label) => ({ label, done: label !== "Panen" }));
+  const [order] = gabungKesepakatan(data, [{ id: 12, buyer: "A", commodity: "Cabai", volume: 500, needDate: null }]).prepOrders;
+  expect(order.steps.map((s) => s.label)).toEqual(["Sortir", "Timbang", "Kemas", "Siap muat"]);
+  expect(order).toMatchObject({ status: "Siap dikirim", readyVol: 500, pendingVol: 0 });
 });

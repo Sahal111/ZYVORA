@@ -8,7 +8,8 @@ import { currentFarmer, requireUser } from "../../session";
 
 export const metadata = { title: "Jadwal & Pengiriman | Zyvoplan by ZYVORA" };
 
-export default async function Halaman() {
+export default async function Halaman({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams;
   const { userId } = await requireUser();
   const petani = await currentFarmer();
   if (!petani) redirect("/profil");
@@ -36,6 +37,7 @@ export default async function Halaman() {
 
   return (
     <JadwalPengiriman
+      tabAwal={tab}
       awal={jadwal}
       rute={rute}
       profil={

@@ -22,7 +22,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status });
 const fail = (status: number, error: string) => json({ error }, status);
 const UNAUTH = () => fail(401, "Perlu masuk terlebih dahulu");
 
-const RunBody = z.object({ inputText: z.string().trim().min(1).max(1000) });
+const RunBody = z.object({ inputText: z.string().trim().min(1).max(1000), lanjutanDari: z.uuid().nullable().optional() });
 const DecisionBody = z.discriminatedUnion("decision", [
   z.object({ decision: z.literal("approve") }),
   z.object({ decision: z.literal("reject") }),
@@ -90,6 +90,12 @@ export function createApi(deps: ApiDeps) {
       const b = await body(req, RunBody);
       if (!b)
         return fail(400, "inputText wajib diisi (1 sampai 1000 karakter)");
+      // Diperiksa sebelum kuota terpakai: hanya obrolan milik sendiri yang bisa dilanjutkan.
+      if (b.lanjutanDari) {
+        const { data: induk, error: e } = await getSupabase().from("agent_runs").select("user_id").eq("id", b.lanjutanDari).maybeSingle();
+        if (e) throw new Error(e.message);
+        if (induk?.user_id !== farmer.userId) return fail(404, "Obrolan tidak ditemukan");
+      }
       const limit = deps.dailyRunLimit ?? DEFAULT_DAILY_RUN_LIMIT;
       const { data: runId, error } = await getSupabase().rpc("create_run_daily_limit", {
         p_user_id: farmer.userId,
@@ -99,6 +105,11 @@ export function createApi(deps: ApiDeps) {
       if (error) throw new Error(error.message);
       if (!runId)
         return fail(429, `Batas ${limit} pertanyaan per hari sudah tercapai. Coba lagi besok.`);
+      // null = obrolan baru; disimpan supaya agen tidak membawa percakapan 30 menit terakhir.
+      if (b.lanjutanDari !== undefined) {
+        const { error: e } = await getSupabase().from("agent_runs").update({ parsed: { lanjutanDari: b.lanjutanDari } }).eq("id", runId);
+        if (e) throw new Error(e.message);
+      }
       return await balas(req, async (lapor) => {
         lapor?.({ type: "run", runId: runId as string });
         const out = await runAgent(runId as string, farmer.id, deps.model(), lapor);
@@ -118,13 +129,13 @@ export function createApi(deps: ApiDeps) {
       const db = getSupabase();
       const { data: found, error } = await db
         .from("agent_runs")
-        .select("id,input_text,status,error,created_at,updated_at,user_id")
+        .select("id,input_text,status,error,created_at,updated_at,user_id,parsed")
         .eq("id", id)
         .maybeSingle();
       if (error) throw new Error(error.message);
       if (!found || found.user_id !== farmer.userId)
         return fail(404, "Run tidak ditemukan");
-      const { user_id: _pemilik, ...run } = found;
+      const { user_id: _pemilik, parsed, ...run } = found;
       if (run.error) run.error = PESAN_GAGAL;
       // Hanya tampilan, database tidak diubah. Umur dihitung dari updated_at karena run bisa dilanjutkan lama setelah dibuat.
       if (run.status === "running" && Date.now() - Date.parse(run.updated_at) > BATAS_RUN_MS) {
@@ -149,7 +160,7 @@ export function createApi(deps: ApiDeps) {
       for (const r of [steps, offers, approvals])
         if (r.error) throw new Error(r.error.message);
       return json({
-        run,
+        run: { ...run, lanjutanDari: parsed?.lanjutanDari ?? null },
         // Isi giliran model (thought signature dan sebagainya) tidak dikirim ke klien; UI membaca angka dari tool_result (DEC-008).
         steps: (steps.data ?? []).map((s: any) =>
           s.kind === "message"

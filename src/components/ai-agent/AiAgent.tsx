@@ -34,6 +34,13 @@ const GAYA_PRESET = [
   "bg-[#121315] text-white text-[11px] font-semibold transition-all",
 ];
 
+type Giliran = { id: string; tanya: string; jawab: string };
+
+const jawabanDari = (r: any, p: any) => {
+  const pesan = [...r.steps].reverse().find((s: any) => s.kind === "message" && s.text)?.text;
+  return pesan ? lengkapiJawaban(bersihkanJawaban(pesan), p) : "";
+};
+
 export function AiAgent({
   kota,
   cuaca,
@@ -51,16 +58,23 @@ export function AiAgent({
   riwayat: { id: string; input_text: string }[];
 }) {
   const [jam, setJam] = useState<[string, string] | null>(null);
-  const [teks, setTeks] = useState(saran[0]?.teks ?? "");
+  const [teks, setTeks] = useState("");
   const [dipilih, setDipilih] = useState<number | null>(null);
   const [disematkan, setDisematkan] = useState(false);
   const [peringkat, setPeringkat] = useState<any>(null);
   const [persetujuan, setPersetujuan] = useState(BELUM_ADA_DRAF);
   const [sibuk, setSibuk] = useState(false);
   const [status, setStatus] = useState<string | null>(null); // null = panel jawaban disembunyikan
-  const [jawaban, setJawaban] = useState("");
+  // Obrolan yang sedang dibuka, urut dari yang terlama.
+  const [utas, setUtas] = useState<Giliran[]>([]);
+  const [dikirim, setDikirim] = useState("");
   const [langkah, setLangkah] = useState("");
   const mati = useRef(false);
+  const kotakObrolan = useRef<HTMLDivElement>(null);
+  // Obrolan dibuka atau bertambah: tampilkan pesan terbaru.
+  useEffect(() => {
+    kotakObrolan.current?.scrollTo({ top: kotakObrolan.current.scrollHeight });
+  }, [utas, dikirim]);
   const [daftarRiwayat, setDaftarRiwayat] = useState(riwayat);
   const [kegiatan, setKegiatan] = useState(DIAM);
   const lapor = (e: Kejadian) => {
@@ -105,7 +119,6 @@ export function AiAgent({
     setDisematkan(true);
     lapor({ type: "mulai" });
     setSibuk(true);
-    setJawaban("");
     setLangkah("");
     let detik = 0;
     const tulis = () =>
@@ -127,10 +140,9 @@ export function AiAgent({
       if (p && p.ranking.length) setPeringkat(p);
       const draf = bacaPersetujuan(r);
       setPersetujuan(draf);
-      const pesan = [...r.steps]
-        .reverse()
-        .find((s: any) => s.kind === "message" && s.text)?.text;
-      setJawaban(pesan ? lengkapiJawaban(bersihkanJawaban(pesan), p) : "");
+      const giliran = { id: runId, tanya: r.run.input_text, jawab: jawabanDari(r, p) };
+      setUtas((u) => [...u.filter((g) => g.id !== runId), giliran]);
+      setDikirim("");
       setStatus(
         r.run.status === "failed"
           ? `Run gagal: ${r.run.error ?? "alasan tidak tercatat"}. Coba tanya lagi.`
@@ -167,22 +179,48 @@ export function AiAgent({
     setPeringkat(null);
     setPersetujuan(BELUM_ADA_DRAF);
   };
-  const kirim = () => {
-    const isi = teks.trim();
-    if (!isi) return;
+  // lanjutanDari diisi = balasan di obrolan yang sama; kosong = obrolan baru.
+  const kirim = (isiTeks: string, lanjutanDari?: string) => {
+    const isi = isiTeks.trim();
+    if (!isi || sibuk) return;
     bersihkan();
+    if (!lanjutanDari) setUtas([]);
+    setDikirim(isi);
+    setTeks("");
+    setDipilih(null);
     void jalan(async () => {
-      const id: string = (await panggil("/api/runs", { inputText: isi }, lapor))
+      const id: string = (await panggil("/api/runs", { inputText: isi, lanjutanDari: lanjutanDari ?? null }, lapor))
         .runId;
-      setDaftarRiwayat((r) => [{ id, input_text: isi }, ...r].slice(0, 5));
+      // Balasan menaikkan obrolannya ke atas; judulnya tetap pertanyaan pertama.
+      setDaftarRiwayat((r) => [{ id, input_text: r.find((x) => x.id === lanjutanDari)?.input_text ?? isi }, ...r.filter((x) => x.id !== lanjutanDari)].slice(0, 20));
       return id;
     });
   };
+  const obrolanBaru = () => {
+    setUtas([]);
+    setDikirim("");
+    setStatus(null);
+    setLangkah("");
+    setTeks("");
+    bersihkan();
+  };
   const bukaRiwayat = (r: { id: string; input_text: string }) => {
     if (sibuk) return;
-    setTeks(r.input_text);
     bersihkan();
-    void jalan(async () => r.id);
+    setUtas([]);
+    setDikirim("");
+    void jalan(async () => {
+      // Giliran sebelumnya dimuat dulu; giliran terakhir dimuat jalan() beserta kartunya.
+      const lama: Giliran[] = [];
+      let id: string | null = (await panggil(`/api/runs/${r.id}`)).run.lanjutanDari;
+      while (id && lama.length < 10) {
+        const x: any = await panggil(`/api/runs/${id}`);
+        lama.unshift({ id, tanya: x.run.input_text, jawab: jawabanDari(x, ekstrakPeringkat(x.steps)) });
+        id = x.run.lanjutanDari;
+      }
+      setUtas(lama);
+      return r.id;
+    });
   };
 
   const { aktif } = persetujuan;
@@ -352,15 +390,21 @@ export function AiAgent({
                         Asisten AI Zyvoplan
                       </span>
                     </div>
-                    <span className="text-[11px] font-medium text-[#3F4142]">
-                      Tulis target panen atau pilih skenario cepat
-                    </span>
+                    {utas.length ? (
+                      <button type="button" disabled={sibuk} onClick={obrolanBaru} title="Mulai obrolan baru" className="rounded-full border border-[#E4E5E4] bg-white px-3 py-1 text-[11px] font-semibold text-[#121315] disabled:opacity-50">
+                        + Baru
+                      </button>
+                    ) : (
+                      <span className="text-[11px] font-medium text-[#3F4142]">
+                        Tulis target panen atau pilih skenario cepat
+                      </span>
+                    )}
                   </div>
                   <form
                     className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-2"
                     onSubmit={(e) => {
                       e.preventDefault();
-                      kirim();
+                      kirim(teks, utas.at(-1)?.id);
                     }}
                   >
                     <div className="flex-1 min-w-0 flex items-center gap-2 rounded-full bg-white/55 border border-white/75 px-4 py-2 focus-within:bg-white/85 focus-within:border-[#57A530]/60 focus-within:ring-2 focus-within:ring-[#57A530]/20 transition-all">
@@ -370,6 +414,7 @@ export function AiAgent({
                         aria-label="Instruksi untuk AI Agent"
                         className="w-full min-w-0 bg-transparent border-0 p-0 text-xs text-[#121315] placeholder:text-[#3F4142] focus:outline-hidden focus:ring-0"
                         value={teks}
+                        placeholder={utas.length ? "Tanya lagi…" : "Tanya harga, pembeli, atau pesanan…"}
                         maxLength={1000}
                         required
                         pattern=".*\S.*"
@@ -383,7 +428,7 @@ export function AiAgent({
                       className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#121315] hover:bg-[#252C24] text-white pl-4 pr-1.5 py-1.5 text-xs font-semibold shrink-0 shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors"
                       disabled={sibuk}
                     >
-                      <span>{sibuk ? "Agen bekerja…" : "Analisis"}</span>
+                      <span>{sibuk ? "Agen bekerja…" : utas.length ? "Kirim" : "Analisis"}</span>
                       <span
                         className="w-6 h-6 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5"
                         aria-hidden="true"
@@ -424,18 +469,20 @@ export function AiAgent({
                     )}
                   </div>
                   {daftarRiwayat.length > 0 && (
-                    <details className="relative z-10 text-[11px] text-[#121315]">
-                      <summary className="cursor-pointer font-medium">
-                        Riwayat pertanyaan
+                    <details className="relative z-10 shrink-0 text-xs text-[#121315]">
+                      <summary className="cursor-pointer font-medium text-[#3F4142]">
+                        Riwayat obrolan
                       </summary>
-                      <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
+                      <ul className="m-0 mt-1 flex max-h-48 list-none flex-col gap-0.5 overflow-y-auto p-0">
                         {daftarRiwayat.map((r) => (
                           <li key={r.id}>
                             <button
                               type="button"
                               disabled={sibuk}
+                              aria-current={utas.at(-1)?.id === r.id}
+                              title={r.input_text}
                               onClick={() => bukaRiwayat(r)}
-                              className="w-full truncate rounded-full bg-white/70 px-3 py-1 text-left hover:bg-white"
+                              className="w-full truncate rounded-lg px-3 py-2 text-left hover:bg-[#EFEFEF] aria-[current=true]:bg-[#E4E5E4]"
                             >
                               {r.input_text}
                             </button>
@@ -460,11 +507,19 @@ export function AiAgent({
                     aria-live="polite"
                     className="flex flex-col gap-2 rounded-2xl bg-white/95 p-3"
                   >
+                    <div ref={kotakObrolan} className="flex max-h-[45vh] flex-col gap-2 overflow-y-auto">
+                      {utas.map((g) => (
+                        <div key={g.id} className="flex flex-col gap-2">
+                          <p className="m-0 self-end rounded-2xl bg-[#3F7F20] px-3 py-1.5 text-xs leading-5 text-white">{g.tanya}</p>
+                          <p className="m-0 whitespace-pre-line rounded-2xl bg-[#F7F8F7] px-3 py-1.5 text-xs leading-5 text-[#121315]">{g.jawab || "(Belum ada jawaban.)"}</p>
+                        </div>
+                      ))}
+                      {dikirim && (
+                        <p className="m-0 self-end rounded-2xl bg-[#3F7F20] px-3 py-1.5 text-xs leading-5 text-white">{dikirim}</p>
+                      )}
+                    </div>
                     <p className="m-0 text-[11px] font-medium text-[#3F4142]">
                       {status}
-                    </p>
-                    <p className="m-0 whitespace-pre-line text-xs leading-5 text-[#121315]">
-                      {jawaban}
                     </p>
                     {persetujuan.diPenawaran && (
                       <a

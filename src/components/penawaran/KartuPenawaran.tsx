@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { formatRp, type Offer, type Status } from "./data";
+import { formatRp, metaPenawaran, type Offer, type Status } from "./data";
+import { tabKirim } from "@/lib/jadwal";
 import { tautanEmail, tautanWa } from "@/lib/kontak";
 import { IkonCentangTombol, IkonPanah } from "./ikon";
 
@@ -144,11 +145,11 @@ export function KartuKesepakatan({ o, onDetail }: { o: Offer } & Aksi) {
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
-      <Kepala id={o.id} info={o.diterima ? `Diterima ${o.diterima}` : "Disepakati"} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={o.diterima ? "Selesai, Diterima" : "Sepakat"} />} />
+      <Kepala id={o.id} info={o.diterima ? `Diterima ${o.diterima}` : "Disepakati"} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={metaPenawaran(o).label} />} />
       <Angka o={o} />
       <div className={KAKI_LIPAT}>
         <TombolDetail onClick={() => onDetail(o.id)} />
-        <Link href="/dasbor/jadwal-pengiriman" className={UTAMA_IKON}>
+        <Link href={`/dasbor/jadwal-pengiriman?tab=${tabKirim(o.pengiriman)}`} className={UTAMA_IKON}>
           <span>Jadwal &amp; Pengiriman</span>
           <IkonPanah />
         </Link>

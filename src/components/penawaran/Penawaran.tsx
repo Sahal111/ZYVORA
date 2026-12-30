@@ -185,7 +185,7 @@ export function Penawaran({
             </section>
 
             <section id="view-kesepakatan" hidden={tab !== "kesepakatan"} className="flex flex-col gap-md">
-              <JudulBagian ikon={<IkonCentangBulat />} judul="Kesepakatan Penjualan" keterangan={<>Disetujui kedua pihak. Tahap armada dan pelunasan berlanjut di <strong>Jadwal &amp; Pengiriman</strong>.</>} lencana="Siap ke Jadwal & Pengiriman" />
+              <JudulBagian ikon={<IkonCentangBulat />} judul="Kesepakatan Penjualan" keterangan={<>Disetujui kedua pihak. Persiapan dan pengiriman berlanjut di <strong>Jadwal &amp; Pengiriman</strong>.</>} lencana="Siap ke Jadwal & Pengiriman" />
               <Daftar items={menurut("kesepakatan")} kosong="Belum ada kesepakatan penjualan yang disetujui kedua pihak.">
                 {(o) => <KartuKesepakatan key={o.id} o={o} {...aksi} />}
               </Daftar>

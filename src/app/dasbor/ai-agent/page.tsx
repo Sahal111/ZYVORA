@@ -52,10 +52,19 @@ export default async function Halaman() {
     titikKota(),
     // Draf yang masih menunggu keputusan dibuka lagi setelah pindah halaman atau refresh.
     getSupabase().from("agent_runs").select("id").eq("user_id", petani.userId).eq("status", "awaiting_approval").order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    getSupabase().from("agent_runs").select("id,input_text").eq("user_id", petani.userId).order("created_at", { ascending: false }).limit(5),
+    getSupabase().from("agent_runs").select("id,input_text,parsed").eq("user_id", petani.userId).order("created_at", { ascending: false }).limit(100),
   ]);
   if (menunggu.error) console.error("run menunggu:", menunggu.error.message);
   if (riwayat.error) console.error("riwayat:", riwayat.error.message);
+  // Satu baris per obrolan: run yang sudah dibalas diwakili balasan terakhirnya.
+  const dibalas = new Set((riwayat.data ?? []).map((r) => r.parsed?.lanjutanDari));
+  const perId = new Map((riwayat.data ?? []).map((r) => [r.id, r]));
+  // Judul obrolan = pertanyaan pertamanya, seperti daftar obrolan pada umumnya.
+  const judul = (r: { input_text: string; parsed: any }): string => {
+    const induk = perId.get(r.parsed?.lanjutanDari);
+    return induk ? judul(induk) : r.input_text;
+  };
+  const obrolan = (riwayat.data ?? []).filter((r) => !dibalas.has(r.id)).slice(0, 20).map((r) => ({ id: r.id, input_text: judul(r) }));
   const namaKota = Object.keys(kotaPasar);
   const titik = prospek.flatMap((p) => {
     const persis = p.lat == null || p.lng == null ? null : { lat: p.lat, lng: p.lng };
@@ -83,5 +92,5 @@ export default async function Halaman() {
     return t ? [{ ...t, desa: l.name, dariProfil: true }] : [];
   });
   const lahan = petak.length ? petak : cuaca?.point ? [cuaca.point] : [];
-  return <AiAgent riwayat={riwayat.data ?? []} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} cuaca={ringkasCuaca(cuaca)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
+  return <AiAgent riwayat={obrolan} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} cuaca={ringkasCuaca(cuaca)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
 }

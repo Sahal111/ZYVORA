@@ -97,6 +97,7 @@ export type RiwayatPengiriman = {
   destination?: string;
   transport?: string;
   docs?: DokumenBukti;
+  timeline?: RiwayatStatus[];
 };
 
 export type DataJadwal = {
@@ -159,7 +160,7 @@ export function gabungKesepakatan(simpanan: DataJadwal, sepakat: Kesepakatan[]):
   const data = buangBatal(simpanan, sepakat);
   const ada = new Set([...data.prepOrders, ...data.activeShipments, ...data.historyShipments].map((x) => x.dealId));
   // isiStok di sini juga membetulkan data tersimpan yang sudah tercentang semua.
-  const hasil = { ...data, prepOrders: data.prepOrders.map(isiStok), calendarEvents: [...data.calendarEvents] };
+  const hasil = { ...data, prepOrders: data.prepOrders.map(tanpaTahapPanen).map(isiStok), calendarEvents: [...data.calendarEvents] };
   for (const k of sepakat) {
     const dealId = idKesepakatan(k.id);
     if (ada.has(dealId)) continue;
@@ -167,7 +168,7 @@ export function gabungKesepakatan(simpanan: DataJadwal, sepakat: Kesepakatan[]):
     hasil.prepOrders.push({
       id, dealId, buyer: k.buyer, commodity: k.commodity, grade: "-", totalVol: k.volume, readyVol: 0, pendingVol: k.volume,
       sortir: "-", packing: "-", storage: "-", deadline: k.needDate ?? "-", status: "Belum dimulai",
-      steps: ["Panen", "Sortir", "Timbang", "Kemas", "Siap muat"].map((label) => ({ label, done: false })),
+      steps: ["Sortir", "Timbang", "Kemas", "Siap muat"].map((label) => ({ label, done: false })),
     });
     if (k.needDate) {
       const day = Number(k.needDate.slice(8, 10));
@@ -180,23 +181,28 @@ export function gabungKesepakatan(simpanan: DataJadwal, sepakat: Kesepakatan[]):
   return hasil;
 }
 
+// Stok sudah dipastikan saat "Sepakat", jadi tahap "Panen" pada data tersimpan lama dibuang.
+function tanpaTahapPanen(order: PersiapanPesanan): PersiapanPesanan {
+  const steps = order.steps.filter((s) => s.label !== "Panen");
+  if (steps.length === order.steps.length) return order;
+  return { ...order, steps, status: statusPersiapan(steps.filter((s) => s.done).length) };
+}
+
 function isiStok(order: PersiapanPesanan): PersiapanPesanan {
   if (!order.steps.every((s) => s.done)) return order;
   return { ...order, readyVol: order.totalVol, pendingVol: 0 };
 }
 
 export function statusPersiapan(jumlahSelesai: number): string {
-  if (jumlahSelesai === 5) return "Siap dikirim";
-  if (jumlahSelesai >= 3) return "Dalam persiapan";
+  if (jumlahSelesai === 4) return "Siap dikirim";
+  if (jumlahSelesai >= 2) return "Dalam persiapan";
   if (jumlahSelesai > 0) return "Sebagian siap";
   return "Belum dimulai";
 }
 
 export function hitungKpi(data: DataJadwal) {
-  const { harvestSchedules, prepOrders, activeShipments } = data;
+  const { prepOrders, activeShipments } = data;
   return {
-    panenMendatang: harvestSchedules.filter((h) => h.status !== "Selesai dipanen" && h.status !== "Dibatalkan").length,
-    mendekatiPanen: harvestSchedules.filter((h) => ["Siap dipanen", "Mendekati jadwal"].includes(h.status)).length,
     dalamPersiapan: prepOrders.filter((o) => ["Dalam persiapan", "Sebagian siap"].includes(o.status)).length,
     sedangBerjalan: activeShipments.filter((s) => s.status === "Dalam perjalanan").length,
     tungguKonfirmasi: activeShipments.filter((s) => s.status === "Tiba di tujuan").length,
@@ -285,7 +291,7 @@ export function selesaikanPengiriman(data: DataJadwal, id: string, tanggal: stri
   const arsip: RiwayatPengiriman = {
     id: s.id, dealId: s.dealId, period: `${bulan} ${tahun}`, buyer: s.buyer, commodity: s.commodity, volume: s.volume,
     shipDate: s.departDate, recvDate: labelTanggal(tanggal, true), cost: Number(s.cost.replace(/\D/g, "")), status: s.status,
-    proof: [...s.timeline].reverse().find((t) => t.text.startsWith("Diterima "))?.text ?? "Serah terima & konfirmasi pembeli", origin: s.origin, destination: s.destination, transport: s.transport, docs: s.docs,
+    proof: [...s.timeline].reverse().find((t) => t.text.startsWith("Diterima "))?.text ?? "Serah terima & konfirmasi pembeli", origin: s.origin, destination: s.destination, transport: s.transport, docs: s.docs, timeline: s.timeline,
   };
   return {
     ...data,
@@ -394,11 +400,25 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
       pesanan: { kesepakatan: r.dealId ?? r.id, pembeli: r.buyer, komoditas: r.commodity, volume: r.volume },
       jadwal: { panen: "Selesai", persiapan: "Selesai", pengambilan: r.shipDate, pengiriman: `${r.shipDate} -> ${r.recvDate}` },
       distribusi: { asal: r.origin ?? "-", tujuan: r.destination ?? r.buyer, transport: r.transport ?? "-", biaya: r.cost ? `Rp${r.cost.toLocaleString("id-ID")}` : "-" },
+      // Arsip lama belum menyimpan riwayat: susun dari yang tercatat saja.
+      timeline: r.timeline ?? (r.status === "Diterima pembeli" ? [{ time: r.shipDate, text: "Dikirim oleh petani" }, { time: r.recvDate, text: r.proof }] : null),
       docs: r.docs ?? { prePhoto: true, loadPhoto: true, handoverProof: r.status === "Diterima pembeli", buyerConfirm: r.status === "Diterima pembeli" },
     };
   }
 
   return null;
+}
+
+// Tab Jadwal & Pengiriman tempat pesanan berada, dari nilai statusKirim.
+export const tabKirim = (posisi: string | null) =>
+  !posisi || posisi === "Barang disiapkan" ? "persiapan" : posisi === "Selesai" ? "riwayat" : "pengiriman";
+
+// Tanggal barang benar-benar dikirim; yang belum dikirim tidak ada di sini.
+export function tanggalKirim(data: DataJadwal) {
+  return new Map<string, string>([
+    ...data.activeShipments.map((s) => [s.dealId, s.departDate] as [string, string]),
+    ...data.historyShipments.map((r) => [r.dealId ?? r.id, r.shipDate] as [string, string]),
+  ]);
 }
 
 // Posisi barang tiap kesepakatan, untuk halaman Penawaran dan Laporan.

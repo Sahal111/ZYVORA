@@ -105,6 +105,18 @@ describe("POST /api/runs", () => {
     expect(t.agent_runs[0].user_id).toBe("user-1");
   });
 
+  it("balasan obrolan: tersimpan untuk obrolan sendiri, 404 untuk milik orang lain", async () => {
+    const a = api([() => say("satu"), () => say("dua")]);
+    const { runId } = await (await a.postRun(post({ inputText: "halo" }))).json();
+    a.as(OTHER);
+    expect((await a.postRun(post({ inputText: "intip", lanjutanDari: runId }))).status).toBe(404);
+    expect(t.agent_runs).toHaveLength(1);
+    a.as(ME);
+    const balas = await (await a.postRun(post({ inputText: "lanjut", lanjutanDari: runId }))).json();
+    const lihat = await (await a.getRun(new Request("http://x"), balas.runId)).json();
+    expect(lihat.run.lanjutanDari).toBe(runId);
+  });
+
   it("batas harian per akun: run ke-3 ditolak 429; run kemarin dan milik akun lain tidak dihitung", async () => {
     const now = new Date().toISOString();
     t.agent_runs = [

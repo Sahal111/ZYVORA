@@ -21,6 +21,7 @@ import { perkiraanOngkir, TARIF_PER_KM } from "@/lib/matching";
 import { simpanJadwalPetani } from "@/app/dasbor/jadwal-pengiriman/actions";
 
 type Props = {
+  tabAwal?: string;
   rute: Record<string, Rute>;
   awal: DataJadwal;
   profil: {
@@ -32,7 +33,7 @@ type Props = {
   cuaca: { kota: string; suhu: string; desc: string; aktif: boolean };
 };
 
-type TabId = "kalender" | "panen" | "persiapan" | "pengiriman" | "riwayat";
+type TabId = "kalender" | "persiapan" | "pengiriman" | "riwayat";
 type FilterKalender = "all" | JenisKalender;
 
 const IKON: Record<string, ReactNode> = {
@@ -51,7 +52,6 @@ const IKON: Record<string, ReactNode> = {
   chevron: <polyline points="9 18 15 12 9 6" />,
   pulse: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />,
   file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></>,
-  checkSquare: <><polyline points="9 11 12 14 22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></>,
 };
 
 function I({ n, size = 14, className = "" }: { n: string; size?: number; className?: string }) {
@@ -82,8 +82,7 @@ function badgeClass(status: string) {
 
 const TABS: [TabId, string, string][] = [
   ["kalender", "Kalender", "Kalender — Semua jadwal"],
-  ["panen", "Jadwal Panen", "Jadwal Panen — Perencanaan panen"],
-  ["persiapan", "Persiapan Hasil Panen", "Persiapan Hasil Panen — Kesiapan pesanan"],
+  ["persiapan", "Persiapan Pesanan", "Persiapan Pesanan — Kesiapan pesanan"],
   ["pengiriman", "Pengiriman", "Pengiriman — Distribusi pesanan"],
   ["riwayat", "Riwayat Pengiriman", "Riwayat Pengiriman — Catatan pengiriman"],
 ];
@@ -155,11 +154,11 @@ function DaftarDetail({ items }: { items: BarisDetail[] }) {
   );
 }
 
-function BagianDetail({ judul, ikon, gelap, children }: { judul: string; ikon: string; gelap?: boolean; children: ReactNode }) {
+function BagianDetail({ judul, ikon, children }: { judul: string; ikon: string; children: ReactNode }) {
   return (
     <div className="rounded-[16px] bg-white/75 backdrop-blur-md border border-white/90 shadow-[0_2px_12px_rgba(18,19,21,0.03)] p-3 flex flex-col gap-2">
       <div className="flex items-center gap-2 pb-1 border-b border-[#EFEFEF]/60">
-        <span className={`w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 ${gelap ? "bg-[#252C24] text-white" : "bg-[#57A530]/15 text-[#3F7F20]"}`} aria-hidden="true">
+        <span className={`w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 bg-[#57A530]/15 text-[#3F7F20]`} aria-hidden="true">
           <I n={ikon} size={13} />
         </span>
         <h3 className="font-rubik font-bold text-xs text-[#121315] m-0">{judul}</h3>
@@ -169,8 +168,8 @@ function BagianDetail({ judul, ikon, gelap, children }: { judul: string; ikon: s
   );
 }
 
-export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
-  const [tab, setTab] = useState<TabId>("kalender");
+export function JadwalPengiriman({ awal, rute, profil, cuaca, tabAwal }: Props) {
+  const [tab, setTab] = useState<TabId>(() => TABS.find(([id]) => id === tabAwal)?.[0] ?? "kalender");
   const [data, setData] = useState<DataJadwal>(awal);
   const [gagalSimpan, setGagalSimpan] = useState(false);
 
@@ -178,8 +177,6 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
   const [bulanTahun, setBulanTahun] = useState(() => hariIni.slice(0, 7));
   const [selectedDay, setSelectedDay] = useState(() => Number(hariIni.slice(8, 10)));
   const [jenisKalender, setJenisKalender] = useState<FilterKalender>("all");
-  const [panenCari, setPanenCari] = useState("");
-  const [panenStatus, setPanenStatus] = useState("all");
   const [persiapanStatus, setPersiapanStatus] = useState("all");
   const [pengirimanStatus, setPengirimanStatus] = useState("all");
   const [riwayatFilter, setRiwayatFilter] = useState({ periode: "all", komoditas: "all", pembeli: "all" });
@@ -209,11 +206,12 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
   const kpi = hitungKpi(data);
   const detail = detailRef ? buatDetail(data, detailRef) : null;
   const shipmentId = detail?.shipmentId ?? null;
+  // Sebelum dikirim, asal dan tujuan belum tersimpan di pesanan: pakai yang akan dipakai tombol Kirim.
+  const ruteRencana = detail && detailRef?.startsWith("persiapan:") ? rute[detail.pesanan.kesepakatan] : undefined;
   const lokasi = cuaca.kota ? rapikan(cuaca.kota) : profil?.admin2 ? rapikan(profil.admin2) : profil?.admin1 ? rapikan(profil.admin1) : "Lokasi";
 
   const jumlahTab: Record<TabId, number> = {
     kalender: data.calendarEvents.length,
-    panen: data.harvestSchedules.length,
     persiapan: data.prepOrders.length,
     pengiriman: data.activeShipments.length,
     riwayat: data.historyShipments.length,
@@ -229,8 +227,6 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
     hijau?: boolean;
     gelap?: boolean;
   }[] = [
-    { label: "Panen Mendatang", nilai: kpi.panenMendatang, satuan: "jadwal", ikon: "calendar", radial: "radial-gradient(120px circle at 92% 8%, rgba(87,165,48,0.08), transparent 72%)" },
-    { label: "Mendekati Panen", nilai: kpi.mendekatiPanen, satuan: "siap", ikon: "clock", dot: true, radial: "radial-gradient(120px circle at 92% 8%, rgba(37,44,36,0.06), transparent 72%)" },
     { label: "Dalam Persiapan", nilai: kpi.dalamPersiapan, satuan: "sortir", ikon: "box", radial: "radial-gradient(120px circle at 92% 8%, rgba(87,165,48,0.08), transparent 72%)" },
     { label: "Sedang Berjalan", nilai: kpi.sedangBerjalan, satuan: "jalan", ikon: "truck", hijau: true, dot: true, radial: "radial-gradient(120px circle at 92% 8%, rgba(87,165,48,0.12), transparent 72%)" },
     { label: "Tunggu Konfirmasi", nilai: kpi.tungguKonfirmasi, satuan: "bukti", ikon: "check", radial: "radial-gradient(120px circle at 92% 8%, rgba(37,44,36,0.06), transparent 72%)" },
@@ -249,10 +245,6 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
   );
   const acaraHariIni = acaraBulanIni.filter((e) => e.day === selectedDay);
 
-  const q = panenCari.trim().toLowerCase();
-  const panenRows = data.harvestSchedules.filter(
-    (r) => (panenStatus === "all" || r.status === panenStatus) && (!q || r.commodity.toLowerCase().includes(q) || r.location.toLowerCase().includes(q)),
-  );
   const persiapanItems = data.prepOrders.filter((o) => persiapanStatus === "all" || o.status === persiapanStatus);
   const pengirimanItems = data.activeShipments.filter((s) => pengirimanStatus === "all" || s.status === pengirimanStatus);
   const riwayatRows = data.historyShipments.filter(
@@ -275,7 +267,7 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
             <div className="flex flex-col gap-1 min-w-0">
               <h1 className="font-rubik text-[26px] leading-[34px] font-bold text-[#121315] m-0 xl:whitespace-nowrap">Jadwal &amp; Pengiriman</h1>
               <p className="text-[14px] leading-5 text-[#3F4142] m-0 text-balance">
-                Pusat pengelolaan jadwal panen, kesiapan hasil panen, dan distribusi pesanan kepada pembeli.
+                Siapkan pesanan, kirim, dan pantau sampai diterima pembeli.
               </p>
             </div>
           </div>
@@ -296,7 +288,7 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
           </div>
         </header>
 
-        <section id="jadwal-ringkasan" aria-label="Ringkasan Jadwal dan Pengiriman" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+        <section id="jadwal-ringkasan" aria-label="Ringkasan Jadwal dan Pengiriman" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {daftarKpi.map((k) => (
             <article
               key={k.label}
@@ -377,9 +369,6 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
 
           <div className="flex items-center gap-2 shrink-0 pl-1">
             {gagalSimpan && <span role="alert" className="text-[11px] font-semibold text-red-700">Gagal menyimpan. Muat ulang halaman.</span>}
-            <Link href="/dasbor/data-panen" className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-4 py-2 text-[11px] font-semibold shrink-0">
-              Catat Panen
-            </Link>
           </div>
         </section>
 
@@ -490,103 +479,6 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
                       ))}
                     </div>
                   )}
-                </div>
-              </div>
-            </section>
-          )}
-
-          {tab === "panen" && (
-            <section id="panel-panen" role="tabpanel" className="flex flex-col gap-3">
-              <div className="rounded-[20px] bg-[#57A530]/5 border border-[#57A530]/25 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-full bg-[#3F7F20] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                    <I n="info" size={15} />
-                  </span>
-                  <p className="text-xs text-[#121315] m-0">
-                    <strong>Catatan Stok:</strong> Estimasi volume panen tidak langsung menjadi stok tersedia. Setelah panen selesai, masukkan hasil aktual ke <strong>Data Panen</strong>.
-                  </p>
-                </div>
-                <Link
-                  href="/dasbor/data-panen"
-                  className="rounded-full bg-white border border-[#EFEFEF] hover:border-[#57A530] px-3 py-1.5 text-xs font-semibold text-[#3F7F20] transition-colors shrink-0"
-                >
-                  Buka Data Panen →
-                </Link>
-              </div>
-
-              <div className="rounded-[20px] lg:rounded-full bg-white border border-[#EFEFEF] p-1.5 flex flex-col lg:flex-row lg:items-center justify-between gap-1 shadow-[0_2px_12px_rgba(18,19,21,0.04)]">
-                <div className="relative flex-1 min-w-0 flex items-center">
-                  <span className="w-4 h-4 text-[#3F4142] absolute left-3.5 pointer-events-none" aria-hidden="true">
-                    <I n="search" size={16} />
-                  </span>
-                  <input
-                    id="panen-search"
-                    type="search"
-                    value={panenCari}
-                    onChange={(e) => setPanenCari(e.target.value)}
-                    placeholder="Cari komoditas atau lokasi lahan..."
-                    className="w-full rounded-full border-0 bg-transparent pl-10 pr-4 py-1.5 text-xs text-[#121315] placeholder:text-[#3F4142] focus:ring-0 outline-none"
-                  />
-                </div>
-                <div className="flex items-center gap-1 px-2 pb-1 lg:pb-0">
-                  <div className={PIL_FILTER}>
-                    <span className="text-[11px] font-semibold text-[#3F4142]">Status:</span>
-                    <select id="panen-status-filter" aria-label="Filter status panen" value={panenStatus} onChange={(e) => setPanenStatus(e.target.value)} className={SELECT}>
-                      <option value="all">Semua Status</option>
-                      <option value="Direncanakan">Direncanakan</option>
-                      <option value="Menunggu panen">Menunggu panen</option>
-                      <option value="Selesai dipanen">Selesai dipanen</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-[20px] bg-white border border-[#EFEFEF] overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.04)]">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[960px]">
-                    <thead>
-                      <tr className="bg-[#F7F8F7]/70 border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                        <th className="py-3 px-4">Komoditas</th>
-                        <th className="py-3 px-3">Lokasi Lahan</th>
-                        <th className="py-3 px-3">Luas Lahan</th>
-                        <th className="py-3 px-3">Perkiraan Panen</th>
-                        <th className="py-3 px-3">Estimasi Volume</th>
-                        <th className="py-3 px-3">Panen Aktual</th>
-                        <th className="py-3 px-3">Volume Aktual</th>
-                        <th className="py-3 px-3">Status Panen</th>
-                        <th className="py-3 px-4 text-right">Tindakan</th>
-                      </tr>
-                    </thead>
-                    <tbody id="panen-tbody" className="divide-y divide-[#EFEFEF] text-xs">
-                      {panenRows.length === 0 ? (
-                        <tr>
-                          <td colSpan={9} className="py-6 px-4 text-center text-xs text-[#3F4142]">Tidak ada jadwal panen yang cocok.</td>
-                        </tr>
-                      ) : (
-                        panenRows.map((r) => (
-                          <tr key={r.id} className="hover:bg-[#F7F8F7]/45 transition-colors">
-                            <td className={`${TD} px-4 font-semibold text-[#121315]`}>{r.commodity}</td>
-                            <td className={`${TD} text-[#3F4142]`}>{r.location}</td>
-                            <td className={`${TD} tabular-nums text-[#121315]`}>{r.area}</td>
-                            <td className={`${TD} tabular-nums text-[#121315]`}>{r.estDate}</td>
-                            <td className={`${TD} font-semibold tabular-nums text-[#121315]`}>{r.estVol}</td>
-                            <td className={`${TD} tabular-nums text-[#3F4142]`}>{r.actDate}</td>
-                            <td className={`${TD} tabular-nums text-[#3F4142]`}>{r.actVol}</td>
-                            <td className={TD}><span className={badgeClass(r.status)}>{r.status}</span></td>
-                            <td className={`${TD} px-4 text-right`}>
-                              <button
-                                type="button"
-                                onClick={() => setDetailRef(`panen:${r.id}`)}
-                                className="rounded-full bg-[#F7F8F7] border border-[#EFEFEF] hover:border-[#57A530] px-3 py-1 text-[11px] font-semibold text-[#121315] transition-colors"
-                              >
-                                Detail &gt;
-                              </button>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
                 </div>
               </div>
             </section>
@@ -921,34 +813,29 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
                 <BagianDetail judul="3. Distribusi" ikon="truck">
                   <DaftarDetail
                     items={[
-                      ["Asal", detail.distribusi.asal],
-                      ["Tujuan", detail.distribusi.tujuan],
+                      ["Asal", ruteRencana?.asal || detail.distribusi.asal],
+                      ["Tujuan", ruteRencana?.tujuan || detail.distribusi.tujuan],
                       ["Transportasi", detail.distribusi.transport],
                       ["Biaya", detail.distribusi.biaya, true],
                     ]}
                   />
                 </BagianDetail>
-                <BagianDetail judul="4. Penerimaan" ikon="checkSquare">
-                  <p className="m-0 text-xs text-[#121315]">
-                    {detail.docs.handoverProof && detail.docs.buyerConfirm
-                      ? "Sudah diterima pembeli (dicatat petani)."
-                      : "Belum ada catatan penerimaan."}
-                  </p>
-                </BagianDetail>
+                {detail.timeline && (
+                  <BagianDetail judul="4. Riwayat Perubahan Status" ikon="clock">
+                    <ul className="flex flex-col gap-2 m-0 p-0 list-none">
+                      {detail.timeline.map((t) => (
+                        <li key={`${t.time}-${t.text}`} className="flex items-start gap-2 text-xs">
+                          <span className="w-2 h-2 mt-1 rounded-full bg-[#57A530] shrink-0" aria-hidden="true" />
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-[#121315] font-semibold break-words">{t.text}</span>
+                            <span className="text-[11px] text-[#3F4142] tabular-nums">{t.time}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </BagianDetail>
+                )}
               </div>
-              {detail.timeline && (
-                <BagianDetail judul="Riwayat Perubahan Status" ikon="clock" gelap>
-                  <ul className="flex flex-col gap-2 m-0 p-0 list-none">
-                    {detail.timeline.map((t) => (
-                      <li key={`${t.time}-${t.text}`} className="flex items-center gap-2 text-xs rounded-lg bg-[#F7F8F7]/55 px-2.5 py-1.5">
-                        <span className="w-2 h-2 rounded-full bg-[#57A530] shrink-0" aria-hidden="true" />
-                        <span className="text-[#3F4142] tabular-nums font-medium shrink-0">{t.time}</span>
-                        <span className="text-[#121315] font-medium">{t.text}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </BagianDetail>
-              )}
             </div>
             <div className="relative z-10 px-4 sm:px-5 py-2 border-t border-[#EFEFEF]/80 bg-white/70 backdrop-blur-md flex items-center justify-end shrink-0">
               <button

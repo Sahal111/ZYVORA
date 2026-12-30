@@ -88,6 +88,34 @@ describe("runAgent", () => {
     expect(seen[0].map((c) => c.parts![0].text)).toEqual(["tawarkan ke Toko", "Toko A atau Toko B?", "yang kedua saja"]);
   });
 
+  it("obrolan baru tidak membawa percakapan sebelumnya", async () => {
+    const run = (id: string, status: string, parsed: unknown, menit: number) => ({
+      id, user_id: "u1", input_text: id, status, parsed, created_at: new Date(Date.now() - menit * 60_000).toISOString(),
+    });
+    t.agent_runs = [run("lama", "completed", null, 5), run("baru", "running", { lanjutanDari: null }, 0)];
+    t.agent_steps = [];
+    const { model, seen } = scripted([() => say("Baik.")]);
+    await runAgent("baru", FID, model);
+    expect(seen[0].map((c) => c.parts![0].text)).toEqual(["baru"]);
+  });
+
+  it("balasan obrolan membawa rantainya walau sudah lama, tanpa bocor milik orang lain", async () => {
+    const lama = (id: string, user_id: string, input_text: string, induk?: string) => ({
+      id, user_id, input_text, status: "completed", parsed: induk ? { lanjutanDari: induk } : null,
+      created_at: new Date(Date.now() - 86_400_000).toISOString(),
+    });
+    t.agent_runs = [
+      lama("x", "u2", "milik orang lain"),
+      lama("a", "u1", "harga cabai", "x"),
+      lama("b", "u1", "kalau 100 kg?", "a"),
+      { ...lama("c", "u1", "jadi ke mana?", "b"), status: "running", created_at: new Date().toISOString() },
+    ];
+    t.agent_steps = [];
+    const { model, seen } = scripted([() => say("Baik.")]);
+    await runAgent("c", FID, model);
+    expect(seen[0].filter((c) => c.role === "user").map((c) => c.parts![0].text)).toEqual(["harga cabai", "kalau 100 kg?", "jadi ke mana?"]);
+  });
+
   it("menjawab tanpa tool: selesai dan tercatat", async () => {
     const runId = await createRun("halo");
     const { model } = scripted([() => say("Halo, Pak.")]);

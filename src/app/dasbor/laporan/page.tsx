@@ -1,4 +1,4 @@
-import { idKesepakatan, statusKirim } from "@/lib/jadwal";
+import { idKesepakatan, statusKirim, tanggalKirim } from "@/lib/jadwal";
 import { muatJadwal } from "@/lib/jadwalDb";
 import { daftarProspek } from "@/lib/prospek";
 import { requireFarmer } from "../../session";
@@ -7,23 +7,25 @@ import { Cetak } from "./Cetak";
 export const metadata = { title: "Laporan | Zyvoplan by ZYVORA" };
 
 const rp = (n: number) => `Rp${Math.round(n).toLocaleString("id-ID")}`;
-const tanggal = (t: string | null) => (t ? new Date(t).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "UTC" }) : "-");
 
 export default async function Halaman() {
   const petani = await requireFarmer();
   const [prospek, jadwal] = await Promise.all([daftarProspek(petani.id), muatJadwal(petani.id)]);
   const posisi = statusKirim(jadwal);
+  const dikirim = tanggalKirim(jadwal);
   const deals = prospek
     .flatMap((p) => p.prospect_offers.filter((o) => o.status === "kesepakatan").map((o) => {
       const harga = Number(o.counter_price || o.price_per_kg);
       const volume = Number(o.volume_kg);
-      return { id: o.id, pembeli: p.name, komoditas: o.commodity, volume, harga, nilai: volume * harga, kirim: o.need_date, status: posisi.get(idKesepakatan(o.id)) ?? "-" };
+      return { id: o.id, pembeli: p.name, komoditas: o.commodity, volume, harga, nilai: volume * harga, kirim: dikirim.get(idKesepakatan(o.id)) ?? "-", status: posisi.get(idKesepakatan(o.id)) ?? "-" };
     }))
     .sort((a, b) => b.id - a.id);
   const total = (f: (d: (typeof deals)[number]) => number) => deals.reduce((n, d) => n + f(d), 0);
   const ongkos = jadwal.historyShipments.reduce((n, s) => n + (s.cost || 0), 0);
-  const perKomoditas = [...new Set(deals.map((d) => d.komoditas))]
-    .map((k) => ({ k, nilai: total((d) => (d.komoditas === k ? d.nilai : 0)) }))
+  const kunci = (k: string) => k.trim().toLowerCase();
+  // "beras" dan "Beras" satu komoditas; nama yang tampil dari kesepakatan terbaru.
+  const perKomoditas = [...new Map([...deals].reverse().map((d) => [kunci(d.komoditas), d.komoditas]))]
+    .map(([id, k]) => ({ k, nilai: total((d) => (kunci(d.komoditas) === id ? d.nilai : 0)) }))
     .sort((a, b) => b.nilai - a.nilai);
   const kartu = [
     ["Nilai kesepakatan", rp(total((d) => d.nilai))],
@@ -71,7 +73,7 @@ export default async function Halaman() {
               <tbody className="tabular-nums">
                 {deals.map((d) => (
                   <tr key={d.id} className="border-t border-[#EFEFEF]">
-                    {[d.pembeli, d.komoditas, `${d.volume.toLocaleString("id-ID")} kg`, rp(d.harga), rp(d.nilai), tanggal(d.kirim), d.status].map((v, i) => <td key={i} className="py-2 pr-3">{v}</td>)}
+                    {[d.pembeli, d.komoditas, `${d.volume.toLocaleString("id-ID")} kg`, rp(d.harga), rp(d.nilai), d.kirim, d.status].map((v, i) => <td key={i} className="py-2 pr-3">{v}</td>)}
                   </tr>
                 ))}
               </tbody>

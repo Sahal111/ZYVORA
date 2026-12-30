@@ -4,6 +4,7 @@ import { getFarmerProfile, getSettings } from "./tools/context";
 import { assertKnownOptions } from "./tools/options";
 import { estimateNetReturn } from "./tools/ranking";
 import { getWeatherForecast } from "./tools/weather";
+import { getOrderStatus } from "./tools/orders";
 import {
   createOfferDraft,
   listOfferableBuyers,
@@ -152,6 +153,14 @@ export const TOOLS = [
         .describe("Jumlah hari, bawaan 3"),
     }),
     run: (a, ctx) => getWeatherForecast(a, ctx.farmerId),
+  }),
+  defineTool({
+    name: "get_order_status",
+    description:
+      "Posisi pesanan yang sudah Sepakat milik petani: disiapkan, sedang diantar, tiba, atau diterima, beserta batas kirim dan penanda lewat batas, serta pengiriman selesai terbaru. Hanya membaca; tidak bisa mengubah status.",
+    risk: "low",
+    schema: z.object({}),
+    run: (_a, ctx) => getOrderStatus(ctx.farmerId),
   }),
   defineTool({
     name: "create_offer_draft",
