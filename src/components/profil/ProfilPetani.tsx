@@ -986,7 +986,7 @@ export function ProfilPetani({
                   </div>
                   <div className="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-3">
                     <strong className="text-white">
-                      Data lahan &amp; skala
+                      Data lahan
                     </strong>
                     <p className="text-white/75 m-0 mt-1">
                       Memahami asal produksi &amp; kapasitas panen

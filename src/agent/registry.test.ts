@@ -44,6 +44,10 @@ beforeAll(() => {
         { admin1: "JAWA BARAT", admin2: "KOTA BANDUNG" },
         { admin1: "JAWA BARAT", admin2: "KOTA BOGOR" },
       ],
+      farmer_lands: [
+        { farmer_id: FID, name: "A", area_ha: 1, coords: "-6.9, 110.6" },
+        { farmer_id: FID2, name: "B", area_ha: 1, coords: "-6.9, 110.6" },
+      ],
       farmers: [
         {
           id: FID,
@@ -58,6 +62,7 @@ beforeAll(() => {
           admin2: "TASIKMALAYA",
           adm4_code: null,
           min_price_idr: 80000,
+          settings: { privasi: { lokasi: false } },
         },
         {
           id: FID3,
@@ -212,6 +217,16 @@ describe("komoditas dan profil dinamis (DEC-039)", () => {
     expect(p.destinationRegions).toContain("KOTA BANDUNG");
     expect(JSON.stringify(r.result)).not.toContain("user_id");
   });
+});
+
+it("koordinat lahan hanya keluar bila izin lokasi aktif", async () => {
+  const coords = async (farmerId: string) => {
+    const r = await callTool("get_farmer_profile", {}, { farmerId });
+    if (!r.ok) throw new Error("tool gagal");
+    return (r.result as { lands: { coords: string }[] }).lands[0].coords;
+  };
+  expect(await coords(FID)).toBe("-6.9, 110.6");
+  expect(await coords(FID2)).toBe("");
 });
 
 describe("deklarasi Gemini", () => {

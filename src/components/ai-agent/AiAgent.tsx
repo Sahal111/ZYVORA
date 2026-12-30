@@ -320,10 +320,10 @@ export function AiAgent({
                     </div>
                   </div>
                 </div>
-                <Peta data={peta} kegiatan={kegiatan} />
+                <Peta data={peta} kegiatan={kegiatan}>
                 <section
                   aria-label="Instruksi Cepat Petani"
-                  className="relative z-30 w-full max-w-[540px] xl:max-w-[600px] mx-auto rounded-[20px] bg-[#252C24]/15 backdrop-blur-md border border-white/60 ring-1 ring-[#252C24]/10 p-4 overflow-hidden shadow-[0_8px_28px_rgba(30,36,34,0.12)] hover:bg-[#252C24]/20 hover:border-white/80 hover:shadow-[0_14px_36px_rgba(30,36,34,0.16)] transition-all flex flex-col gap-3"
+                  className="relative w-full max-w-[540px] xl:max-w-[600px] mx-auto max-h-[60%] rounded-[20px] bg-white/70 backdrop-blur-md border border-white/60 ring-1 ring-[#252C24]/10 p-4 overflow-y-auto shadow-[0_14px_40px_rgba(18,19,21,0.18)] hover:bg-white/90 hover:border-white/80 hover:shadow-[0_14px_36px_rgba(30,36,34,0.16)] transition-all flex flex-col gap-3"
                 >
                   <div
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(240px_circle_at_96%_6%,rgba(255,255,255,0.35),transparent_70%)]"
@@ -445,6 +445,7 @@ export function AiAgent({
                     </details>
                   )}
                 </section>
+                </Peta>
               </section>
             </div>
             <PanelAnalitik

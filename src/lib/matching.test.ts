@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { cocokkan, jarakKm, perkiraanOngkir, tahapPembeli, urutCocok } from "./matching";
+import { cocokkan, jarakKm, perkiraanOngkir, tahapPembeli, urutCocok, riwayatJual, langkahBerikut, kotaDariAlamat } from "./matching";
 
 const dasar = { status: "berminat", qualified_at: "x", verified_at: "x", demand_kg: 100, demand_until: "2027-01-05" };
 
@@ -31,4 +31,20 @@ it("urutan: volume, lalu jarak (tak diketahui terakhir), lalu yang tidak cocok",
 it("perkiraan ongkir dari jarak; jarak tak diketahui tidak ditebak", () => {
   expect(perkiraanOngkir(13)).toBe(65000);
   expect(perkiraanOngkir(null)).toBeNull();
+});
+
+it("riwayat hanya menghitung kesepakatan, aksi utama mengikuti penawaran lalu tahap", () => {
+  expect(riwayatJual([{ status: "kesepakatan", volume_kg: "100" }, { status: "terkirim", volume_kg: 50 }])).toEqual({ kali: 1, kg: 100 });
+  expect(langkahBerikut("prospect", null)).toBe("kualifikasi");
+  expect(langkahBerikut("active", null)).toBe("tawarkan");
+  expect(langkahBerikut("active", "disetujui")).toBe("kirim");
+  expect(langkahBerikut("verified", "terkirim")).toBe("balasan");
+  expect(langkahBerikut("tidak_aktif", "disetujui")).toBe("aktifkan");
+});
+
+it("perkiraan kota: nama terakhir di alamat menang, KOTA hanya bila disebut", () => {
+  const kota = ["DEMAK", "SEMARANG", "KOTA SEMARANG"];
+  expect(kotaDariAlamat("Jl. Demak No 1, Semarang, Jawa Tengah", kota)).toBe("SEMARANG");
+  expect(kotaDariAlamat("Kec. Genuk, Kota Semarang", kota)).toBe("KOTA SEMARANG");
+  expect(kotaDariAlamat("bogor", kota)).toBeNull();
 });

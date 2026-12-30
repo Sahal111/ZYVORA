@@ -1,4 +1,5 @@
 import { AiAgent } from "@/components/ai-agent/AiAgent";
+import { kotaDariAlamat, riwayatJual } from "@/lib/matching";
 import { getFarmerProfile } from "@/agent/tools/context";
 import { getWeatherForecast } from "@/agent/tools/weather";
 import { sedangDitawarkan } from "@/lib/panen";
@@ -55,7 +56,14 @@ export default async function Halaman() {
   ]);
   if (menunggu.error) console.error("run menunggu:", menunggu.error.message);
   if (riwayat.error) console.error("riwayat:", riwayat.error.message);
-  const titik = prospek.flatMap((p) => (p.lat == null || p.lng == null ? [] : [{ id: p.id, name: p.name, location: p.location, commodity: p.commodity, volume_kg: p.volume_kg, price_per_kg: p.price_per_kg, status: p.status, lat: p.lat, lng: p.lng }]));
+  const namaKota = Object.keys(kotaPasar);
+  const titik = prospek.flatMap((p) => {
+    const persis = p.lat == null || p.lng == null ? null : { lat: p.lat, lng: p.lng };
+    const kota = persis ? null : kotaDariAlamat(p.location, namaKota);
+    const t = persis ?? (kota ? kotaPasar[kota] : null);
+    if (!t) return [];
+    return [{ id: p.id, name: p.name, location: p.location, commodity: p.commodity, volume_kg: p.volume_kg, price_per_kg: p.price_per_kg, tahap: p.tahap, riwayat: riwayatJual(p.prospect_offers).kali > 0, perkiraan: !persis, lat: t.lat, lng: t.lng }];
+  });
   // Saran pertanyaan dari komoditas yang diisi petani sendiri di profil.
   const saran = profil.crops.slice(0, 2).map((c) => {
     // Untuk bertanya peringkat harga, perkiraan masih berguna saat belum ada stok.

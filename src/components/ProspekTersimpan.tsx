@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { tautanEmail, tautanWa } from "@/lib/kontak";
-import type { Cocok, Tahap } from "@/lib/matching";
+import { langkahBerikut, riwayatJual, type Cocok, type Tahap } from "@/lib/matching";
 import {
   cariDiInternet,
   drafPenawaran,
@@ -12,6 +12,7 @@ import {
   ubahStatus,
   hapusPembeli,
   majukanTahap,
+  tandaiTerkirim,
 } from "@/app/dasbor/jaringan-pembeli/actions";
 
 export type ItemProspek = {
@@ -40,6 +41,7 @@ export type ItemProspek = {
   offer_price_per_kg: number | null;
   phone: string | null;
   email: string | null;
+  prospect_offers: { status: string; volume_kg: number | string | null }[];
 };
 
 export function CariProspek({ pilihan }: { pilihan: string[] }) {
@@ -89,13 +91,13 @@ export function CariProspek({ pilihan }: { pilihan: string[] }) {
   );
 }
 
-// Status di database -> [tab tabel, label, warna lencana, warna titik]
+// Status di database -> label minat
 const HIJAU = "bg-[#57A530]/5 border-[#57A530]/25 text-[#3F7F20]";
 const ABU = "bg-[#F7F8F7] border-[#EFEFEF] text-[#3F4142]";
-const STATUS: Record<string, [string, string, string, string]> = {
-  perlu_ditinjau: ["ditinjau", "Perlu Ditinjau", ABU, "bg-[#121315]"],
-  berminat: ["berminat", "Berminat", HIJAU, "bg-[#57A530]"],
-  tidak_berminat: ["nonaktif", "Tidak Berminat", ABU, "bg-[#3F4142]/40"],
+const STATUS: Record<string, string> = {
+  perlu_ditinjau: "Perlu Ditinjau",
+  berminat: "Berminat",
+  tidak_berminat: "Tidak Berminat",
 };
 // tahap -> [label, aksi berikutnya, teks tombol]
 const TAHAP: Record<Tahap, [string, string, string]> = {
@@ -109,8 +111,6 @@ const tombolPutih =
   "rounded-full bg-white border border-[#EFEFEF] px-3 py-1 text-[11px] font-semibold text-[#121315] hover:border-[#57A530] disabled:opacity-40 disabled:hover:border-[#EFEFEF] transition-colors";
 const tombolGelap =
   "rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3 py-1 text-[11px] font-semibold disabled:opacity-50 transition-colors";
-const info = (status: string) => STATUS[status] ?? STATUS.perlu_ditinjau;
-export const tabProspek = (status: string) => info(status)[0];
 export const teksProspek = (p: ItemProspek) =>
   `${p.name} ${p.type} ${p.location} ${p.commodity}`.toLowerCase();
 
@@ -120,7 +120,7 @@ export function BarisProspek({
   ditawarkanKg = 0,
 }: {
   p: ItemProspek;
-  tampil: (s: string, teks: string) => boolean;
+  tampil: (p: ItemProspek) => boolean;
   ditawarkanKg?: number;
 }) {
   const [sibuk, mulai] = useTransition();
@@ -137,8 +137,21 @@ export function BarisProspek({
   const boleh = p.status !== "tidak_berminat";
   const wa = boleh ? tautanWa(p.phone, pesanWa) : null;
   const surel = boleh ? tautanEmail(p.email, pesanWa) : null;
-  const [tab, label] = info(p.status);
+  const label = STATUS[p.status] ?? STATUS.perlu_ditinjau;
+  const riwayat = riwayatJual(p.prospect_offers);
+  const langkah = langkahBerikut(p.tahap, p.offer_status);
   const [warna, titik] = p.tahap === "active" ? [HIJAU, "bg-[#57A530]"] : [ABU, "bg-[#121315]"];
+  const tautanWaTombol = (gaya: string) =>
+    wa && (
+      <a className={gaya} href={wa} target="_blank" rel="noreferrer">
+        {disetujui ? "WhatsApp" : "Sapa via WA"}
+      </a>
+    );
+  const tautanSurel = surel && (
+    <a className={tombolPutih} href={surel} target="_blank" rel="noreferrer">
+      Email
+    </a>
+  );
   const tombol = (status: string, teks: string) => (
     <button
       type="button"
@@ -158,7 +171,7 @@ export function BarisProspek({
 
   return (
     <tr
-      hidden={!tampil(tab, teksProspek(p))}
+      hidden={!tampil(p)}
       className="group hover:bg-[#F7F8F7]/45 transition-colors"
     >
       <td className="py-4 pl-4 pr-2.5">
@@ -183,6 +196,9 @@ export function BarisProspek({
               title={p.location}
             >
               {p.type} · {p.location}
+            </p>
+            <p className="text-[10px] text-[#3F4142] m-0 mt-0.5">
+              {p.jarakKm == null ? "Jarak belum diketahui" : `±${p.jarakKm} km garis lurus`}
             </p>
           </div>
         </div>
@@ -235,14 +251,21 @@ export function BarisProspek({
         {p.status === "berminat" && p.tahap !== "active" && (
           <p className="text-[10px] font-semibold text-[#3F7F20] m-0 mt-1">{label}</p>
         )}
+      </td>
+      <td className="py-4 px-2.5 min-w-[170px] max-w-[220px]">
+        {riwayat.kali > 0 && (
+          <p className="text-[10px] font-semibold text-[#3F7F20] m-0 mt-0.5">
+            Sepakat {riwayat.kali}× · {riwayat.kg.toLocaleString("id-ID")} kg
+          </p>
+        )}
         {p.cocok && (
-          <p className="text-[10px] text-[#3F4142] m-0 mt-0.5 whitespace-normal max-w-[200px]">
+          <p className="text-[10px] text-[#3F4142] m-0 mt-0.5">
             Diminta {Number(p.demand_kg).toLocaleString("id-ID")} kg s.d. {p.demand_until} · cocok {p.cocok.cocokKg.toLocaleString("id-ID")} kg
           </p>
         )}
-        <p className="text-[10px] text-[#3F4142] m-0 mt-0.5">
-          {p.jarakKm == null ? "Jarak belum diketahui" : `±${p.jarakKm} km garis lurus`}
-        </p>
+        {riwayat.kali === 0 && !p.cocok && !p.kedaluwarsa && !disetujui && (
+          <span className="text-[#3F4142]">-</span>
+        )}
         {p.kedaluwarsa && (
           <p className="text-[10px] text-red-700 m-0 mt-1">
             Jadwal lewat, catat ulang
@@ -261,52 +284,77 @@ export function BarisProspek({
       </td>
       <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
         <div className="inline-flex items-center gap-1">
-          {aksi && (
-            <button type="button" className={tombolPutih} onClick={() => setMaju(true)}>
+          {langkah === "aktifkan" && tombol("berminat", "Aktifkan Lagi")}
+          {(langkah === "kualifikasi" || langkah === "verifikasi" || langkah === "permintaan") && (
+            <button type="button" className={tombolGelap} onClick={() => setMaju(true)}>
               {teksAksi}
             </button>
           )}
-          {tombol("berminat", "Berminat")}
-          {tombol("tidak_berminat", "Tidak")}
-          {wa && (
-            <a
-              className={tombolGelap}
-              href={wa}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {disetujui ? "WhatsApp" : "Sapa via WA"}
-            </a>
-          )}
-          {surel && (
-            <a className={tombolPutih} href={surel} target="_blank" rel="noreferrer">
-              Email
-            </a>
-          )}
-          {boleh && !disetujui && (
-            <button
-              type="button"
-              className={tombolGelap}
-              onClick={() => setTawar(true)}
-            >
+          {langkah === "tawarkan" && (
+            <button type="button" className={tombolGelap} onClick={() => setTawar(true)}>
               Buat Penawaran
             </button>
           )}
-          <button
-            type="button"
-            disabled={sibuk}
-            className={`${tombolPutih} text-red-700`}
-            onClick={() => {
-              if (!window.confirm(`Hapus ${p.name}?`)) return;
-              mulai(async () => {
-                const r = await hapusPembeli(p.id);
-                setGalat(r.ok ? "" : r.galat);
-              });
-            }}
-          >
-            Hapus
-          </button>
+          {langkah === "kirim" && (
+            <>
+              {tautanWaTombol(tombolGelap)}
+              {tautanSurel}
+              {p.offer_id != null && (
+                <button
+                  type="button"
+                  disabled={sibuk}
+                  className={tombolPutih}
+                  onClick={() =>
+                    mulai(async () => {
+                      const r = await tandaiTerkirim(p.offer_id!);
+                      setGalat(r.ok ? "" : r.galat);
+                    })
+                  }
+                >
+                  Sudah saya kirim
+                </button>
+              )}
+            </>
+          )}
+          {langkah === "balasan" && (
+            <a className={tombolGelap} href="/dasbor/penawaran">
+              Catat Balasan
+            </a>
+          )}
         </div>
+        <details className="mt-1">
+          <summary className="cursor-pointer text-[11px] font-semibold text-[#3F4142]">Lainnya</summary>
+          <div className="flex flex-wrap justify-end gap-1 mt-1">
+            {p.tahap === "active" && (
+              <button type="button" className={tombolPutih} onClick={() => setMaju(true)}>
+                {teksAksi}
+              </button>
+            )}
+            {boleh && !disetujui && langkah !== "tawarkan" && (
+              <button type="button" className={tombolPutih} onClick={() => setTawar(true)}>
+                Buat Penawaran
+              </button>
+            )}
+            {langkah !== "kirim" && tautanWaTombol(tombolPutih)}
+            {langkah !== "kirim" && tautanSurel}
+            {langkah !== "aktifkan" && tombol("berminat", "Berminat")}
+            {tombol("tidak_berminat", "Tidak")}
+            <button
+              type="button"
+              disabled={sibuk}
+              className={`${tombolPutih} text-red-700`}
+              onClick={() => {
+                if (!window.confirm(`Hapus ${p.name}?`)) return;
+                mulai(async () => {
+                  const r = await hapusPembeli(p.id);
+                  setGalat(r.ok ? "" : r.galat);
+                });
+              }}
+            >
+              Hapus
+            </button>
+          </div>
+        </details>
         {galat && (
           <p role="alert" className="m-0 mt-1 text-[11px] text-red-700">
             {galat}
@@ -362,7 +410,7 @@ function FormPenawaran({ p, ditawarkanKg, tutup }: { p: ItemProspek; ditawarkanK
           </h2>
           <p className="m-0 mt-0.5 text-[#3F4142]">
             {p.name} · setelah disetujui, kirim sendiri lewat WhatsApp atau
-            Email, lalu klik Pesan Sudah Saya Kirim di halaman Penawaran.
+            Email, lalu klik Sudah saya kirim di baris pembeli ini.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2">

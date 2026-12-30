@@ -79,7 +79,7 @@ function jarak(sumber: (k: number) => boolean) {
   return d;
 }
 
-function topeng(gambar: (k: CanvasRenderingContext2D, px: (x: number) => number, pz: (z: number) => number) => void) {
+function topeng(gambar: (k: CanvasRenderingContext2D, px: (x: number) => number, pz: (z: number) => number) => void, bengkok = 0.06) {
   const c = document.createElement("canvas");
   c.width = NX;
   c.height = NZ;
@@ -91,7 +91,7 @@ function topeng(gambar: (k: CanvasRenderingContext2D, px: (x: number) => number,
   const asli = new Float32Array(NX * NZ).map((_, i) => d[i * 4 + 3] / 255);
   return asli.map((_, n) => {
     const x = MIN_X + (n % NX) * SEL, z = MIN_Z + ((n / NX) | 0) * SEL;
-    return ambil(asli, x + (fbm(x * 3, z * 3) - 0.5) * 0.14, z + (fbm(z * 3 + 9, x * 3) - 0.5) * 0.14);
+    return ambil(asli, x + (fbm(x * 3, z * 3) - 0.5) * bengkok, z + (fbm(z * 3 + 9, x * 3) - 0.5) * bengkok);
   });
 }
 
@@ -114,6 +114,7 @@ function lempeng(
   tonjol: number,
   lumut: boolean,
   cat: (x: number, y: number, z: number, ny: number) => T.Color,
+  lapis?: string[], // lapisan warna dari atas; sekaligus membuat sisi meruncing seperti pulau melayang
 ) {
   const pos: number[] = [], warna: number[] = [], normal: number[] = [];
   const dPos: number[] = [], dWarna: number[] = [], tepi: [number, number][] = [];
@@ -131,9 +132,11 @@ function lempeng(
     const t = r / baris, gx = ambil(isi, x - SEL, z) - ambil(isi, x + SEL, z), gz = ambil(isi, x, z - SEL) - ambil(isi, x, z + SEL);
     const p = Math.hypot(gx, gz) || 1;
     // tonjolan per baris = undakan batu; baris teratas menempel ke permukaan
-    const o = r === 0 ? 0 : tonjol * (noise(x * 11 + r * 7.3, z * 11) * 1.5 + noise(x * 3.1, z * 3.1 + r) - 0.6);
-    const goyang = r === 0 || r === baris ? 0 : (noise(x * 8, z * 8 + r * 3) - 0.5) * (0.8 / baris);
-    return [x + (gx / p) * o, T.MathUtils.lerp(atas(x, z), dasar, t + goyang), z + (gz / p) * o];
+    const o = r === 0 || lapis ? 0 : tonjol * (noise(x * 11 + r * 7.3, z * 11) * 1.5 + noise(x * 3.1, z * 3.1 + r) - 0.6);
+    const goyang = lapis || r === 0 || r === baris ? 0 : (noise(x * 8, z * 8 + r * 3) - 0.5) * (0.8 / baris);
+    const masuk = lapis ? t * t * 0.3 : 0;
+    const bawah = lapis ? dasar * (0.85 + noise(x * 0.8, z * 0.8) * 0.4) : dasar;
+    return [x + (gx / p) * (o - masuk), T.MathUtils.lerp(atas(x, z), bawah, t + goyang), z + (gz / p) * (o - masuk)];
   };
   for (let j = 0; j + langkah < NZ; j += langkah)
     for (let i = 0; i + langkah < NX; i += langkah) {
@@ -163,6 +166,7 @@ function lempeng(
             const [x, y, z] = tri[0];
             w.copy(BATU[(noise(x * 1.1, z * 1.1) * 7 + r) % 5 | 0]).lerp(BATU[1], 0.3).multiplyScalar(0.7 + noise(x * 7, z * 7 + r) * 0.4 + (1 - r / baris) * 0.35);
             if (lumut && r === 0 && noise(x * 6, z * 6) > 0.45) w.set("#4d6a2c");
+            if (lapis) w.set(lapis[r]).multiplyScalar(0.95 + noise(x * 0.9, z * 0.9 + r) * 0.1);
             tri.forEach((c) => {
               dPos.push(...c);
               dWarna.push(w.r, w.g, w.b);
@@ -201,6 +205,16 @@ export function buatDunia(dunia: T.Scene) {
     k.closePath();
     k.fill();
   };
+  // tepi lempeng laut: sudut poligon dibulatkan
+  const tepiLaut = (k: CanvasRenderingContext2D, px: (x: number) => number, pz: (z: number) => number) => {
+    const t = LAUT.map(([a, b]) => [px(X(a)), pz(Z(b))]);
+    const tengah = (i: number) => [(t[i][0] + t[(i + 1) % t.length][0]) / 2, (t[i][1] + t[(i + 1) % t.length][1]) / 2] as const;
+    k.beginPath();
+    k.moveTo(...tengah(t.length - 1));
+    t.forEach(([x, z], i) => k.quadraticCurveTo(x, z, ...tengah(i)));
+    k.closePath();
+    k.fill();
+  };
   const pulauAsli = topeng((k, px, pz) => {
     k.lineWidth = 0.17 / SEL;
     PULAU.forEach((r) => {
@@ -209,13 +223,13 @@ export function buatDunia(dunia: T.Scene) {
     });
   });
   const lautAsli = topeng((k, px, pz) => {
-    cincin(k, px, pz, LAUT);
+    tepiLaut(k, px, pz);
     k.lineWidth = 0.9 / SEL;
     PULAU.forEach((r) => {
       cincin(k, px, pz, r);
       k.stroke();
     });
-  });
+  }, 0);
   // pulau karang hias di laut lepas (bukan pulau nyata)
   const jarakAwal = jarak((k) => pulauAsli[k] > 0.5);
   let karang = 0;
@@ -283,7 +297,8 @@ export function buatDunia(dunia: T.Scene) {
   taruh(new T.Mesh(pulau.dinding, bahan({ flatShading: true })));
 
   // ---- laut ----
-  const laut = lempeng(lautAsli, 2, () => 0, -1.2, 7, 0.1, false, () => w.set("#ffffff"));
+  const laut = lempeng(lautAsli, 2, () => 0, -1.2, 7, 0.07, false, () => w.set("#ffffff"),
+    ["#9ff0ee", "#35bcd1", "#1786ab", "#0d5c85", "#d9b073", "#a9764a", "#6b4a36"]);
   taruh(new T.Mesh(laut.dinding, bahan({ flatShading: true })));
   const teks = new T.DataTexture(Uint8Array.from(keDarat, (d) => Math.min(255, d * 170)), NX, NZ, T.RedFormat);
   teks.magFilter = teks.minFilter = T.LinearFilter;
@@ -462,7 +477,6 @@ export function buatDunia(dunia: T.Scene) {
   const tabur = (x: number, y: number, z: number, u: number) =>
     batu.push([x, y, z, u * (0.6 + hash(x, z)), u * (0.5 + hash(z, x) * 1.4), u * (0.6 + hash(x + 1, z)), undefined, ["#565049", "#7d776b", "#8b7659", "#66604f", "#5a6440"][(hash(z + 2, x) * 5) | 0]]);
   pulau.tepi.forEach(([x, z]) => hash(x, z) > 0.8 && tabur(x, hash(z, x) * 0.06, z, 0.022));
-  laut.tepi.forEach(([x, z]) => hash(x, z) > 0.8 && tabur(x, -0.55 - hash(z + 3, x) * 0.65, z, 0.07));
   for (let i = 0; i < 9000; i++) {
     const x = MIN_X + hash(i, 31) * LEBAR, z = MIN_Z + hash(i, 32) * DALAM;
     if (darat(x, z) && lereng(x, z) > 0.9) tabur(x, tinggi(x, z), z, 0.025);
@@ -520,7 +534,7 @@ export function buatDunia(dunia: T.Scene) {
   const k = c.getContext("2d")!;
   k.filter = "blur(9px)";
   k.fillStyle = "rgba(40,36,28,.42)";
-  cincin(k, (x) => ((x - MIN_X) / LEBAR) * 560 + 5, (z) => ((z - MIN_Z) / DALAM) * 360 + 8, LAUT);
+  tepiLaut(k, (x) => ((x - MIN_X) / LEBAR) * 560 + 5, (z) => ((z - MIN_Z) / DALAM) * 360 + 8);
   const bayang = new T.Mesh(
     new T.PlaneGeometry(LEBAR, DALAM).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }),

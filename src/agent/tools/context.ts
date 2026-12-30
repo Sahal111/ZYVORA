@@ -94,6 +94,8 @@ export async function getFarmerProfile(farmerId: string) {
       listLocations(),
       muatPanen(farmerId),
     ]);
+  // Izin lokasi mati: koordinat lahan tidak keluar ke model maupun peta.
+  const izinLokasi = (farmer.settings as { privasi?: { lokasi?: boolean } } | null)?.privasi?.lokasi !== false;
   // Stok hanya dari Data Panen, sama dengan cekStok; perkiraan profil bukan stok.
   const stok = stokBebas(lots);
   if (cropsRes.error) throw new Error(cropsRes.error.message);
@@ -135,7 +137,7 @@ export async function getFarmerProfile(farmerId: string) {
         .filter((t) => t.land_id === l.id)
         .map((t) => t.commodity),
       ownership: l.ownership,
-      coords: l.coords ?? "",
+      coords: izinLokasi ? (l.coords ?? "") : "",
       notes: l.notes ?? "",
     })),
     penanaman: (tanamRes.data ?? []).map((t) => ({

@@ -5,10 +5,13 @@ import { simpanProspek } from "@/app/dasbor/jaringan-pembeli/actions";
 import {
   BarisProspek,
   CariProspek,
-  tabProspek,
   teksProspek,
   type ItemProspek,
 } from "./ProspekTersimpan";
+import { masukTab as cocokTab, riwayatJual, TAB_PEMBELI as TAB } from "@/lib/matching";
+
+const masukTab = (p: ItemProspek, tab: string) =>
+  cocokTab({ tahap: p.tahap, riwayat: riwayatJual(p.prospect_offers).kali > 0 }, tab);
 
 // Tampilan dikonversi dari template Stitch.
 export function JaringanPembeli({
@@ -24,18 +27,18 @@ export function JaringanPembeli({
   const [cari, setCari] = useState("");
   const [buka, setBuka] = useState(false);
   const [galat, setGalat] = useState("");
-  const tampil = (s: string, teks: string) =>
-    (status === "all" || s === status) &&
-    teks.includes(cari.trim().toLowerCase());
+  const [komoditasPilih, setKomoditasPilih] = useState("");
+  const tampil = (p: ItemProspek) =>
+    masukTab(p, status) &&
+    (!komoditasPilih || p.commodity.trim().toLowerCase() === komoditasPilih.trim().toLowerCase()) &&
+    teksProspek(p).includes(cari.trim().toLowerCase());
   const jumlah = (s: string) => prospek.filter((p) => p.status === s).length;
   const ditinjau = jumlah("perlu_ditinjau");
   const berminat = jumlah("berminat");
   const aktif = prospek.filter((p) => p.tahap === "active").length;
   const nonaktif = jumlah("tidak_berminat");
   const total = prospek.length;
-  const tampilCount = prospek.filter((p) =>
-    tampil(tabProspek(p.status), teksProspek(p)),
-  ).length;
+  const tampilCount = prospek.filter(tampil).length;
   const hariIni = new Intl.DateTimeFormat("id-ID", {
     dateStyle: "medium",
     timeZone: "Asia/Jakarta",
@@ -353,43 +356,31 @@ export function JaringanPembeli({
               role="tablist"
               aria-label="Filter kategori pembeli"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={status === "all"}
-                onClick={() => setStatus("all")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "all" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
-              >
-                Semua Prospek ({total})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={status === "ditinjau"}
-                onClick={() => setStatus("ditinjau")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "ditinjau" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
-              >
-                Perlu Ditinjau ({ditinjau})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={status === "berminat"}
-                onClick={() => setStatus("berminat")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "berminat" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
-              >
-                Berminat ({berminat})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={status === "nonaktif"}
-                onClick={() => setStatus("nonaktif")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === "nonaktif" ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
-              >
-                Tidak Aktif ({nonaktif})
-              </button>
+              {TAB.map(([id, teks]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={status === id}
+                  onClick={() => setStatus(id)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === id ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
+                >
+                  {teks} ({prospek.filter((p) => masukTab(p, id)).length})
+                </button>
+              ))}
             </div>
+
+            <select
+              value={komoditasPilih}
+              onChange={(e) => setKomoditasPilih(e.target.value)}
+              aria-label="Filter komoditas"
+              className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs focus:border-[#57A530]"
+            >
+              <option value="">Semua komoditas</option>
+              {komoditas.map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
 
             <div className="relative w-full sm:w-64">
               <svg
@@ -433,6 +424,9 @@ export function JaringanPembeli({
                   Sumber &amp; Bukti
                 </th>
                 <th className="py-3.5 px-2.5 font-semibold">Status</th>
+                <th className="py-3.5 px-2.5 font-semibold">
+                  Permintaan &amp; Penawaran
+                </th>
                 <th className="py-3.5 pl-2.5 pr-4 font-semibold text-right">
                   Aksi
                 </th>
@@ -452,7 +446,7 @@ export function JaringanPembeli({
               ))}
               {!tampilCount && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-[#3F4142]">
+                  <td colSpan={6} className="py-8 text-center text-[#3F4142]">
                     Belum ada prospek di sini. Cari di Google Maps atau tambah
                     manual.
                   </td>

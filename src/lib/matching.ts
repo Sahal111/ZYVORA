@@ -53,3 +53,34 @@ export const urutCocok = (a: { cocok: Cocok | null }, b: { cocok: Cocok | null }
 // ASUMSI tarif angkut untuk mengisi awal biaya kirim; petani mengubahnya sesuai ongkos asli.
 export const TARIF_PER_KM = 5000;
 export const perkiraanOngkir = (jarakKm: number | null) => (jarakKm == null ? null : Math.round((jarakKm * TARIF_PER_KM) / 1000) * 1000);
+
+// Riwayat jual ke satu pembeli: semua penawarannya yang berakhir kesepakatan.
+export function riwayatJual(penawaran: { status: string; volume_kg: number | string | null }[]) {
+  const sepakat = penawaran.filter((o) => o.status === "kesepakatan");
+  return { kali: sepakat.length, kg: sepakat.reduce((n, o) => n + Number(o.volume_kg ?? 0), 0) };
+}
+
+// Satu aksi utama per baris. Penawaran yang sedang berjalan didahulukan dari tahap pembeli.
+export function langkahBerikut(tahap: Tahap, statusPenawaran: string | null) {
+  if (tahap === "tidak_aktif") return "aktifkan";
+  if (statusPenawaran === "disetujui") return "kirim";
+  if (statusPenawaran === "terkirim" || statusPenawaran === "negosiasi") return "balasan";
+  if (statusPenawaran === "persetujuan" || tahap === "active") return "tawarkan";
+  return ({ prospect: "kualifikasi", qualified: "verifikasi", verified: "permintaan" } as const)[tahap];
+}
+
+export const TAB_PEMBELI = [
+  ["all", "Semua"], ["prospect", "1. Prospect"], ["qualified", "2. Qualified"], ["verified", "3. Verified"],
+  ["active", "4. Active"], ["riwayat", "Riwayat"], ["tidak_aktif", "Tidak Aktif"],
+] as const;
+export const masukTab = (p: { tahap: Tahap; riwayat: boolean }, tab: string) =>
+  tab === "all" || (tab === "riwayat" ? p.riwayat : p.tahap === tab);
+
+// Perkiraan titik dari nama kab/kota di alamat. Yang disebut paling akhir menang (nama jalan sering memakai nama kota).
+export function kotaDariAlamat(alamat: string, kota: string[]) {
+  const teks = ` ${alamat.toUpperCase().replace(/[^A-Z]+/g, " ")} `;
+  return kota
+    .map((k) => ({ k, i: teks.lastIndexOf(` ${k.replace(/^KOTA /, "")} `), kotaDisebut: teks.includes(` ${k} `) }))
+    .filter((x) => x.i >= 0 && (!x.k.startsWith("KOTA ") || x.kotaDisebut || !kota.includes(x.k.slice(5))))
+    .sort((a, b) => b.i - a.i || b.k.length - a.k.length)[0]?.k ?? null;
+}
