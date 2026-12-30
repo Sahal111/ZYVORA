@@ -119,7 +119,9 @@ export function DasborShell({
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const hasCustomMobileHeader =
-    path === "/dasbor" || path === "/dasbor/data-panen";
+    path === "/dasbor" ||
+    path === "/dasbor/data-panen" ||
+    path === "/dasbor/jaringan-pembeli";
 
   useEffect(() => {
     setOpen(false);

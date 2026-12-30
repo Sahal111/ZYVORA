@@ -4,6 +4,23 @@
 
 ## [Belum dirilis] — 2026-12-30
 
+### Responsif halaman Jaringan Pembeli (selaras Dasbor & Data Panen)
+
+- `src/components/DasborShell.tsx`: menambahkan `/dasbor/jaringan-pembeli` ke `hasCustomMobileHeader` agar memakai bar atas sticky mobile kustom tanpa header ganda.
+- `src/components/JaringanPembeli.tsx` & `src/components/ProspekTersimpan.tsx`:
+  - Header sticky mobile `60px` terpadu (`MobileMenuButton`, `MobileBrand`, dan badge tanggal pil WIB) + baris judul dan CTA `Tambah Prospek` sejajar pada `< lg`.
+  - Kontainer `@container` dengan 3 kartu KPI ringkas `grid-cols-3` di mobile (`Aktif`, `Ditinjau`, kartu gelap `Semua`) dan rincian penuh pada `sm+`.
+  - Bar informasi, finder Google Maps (`@[780px]`), dan toolbar filter (`grid-cols-2` dropdown status/komoditas dengan popover rata kiri/kanan agar aman di layar sempit) berpindah ke satu baris pada `@[920px]`.
+  - Pergantian kartu ↔ tabel 5 kolom berbasis container query `@[720px]` (kartu mobile berpola Data Panen dengan bar progres 4 segmen), padding modal & footer `DetailProspek` responsif, serta toast penuh lebar di `< sm`.
+
+### Redesign UI halaman Jaringan Pembeli
+
+- `src/components/JaringanPembeli.tsx` & `src/components/ProspekTersimpan.tsx`: redesign menyeluruh mengikuti template referensi (tipografi Rubik, palet `#121315` / `#57A530` / `#3F7F20` / `#F7F8F7` / `#EFEFEF`) tanpa mengubah backend, API, database, autentikasi, atau halaman lain:
+  - 3 kartu KPI ringkas (`Pembeli Aktif`, `Perlu Ditinjau`, dan kartu gelap `Semua Prospek` dengan rincian aktual `Prospect`/`Qualified`/`Tidak Aktif`).
+  - Bar informasi ramping (`Direct Outreach` & `Aturan Prospek`) dan bar pencarian Google Maps (`CariProspek`) dengan dropdown pil kustom berbasis komoditas profil petani.
+  - Panel `Daftar Prospek & Pembeli` dengan legenda titik status, dropdown filter status & komoditas kustom berhitung nyata, pencarian pil, tabel 5 kolom (`md+`) dengan bar progres 4 tahap (`1/4`–`4/4`/`Arsip`), daftar kartu ringkas responsif (`< md`), menu aksi baris melayang `⋮` (via portal di luar tabel dan `position: fixed` di dalam dialog agar tidak terklip), empty state + `Reset Filter`, serta ringkasan footer.
+  - Seluruh modal (`Tambah Prospek`, `DetailProspek`, `ModalHapus` menggantikan `window.confirm`, `FormTahap` kualifikasi/verifikasi/permintaan dengan date picker kalender bergaya dasbor, `FormPenawaran`, dan `FormKontak`) serta notifikasi toast mengikuti gaya editorial putih template dengan seluruh validasi dan server action asli dipertahankan.
+
 ### Riwayat Analisis Pasar dihapus
 
 - Tombol `Simpan Analisis`, dialog, dan tab riwayat dihapus dari `/dasbor/analisis-pasar`, beserta `ambilRiwayat`/`simpanAnalisis`. Tabel `market_analyses` dan datanya dibiarkan.

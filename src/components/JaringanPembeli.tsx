@@ -1,19 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { simpanProspek } from "@/app/dasbor/jaringan-pembeli/actions";
+import {
+  masukTab as cocokTab,
+  riwayatJual,
+  TAB_PEMBELI as TAB,
+} from "@/lib/matching";
+import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 import {
   BarisProspek,
   CariProspek,
+  DropdownPil,
+  KartuProspek,
+  Modal,
   teksProspek,
   type ItemProspek,
+  type OpsiDropdown,
 } from "./ProspekTersimpan";
-import { masukTab as cocokTab, riwayatJual, TAB_PEMBELI as TAB } from "@/lib/matching";
 
 const masukTab = (p: ItemProspek, tab: string) =>
-  cocokTab({ tahap: p.tahap, riwayat: riwayatJual(p.prospect_offers).kali > 0 }, tab);
+  cocokTab(
+    { tahap: p.tahap, riwayat: riwayatJual(p.prospect_offers).kali > 0 },
+    tab,
+  );
 
-// Tampilan dikonversi dari template Stitch.
+const DOT_STATUS: Record<string, string> = {
+  all: "bg-[#121315]",
+  prospect: "bg-amber-500",
+  qualified: "bg-[#57A530]",
+  verified: "bg-[#121315]",
+  active: "bg-[#57A530]",
+  riwayat: "bg-[#9B9B9B]",
+  tidak_aktif: "bg-[#ACB3AB]",
+};
+
+const LABEL_STATUS_PILL: Record<string, string> = {
+  all: "Semua Status",
+  prospect: "1. Prospect",
+  qualified: "2. Qualified",
+  verified: "3. Verified",
+  active: "4. Active",
+  riwayat: "Riwayat",
+  tidak_aktif: "Tidak Aktif",
+};
+
+const OPSI_JENIS_USAHA: OpsiDropdown[] = [
+  { value: "Koperasi", label: "Koperasi" },
+  { value: "Grosir", label: "Grosir" },
+  { value: "Pasar Induk", label: "Pasar Induk" },
+  { value: "Distributor", label: "Distributor" },
+  { value: "Horeka / Restoran", label: "Horeka / Restoran" },
+];
+
+const OPSI_SUMBER: OpsiDropdown[] = [
+  { value: "Temuan Internet (Maps / Web)", label: "Temuan Internet (Maps / Web)" },
+  { value: "Direktori Kementan", label: "Direktori Kementan" },
+  { value: "Portal B2B", label: "Portal B2B" },
+  { value: "Rekomendasi Mitra", label: "Rekomendasi Mitra" },
+];
+
 export function JaringanPembeli({
   prospek,
   komoditas,
@@ -25,623 +71,1005 @@ export function JaringanPembeli({
 }) {
   const [status, setStatus] = useState("all");
   const [cari, setCari] = useState("");
+  const [komoditasPilih, setKomoditasPilih] = useState("");
   const [buka, setBuka] = useState(false);
   const [galat, setGalat] = useState("");
-  const [komoditasPilih, setKomoditasPilih] = useState("");
+  const [sibukSimpan, mulaiSimpan] = useTransition();
+
+  const [jenisUsaha, setJenisUsaha] = useState("Koperasi");
+  const [komoditasBaru, setKomoditasBaru] = useState("");
+  const [sumberBaru, setSumberBaru] = useState("Temuan Internet (Maps / Web)");
+
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   const tampil = (p: ItemProspek) =>
     masukTab(p, status) &&
-    (!komoditasPilih || p.commodity.trim().toLowerCase() === komoditasPilih.trim().toLowerCase()) &&
+    (!komoditasPilih ||
+      p.commodity.trim().toLowerCase() === komoditasPilih.trim().toLowerCase()) &&
     teksProspek(p).includes(cari.trim().toLowerCase());
-  const jumlah = (s: string) => prospek.filter((p) => p.status === s).length;
+
   const baru = prospek.filter((p) => p.tahap === "prospect").length;
+  const terkualifikasi = prospek.filter((p) => p.tahap === "qualified").length;
+  const terverifikasi = prospek.filter((p) => p.tahap === "verified").length;
   const aktif = prospek.filter((p) => p.tahap === "active").length;
-  const nonaktif = jumlah("tidak_berminat");
+  const riwayatCount = prospek.filter(
+    (p) => riwayatJual(p.prospect_offers).kali > 0,
+  ).length;
+  const nonaktif = prospek.filter((p) => p.status === "tidak_berminat").length;
+  const perluDitinjau = baru + terkualifikasi;
   const total = prospek.length;
-  const tampilCount = prospek.filter(tampil).length;
+  const daftarTampil = prospek.filter(tampil);
+  const tampilCount = daftarTampil.length;
+  const adaFilter = status !== "all" || !!komoditasPilih || !!cari.trim();
+
   const hariIni = new Intl.DateTimeFormat("id-ID", {
     dateStyle: "medium",
     timeZone: "Asia/Jakarta",
   }).format(new Date());
 
-  return (
-    <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#EFEFEF]">
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col gap-1">
-            <h1 className="[font-family:inherit]  text-[26px] leading-[34px] font-bold text-[#121315] m-0">
-              Jaringan Pembeli
-            </h1>
-            <p className="text-[14px] leading-5 text-[#3F4142] m-0">
-              Kelola prospek pembeli, catat kebutuhan, dan tindak lanjuti
-              penawaran.
-            </p>
-          </div>
-        </div>
+  const opsiStatus: OpsiDropdown[] = TAB.map(([id, teks]) => ({
+    value: id,
+    label: LABEL_STATUS_PILL[id] ?? teks,
+    dotClass: DOT_STATUS[id] ?? "bg-[#121315]",
+    count: prospek.filter((p) => masukTab(p, id)).length,
+  }));
+  const countAktifStatus = prospek.filter((p) => masukTab(p, status)).length;
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F7F8F7]/70 border border-[#EFEFEF] text-[14px] leading-5 text-[#121315]">
+  const opsiFilterKomoditas: OpsiDropdown[] = [
+    { value: "", label: "Semua komoditas" },
+    ...komoditas.map((k) => ({ value: k, label: k })),
+  ];
+
+  const opsiKomoditasBaru: OpsiDropdown[] = komoditas.map((k) => ({
+    value: k,
+    label: k,
+  }));
+
+  const bukaModalTambah = () => {
+    setGalat("");
+    setJenisUsaha("Koperasi");
+    setKomoditasBaru("");
+    setSumberBaru("Temuan Internet (Maps / Web)");
+    setBuka(true);
+  };
+
+  return (
+    <>
+      <MobileNavDrawer />
+
+      {/* Mobile / Tablet Sticky Top Bar (< lg) — identical to Dashboard & Data Panen */}
+      <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <MobileMenuButton />
+          <MobileBrand />
+        </div>
+        <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3]">
+          <span
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#3D8B40]"
+            aria-hidden="true"
+          >
             <svg
-              width="16"
-              height="16"
+              width="12"
+              height="12"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="2.1"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="text-[#3F7F20]"
-              aria-hidden="true"
             >
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
-            <span className="font-medium">{hariIni}</span>
-          </div>
-          <button
-            type="button"
-            id="open-add-buyer"
-            onClick={() => {
-              setGalat("");
-              setBuka(true);
-            }}
-            className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#121315] hover:bg-[#252C24] text-white text-[14px] leading-5 font-semibold pl-5 pr-1.5 py-1.5 shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors"
-          >
-            <span>Tambah Prospek</span>
-            <span
-              className="w-7 h-7 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-            </span>
-          </button>
+          </span>
+          <span className="whitespace-nowrap tabular-nums">{hariIni}</span>
         </div>
       </header>
 
-      {/* Row 1: 3 Summary KPI Cards */}
-      <section
-        aria-label="Ringkasan Jaringan Pembeli"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-4"
-      >
-        {/* KPI 2: Active */}
-        <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.04)] hover:border-[#57A530]/50 transition-all">
-          <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(18,19,21,0.04),transparent_72%)]"
-            aria-hidden="true"
-          ></div>
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#3F4142]">
-              Active
-            </span>
-            <span
-              className="w-8 h-8 rounded-full bg-[#121315] text-white inline-flex items-center justify-center shrink-0 group-hover:bg-[#57A530] transition-colors"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-            </span>
-          </div>
-          <div className="relative z-10 flex flex-col gap-1">
-            <p className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0">
-              {aktif} Mitra
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="text-xs text-[#3F4142] whitespace-nowrap">
-                Punya permintaan berlaku
-              </span>
+      <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
+        <div className="@container flex min-w-0 flex-col gap-4 sm:gap-5">
+          {/* Mobile / Tablet Title & Primary CTA (Side-by-Side) */}
+          <section className="flex items-center justify-between gap-2.5 lg:hidden">
+            <div className="min-w-0">
+              <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#121315] sm:text-[22px]">
+                Jaringan Pembeli
+              </h1>
+              <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] sm:text-[13px]">
+                Prospek, verifikasi &amp; pembeli aktif
+              </p>
             </div>
-          </div>
-        </article>
-
-        {/* KPI 3: Prospect */}
-        <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.04)] hover:border-[#57A530]/50 transition-all">
-          <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(18,19,21,0.04),transparent_72%)]"
-            aria-hidden="true"
-          ></div>
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#3F4142]">
-              Prospect
-            </span>
-            <span
-              className="w-8 h-8 rounded-full bg-[#121315] text-white inline-flex items-center justify-center shrink-0 group-hover:bg-[#57A530] transition-colors"
-              aria-hidden="true"
+            <button
+              type="button"
+              id="open-add-buyer-mobile"
+              onClick={bukaModalTambah}
+              className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#121315] py-1 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(23,25,24,0.12)] transition-colors hover:bg-[#252C24] sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-            </span>
-          </div>
-          <div className="relative z-10 flex flex-col gap-1">
-            <p className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0">
-              {baru} Prospek
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="text-xs text-[#3F4142] whitespace-nowrap">
-                Belum dikualifikasi
-              </span>
-            </div>
-          </div>
-        </article>
-
-        {/* KPI 4: Total Jaringan (Dark Forest Card) */}
-        <article className="group relative rounded-[20px] bg-gradient-to-br from-[#121315] via-[#252C24] to-[#374631] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_10px_24px_rgba(18,19,21,0.16)]">
-          <div
-            className="pointer-events-none absolute -right-6 -bottom-6 w-28 h-28 rounded-full border border-white/10"
-            aria-hidden="true"
-          ></div>
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/75">
-              Semua Prospek
-            </span>
-            <span
-              className="w-8 h-8 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.4)]"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-            </span>
-          </div>
-          <div className="relative z-10 flex flex-col gap-1">
-            <p className=" font-bold text-lg xl:text-[22px] text-white tabular-nums whitespace-nowrap m-0">
-              {total} Entitas
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="inline-flex items-center rounded-full bg-white/12 border border-white/15 px-2.5 py-0.5 text-xs font-semibold text-white whitespace-nowrap">
-                {nonaktif} Tidak Aktif
-              </span>
-              <span className="text-xs text-white/75 whitespace-nowrap">
-                Web &amp; Manual
-              </span>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      {/* Row 2: Refined Editorial Pathway & Safeguard Ribbon (Non-card layout) */}
-      <section
-        aria-label="Jalur Koneksi &amp; Aturan Prospek"
-        className="rounded-2xl bg-gradient-to-r from-[#F7F8F7]/80 via-[#F7F8F7]/55 to-[#57A530]/[0.05] px-4 sm:px-5 py-4"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-center">
-          {/* Left Zone: Connected Pathway */}
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            {/* Pathway 01: Direct Outreach */}
-            <div className="flex items-start gap-3 sm:pr-4 sm:border-r sm:border-[#EFEFEF]/80">
+              <span>Tambah Prospek</span>
               <span
-                className="w-9 h-9 rounded-full bg-[#121315] text-white inline-flex items-center justify-center shrink-0 mt-0.5 ring-4 ring-[#121315]/5 shadow-[0_3px_10px_rgba(18,19,21,0.14)]"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:scale-105"
                 aria-hidden="true"
               >
                 <svg
-                  width="15"
-                  height="15"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </span>
+            </button>
+          </section>
+
+          {/* Desktop Header (lg+) */}
+          <header className="hidden flex-wrap items-center justify-between gap-4 border-b border-[#EFEFEF] pb-4 lg:flex">
+            <div className="flex min-w-0 flex-col gap-1">
+              <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] tracking-normal text-[#121315]">
+                Jaringan Pembeli
+              </h1>
+              <p className="m-0 text-[14px] leading-5 text-[#3F4142]">
+                Kelola prospek temuan internet, verifikasi bukti usaha, dan
+                pembeli aktif terkonfirmasi.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 px-4 py-2 text-[14px] leading-5 text-[#121315]">
+                <svg
+                  width="16"
+                  height="16"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  className="text-[#3F7F20]"
+                  aria-hidden="true"
                 >
-                  <path d="M22 2 11 13"></path>
-                  <path d="m22 2-7 20-4-9-9-4 20-7z"></path>
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
-              </span>
-              <div className="min-w-0 flex flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-[#3F4142] tabular-nums">
-                    01
+                <span className="font-medium tabular-nums">{hariIni}</span>
+              </div>
+
+              <button
+                type="button"
+                id="open-add-buyer"
+                onClick={bukaModalTambah}
+                className="group inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#121315] py-1.5 pl-5 pr-1.5 text-[14px] font-semibold leading-5 text-white shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors hover:bg-[#252C24]"
+              >
+                <span>Tambah Prospek</span>
+                <span
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:scale-105"
+                  aria-hidden="true"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </header>
+
+          {/* Row 1: 3 Summary KPI Cards (compact 3-col on mobile matching Data Panen) */}
+          <section
+            aria-label="Ringkasan Jaringan Pembeli"
+            className="grid grid-cols-3 gap-2 sm:gap-4"
+          >
+            {/* KPI 1: Pembeli Aktif */}
+            <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#EFEFEF] bg-white p-2.5 shadow-[0_2px_12px_rgba(18,19,21,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
+              <div
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(18,19,21,0.04),transparent_72%)]"
+                aria-hidden="true"
+              />
+              <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-2">
+                <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-[#3F4142] sm:text-xs sm:tracking-wider">
+                  <span className="sm:hidden">Aktif</span>
+                  <span className="hidden sm:inline">Pembeli Aktif</span>
+                </span>
+                <span
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white transition-colors group-hover:bg-[#57A530] sm:h-8 sm:w-8"
+                  aria-hidden="true"
+                >
+                  <svg
+                    className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+              </div>
+              <div className="relative z-10 flex min-w-0 flex-col gap-0.5 sm:gap-1">
+                <p className="m-0 min-w-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums text-[#121315] min-[390px]:text-[14px] sm:text-lg @[860px]:text-[22px]">
+                  {aktif} Mitra
+                </p>
+                <span className="truncate text-[9.5px] font-medium text-[#3F7F20] sm:hidden">
+                  Terkonfirmasi
+                </span>
+                <div className="hidden flex-wrap items-center justify-between gap-1 sm:flex">
+                  <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-xs font-semibold text-[#121315]">
+                    Terkonfirmasi
                   </span>
-                  <h2 className="[font-family:inherit]  font-bold text-[13px] text-[#121315] m-0">
-                    Direct Outreach
-                  </h2>
-                  <span className="inline-flex items-center rounded-full bg-white/90 border border-[#EFEFEF] px-2 py-0.5 text-[10px] font-semibold text-[#121315]">
-                    Setelah Setuju Penawaran
+                  <span className="truncate text-xs text-[#3F4142]">
+                    Permintaan berlaku
                   </span>
                 </div>
-                <p className="text-xs text-[#3F4142] leading-relaxed m-0">
-                  Hubungi calon pembeli langsung setelah penawaran jual
-                  disetujui petani.
-                </p>
               </div>
-            </div>
-          </div>
+            </article>
 
-          {/* Right Zone: Left-Accented Safeguard Callout */}
-          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l-2 border-[#EFEFEF] lg:border-l-[#57A530] pt-3 lg:pt-0 lg:pl-5 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
+            {/* KPI 2: Perlu Ditinjau */}
+            <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#EFEFEF] bg-white p-2.5 shadow-[0_2px_12px_rgba(18,19,21,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
+              <div
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(18,19,21,0.04),transparent_72%)]"
+                aria-hidden="true"
+              />
+              <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-2">
+                <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-[#3F4142] sm:text-xs sm:tracking-wider">
+                  <span className="sm:hidden">Ditinjau</span>
+                  <span className="hidden sm:inline">Perlu Ditinjau</span>
+                </span>
+                <span
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white transition-colors group-hover:bg-[#57A530] sm:h-8 sm:w-8"
+                  aria-hidden="true"
+                >
+                  <svg
+                    className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </span>
+              </div>
+              <div className="relative z-10 flex min-w-0 flex-col gap-0.5 sm:gap-1">
+                <p className="m-0 min-w-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums text-[#121315] min-[390px]:text-[14px] sm:text-lg @[860px]:text-[22px]">
+                  {perluDitinjau} Prospek
+                </p>
+                <span className="truncate text-[9.5px] text-[#3F4142] sm:hidden">
+                  Belum verifikasi
+                </span>
+                <div className="hidden flex-wrap items-center justify-between gap-1 sm:flex">
+                  <span className="truncate text-xs tabular-nums text-[#3F4142]">
+                    {baru} Prospect · {terkualifikasi} Qualified
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            {/* KPI 3: Semua Prospek (Dark Obsidian-Forest Card) */}
+            <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] bg-gradient-to-br from-[#121315] via-[#121315] to-[#252C24] p-2.5 shadow-[0_10px_24px_rgba(18,19,21,0.16)] sm:gap-3 sm:rounded-[20px] sm:p-4">
+              <div
+                className="pointer-events-none absolute -bottom-6 -right-6 h-28 w-28 rounded-full border border-white/10"
+                aria-hidden="true"
+              />
+              <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-2">
+                <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-white/75 sm:text-xs sm:tracking-wider">
+                  <span className="sm:hidden">Semua</span>
+                  <span className="hidden sm:inline">Semua Prospek</span>
+                </span>
+                <span
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.4)] sm:h-8 sm:w-8"
+                  aria-hidden="true"
+                >
+                  <svg
+                    className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+              </div>
+              <div className="relative z-10 flex min-w-0 flex-col gap-0.5 sm:gap-1">
+                <p className="m-0 min-w-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums text-white min-[390px]:text-[14px] sm:text-lg @[860px]:text-[22px]">
+                  {total} Entitas
+                </p>
+                <span className="truncate text-[9.5px] tabular-nums text-white/75 sm:hidden">
+                  {nonaktif} nonaktif
+                </span>
+                <div className="hidden flex-wrap items-center justify-between gap-1 sm:flex">
+                  <span className="inline-flex items-center whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white">
+                    {nonaktif} Tidak Aktif
+                  </span>
+                  <span className="truncate text-xs text-white/70">
+                    Web &amp; Manual
+                  </span>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          {/* Row 2: Clean Inline Info Strip */}
+          <section
+            aria-label="Direct Outreach & Aturan Prospek"
+            className="px-1 py-0.5"
+          >
+            <div className="flex flex-col gap-1.5 @[720px]:flex-row @[720px]:items-center @[720px]:justify-between @[720px]:gap-5">
+              <div className="flex min-w-0 items-start gap-2 @[720px]:items-center">
                 <svg
-                  className="text-[#3F7F20] shrink-0"
                   width="13"
                   height="13"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.2"
+                  strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  className="mt-0.5 shrink-0 text-[#3F4142] @[720px]:mt-0"
                   aria-hidden="true"
                 >
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <path d="M22 2 11 13" />
+                  <path d="m22 2-7 20-4-9-9-4 20-7z" />
                 </svg>
-                <h2 className="[font-family:inherit]  font-bold text-[11px] uppercase tracking-wider text-[#121315] m-0">
-                  Aturan Prospek
-                </h2>
+                <p className="m-0 text-[10.5px] leading-snug text-[#3F4142] sm:text-[11px] [text-wrap:balance]">
+                  <strong className="font-rubik font-semibold text-[#121315]">
+                    Direct Outreach
+                  </strong>{" "}
+                  · Hubungi calon pembeli langsung setelah penawaran jual
+                  disetujui petani.
+                </p>
+              </div>
+
+              <div className="flex min-w-0 items-start gap-2 @[720px]:items-center">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="mt-0.5 shrink-0 text-[#3F4142] @[720px]:mt-0"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <p className="m-0 text-[10.5px] leading-snug text-[#3F4142] sm:text-[11px] [text-wrap:balance]">
+                  <strong className="font-rubik font-semibold text-[#121315]">
+                    Aturan Prospek
+                  </strong>{" "}
+                  · Prospek temuan internet belum diverifikasi aplikasi. Periksa
+                  sendiri sebelum bertransaksi.
+                </p>
               </div>
             </div>
-            <p className="text-xs text-[#3F4142] leading-relaxed m-0">
-              Prospek temuan internet{" "}
-              <strong className="text-[#121315] font-semibold">
-                belum diverifikasi aplikasi
-              </strong>
-              . Periksa sendiri sebelum bertransaksi.
-            </p>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <CariProspek pilihan={komoditas} />
+          {/* Row 3: Slim Google Maps Prospect Finder Bar */}
+          <CariProspek pilihan={komoditas} onToast={showToast} />
 
-      {/* Row 3: Modern Buyer Network Table Panel */}
-      <section
-        id="daftar-pembeli"
-        className="rounded-[20px] bg-white border border-[#EFEFEF] shadow-[0_4px_24px_rgba(18,19,21,0.04)] overflow-hidden flex flex-col"
-      >
-        {/* Panel Header & Segmented Filter Toolbar */}
-        <div className="px-5 pt-5 pb-4 border-b border-[#EFEFEF] flex flex-col gap-4 bg-gradient-to-b from-[#F7F8F7]/35 to-white">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <h2 className="[font-family:inherit]  font-bold text-[16px] leading-[23px] text-[#121315] m-0">
-                Daftar Prospek &amp; Pembeli
-              </h2>
-              <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#3F4142] tabular-nums">
-                {total} Entitas
-              </span>
+          {/* Row 4: Modern Buyer Network Table Panel */}
+          <section
+            id="daftar-pembeli"
+            className="flex flex-col rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+          >
+            {/* Panel Header with Integrated Search & Filter Dropdowns */}
+            <div className="flex flex-col gap-2.5 rounded-t-[20px] border-b border-[#EFEFEF] bg-white p-3.5 sm:gap-3 sm:px-5 sm:py-4 @[920px]:flex-row @[920px]:items-center @[920px]:justify-between">
+              <div className="flex min-w-0 shrink-0 flex-col gap-1">
+                <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                  <h2 className="m-0 truncate font-rubik text-sm font-bold tracking-normal text-[#121315] sm:text-[16px] sm:leading-[23px]">
+                    Daftar Prospek &amp; Pembeli
+                  </h2>
+                  <span className="shrink-0 text-[11px] font-medium tabular-nums text-[#3F4142] sm:text-xs">
+                    · {total} Entitas
+                  </span>
+                </div>
+                <div className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#3F4142] sm:flex">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
+                    <span>Prospect</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]" aria-hidden="true" />
+                    <span>Qualified</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#121315]" aria-hidden="true" />
+                    <span>Verified</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5A9B3A]" aria-hidden="true" />
+                    <span>Active</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#9B9B9B]" aria-hidden="true" />
+                    <span>Riwayat</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ACB3AB]" aria-hidden="true" />
+                    <span>Inactive</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center @[920px]:w-auto @[920px]:flex-nowrap">
+                <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+                  {/* Status Filter Dropdown */}
+                  <DropdownPil
+                    id="buyer-status-filter"
+                    ariaLabel="Filter status pembeli"
+                    popoverTitle="Status Pembeli"
+                    badgeText={`${total} Entitas`}
+                    options={opsiStatus}
+                    value={status}
+                    onChange={setStatus}
+                    fullWidth
+                    align="left"
+                    iconBare
+                    showSelectedCount
+                    popoverWidthClass="w-56"
+                    triggerClassName="px-3 py-2 hover:bg-[#F7F8F7]/40 hover:ring-[#121315]/25 sm:px-3.5"
+                    leadingIcon={
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                      </svg>
+                    }
+                    placeholder={`${LABEL_STATUS_PILL[status] ?? "Semua Status"} (${countAktifStatus})`}
+                  />
+
+                  {/* Commodity Filter Dropdown */}
+                  <DropdownPil
+                    id="buyer-commodity-filter"
+                    ariaLabel="Filter komoditas"
+                    popoverTitle="Komoditas"
+                    badgeText={`${komoditas.length} Jenis`}
+                    options={opsiFilterKomoditas}
+                    value={komoditasPilih}
+                    onChange={setKomoditasPilih}
+                    fullWidth
+                    align="right"
+                    iconBare
+                    popoverWidthClass="w-52"
+                    triggerClassName="px-3 py-2 hover:bg-[#F7F8F7]/40 hover:ring-[#121315]/25 sm:px-3.5"
+                    leadingIcon={
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                      </svg>
+                    }
+                    placeholder="Semua komoditas"
+                  />
+                </div>
+
+                {/* Search Input */}
+                <div className="relative w-full shrink-0 sm:flex-1 @[920px]:w-52 @[920px]:flex-none">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3F4142]"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    id="buyer-search"
+                    type="search"
+                    value={cari}
+                    onChange={(e) => setCari(e.target.value)}
+                    aria-label="Cari pembeli"
+                    placeholder="Cari usaha, lokasi, komoditas..."
+                    className="w-full rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/50 py-2 pl-9 pr-4 text-xs text-[#121315] transition-all placeholder:text-[#3F4142] hover:bg-[#F7F8F7]/75 focus:border-[#57A530] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#57A530]/15"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Mobile & Narrow Container Card List (< 720px, matching Data Panen) */}
             <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[#F7F8F7]/80 border border-[#EFEFEF]"
-              role="tablist"
-              aria-label="Filter kategori pembeli"
+              id="buyer-mobile-list"
+              className="flex flex-col gap-2.5 bg-white p-3 @[720px]:hidden"
             >
-              {TAB.map(([id, teks]) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={status === id}
-                  onClick={() => setStatus(id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${status === id ? "bg-[#121315] text-white shadow-xs" : "text-[#3F4142] hover:text-[#121315]"}`}
-                >
-                  {teks} ({prospek.filter((p) => masukTab(p, id)).length})
-                </button>
-              ))}
-            </div>
-
-            <select
-              value={komoditasPilih}
-              onChange={(e) => setKomoditasPilih(e.target.value)}
-              aria-label="Filter komoditas"
-              className="rounded-full bg-white border border-[#EFEFEF] px-4 py-2 text-xs focus:border-[#57A530]"
-            >
-              <option value="">Semua komoditas</option>
-              {komoditas.map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-
-            <div className="relative w-full sm:w-64">
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3F4142]"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input
-                id="buyer-search"
-                value={cari}
-                onChange={(e) => setCari(e.target.value)}
-                aria-label="Cari pembeli"
-                type="search"
-                placeholder="Cari usaha, lokasi, komoditas..."
-                className="w-full rounded-full bg-white border border-[#EFEFEF] pl-9 pr-4 py-2 text-xs text-[#121315] placeholder:text-[#3F4142] focus:border-[#57A530] focus:ring-[#57A530]/20"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Responsive Table (5 Scannable Columns; full evidence & secondary actions inside Detail modal) */}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] lg:min-w-0 text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#EFEFEF] bg-[#F7F8F7]/40 text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                <th className="py-3.5 pl-4 pr-2.5 font-semibold">
-                  Pembeli
-                </th>
-                <th className="py-3.5 px-2.5 font-semibold">Komoditas</th>
-                <th className="py-3.5 px-2.5 font-semibold">
-                  Sumber &amp; Kontak
-                </th>
-                <th className="py-3.5 px-2.5 font-semibold">Tahap</th>
-                <th className="py-3.5 pl-2.5 pr-4 font-semibold text-right">
-                  Aksi
-                </th>
-              </tr>
-            </thead>
-            <tbody
-              id="buyer-table-body"
-              className="divide-y divide-[#EFEFEF]/70 text-xs"
-            >
-              {prospek.map((p) => (
-                <BarisProspek
+              {daftarTampil.map((p) => (
+                <KartuProspek
                   key={p.id}
                   p={p}
-                  tampil={tampil}
                   ditawarkanKg={ditawarkan[p.commodity.trim().toLowerCase()] ?? 0}
+                  onToast={showToast}
                 />
               ))}
-              {!tampilCount && (
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-[#3F4142]">
-                    Belum ada prospek di sini. Cari di Google Maps atau tambah
-                    manual.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Clean Table Footer Summary */}
-        <div className="px-5 py-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3F4142]">
-          <span>
-            Menampilkan{" "}
-            <strong className="text-[#121315] font-semibold">
-              {tampilCount} prospek &amp; pembeli
-            </strong>{" "}
-            dari temuan internet &amp; input manual
-          </span>
-          <span className="tabular-nums">
-            <strong className="text-[#121315] font-semibold">
-              {aktif} Active
-            </strong>{" "}
-            ·{" "}
-            <strong className="text-[#121315] font-semibold">
-              {baru} Prospect
-            </strong>{" "}
-            ·{" "}
-            <strong className="text-[#3F4142] font-semibold">
-              {nonaktif} Tidak Aktif
-            </strong>
-          </span>
-        </div>
-      </section>
-
-      {buka && (
-        <dialog
-          id="add-buyer-modal"
-          ref={(d) => {
-            if (d && !d.open) d.showModal();
-          }}
-          onClose={() => setBuka(false)}
-          aria-label="Tambah Prospek Pembeli"
-          className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-[20px] bg-white border border-[#EFEFEF] p-5 text-left shadow-[0_20px_50px_rgba(18,19,21,0.22)] backdrop:bg-[#121315]/50 backdrop:backdrop-blur-xs"
-        >
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EFEFEF]">
-              <div>
-                <h2 className="[font-family:inherit]  font-bold text-[16px] leading-[23px] text-[#121315] m-0">
-                  Tambah Prospek Pembeli
-                </h2>
-                <p className="text-xs text-[#3F4142] m-0 mt-0.5">
-                  Prospek baru masuk ke tahap Prospect sampai Anda
-                  mengkualifikasinya.
-                </p>
-              </div>
-              <button
-                type="button"
-                id="close-add-buyer"
-                onClick={() => setBuka(false)}
-                aria-label="Tutup"
-                className="w-8 h-8 rounded-full bg-[#F7F8F7] text-[#121315] inline-flex items-center justify-center hover:bg-[#EFEFEF] transition-colors"
-              >
-                ×
-              </button>
             </div>
 
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const r = await simpanProspek(new FormData(e.currentTarget));
-                if (r.ok) setBuka(false);
-                else setGalat(r.galat);
-              }}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
-            >
-              <div>
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Nama Usaha
-                </label>
-                <input
-                  name="name"
-                  type="text"
-                  required
-                  placeholder="Contoh: Koperasi Tani Makmur"
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Jenis Usaha
-                </label>
-                <select
-                  name="type"
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
+            {/* Desktop & Wide Tablet 5-Column Table (>= 720px) */}
+            <div className="hidden overflow-x-auto @[720px]:block">
+              <table className="w-full min-w-[740px] border-collapse text-left @[960px]:min-w-0">
+                <thead>
+                  <tr className="border-b border-[#EFEFEF] bg-[#F7F8F7]/40 text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                    <th className="py-3.5 pl-5 pr-3 font-semibold">Pembeli</th>
+                    <th className="px-3 py-3.5 font-semibold">Komoditas</th>
+                    <th className="px-3 py-3.5 font-semibold">
+                      Sumber &amp; Kontak
+                    </th>
+                    <th className="px-3 py-3.5 font-semibold">Tahap</th>
+                    <th className="py-3.5 pl-3 pr-5 text-right font-semibold">
+                      <span className="sr-only">Aksi</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="buyer-table-body"
+                  className="divide-y divide-[#EFEFEF]/70 text-xs"
                 >
-                  <option>Koperasi</option>
-                  <option>Grosir</option>
-                  <option>Pasar Induk</option>
-                  <option>Distributor</option>
-                  <option>Horeka / Restoran</option>
-                </select>
-              </div>
-              <div>
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Lokasi
-                </label>
-                <input
-                  name="location"
-                  type="text"
-                  required
-                  placeholder="Contoh: Bandung, Jawa Barat"
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Komoditas Dibutuhkan
-                </label>
-                <select
-                  name="commodity"
-                  aria-label="Komoditas Dibutuhkan"
-                  required
-                  defaultValue=""
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                >
-                  <option value="" disabled>
-                    Pilih komoditas
-                  </option>
-                  {komoditas.map((k) => (
-                    <option key={k}>{k}</option>
+                  {prospek.map((p) => (
+                    <BarisProspek
+                      key={p.id}
+                      p={p}
+                      tampil={tampil}
+                      ditawarkanKg={
+                        ditawarkan[p.commodity.trim().toLowerCase()] ?? 0
+                      }
+                      onToast={showToast}
+                    />
                   ))}
-                </select>
-                {komoditas.length === 0 && (
-                  <p className="m-0 mt-1">
-                    Belum ada komoditas.{" "}
-                    <a href="/profil" className="font-semibold underline">
-                      Tambah di Profil
-                    </a>
-                  </p>
+                </tbody>
+              </table>
+            </div>
+
+            {/* Empty State */}
+            {tampilCount === 0 && (
+              <div id="buyer-empty-state" className="px-5 py-8 text-center">
+                <div
+                  className="mx-auto mb-2.5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
+                  aria-hidden="true"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </div>
+                <p className="m-0 font-rubik text-sm font-semibold text-[#121315]">
+                  {total === 0
+                    ? "Belum ada prospek atau pembeli tersimpan"
+                    : "Tidak ada prospek atau pembeli yang cocok"}
+                </p>
+                <p className="m-0 mt-1 text-xs text-[#3F4142]">
+                  {total === 0
+                    ? "Cari calon pembeli di Google Maps atau tambahkan prospek secara manual."
+                    : "Coba ubah kata kunci pencarian atau pilih filter status dan komoditas lain."}
+                </p>
+                {adaFilter && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatus("all");
+                      setKomoditasPilih("");
+                      setCari("");
+                    }}
+                    className="mt-3 inline-flex cursor-pointer items-center rounded-full border border-[#EFEFEF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#57A530]"
+                  >
+                    Reset Filter
+                  </button>
                 )}
               </div>
-              <div>
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Volume Kebutuhan (kg, belum dikonfirmasi)
-                </label>
-                <input
-                  name="volume_kg"
-                  type="number"
-                  min="1"
-                  required
-                  placeholder="250"
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-[#121315] mb-1">
-                  Sumber Informasi
-                </label>
-                <select
-                  name="source"
-                  className="w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs"
-                >
-                  <option>Temuan Internet (Maps / Web)</option>
-                  <option>Direktori Kementan</option>
-                  <option>Portal B2B</option>
-                  <option>Rekomendasi Mitra</option>
-                </select>
-              </div>
-              {galat && (
-                <p
-                  role="alert"
-                  className="sm:col-span-2 m-0 flex items-center gap-2 rounded-2xl border border-[#C62828]/30 bg-[#C62828]/5 px-3 py-2 font-semibold text-[#C62828]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="w-5 h-5 rounded-full bg-[#C62828] text-white inline-flex items-center justify-center shrink-0"
-                  >
-                    !
-                  </span>
-                  {galat}
-                </p>
-              )}
-              <div className="sm:col-span-2 flex items-center justify-end gap-2 pt-2 border-t border-[#EFEFEF]">
+            )}
+
+            {/* Clean Table Footer Summary */}
+            <div
+              id="buyer-footer-summary"
+              className="flex flex-col gap-1.5 rounded-b-[20px] border-t border-[#EFEFEF]/70 bg-[#F7F8F7]/75 p-3.5 text-[11px] text-[#3F4142] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:bg-[#F7F8F7]/20 sm:px-5 sm:py-3.5"
+            >
+              <span>
+                Menampilkan{" "}
+                <strong className="font-semibold tabular-nums text-[#121315]">
+                  {tampilCount} dari {total} entitas
+                </strong>{" "}
+                dari temuan internet &amp; input manual
+              </span>
+              <span className="tabular-nums">
+                <strong className="font-semibold text-[#3F7F20]">
+                  {aktif} Active
+                </strong>{" "}
+                ·{" "}
+                <strong className="font-semibold text-[#121315]">
+                  {terverifikasi} Verified
+                </strong>{" "}
+                ·{" "}
+                <strong className="font-semibold text-[#121315]">
+                  {perluDitinjau} Prospect/Qualified
+                </strong>{" "}
+                ·{" "}
+                <strong className="font-semibold text-[#3F4142]">
+                  {riwayatCount} Riwayat
+                </strong>{" "}
+                ·{" "}
+                <strong className="font-semibold text-[#3F4142]">
+                  {nonaktif} Inactive
+                </strong>
+              </span>
+            </div>
+          </section>
+        </div>
+
+        {/* Modal: Tambah Prospek Pembeli */}
+        {buka && (
+          <Modal
+            label="Tambah Prospek Pembeli"
+            kelas="max-w-lg"
+            tutup={() => setBuka(false)}
+          >
+            <div className="flex flex-col gap-3 p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] pb-3">
+                <div>
+                  <h2 className="m-0 font-rubik text-[16px] font-bold leading-[23px] tracking-normal text-[#121315]">
+                    Tambah Prospek Pembeli
+                  </h2>
+                  <p className="m-0 mt-0.5 text-xs text-[#3F4142] [text-wrap:balance]">
+                    Prospek baru masuk ke tahap Prospect hingga profil dan bukti
+                    usaha diverifikasi.
+                  </p>
+                </div>
                 <button
                   type="button"
-                  id="cancel-add-buyer"
+                  id="close-add-buyer"
                   onClick={() => setBuka(false)}
-                  className="rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-2 text-xs font-semibold text-[#121315]"
+                  aria-label="Tutup"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F7F8F7] text-[#3F4142] ring-1 ring-inset ring-[#EFEFEF] transition-colors hover:bg-[#121315] hover:text-white hover:ring-[#121315]"
                 >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-5 py-2 text-xs font-semibold"
-                >
-                  Simpan sebagai Prospek
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
                 </button>
               </div>
-            </form>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!komoditasBaru) {
+                    setGalat("Pilih komoditas dari daftar di profil Anda.");
+                    return;
+                  }
+                  const formData = new FormData(e.currentTarget);
+                  mulaiSimpan(async () => {
+                    const r = await simpanProspek(formData);
+                    if (r.ok) {
+                      setBuka(false);
+                      showToast("Prospek baru ditambahkan ke daftar.");
+                    } else {
+                      setGalat(r.galat);
+                    }
+                  });
+                }}
+                className="grid grid-cols-1 gap-3 text-xs"
+              >
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="input-name"
+                      className="mb-1.5 block text-[11px] font-semibold text-[#121315]"
+                    >
+                      Nama Usaha
+                    </label>
+                    <input
+                      id="input-name"
+                      name="name"
+                      type="text"
+                      required
+                      placeholder="Contoh: Koperasi Tani Makmur"
+                      className="w-full rounded-full bg-white px-3.5 py-2 text-xs text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#EFEFEF] focus:outline-none focus:ring-2 focus:ring-[#121315]/25"
+                    />
+                  </div>
+                  <div>
+                    <span className="mb-1.5 block text-[11px] font-semibold text-[#121315]">
+                      Jenis Usaha
+                    </span>
+                    <DropdownPil
+                      id="modal-type"
+                      name="type"
+                      ariaLabel="Pilih jenis usaha"
+                      popoverTitle="Jenis Usaha"
+                      badgeText={`${OPSI_JENIS_USAHA.length} Kategori`}
+                      options={OPSI_JENIS_USAHA}
+                      value={jenisUsaha}
+                      onChange={setJenisUsaha}
+                      align="right"
+                      popoverWidthClass="w-full sm:w-52"
+                      leadingIcon={
+                        <svg
+                          width="11"
+                          height="11"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M3 21h18" />
+                          <path d="M5 21V7l8-4v18" />
+                          <path d="M19 21V11l-6-4" />
+                        </svg>
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="input-location"
+                      className="mb-1.5 block text-[11px] font-semibold text-[#121315]"
+                    >
+                      Lokasi
+                    </label>
+                    <input
+                      id="input-location"
+                      name="location"
+                      type="text"
+                      required
+                      placeholder="Contoh: Bandung, Jawa Barat"
+                      className="w-full rounded-full bg-white px-3.5 py-2 text-xs text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#EFEFEF] focus:outline-none focus:ring-2 focus:ring-[#121315]/25"
+                    />
+                  </div>
+                  <div>
+                    <span className="mb-1.5 block text-[11px] font-semibold text-[#121315]">
+                      Komoditas Dibutuhkan
+                    </span>
+                    <DropdownPil
+                      id="modal-commodity"
+                      name="commodity"
+                      ariaLabel="Komoditas Dibutuhkan"
+                      popoverTitle="Komoditas"
+                      badgeText={`${komoditas.length} Pilihan`}
+                      options={opsiKomoditasBaru}
+                      value={komoditasBaru}
+                      onChange={(val) => {
+                        setKomoditasBaru(val);
+                        if (galat) setGalat("");
+                      }}
+                      placeholder="Pilih komoditas"
+                      align="right"
+                      popoverWidthClass="w-full sm:w-56"
+                      disabled={komoditas.length === 0}
+                      leadingIcon={
+                        <svg
+                          width="11"
+                          height="11"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                        </svg>
+                      }
+                    />
+                    {komoditas.length === 0 && (
+                      <p className="m-0 mt-1 text-[11px] text-[#3F4142]">
+                        Belum ada komoditas.{" "}
+                        <a
+                          href="/profil"
+                          className="font-semibold text-[#3F7F20] underline"
+                        >
+                          Tambah di Profil
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="input-volume"
+                      className="mb-1.5 block text-[11px] font-semibold text-[#121315]"
+                    >
+                      Volume Kebutuhan (kg, belum dikonfirmasi)
+                    </label>
+                    <input
+                      id="input-volume"
+                      name="volume_kg"
+                      type="number"
+                      min="1"
+                      required
+                      placeholder="250"
+                      className="w-full rounded-full bg-white px-3.5 py-2 text-xs tabular-nums text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#EFEFEF] focus:outline-none focus:ring-2 focus:ring-[#121315]/25"
+                    />
+                  </div>
+                  <div>
+                    <span className="mb-1.5 block text-[11px] font-semibold text-[#121315]">
+                      Sumber Informasi
+                    </span>
+                    <DropdownPil
+                      id="modal-source"
+                      name="source"
+                      ariaLabel="Pilih sumber informasi"
+                      popoverTitle="Sumber Info"
+                      badgeText={`${OPSI_SUMBER.length} Sumber`}
+                      options={OPSI_SUMBER}
+                      value={sumberBaru}
+                      onChange={setSumberBaru}
+                      align="right"
+                      popoverWidthClass="w-full sm:w-60"
+                      leadingIcon={
+                        <svg
+                          width="11"
+                          height="11"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="2" y1="12" x2="22" y2="12" />
+                          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                        </svg>
+                      }
+                    />
+                  </div>
+                </div>
+
+                {galat && (
+                  <p
+                    role="alert"
+                    className="m-0 flex items-center gap-2 rounded-2xl border border-[#C62828]/30 bg-[#C62828]/5 px-3 py-2 font-semibold text-[#C62828]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C62828] text-white"
+                    >
+                      !
+                    </span>
+                    <span>{galat}</span>
+                  </p>
+                )}
+
+                <div className="flex items-center justify-end gap-2 border-t border-[#EFEFEF] pt-3">
+                  <button
+                    type="button"
+                    id="cancel-add-buyer"
+                    onClick={() => setBuka(false)}
+                    className="cursor-pointer rounded-full bg-[#F7F8F7] px-4 py-2 text-xs font-semibold text-[#121315] ring-1 ring-inset ring-[#EFEFEF] transition-colors hover:bg-[#EFEFEF]/60"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={sibukSimpan}
+                    className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#121315] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(22,25,23,0.14)] transition-colors hover:bg-[#57A530] disabled:opacity-50"
+                  >
+                    <span>
+                      {sibukSimpan ? "Menyimpan…" : "Simpan sebagai Prospek"}
+                    </span>
+                    <span
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </Modal>
+        )}
+
+        {/* Toast Notification */}
+        {toast && (
+          <div
+            id="action-toast"
+            role="status"
+            aria-live="polite"
+            className="fixed inset-x-4 bottom-4 z-[90] flex items-center gap-2 rounded-full bg-[#121315] px-4 py-2.5 text-xs font-medium text-white shadow-lg sm:inset-x-auto sm:bottom-5 sm:right-5"
+          >
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-[#57A530]"
+              aria-hidden="true"
+            />
+            <span className="truncate">{toast}</span>
           </div>
-        </dialog>
-      )}
-    </main>
+        )}
+      </main>
+    </>
   );
 }
