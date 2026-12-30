@@ -46,14 +46,14 @@ it("setelah disetujui memberi tautan WhatsApp ke pembeli", () => {
   const offers = [{ id: 1, status: "disetujui", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
   const p = bacaPersetujuan({ approvals: [{ id: "x", status: "approved", params }], offers });
   expect(p.kirim).toEqual({ wa: "https://wa.me/628123456789?text=halo", surel: null });
-  expect(p.umpan).toContain("belum terkirim");
+  expect(p.umpan).toContain("pesan belum dikirim");
 });
 
 it("status ditandai terkirim tidak lagi menyebut belum terkirim", () => {
   const params = { offerId: 1, buyerName: "Toko A", commodity: "Cabai", volumeKg: 100, pricePerKg: 5000, farmerMinPrice: 4000 };
   const offers = [{ id: 1, status: "terkirim", message: "halo", buyer_prospects: { phone: "08123456789", email: null } }];
   const p = bacaPersetujuan({ approvals: [{ id: "x", status: "approved", params }], offers });
-  expect(p.umpan).toBe("Penawaran ditandai terkirim oleh petani.");
+  expect(p.umpan).toBe("Pesan penawaran sudah Anda kirim. Menunggu balasan pembeli.");
 });
 
 it("harga: menerima rupiah bulat dan menolak desimal atau teks", () => {

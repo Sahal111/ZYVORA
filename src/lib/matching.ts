@@ -1,0 +1,55 @@
+// Hitungan murni: tahap pembeli, jarak, dan pencocokan volume. Aman diimpor di mana saja.
+export type Tahap = "prospect" | "qualified" | "verified" | "active" | "tidak_aktif";
+export type Titik = { lat: number; lng: number };
+
+export function tahapPembeli(
+  p: { status: string; qualified_at?: string | null; verified_at?: string | null; demand_kg?: number | string | null; demand_until?: string | null },
+  hariIni: string,
+): Tahap {
+  if (p.status === "tidak_berminat") return "tidak_aktif";
+  if (p.verified_at) return p.demand_kg && p.demand_until && p.demand_until >= hariIni ? "active" : "verified";
+  return p.qualified_at ? "qualified" : "prospect";
+}
+
+// Jarak garis lurus (haversine), bukan jarak jalan.
+export function jarakKm(a: Titik, b: Titik) {
+  const r = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 +
+    Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+export type Cocok = { cocokKg: number; jarakKm: number | null };
+
+// Dari lahan terdekat (utamakan komoditas yang sama); null = koordinat belum ada.
+export function jarakTerdekat(p: { commodity: string; lat?: number | null; lng?: number | null }, lahan: (Titik & { commodity: string })[]) {
+  const komoditas = p.commodity.trim().toLowerCase();
+  const sejenis = lahan.filter((l) => l.commodity.trim().toLowerCase() === komoditas);
+  const { lat, lng } = p;
+  const jarak = lat == null || lng == null ? [] : (sejenis.length ? sejenis : lahan).map((l) => jarakKm(l, { lat, lng }));
+  return jarak.length ? Math.round(Math.min(...jarak)) : null;
+}
+
+// null = bukan pembeli Active, tidak ikut dicocokkan.
+export function cocokkan(
+  p: { tahap: Tahap; commodity: string; demand_kg?: number | string | null; lat?: number | null; lng?: number | null },
+  stok: Map<string, number>,
+  lahan: (Titik & { commodity: string })[],
+): Cocok | null {
+  if (p.tahap !== "active") return null;
+  const komoditas = p.commodity.trim().toLowerCase();
+  return {
+    cocokKg: Math.min(stok.get(komoditas) ?? 0, Number(p.demand_kg)),
+    jarakKm: jarakTerdekat(p, lahan),
+  };
+}
+
+// Volume cocok terbesar dulu, lalu terdekat; yang tidak Active di belakang.
+export const urutCocok = (a: { cocok: Cocok | null }, b: { cocok: Cocok | null }) =>
+  Number(!a.cocok) - Number(!b.cocok) ||
+  (b.cocok?.cocokKg ?? 0) - (a.cocok?.cocokKg ?? 0) ||
+  (a.cocok?.jarakKm ?? Infinity) - (b.cocok?.jarakKm ?? Infinity) || 0;
+
+// ASUMSI tarif angkut untuk mengisi awal biaya kirim; petani mengubahnya sesuai ongkos asli.
+export const TARIF_PER_KM = 5000;
+export const perkiraanOngkir = (jarakKm: number | null) => (jarakKm == null ? null : Math.round((jarakKm * TARIF_PER_KM) / 1000) * 1000);

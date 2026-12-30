@@ -407,15 +407,17 @@ Pencarian pembeli oleh agen; verifikasi buyer; konfirmasi permintaan; status Qua
 
 ## 24. Flow Terputus
 
+Diperbarui 30 Des 2026 dari kode dan tes otomatis; belum diuji ulang di web.
+
 | Flow | Kategori |
 |---|---|
-| Panen → tanya agen → peringkat | Sebagian berfungsi |
-| Agen → cari pembeli | **Terputus** |
+| Panen → tanya agen → peringkat | Tersambung di kode (bergantung data harga; belum diuji ulang) |
+| Agen → cari pembeli | Tersambung (`search_buyers`) |
 | Draf → setuju | End-to-End (tes tiruan) |
-| Setuju → kirim | Manual |
-| Balasan → sepakat | Manual (dicatat petani) |
-| Sepakat → jadwal → laporan | Sebagian |
-| Pengiriman selesai → penawaran | **Terputus** |
+| Setuju → kirim | Manual (disengaja) |
+| Balasan → sepakat | Manual (dicatat petani, disengaja) |
+| Sepakat → jadwal → laporan | Tersambung (laporan menampilkan status barang) |
+| Pengiriman selesai → penawaran | Tersambung (status di halaman Penawaran) |
 
 ## 25. Matriks Sinkronisasi
 

@@ -163,3 +163,26 @@ it("kesepakatan yang dibatalkan hilang dari persiapan, pengiriman, dan kalender;
   expect([batal.prepOrders, batal.calendarEvents]).toEqual([[], []]);
   expect(batal.historyShipments).toHaveLength(1);
 });
+
+it("penerimaan wajib nama dan catatan, setelah tiba, dan masuk ke arsip", async () => {
+  const { gabungKesepakatan, kirimPesanan, perbaruiTahapanPersiapan, tandaiTiba, terimaPembeli, selesaikanPengiriman } = await import("./jadwal");
+  const kosong = { calendarEvents: [], harvestSchedules: [], prepOrders: [], activeShipments: [], historyShipments: [] };
+  let d = gabungKesepakatan(kosong, [{ id: 9, buyer: "B", commodity: "Cabai", volume: 5, needDate: null }]);
+  for (let i = 0; i < 5; i++) d = perbaruiTahapanPersiapan(d, "ORD-0009", i, true);
+  d = kirimPesanan(d, "ORD-0009", "2026-12-26", { transport: "Diambil pembeli", biaya: 0, asal: "Lahan A", tujuan: "B, Demak" });
+  expect(d.activeShipments[0]).toMatchObject({ origin: "Lahan A", destination: "B, Demak", cost: "Rp0" });
+  expect(terimaPembeli(d, "SHP-0009", "2026-12-27", "Budi", "ok")).toBe(d); // belum tiba
+  d = tandaiTiba(d, "SHP-0009", "2026-12-27");
+  expect(terimaPembeli(d, "SHP-0009", "2026-12-27", " ", "ok")).toBe(d);
+  d = selesaikanPengiriman(terimaPembeli(d, "SHP-0009", "2026-12-27", "Budi", "lengkap"), "SHP-0009", "2026-12-27");
+  expect(d.historyShipments[0]).toMatchObject({ proof: "Diterima Budi: lengkap", destination: "B, Demak" });
+});
+
+it("statusKirim mengikuti posisi barang", async () => {
+  const { gabungKesepakatan, kirimPesanan, perbaruiTahapanPersiapan, statusKirim } = await import("./jadwal");
+  const kosong = { calendarEvents: [], harvestSchedules: [], prepOrders: [], activeShipments: [], historyShipments: [] };
+  let d = gabungKesepakatan(kosong, [{ id: 9, buyer: "B", commodity: "Cabai", volume: 5, needDate: null }]);
+  expect(statusKirim(d).get("#OFF-0009")).toBe("Barang disiapkan");
+  for (let i = 0; i < 5; i++) d = perbaruiTahapanPersiapan(d, "ORD-0009", i, true);
+  expect(statusKirim(kirimPesanan(d, "ORD-0009", "2026-12-26")).get("#OFF-0009")).toBe("Sedang diantar");
+});

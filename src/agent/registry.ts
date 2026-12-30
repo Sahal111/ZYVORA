@@ -94,7 +94,7 @@ export const TOOLS = [
   defineTool({
     name: "list_buyers",
     description:
-      "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). volumeKg, pricePerKg, needDate = catatan petani yang BELUM dikonfirmasi pembeli; null = belum diketahui. " +
+      "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). volumeKg, pricePerKg, needDate = catatan petani yang BELUM dikonfirmasi pembeli; null = belum diketahui. Bila kebutuhanTerkonfirmasi=true, volumeKg adalah permintaan yang dicatat petani sebagai dikonfirmasi pembeli (berlaku sampai berlakuSampai), cocokKg = bagian yang tertutup stok, jarakKm = garis lurus dari lahan; daftar sudah diurutkan dari yang paling cocok. " +
       "buyers kosong = belum ada calon pembeli berkontak. tidakBisaDitawari = pembeli milik petani yang tidak bisa dibuatkan draf, beserta alasannya.",
     risk: "low",
     schema: z.object({}),

@@ -1401,7 +1401,7 @@ export function DataPanen({
                       <p className="m-0 truncate text-[11px] text-[#525652]">
                         {l.dialokasikan > 0 ? (
                           <>
-                            {selesai ? "Terkirim · " : "Alokasi: "}
+                            {selesai ? "Terjual · " : "Alokasi: "}
                             <strong className="font-semibold text-[#161917]">
                               {selesai ? l.pembeli.join(", ") : kg(l.dialokasikan)}
                             </strong>

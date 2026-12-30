@@ -79,6 +79,8 @@ export type PengirimanAktif = {
   timeline: RiwayatStatus[];
 };
 
+export type Rute = { asal: string; tujuan: string; jarakKm: number | null };
+
 export type RiwayatPengiriman = {
   id: string;
   period: string;
@@ -92,6 +94,7 @@ export type RiwayatPengiriman = {
   proof: string;
   dealId?: string;
   origin?: string;
+  destination?: string;
   transport?: string;
   docs?: DokumenBukti;
 };
@@ -230,14 +233,14 @@ export function ubahBuktiPengiriman(data: DataJadwal, id: string, kunci: KunciBu
   };
 }
 
-export function kirimPesanan(data: DataJadwal, id: string, tanggal: string, angkut?: { transport: string; biaya: number }): DataJadwal {
+export function kirimPesanan(data: DataJadwal, id: string, tanggal: string, angkut?: { transport: string; biaya: number; asal?: string; tujuan?: string }): DataJadwal {
   const order = data.prepOrders.find((o) => o.id === id);
   if (!order || !order.steps.every((s) => s.done)) return data;
   const shipmentId = id.replace("ORD", "SHP");
   const kirim: PengirimanAktif = {
     id: shipmentId, dealId: order.dealId, buyer: order.buyer, commodity: order.commodity, volume: `${order.totalVol} kg`,
-    origin: order.storage, destination: order.buyer, departDate: labelTanggal(tanggal, true), etaDate: "-", transport: angkut?.transport.trim() || "-",
-    cost: angkut && angkut.biaya > 0 ? `Rp${angkut.biaya.toLocaleString("id-ID")}` : "-",
+    origin: angkut?.asal || order.storage, destination: angkut?.tujuan || order.buyer, departDate: labelTanggal(tanggal, true), etaDate: "-", transport: angkut?.transport.trim() || "-",
+    cost: angkut?.transport === "Diambil pembeli" ? "Rp0" : angkut && angkut.biaya > 0 ? `Rp${angkut.biaya.toLocaleString("id-ID")}` : "-",
     status: "Dalam perjalanan",
     docs: { prePhoto: false, loadPhoto: false, handoverProof: false, buyerConfirm: false },
     timeline: [{ time: labelTanggal(tanggal, true), text: "Dikirim oleh petani" }],
@@ -252,6 +255,15 @@ export function kirimPesanan(data: DataJadwal, id: string, tanggal: string, angk
         : e,
     ),
   };
+}
+
+// Penerimaan dicatat petani: nama penerima dan catatan wajib, hanya setelah barang tiba.
+export function terimaPembeli(data: DataJadwal, id: string, tanggal: string, nama: string, catatan: string): DataJadwal {
+  const s = data.activeShipments.find((x) => x.id === id);
+  if (s?.status !== "Tiba di tujuan" || !nama.trim() || !catatan.trim()) return data;
+  const d = ubahBuktiPengiriman(ubahBuktiPengiriman(data, id, "handoverProof", true), id, "buyerConfirm", true);
+  const text = `Diterima ${nama.trim().slice(0, 80)}: ${catatan.trim().slice(0, 300)}`;
+  return { ...d, activeShipments: d.activeShipments.map((x) => (x.id === id ? { ...x, timeline: [...x.timeline, { time: labelTanggal(tanggal, true), text }] } : x)) };
 }
 
 export function tandaiTiba(data: DataJadwal, id: string, tanggal: string): DataJadwal {
@@ -273,7 +285,7 @@ export function selesaikanPengiriman(data: DataJadwal, id: string, tanggal: stri
   const arsip: RiwayatPengiriman = {
     id: s.id, dealId: s.dealId, period: `${bulan} ${tahun}`, buyer: s.buyer, commodity: s.commodity, volume: s.volume,
     shipDate: s.departDate, recvDate: labelTanggal(tanggal, true), cost: Number(s.cost.replace(/\D/g, "")), status: s.status,
-    proof: "Serah terima & konfirmasi pembeli", origin: s.origin, transport: s.transport, docs: s.docs,
+    proof: [...s.timeline].reverse().find((t) => t.text.startsWith("Diterima "))?.text ?? "Serah terima & konfirmasi pembeli", origin: s.origin, destination: s.destination, transport: s.transport, docs: s.docs,
   };
   return {
     ...data,
@@ -353,7 +365,7 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
       eyebrow: `Status: ${h.status}`,
       pesanan: { kesepakatan: "Perencanaan Lahan", pembeli: "Stok Internal Petani", komoditas: h.commodity, volume: `Est. ${h.estVol} (Aktual: ${h.actVol})` },
       jadwal: { panen: h.estDate, persiapan: "Menyusul setelah panen", pengambilan: "—", pengiriman: "—" },
-      distribusi: { asal: h.location, tujuan: "Gudang sortir", transport: "Angkut Lahan", biaya: "Internal" },
+      distribusi: { asal: h.location, tujuan: "-", transport: "-", biaya: "-" },
       docs: { prePhoto: h.status === "Selesai dipanen", loadPhoto: false, handoverProof: false, buyerConfirm: false },
     };
   }
@@ -367,7 +379,7 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
       eyebrow: `Status: ${p.status}`,
       pesanan: { kesepakatan: p.dealId, pembeli: p.buyer, komoditas: p.commodity, volume: `${p.totalVol} kg (Siap ${p.readyVol} kg)` },
       jadwal: { panen: "Selesai", persiapan: `Batas ${p.deadline}`, pengambilan: "Menunggu siap 100%", pengiriman: "Terjadwal setelah siap" },
-      distribusi: { asal: p.storage, tujuan: "Siap Muat", transport: p.packing, biaya: "Termasuk paket" },
+      distribusi: { asal: p.storage, tujuan: p.buyer, transport: "-", biaya: "Diisi saat kirim" },
       docs: { prePhoto: false, loadPhoto: false, handoverProof: false, buyerConfirm: false },
     };
   }
@@ -381,10 +393,19 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
       eyebrow: `Status Akhir: ${r.status}`,
       pesanan: { kesepakatan: r.dealId ?? r.id, pembeli: r.buyer, komoditas: r.commodity, volume: r.volume },
       jadwal: { panen: "Selesai", persiapan: "Selesai", pengambilan: r.shipDate, pengiriman: `${r.shipDate} -> ${r.recvDate}` },
-      distribusi: { asal: r.origin ?? "-", tujuan: r.buyer, transport: r.transport ?? "-", biaya: r.cost ? `Rp${r.cost.toLocaleString("id-ID")}` : "-" },
+      distribusi: { asal: r.origin ?? "-", tujuan: r.destination ?? r.buyer, transport: r.transport ?? "-", biaya: r.cost ? `Rp${r.cost.toLocaleString("id-ID")}` : "-" },
       docs: r.docs ?? { prePhoto: true, loadPhoto: true, handoverProof: r.status === "Diterima pembeli", buyerConfirm: r.status === "Diterima pembeli" },
     };
   }
 
   return null;
+}
+
+// Posisi barang tiap kesepakatan, untuk halaman Penawaran dan Laporan.
+export function statusKirim(data: DataJadwal) {
+  return new Map<string, string>([
+    ...data.prepOrders.map((o) => [o.dealId, "Barang disiapkan"] as [string, string]),
+    ...data.activeShipments.map((s) => [s.dealId, s.status === "Dalam perjalanan" ? "Sedang diantar" : s.status] as [string, string]),
+    ...data.historyShipments.map((r) => [r.dealId ?? r.id, "Selesai"] as [string, string]),
+  ]);
 }

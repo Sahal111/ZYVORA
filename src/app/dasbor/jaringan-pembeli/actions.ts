@@ -13,6 +13,7 @@ import {
   ubahStatusProspek,
   hapusProspek,
   komoditasPetani,
+  majukanPembeli,
 } from "@/lib/prospek";
 import { drafAgen, setujuiDrafAgen, tolakDrafAgen } from "@/agent/dariHalaman";
 import { modelAgen } from "@/api/instance";
@@ -118,6 +119,13 @@ export async function ubahPenawaran(id: number, ke: string, balasan?: FormData) 
 export async function simpanKontak(id: number, form: FormData) {
   const petani = await requireFarmer();
   const hasil = await simpanKontakProspek(petani.id, Number(id), Object.fromEntries(form));
+  if (hasil.ok) segarkan();
+  return hasil;
+}
+
+export async function majukanTahap(id: number, aksi: string, form: FormData) {
+  const petani = await requireFarmer();
+  const hasil = await majukanPembeli(petani.id, Number(id), String(aksi), Object.fromEntries(form));
   if (hasil.ok) segarkan();
   return hasil;
 }

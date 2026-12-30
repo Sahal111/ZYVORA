@@ -12,13 +12,16 @@ import {
   tandaiTiba,
   perbaruiTahapanPersiapan,
   ubahBuktiPengiriman,
+  terimaPembeli,
+  type Rute,
   type DataJadwal,
   type JenisKalender,
-  type KunciBukti,
 } from "@/lib/jadwal";
+import { perkiraanOngkir, TARIF_PER_KM } from "@/lib/matching";
 import { simpanJadwalPetani } from "@/app/dasbor/jadwal-pengiriman/actions";
 
 type Props = {
+  rute: Record<string, Rute>;
   awal: DataJadwal;
   profil: {
     admin1: string;
@@ -166,7 +169,7 @@ function BagianDetail({ judul, ikon, gelap, children }: { judul: string; ikon: s
   );
 }
 
-export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
+export function JadwalPengiriman({ awal, rute, profil, cuaca }: Props) {
   const [tab, setTab] = useState<TabId>("kalender");
   const [data, setData] = useState<DataJadwal>(awal);
   const [gagalSimpan, setGagalSimpan] = useState(false);
@@ -654,18 +657,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                           </div>
                         </div>
                         {o.steps.every((s) => s.done) && (
-                          <form
-                            className="pt-2 border-t border-[#EFEFEF] flex flex-wrap items-center gap-1.5"
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              const f = new FormData(e.currentTarget);
-                              setData((d) => kirimPesanan(d, o.id, tanggalJakarta(), { transport: String(f.get("transport")), biaya: Number(f.get("biaya")) }));
-                            }}
-                          >
-                            <input name="transport" maxLength={80} placeholder="Angkutan (opsional)" aria-label="Angkutan" className="min-w-0 flex-1 rounded-full border border-[#EFEFEF] px-3 py-1 text-[11px]" />
-                            <input name="biaya" type="number" min="0" step="1" placeholder="Biaya kirim (Rp)" aria-label="Biaya kirim dalam rupiah" className="min-w-0 flex-1 rounded-full border border-[#EFEFEF] px-3 py-1 text-[11px]" />
-                            <button type="submit" className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3.5 py-1 text-[11px] font-semibold">Kirim</button>
-                          </form>
+                          <FormKirim rute={rute[o.dealId]} kirim={(angkut) => setData((d) => kirimPesanan(d, o.id, tanggalJakarta(), angkut))} />
                         )}
                         <div className="pt-2 border-t border-[#EFEFEF] flex items-center justify-between gap-2">
                           {o.packing && o.packing !== "-" && (
@@ -691,7 +683,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
             <section id="panel-pengiriman" role="tabpanel" className="flex flex-col gap-3">
               <div className="rounded-[20px] lg:rounded-full bg-white border border-[#EFEFEF] p-1.5 px-4 flex flex-wrap items-center justify-between gap-3 shadow-[0_2px_12px_rgba(18,19,21,0.04)]">
                 <p className="text-xs text-[#3F4142] m-0">
-                  Pengiriman dibuat dari kesepakatan penjualan tercatat. Status <strong>Diterima pembeli</strong> mensyaratkan bukti serah terima &amp; konfirmasi pembeli.
+                  Pengiriman dibuat dari kesepakatan penjualan tercatat. Status <strong>Diterima pembeli</strong> mensyaratkan nama penerima dan catatan penerimaan.
                 </p>
                 <div className={PIL_FILTER}>
                   <span className="text-[11px] font-semibold text-[#3F4142]">Status:</span>
@@ -731,27 +723,21 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                           <div><dt className="text-[11px] text-[#3F4142]">Transportasi</dt><dd className="font-semibold text-[#121315] m-0">{s.transport}</dd></div>
                           <div><dt className="text-[11px] text-[#3F4142]">Biaya Kirim</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{s.cost}</dd></div>
                         </dl>
-                        <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                          {(
-                            [
-                              ["prePhoto", "Foto Panen"],
-                              ["loadPhoto", "Foto Muat"],
-                              ["handoverProof", "Serah Terima"],
-                              ["buyerConfirm", "Konfirmasi Pembeli (dicatat petani)"],
-                            ] as [KunciBukti, string][]
-                          ).map(([kunci, label]) => (
-                            <span
-                              key={kunci}
-                              className={`rounded-full px-2 py-0.5 border ${
-                                s.docs[kunci]
-                                  ? "bg-[#57A530]/5 border-[#57A530]/25 text-[#3F7F20]"
-                                  : "bg-[#F7F8F7] border-[#EFEFEF] text-[#3F4142]"
-                              }`}
+                        {s.status === "Tiba di tujuan" && (
+                          <FormTerima terima={(nama, catatan) => setData((d) => terimaPembeli(d, s.id, tanggalJakarta(), nama, catatan))} />
+                        )}
+                        {s.status === "Diterima pembeli" && (
+                          <p className="m-0 text-[11px] text-[#3F7F20] font-semibold">
+                            {[...s.timeline].reverse().find((t) => t.text.startsWith("Diterima "))?.text ?? "Penerimaan tercatat"}{" "}
+                            <button
+                              type="button"
+                              className="underline text-[#3F4142]"
+                              onClick={() => setData((d) => ubahBuktiPengiriman(d, s.id, "buyerConfirm", false))}
                             >
-                              {label} {s.docs[kunci] ? "✓" : "○"}
-                            </span>
-                          ))}
-                        </div>
+                              Koreksi
+                            </button>
+                          </p>
+                        )}
                       </div>
                       <div className="pt-2 border-t border-[#EFEFEF] flex items-center justify-between gap-2">
                         <span className="text-[11px] text-[#3F4142]">Kesepakatan {s.dealId}</span>
@@ -781,7 +767,7 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                           onClick={() => setDetailRef(`pengiriman:${s.id}`)}
                           className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3.5 py-1.5 text-[11px] font-semibold transition-colors"
                         >
-                          Detail &amp; Bukti &gt;
+                          Detail &gt;
                         </button>
                       </div>
                     </article>
@@ -942,35 +928,12 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
                     ]}
                   />
                 </BagianDetail>
-                <BagianDetail judul="4. Dokumentasi & Bukti" ikon="checkSquare">
-                  <div className="flex flex-col gap-1.5">
-                    {(
-                      [
-                        ["prePhoto", "Foto hasil panen sebelum dikirim"],
-                        ["loadPhoto", "Foto barang saat dimuat"],
-                        ["handoverProof", "Bukti serah terima"],
-                        ["buyerConfirm", "Konfirmasi penerimaan pembeli (dicatat petani)"],
-                      ] as [KunciBukti, string][]
-                    ).map(([kunci, label]) => (
-                      <label
-                        key={kunci}
-                        className={`inline-flex items-center gap-2 rounded-lg bg-[#F7F8F7]/65 hover:bg-white/90 border border-[#EFEFEF]/60 px-2.5 py-1.5 text-[#121315] transition-colors ${
-                          shipmentId ? "cursor-pointer" : "cursor-default opacity-80"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={detail.docs[kunci]}
-                          disabled={!shipmentId}
-                          onChange={(e) => {
-                            if (shipmentId) setData((d) => ubahBuktiPengiriman(d, shipmentId, kunci, e.target.checked));
-                          }}
-                          className="size-3.5 accent-[#57A530]"
-                        />
-                        {label}
-                      </label>
-                    ))}
-                  </div>
+                <BagianDetail judul="4. Penerimaan" ikon="checkSquare">
+                  <p className="m-0 text-xs text-[#121315]">
+                    {detail.docs.handoverProof && detail.docs.buyerConfirm
+                      ? "Sudah diterima pembeli (dicatat petani)."
+                      : "Belum ada catatan penerimaan."}
+                  </p>
                 </BagianDetail>
               </div>
               {detail.timeline && (
@@ -1001,5 +964,64 @@ export function JadwalPengiriman({ awal, profil, cuaca }: Props) {
       )}
 
     </div>
+  );
+}
+
+const ANGKUT = ["Diantar sendiri", "Sewa pikap", "Ekspedisi", "Diambil pembeli"];
+const ISIAN = "min-w-0 flex-1 rounded-full border border-[#EFEFEF] bg-white px-3 py-1 text-[11px]";
+const TOMBOL = "rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3.5 py-1 text-[11px] font-semibold";
+
+function FormKirim({ rute, kirim }: { rute?: Rute; kirim: (a: { transport: string; biaya: number; asal?: string; tujuan?: string }) => void }) {
+  const perkiraan = perkiraanOngkir(rute?.jarakKm ?? null);
+  const [transport, setTransport] = useState("");
+  const [biaya, setBiaya] = useState(String(perkiraan ?? ""));
+  return (
+    <form
+      className="pt-2 border-t border-[#EFEFEF] flex flex-wrap items-center gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        kirim({ transport, biaya: Number(biaya), asal: rute?.asal, tujuan: rute?.tujuan });
+      }}
+    >
+      <select
+        required
+        value={transport}
+        aria-label="Angkutan"
+        className={ISIAN}
+        onChange={(e) => {
+          setTransport(e.target.value);
+          setBiaya(e.target.value === "Diambil pembeli" ? "0" : String(perkiraan ?? ""));
+        }}
+      >
+        <option value="" disabled>Pilih angkutan</option>
+        {ANGKUT.map((a) => (
+          <option key={a}>{a}</option>
+        ))}
+      </select>
+      <input type="number" min="0" step="1" value={biaya} onChange={(e) => setBiaya(e.target.value)} placeholder="Biaya kirim, contoh: 50000" aria-label="Biaya kirim dalam rupiah" className={ISIAN} />
+      <button type="submit" className={TOMBOL}>Kirim</button>
+      <p className="m-0 w-full text-[10px] text-[#3F4142]">
+        {perkiraan == null
+          ? "Jarak belum diketahui; isi biaya sendiri."
+          : `Perkiraan (ASUMSI): ±${rute!.jarakKm} km garis lurus × Rp${TARIF_PER_KM.toLocaleString("id-ID")}/km. Ubah sesuai ongkos asli.`}
+      </p>
+    </form>
+  );
+}
+
+function FormTerima({ terima }: { terima: (nama: string, catatan: string) => void }) {
+  return (
+    <form
+      className="flex flex-wrap items-center gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        terima(String(f.get("nama")), String(f.get("catatan")));
+      }}
+    >
+      <input name="nama" required maxLength={80} pattern=".*\S.*" placeholder="Nama penerima, contoh: Pak Budi" aria-label="Nama penerima" className={ISIAN} />
+      <input name="catatan" required maxLength={300} pattern=".*\S.*" placeholder="Catatan, contoh: 100 kg lengkap dan segar" aria-label="Catatan penerimaan" className={ISIAN} />
+      <button type="submit" className={TOMBOL}>Catat Diterima</button>
+    </form>
   );
 }

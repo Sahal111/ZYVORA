@@ -1,3 +1,4 @@
+import { idKesepakatan, statusKirim } from "@/lib/jadwal";
 import { muatJadwal } from "@/lib/jadwalDb";
 import { daftarProspek } from "@/lib/prospek";
 import { requireFarmer } from "../../session";
@@ -11,11 +12,12 @@ const tanggal = (t: string | null) => (t ? new Date(t).toLocaleDateString("id-ID
 export default async function Halaman() {
   const petani = await requireFarmer();
   const [prospek, jadwal] = await Promise.all([daftarProspek(petani.id), muatJadwal(petani.id)]);
+  const posisi = statusKirim(jadwal);
   const deals = prospek
     .flatMap((p) => p.prospect_offers.filter((o) => o.status === "kesepakatan").map((o) => {
       const harga = Number(o.counter_price || o.price_per_kg);
       const volume = Number(o.volume_kg);
-      return { id: o.id, pembeli: p.name, komoditas: o.commodity, volume, harga, nilai: volume * harga, kirim: o.need_date };
+      return { id: o.id, pembeli: p.name, komoditas: o.commodity, volume, harga, nilai: volume * harga, kirim: o.need_date, status: posisi.get(idKesepakatan(o.id)) ?? "-" };
     }))
     .sort((a, b) => b.id - a.id);
   const total = (f: (d: (typeof deals)[number]) => number) => deals.reduce((n, d) => n + f(d), 0);
@@ -64,12 +66,12 @@ export default async function Halaman() {
           <section className={`${PANEL} overflow-x-auto`}>
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="text-xs text-[#3F4142]">
-                <tr>{["Pembeli", "Komoditas", "Volume", "Harga/kg", "Nilai", "Tanggal kirim"].map((h) => <th key={h} className="pb-2 pr-3">{h}</th>)}</tr>
+                <tr>{["Pembeli", "Komoditas", "Volume", "Harga/kg", "Nilai", "Tanggal kirim", "Status barang"].map((h) => <th key={h} className="pb-2 pr-3">{h}</th>)}</tr>
               </thead>
               <tbody className="tabular-nums">
                 {deals.map((d) => (
                   <tr key={d.id} className="border-t border-[#EFEFEF]">
-                    {[d.pembeli, d.komoditas, `${d.volume.toLocaleString("id-ID")} kg`, rp(d.harga), rp(d.nilai), tanggal(d.kirim)].map((v, i) => <td key={i} className="py-2 pr-3">{v}</td>)}
+                    {[d.pembeli, d.komoditas, `${d.volume.toLocaleString("id-ID")} kg`, rp(d.harga), rp(d.nilai), tanggal(d.kirim), d.status].map((v, i) => <td key={i} className="py-2 pr-3">{v}</td>)}
                   </tr>
                 ))}
               </tbody>

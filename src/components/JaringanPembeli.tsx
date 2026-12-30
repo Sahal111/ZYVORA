@@ -30,6 +30,7 @@ export function JaringanPembeli({
   const jumlah = (s: string) => prospek.filter((p) => p.status === s).length;
   const ditinjau = jumlah("perlu_ditinjau");
   const berminat = jumlah("berminat");
+  const aktif = prospek.filter((p) => p.tahap === "active").length;
   const nonaktif = jumlah("tidak_berminat");
   const total = prospek.length;
   const tampilCount = prospek.filter((p) =>
@@ -147,10 +148,10 @@ export function JaringanPembeli({
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
-                Perlu verifikasi
+                {aktif} Active
               </span>
               <span className="text-xs text-[#3F4142] whitespace-nowrap">
-                Belum terkonfirmasi
+                Punya permintaan berlaku
               </span>
             </div>
           </div>

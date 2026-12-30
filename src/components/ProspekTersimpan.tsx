@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { tautanEmail, tautanWa } from "@/lib/kontak";
+import type { Cocok, Tahap } from "@/lib/matching";
 import {
   cariDiInternet,
   drafPenawaran,
@@ -10,9 +11,15 @@ import {
   simpanKontak,
   ubahStatus,
   hapusPembeli,
+  majukanTahap,
 } from "@/app/dasbor/jaringan-pembeli/actions";
 
 export type ItemProspek = {
+  tahap: Tahap;
+  cocok: Cocok | null;
+  jarakKm: number | null;
+  demand_kg: number | null;
+  demand_until: string | null;
   id: number;
   name: string;
   type: string;
@@ -90,6 +97,14 @@ const STATUS: Record<string, [string, string, string, string]> = {
   berminat: ["berminat", "Berminat", HIJAU, "bg-[#57A530]"],
   tidak_berminat: ["nonaktif", "Tidak Berminat", ABU, "bg-[#3F4142]/40"],
 };
+// tahap -> [label, aksi berikutnya, teks tombol]
+const TAHAP: Record<Tahap, [string, string, string]> = {
+  prospect: ["Prospect", "kualifikasi", "Kualifikasi"],
+  qualified: ["Qualified", "verifikasi", "Verifikasi"],
+  verified: ["Verified", "permintaan", "Catat Permintaan"],
+  active: ["Active", "permintaan", "Ubah Permintaan"],
+  tidak_aktif: ["Inactive", "", ""],
+};
 const tombolPutih =
   "rounded-full bg-white border border-[#EFEFEF] px-3 py-1 text-[11px] font-semibold text-[#121315] hover:border-[#57A530] disabled:opacity-40 disabled:hover:border-[#EFEFEF] transition-colors";
 const tombolGelap =
@@ -112,15 +127,18 @@ export function BarisProspek({
   const [galat, setGalat] = useState("");
   const [tawar, setTawar] = useState(false);
   const [kontak, setKontak] = useState(false);
+  const [maju, setMaju] = useState(false);
+  const [labelTahap, aksi, teksAksi] = TAHAP[p.tahap];
   // Sebelum penawaran disetujui, tautan hanya membawa pertanyaan pembuka, bukan draf.
   const disetujui = !!p.offer_approved_at;
   const pesanWa = disetujui
     ? (p.offer_message ?? "")
-    : `Halo ${p.name}, apakah Anda menerima pasokan ${p.commodity}?`;
+    : `Yth. ${p.name}, apakah saat ini menerima pasokan ${p.commodity}? Terima kasih.`;
   const boleh = p.status !== "tidak_berminat";
   const wa = boleh ? tautanWa(p.phone, pesanWa) : null;
   const surel = boleh ? tautanEmail(p.email, pesanWa) : null;
-  const [tab, label, warna, titik] = info(p.status);
+  const [tab, label] = info(p.status);
+  const [warna, titik] = p.tahap === "active" ? [HIJAU, "bg-[#57A530]"] : [ABU, "bg-[#121315]"];
   const tombol = (status: string, teks: string) => (
     <button
       type="button"
@@ -212,8 +230,19 @@ export function BarisProspek({
             aria-hidden="true"
             className={`w-1.5 h-1.5 rounded-full ${titik}`}
           ></span>
-          {label}
+          {labelTahap}
         </span>
+        {p.status === "berminat" && p.tahap !== "active" && (
+          <p className="text-[10px] font-semibold text-[#3F7F20] m-0 mt-1">{label}</p>
+        )}
+        {p.cocok && (
+          <p className="text-[10px] text-[#3F4142] m-0 mt-0.5 whitespace-normal max-w-[200px]">
+            Diminta {Number(p.demand_kg).toLocaleString("id-ID")} kg s.d. {p.demand_until} · cocok {p.cocok.cocokKg.toLocaleString("id-ID")} kg
+          </p>
+        )}
+        <p className="text-[10px] text-[#3F4142] m-0 mt-0.5">
+          {p.jarakKm == null ? "Jarak belum diketahui" : `±${p.jarakKm} km garis lurus`}
+        </p>
         {p.kedaluwarsa && (
           <p className="text-[10px] text-red-700 m-0 mt-1">
             Jadwal lewat, catat ulang
@@ -225,13 +254,18 @@ export function BarisProspek({
             title={p.offer_message ?? ""}
           >
             {p.offer_status === "terkirim"
-              ? "Ditandai terkirim oleh petani"
-              : "Penawaran disetujui"}
+              ? "Penawaran dikirim, menunggu balasan"
+              : "Disetujui, pesan belum dikirim"}
           </p>
         )}
       </td>
       <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
         <div className="inline-flex items-center gap-1">
+          {aksi && (
+            <button type="button" className={tombolPutih} onClick={() => setMaju(true)}>
+              {teksAksi}
+            </button>
+          )}
           {tombol("berminat", "Berminat")}
           {tombol("tidak_berminat", "Tidak")}
           {wa && (
@@ -241,11 +275,11 @@ export function BarisProspek({
               target="_blank"
               rel="noreferrer"
             >
-              {disetujui ? "WhatsApp" : "Chat WA"}
+              {disetujui ? "WhatsApp" : "Sapa via WA"}
             </a>
           )}
           {surel && (
-            <a className={tombolPutih} href={surel}>
+            <a className={tombolPutih} href={surel} target="_blank" rel="noreferrer">
               Email
             </a>
           )}
@@ -278,6 +312,7 @@ export function BarisProspek({
             {galat}
           </p>
         )}
+        {maju && <FormTahap p={p} aksi={aksi} judul={teksAksi} tutup={() => setMaju(false)} />}
         {tawar && <FormPenawaran p={p} ditawarkanKg={ditawarkanKg} tutup={() => setTawar(false)} />}
       </td>
     </tr>
@@ -288,7 +323,8 @@ function FormPenawaran({ p, ditawarkanKg, tutup }: { p: ItemProspek; ditawarkanK
   // Draf yang sudah disimpan dipakai lagi, tidak disusun ulang.
   const [pesan, setPesan] = useState(p.offer_message ?? "");
   const [nilai, setNilai] = useState({
-    volume_kg: String(p.offer_volume_kg ?? p.volume_kg ?? ""),
+    // Pembeli Active: isi dari permintaannya, dibatasi stok yang ada.
+    volume_kg: String(p.offer_volume_kg ?? (p.cocok ? p.cocok.cocokKg || p.demand_kg : p.volume_kg) ?? ""),
     price_per_kg: String(p.offer_price_per_kg ?? p.price_per_kg ?? ""),
   });
   const [galat, setGalat] = useState("");
@@ -326,7 +362,7 @@ function FormPenawaran({ p, ditawarkanKg, tutup }: { p: ItemProspek; ditawarkanK
           </h2>
           <p className="m-0 mt-0.5 text-[#3F4142]">
             {p.name} · setelah disetujui, kirim sendiri lewat WhatsApp atau
-            Email, lalu tandai terkirim di halaman Penawaran.
+            Email, lalu klik Pesan Sudah Saya Kirim di halaman Penawaran.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -357,6 +393,11 @@ function FormPenawaran({ p, ditawarkanKg, tutup }: { p: ItemProspek; ditawarkanK
             </label>
           ))}
         </div>
+        {p.cocok && (
+          <p className="m-0 text-[11px] text-[#3F4142]">
+            Pembeli meminta {Number(p.demand_kg).toLocaleString("id-ID")} kg, stok yang cocok {p.cocok.cocokKg.toLocaleString("id-ID")} kg.
+          </p>
+        )}
         {ditawarkanKg > 0 && (
           <p role="status" className="m-0 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
             Sedang ditawarkan {ditawarkanKg.toLocaleString("id-ID")} kg {p.commodity} ke pembeli lain (stok belum dikunci).
@@ -503,6 +544,95 @@ function FormKontak({ p, tutup }: { p: ItemProspek; tutup: () => void }) {
             disabled={sibuk}
             className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-5 py-2 font-semibold disabled:opacity-50"
           >
+            Simpan
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+function FormTahap({ p, aksi, judul, tutup }: { p: ItemProspek; aksi: string; judul: string; tutup: () => void }) {
+  const [galat, setGalat] = useState("");
+  const [sibuk, mulai] = useTransition();
+  const isian = "w-full rounded-2xl border border-[#EFEFEF] px-3 py-2 text-xs";
+  const label = "flex flex-col gap-1.5 font-semibold text-[#121315]";
+  return (
+    <dialog
+      ref={(d) => {
+        if (d && !d.open) d.showModal();
+      }}
+      onClose={tutup}
+      aria-label={judul}
+      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-[20px] border border-[#EFEFEF] p-5 text-left whitespace-normal shadow-[0_20px_50px_rgba(18,19,21,0.22)] backdrop:bg-[#121315]/50"
+    >
+      <form
+        className="flex flex-col gap-3 text-xs"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          mulai(async () => {
+            const r = await majukanTahap(p.id, aksi, f);
+            if (r.ok) tutup();
+            else setGalat(r.galat);
+          });
+        }}
+      >
+        <div className="pb-2 border-b border-[#EFEFEF]">
+          <h2 className="m-0 text-[16px] font-bold text-[#121315]">{judul}</h2>
+          <p className="m-0 mt-0.5 text-[#3F4142]">{p.name} · catat hanya yang benar-benar Anda periksa sendiri.</p>
+        </div>
+        {aksi === "verifikasi" && (
+          <label className={label}>
+            Cara memeriksa
+            <select name="metode" className={isian}>
+              <option value="telepon">Telepon</option>
+              <option value="kunjungan">Kunjungan</option>
+              <option value="website">Website resmi</option>
+              <option value="dokumen">Dokumen usaha</option>
+            </select>
+          </label>
+        )}
+        {aksi === "permintaan" && (
+          <>
+            <label className={label}>
+              Volume diminta (kg)
+              <input name="demand_kg" type="number" min="1" step="any" required defaultValue={p.demand_kg ?? ""} className={isian} />
+            </label>
+            <label className={label}>
+              Berlaku sampai
+              <input name="demand_until" type="date" required defaultValue={p.demand_until ?? ""} className={isian} />
+            </label>
+          </>
+        )}
+        <label className={label}>
+          {aksi === "kualifikasi" ? "Alasan relevan" : aksi === "verifikasi" ? "Bukti yang diperiksa" : "Cara pembeli mengonfirmasi"}
+          <textarea
+            name="catatan"
+            required
+            minLength={5}
+            maxLength={500}
+            rows={3}
+            placeholder={
+              aksi === "kualifikasi"
+                ? "Contoh: grosir sayur, menjual bawang merah, lokasinya dekat lahan saya"
+                : aksi === "verifikasi"
+                  ? "Contoh: ditelepon 30 Des, dijawab Pak Budi, benar grosir bawang merah"
+                  : "Contoh: lewat WhatsApp 30 Des, Pak Budi minta 100 kg untuk minggu depan"
+            }
+            className={isian}
+          />
+        </label>
+        {galat && (
+          <p role="alert" className="m-0 text-red-700">
+            {galat}
+          </p>
+        )}
+        <div className="flex justify-end gap-2 pt-2 border-t border-[#EFEFEF]">
+          <button type="button" onClick={tutup} className="rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-4 py-2 font-semibold text-[#121315]">
+            Batal
+          </button>
+          <button type="submit" disabled={sibuk} className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-5 py-2 font-semibold disabled:opacity-50">
             Simpan
           </button>
         </div>

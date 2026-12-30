@@ -40,7 +40,7 @@ function Tindakan({ o, onPindah, onTutup, sibuk }: { o: Offer; onTutup: () => vo
     return (
       <>
         <TombolKirim o={o} />
-        <button type="button" disabled={sibuk} className={utama} onClick={() => pindah("terkirim")}>{sibuk ? "Memproses…" : "Tandai Sudah Dikirim"}</button>
+        <button type="button" disabled={sibuk} className={utama} onClick={() => pindah("terkirim")}>{sibuk ? "Memproses…" : "Pesan Sudah Saya Kirim"}</button>
         <button type="button" disabled={sibuk} className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
         <button type="button" className="rounded-full border border-line bg-white text-light-on-surface px-md py-sm text-xs font-semibold" onClick={() => pindah("negosiasi")}>
           Dibalas, Negosiasi
@@ -60,7 +60,7 @@ function Tindakan({ o, onPindah, onTutup, sibuk }: { o: Offer; onTutup: () => vo
     );
   return (
     <>
-      {o.status === "kesepakatan" && !o.diterima && (
+      {o.status === "kesepakatan" && (!o.pengiriman || o.pengiriman === "Barang disiapkan") && (
         <button type="button" disabled={sibuk} className={tolak} onClick={() => pindah("ditolak")}>Batalkan Kesepakatan</button>
       )}
       <button type="button" className="rounded-full bg-light-on-surface text-white px-md py-sm text-xs font-semibold" onClick={onTutup}>Tutup</button>
@@ -104,7 +104,7 @@ export function DetailPenawaran({ o, onTutup, onPindah, sibuk }: {
                 ["Komoditas", o.komoditas], ["Volume", `${o.volume.toLocaleString("id-ID")} kg`],
                 ["Harga / kg", formatRp(o.harga)], ...(o.hargaTawar ? [["Harga Tawar Pembeli", formatRp(o.hargaTawar)] as [string, string]] : []), ...(o.balasan ? [["Balasan", o.balasan] as [string, string]] : []), ["Nilai Total", formatRp(o.harga * o.volume)],
                 ["Dibutuhkan", o.tanggalButuh], ["Disetujui", o.disetujui ?? "-"],
-                ...(o.dikirim ? [["Ditandai terkirim", o.dikirim] as [string, string]] : []),
+                ...(o.dikirim ? [["Pesan dikirim", o.dikirim] as [string, string]] : []),
                 ...(o.diterima ? [["Diterima pembeli", o.diterima] as [string, string]] : []),
               ]} />
             </div>

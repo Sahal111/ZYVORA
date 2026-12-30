@@ -141,6 +141,8 @@ Fase ini tidak seluruhnya wajib untuk lomba. Kolom Prio Lomba menunjukkan apa ya
 | T-045 | 1 | P0 | Opsional (O-19) | Manajemen panen dan supply petani: catat panen, estimasi panen dibedakan dari volume tersedia | Estimasi panen tidak dihitung sebagai volume tersedia; volume tidak negatif (check constraint); petani hanya bisa membaca dan mengubah panennya sendiri (uji lintas akun); data sintetis berlabel dan tidak masuk matching nyata | T-035, T-032a, T-032b |
 | T-046 | 1 | P0 | Opsional (O-19) | Demand dan konfirmasi kebutuhan buyer: catat demand, masa berlaku, dan konfirmasi. Sementara, konfirmasi dilakukan lewat operator atau onboarding terbantu (assisted); jalur konfirmasi final **OPEN** (O-13, O-14) | Demand hanya berlaku setelah dikonfirmasi; punya masa berlaku, dan demand kedaluwarsa tidak ikut dihitung; buyer hanya bisa `active` bila ada demand terkonfirmasi yang masih berlaku; konfirmasi tercatat dengan aktor dan waktu di audit log; demand dari data sintetis tidak masuk matching nyata | T-036, T-035, O-13, O-14 |
 
+**Catatan 30 Des 2026 (T-036, T-037, T-046, sebagian):** tahap Prospect/Qualified/Verified/Active dicatat manual oleh petani (belum ada operator), dan pencocokan volume serta jarak garis lurus untuk pembeli Active (`src/lib/matching.ts`, migrasi `0043`). Belum ada: alokasi atomik, matching untuk penawaran, riwayat verifikasi, uji pada Supabase asli. Permintaan mengisi volume penawaran, berkurang saat Sepakat, dan kembali bila dibatalkan (migrasi `0044`).
+
 **Tiga lapisan keamanan identitas** (dibedakan agar kebutuhan dasar tidak hilang saat RBAC ditunda):
 
 1. **Autentikasi dasar (T-032a):** membuktikan siapa penggunanya. Wajib di Competition MVP dan wajib sebelum route API dibuka.

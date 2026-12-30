@@ -491,6 +491,8 @@ export function AiAgent({
                           <a
                             className="rounded-full border border-[#3F7F20] bg-white px-3 py-1.5 text-[#3F7F20]"
                             href={persetujuan.kirim.surel}
+                            target="_blank"
+                            rel="noreferrer"
                           >
                             Kirim lewat Email
                           </a>

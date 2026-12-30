@@ -11,6 +11,7 @@ import {
   simpanKontakProspek,
   hapusProspek,
   tanggalButuh,
+  majukanPembeli,
   ubahPenawaranProspek,
   ubahStatusProspek,
 } from "./prospek";
@@ -209,7 +210,7 @@ it("penawaran wajib punya volume dan harga positif, dan pesan tanpa tanggal teta
   }
   expect(from).not.toHaveBeenCalled();
   const pesan = pesanPenawaran({ buyerName: "A", farmerName: "B", commodity: "Beras", volumeKg: 10, pricePerKg: 12000, needDate: null });
-  expect(pesan).toContain("/kg. Apakah");
+  expect(pesan).toContain("/kg\nTotal: Rp 120.000");
 });
 
 it("jatah susun pesan habis: pakai templat tanpa memanggil Gemini", async () => {
@@ -278,4 +279,28 @@ it("simpan kontak gagal bila tidak ada baris yang berubah", async () => {
   expect(await simpanKontakProspek(1, 7, { phone: "0812", email: "" })).toEqual({ ok: true });
   baris.mockResolvedValueOnce({ data: [], error: null });
   expect((await simpanKontakProspek(1, 7, { phone: "0812", email: "" })).ok).toBe(false);
+});
+
+it("tahap pembeli tidak bisa diisi tanpa bukti atau dengan tanggal lewat", async () => {
+  update.mockClear();
+  for (const [aksi, isi] of [["hapus", {}], ["verifikasi", { metode: "telepon", catatan: "" }], ["permintaan", { catatan: "lewat telepon", demand_kg: 10, demand_until: "2000-01-01" }]] as const)
+    expect((await majukanPembeli(1, 7, aksi, isi)).ok).toBe(false);
+  expect(update).not.toHaveBeenCalled();
+});
+
+it("verifikasi hanya untuk pembeli milik petani yang sudah qualified", async () => {
+  const q: any = { eq: vi.fn(() => q), neq: vi.fn(() => q), or: vi.fn(() => q), not: vi.fn(() => q), select: async () => ({ data: [], error: null }) };
+  update.mockReturnValueOnce(q);
+  expect((await majukanPembeli(1, 7, "verifikasi", { metode: "telepon", catatan: "sudah ditelepon" })).ok).toBe(false);
+  expect(q.eq.mock.calls).toEqual([["id", 7], ["farmer_id", 1]]);
+  expect(q.not).toHaveBeenCalledWith("qualified_at", "is", null);
+  expect(q.or).toHaveBeenCalledWith("phone.not.is.null,email.not.is.null");
+});
+
+it("mencatat permintaan sekaligus menandai berminat", async () => {
+  const q: any = { eq: () => q, neq: () => q, not: () => q, select: async () => ({ data: [{ id: 7 }], error: null }) };
+  update.mockClear();
+  update.mockReturnValueOnce(q);
+  await majukanPembeli(1, 7, "permintaan", { catatan: "lewat telepon", demand_kg: 10, demand_until: "2099-01-01" });
+  expect(update).toHaveBeenCalledWith(expect.objectContaining({ status: "berminat" }));
 });

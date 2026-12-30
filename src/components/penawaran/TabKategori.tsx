@@ -5,7 +5,7 @@ import { IkonTambah } from "./ikon";
 const TAB: [Tab, string, string][] = [
   ["semua", "Semua Penawaran", "Semua Penawaran — Semua"],
   ["persetujuan", "Menunggu Persetujuan", "Menunggu Persetujuan — Perlu tindakan petani"],
-  ["disetujui", "Disetujui", "Disetujui — Belum tentu sudah dikirim"],
+  ["disetujui", "Disetujui", "Disetujui — Kirim pesan, lalu tunggu balasan"],
   ["negosiasi", "Negosiasi", "Negosiasi — Pembahasan penawaran"],
   ["kesepakatan", "Kesepakatan", "Kesepakatan — Disetujui kedua pihak"],
 ];

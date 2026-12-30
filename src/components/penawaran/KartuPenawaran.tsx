@@ -72,7 +72,7 @@ export function TombolKirim({ o }: { o: Offer }) {
   return (
     <>
       {wa && <a className={UTAMA} href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
-      {surel && <a className={UTAMA} href={surel}>Email</a>}
+      {surel && <a className={UTAMA} href={surel} target="_blank" rel="noreferrer">Email</a>}
     </>
   );
 }

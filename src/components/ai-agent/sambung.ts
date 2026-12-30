@@ -124,8 +124,8 @@ export function bacaPersetujuan(r: any): Persetujuan {
       ? "Anda menolak. Tidak ada penawaran yang dikirim."
       : o
         ? o.status === "terkirim"
-          ? "Penawaran ditandai terkirim oleh petani."
-          : "Penawaran disetujui, tetapi belum terkirim. Kirim lewat WhatsApp atau email."
+          ? "Pesan penawaran sudah Anda kirim. Menunggu balasan pembeli."
+          : "Penawaran disetujui, pesan belum dikirim. Kirim lewat WhatsApp atau email."
         : "Keputusan Anda dicatat.",
     baris,
     pesan: p.message,

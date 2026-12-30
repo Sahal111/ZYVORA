@@ -1,6 +1,7 @@
 import { getWeatherForecast } from "@/agent/tools/weather";
 import { JadwalPengiriman } from "@/components/JadwalPengiriman";
 import { muatJadwal } from "@/lib/jadwalDb";
+import { rutePengiriman } from "@/lib/prospek";
 import { getProfile } from "@/lib/profile";
 import { redirect } from "next/navigation";
 import { currentFarmer, requireUser } from "../../session";
@@ -11,7 +12,7 @@ export default async function Halaman() {
   const { userId } = await requireUser();
   const petani = await currentFarmer();
   if (!petani) redirect("/profil");
-  const jadwal = await muatJadwal(petani.id);
+  const [jadwal, rute] = await Promise.all([muatJadwal(petani.id), rutePengiriman(petani.id)]);
   const profil = await getProfile(userId);
 
   let cuaca = { kota: profil?.admin2 ?? "", suhu: "", desc: "Cuaca belum tersedia", aktif: false };
@@ -36,6 +37,7 @@ export default async function Halaman() {
   return (
     <JadwalPengiriman
       awal={jadwal}
+      rute={rute}
       profil={
         profil
           ? {

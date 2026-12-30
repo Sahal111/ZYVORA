@@ -1,9 +1,11 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { fetchApify } from "./apify";
-import { idKesepakatan } from "./jadwal";
-import { cekStok } from "./panen";
+import { idKesepakatan, type Rute } from "./jadwal";
+import { jarakTerdekat, tahapPembeli } from "./matching";
+import { cekStok, muatPanen, stokBebas } from "./panen";
 import { getSupabase } from "./supabase";
+import { titikDariKoordinat } from "./wilayah";
 
 const Lat = z.number().min(-90).max(90);
 const Lng = z.number().min(-180).max(180);
@@ -25,7 +27,7 @@ export const hariIni = () => new Date().toLocaleDateString("en-CA", { timeZone: 
 export async function daftarProspek(farmerId: string | number) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,lat,lng,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,approved_at,sent_at,is_current,reply_message,counter_price)")
+    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,lat,lng,qualified_at,verified_at,demand_kg,demand_until,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,approved_at,sent_at,is_current,reply_message,counter_price)")
     .eq("farmer_id", farmerId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
@@ -35,7 +37,7 @@ export async function daftarProspek(farmerId: string | number) {
     const o = berlaku.find((x) => x.commodity === p.commodity) ?? berlaku[0];
     // Status lama tidak punya bukti konfirmasi buyer, jadi jangan tampilkan sebagai aktif.
     const kedaluwarsa = p.status === "aktif" && !!p.need_date && p.need_date < hariIni();
-    return { ...p, status: p.status === "aktif" ? "berminat" : p.status, kedaluwarsa, offer_id: o?.id ?? null, offer_message: o?.message ?? null, offer_approved_at: o?.approved_at ?? null, offer_sent_at: o?.sent_at ?? null, offer_status: o?.status ?? null,
+    return { ...p, tahap: tahapPembeli(p, hariIni()), status: p.status === "aktif" ? "berminat" : p.status, kedaluwarsa, offer_id: o?.id ?? null, offer_message: o?.message ?? null, offer_approved_at: o?.approved_at ?? null, offer_sent_at: o?.sent_at ?? null, offer_status: o?.status ?? null,
       offer_volume_kg: o?.volume_kg ?? null, offer_price_per_kg: o?.price_per_kg ?? null };
   });
 }
@@ -83,12 +85,25 @@ export async function hapusProspek(farmerId: string | number, id: number) {
 export const tanggalButuh = (_p: { status: string; need_date: string | null }) => null;
 
 export function pesanPenawaran(o: { buyerName: string; farmerName: string; commodity: string; volumeKg: number; pricePerKg: number; needDate: string | null }) {
-  return (
-    `Halo ${o.buyerName}, saya ${o.farmerName}. Saya menawarkan ${o.commodity} ${o.volumeKg.toLocaleString("id-ID")} kg ` +
-    `dengan harga Rp ${o.pricePerKg.toLocaleString("id-ID")}/kg` +
-    (o.needDate ? ` untuk kebutuhan tanggal ${new Date(o.needDate).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "UTC" })}. ` : ". ") +
-    `Apakah bisa kita lanjutkan?`
-  );
+  const angka = (n: number) => n.toLocaleString("id-ID");
+  return [
+    `Yth. ${o.buyerName},`,
+    "",
+    `Perkenalkan, saya ${o.farmerName}, petani ${o.commodity}. Dengan ini saya mengajukan penawaran pasokan:`,
+    "",
+    `Komoditas: ${o.commodity}`,
+    `Volume: ${angka(o.volumeKg)} kg`,
+    `Harga: Rp ${angka(o.pricePerKg)}/kg`,
+    `Total: Rp ${angka(o.volumeKg * o.pricePerKg)}`,
+    ...(o.needDate ? [`Kebutuhan tanggal: ${new Date(o.needDate).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "UTC" })}`] : []),
+    "",
+    "Waktu dan cara pengiriman dapat kita sepakati bersama. Apabila berminat, mohon konfirmasinya.",
+    "",
+    "Terima kasih.",
+    "",
+    "Hormat saya,",
+    o.farmerName,
+  ].join("\n");
 }
 
 // Angka gaya Indonesia: titik sebelum tiga digit = ribuan, koma = desimal.
@@ -149,7 +164,8 @@ export async function drafPenawaranProspek(farmerId: string | number, id: number
     const res = await new GoogleGenAI({ apiKey }).models.generateContent({
       model,
       contents:
-        `Rapikan pesan penawaran berikut menjadi pesan WhatsApp yang sopan dan singkat dalam bahasa Indonesia. ` +
+        `Perhalus pesan penawaran bisnis berikut dalam bahasa Indonesia yang profesional dan sopan. ` +
+        `Pertahankan salam, rincian per baris, dan penutup. Jangan memakai emoji. ` +
         `Jangan menambah fakta, janji, atau angka. Jawab hanya isi pesannya.\n\n${cadangan}`,
     });
     const rapi = res.text?.trim();
@@ -236,7 +252,7 @@ export async function tandaiTerkirimProspek(farmerId: string | number, id: numbe
     .select("id");
   return !error && data?.length
     ? { ok: true as const }
-    : { ok: false as const, galat: "Hanya penawaran yang sudah disetujui yang bisa ditandai terkirim." };
+    : { ok: false as const, galat: "Hanya penawaran yang sudah disetujui yang bisa dicatat sebagai dikirim." };
 }
 
 // Tahap tujuan -> tahap asal yang sah. "disetujui" lewat setujuiPenawaranProspek, "terkirim" lewat tandaiTerkirimProspek.
@@ -313,6 +329,77 @@ export async function simpanKontakProspek(farmerId: string | number, id: number,
     .select("id");
   // Nol baris = prospek sudah tidak ada atau bukan milik petani ini.
   return error || !data?.length ? { ok: false as const, galat: "Gagal menyimpan." } : { ok: true as const };
+}
+
+// Stok bebas dan titik lahan petani, bahan pencocokan.
+export async function bahanCocok(farmerId: string | number) {
+  const [lots, lahan] = await Promise.all([
+    muatPanen(String(farmerId)),
+    getSupabase().from("farmer_lands").select("commodity,coords").eq("farmer_id", farmerId),
+  ]);
+  if (lahan.error) throw new Error(lahan.error.message);
+  return {
+    stok: stokBebas(lots),
+    lahan: (lahan.data ?? []).flatMap((l) => {
+      const t = titikDariKoordinat(String(l.coords ?? ""));
+      return t ? [{ commodity: String(l.commodity), ...t }] : [];
+    }),
+  };
+}
+
+// Asal, tujuan, dan jarak tiap kesepakatan, dari alamat lahan dan pembeli yang tercatat.
+export async function rutePengiriman(farmerId: string | number) {
+  const [prospek, lahan] = await Promise.all([
+    daftarProspek(farmerId),
+    getSupabase().from("farmer_lands").select("name,location,commodity,coords").eq("farmer_id", farmerId),
+  ]);
+  if (lahan.error) throw new Error(lahan.error.message);
+  const semua = (lahan.data ?? []).map((l) => ({
+    alamat: `${l.name}, ${l.location}`, commodity: String(l.commodity), titik: titikDariKoordinat(String(l.coords ?? "")),
+  }));
+  const rute: Record<string, Rute> = {};
+  for (const p of prospek) {
+    const sejenis = semua.filter((l) => l.commodity.trim().toLowerCase() === p.commodity.trim().toLowerCase());
+    // Lahan asal = yang terdekat ke pembeli; tanpa koordinat, lahan pertama.
+    const calon = (sejenis.length ? sejenis : semua)
+      .map((l) => ({ ...l, km: l.titik ? jarakTerdekat(p, [{ commodity: l.commodity, ...l.titik }]) : null }))
+      .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity) || 0);
+    for (const o of p.prospect_offers)
+      if (o.status === "kesepakatan")
+        rute[idKesepakatan(o.id)] = { asal: calon[0]?.alamat ?? "", tujuan: `${p.name}, ${p.location}`.slice(0, 500), jarakKm: calon[0]?.km ?? null };
+  }
+  return rute;
+}
+
+const Bukti = z.string().trim().min(5).max(500);
+// Petani sendiri yang memeriksa dan mencatat; belum ada operator atau portal pembeli.
+const AKSI = {
+  kualifikasi: z.object({ catatan: Bukti }),
+  verifikasi: z.object({ catatan: Bukti, metode: z.enum(["telepon", "kunjungan", "website", "dokumen"]) }),
+  permintaan: z.object({
+    catatan: Bukti,
+    demand_kg: z.coerce.number().positive().max(1_000_000),
+    demand_until: z.iso.date().refine((t) => t >= hariIni()),
+  }),
+};
+
+export async function majukanPembeli(farmerId: string | number, id: number, aksi: string, raw: unknown) {
+  if (!Object.hasOwn(AKSI, aksi)) return { ok: false as const, galat: "Aksi tidak dikenal." };
+  const v = AKSI[aksi as keyof typeof AKSI].safeParse(raw);
+  if (!v.success) return { ok: false as const, galat: "Isian belum lengkap: catatan minimal 5 huruf, volume lebih dari 0, tanggal tidak boleh lewat." };
+  const { catatan, ...d } = v.data as { catatan: string; metode?: string; demand_kg?: number; demand_until?: string };
+  const sekarang = new Date().toISOString();
+  const isi = aksi === "kualifikasi" ? { qualified_at: sekarang, qualified_note: catatan }
+    : aksi === "verifikasi" ? { verified_at: sekarang, verify_method: d.metode, verify_note: catatan }
+    : { demand_kg: d.demand_kg, demand_until: d.demand_until, demand_note: catatan, status: "berminat" }; // meminta barang = berminat
+  // Syarat tahap ikut di update yang sama, jadi tidak bisa dilompati.
+  let q = getSupabase().from("buyer_prospects").update(isi).eq("id", id).eq("farmer_id", farmerId).neq("status", "tidak_berminat");
+  if (aksi !== "permintaan") q = q.or("phone.not.is.null,email.not.is.null");
+  if (aksi !== "kualifikasi") q = q.not(aksi === "verifikasi" ? "qualified_at" : "verified_at", "is", null);
+  const { data, error } = await q.select("id");
+  return !error && data?.length
+    ? { ok: true as const }
+    : { ok: false as const, galat: aksi === "kualifikasi" ? "Isi kontak usaha dulu." : aksi === "verifikasi" ? "Isi kontak dan selesaikan kualifikasi dulu." : "Selesaikan verifikasi dulu." };
 }
 
 // Melindungi kredit Apify dari satu akun; pencarian gagal tetap dihitung karena bisa sudah ditagih.

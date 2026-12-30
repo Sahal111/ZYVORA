@@ -13,7 +13,7 @@ const Data = z.object({
   harvestSchedules: daftar({ commodity: t, location: t, area: t, estDate: t, estVol: t, actDate: t, actVol: t, status: t }),
   prepOrders: daftar({ dealId: t, buyer: t, commodity: t, grade: t, totalVol: n, readyVol: n, pendingVol: n, sortir: t, packing: t, storage: t, deadline: t, status: t, steps: z.array(z.object({ label: t, done: z.boolean() })).max(20) }),
   activeShipments: daftar({ dealId: t, buyer: t, commodity: t, volume: t, origin: t, destination: t, departDate: t, etaDate: t, transport: t, cost: t, status: t, docs, timeline: z.array(z.object({ time: t, text: t })).max(100) }),
-  historyShipments: daftar({ period: t, buyer: t, commodity: t, volume: t, shipDate: t, recvDate: t, cost: n, status: t, proof: t, dealId: t.optional(), origin: t.optional(), transport: t.optional(), docs: docs.optional() }),
+  historyShipments: daftar({ period: t, buyer: t, commodity: t, volume: t, shipDate: t, recvDate: t, cost: n, status: t, proof: t, dealId: t.optional(), origin: t.optional(), destination: t.optional(), transport: t.optional(), docs: docs.optional() }),
 });
 
 export async function muatJadwal(farmerId: string | number): Promise<DataJadwal> {

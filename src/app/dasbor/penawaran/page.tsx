@@ -1,6 +1,6 @@
 import { Penawaran } from "@/components/penawaran/Penawaran";
 import type { Offer, Status } from "@/components/penawaran/data";
-import { idKesepakatan } from "@/lib/jadwal";
+import { idKesepakatan, statusKirim } from "@/lib/jadwal";
 import { muatJadwal } from "@/lib/jadwalDb";
 import { sedangDitawarkan } from "@/lib/panen";
 import { daftarProspek } from "@/lib/prospek";
@@ -15,6 +15,7 @@ export default async function Halaman() {
   const [prospek, jadwal] = await Promise.all([daftarProspek(petani.id), muatJadwal(petani.id)]);
   // Status "sudah diterima" hanya ada di jadwal; penawarannya tetap "kesepakatan".
   const diterima = new Map(jadwal.historyShipments.map((r) => [r.dealId, r.recvDate]));
+  const posisi = statusKirim(jadwal);
   const ditawarkan = Object.fromEntries(sedangDitawarkan(prospek.flatMap((p) => p.prospect_offers)));
   const daftar: Offer[] = prospek
     .flatMap((p) => p.prospect_offers.map((o) => ({
@@ -35,6 +36,7 @@ export default async function Halaman() {
       disetujui: o.approved_at ? tanggal(o.approved_at) : null,
       dikirim: o.sent_at ? tanggal(o.sent_at) : null,
       pesan: o.message,
+      pengiriman: (o.status === "kesepakatan" && posisi.get(idKesepakatan(o.id))) || null,
       status: o.status as Status,
       diterima: (o.status === "kesepakatan" && diterima.get(idKesepakatan(o.id))) || null,
     })))

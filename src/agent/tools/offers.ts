@@ -1,6 +1,7 @@
+import { cocokkan, tahapPembeli, urutCocok } from "../../lib/matching";
 import { getSupabase } from "../../lib/supabase";
 import { cekStok } from "../../lib/panen";
-import { cariProspek, hariIni, pesanPenawaran, tanggalButuh } from "../../lib/prospek";
+import { bahanCocok, cariProspek, hariIni, pesanPenawaran, tanggalButuh } from "../../lib/prospek";
 import { findApproval, hashParams } from "../approvals";
 import { getFarmer, getFarmerMinPrice } from "./context";
 import { assertKnownOptions } from "./options";
@@ -11,7 +12,7 @@ export function requireRun(runId?: string) {
   return runId;
 }
 
-const KOLOM = "id,name,type,location,commodity,volume_kg,price_per_kg,need_date,status,phone,email";
+const KOLOM = "id,name,type,location,commodity,volume_kg,price_per_kg,need_date,status,phone,email,qualified_at,verified_at,demand_kg,demand_until,lat,lng";
 
 async function pembeliMilik(farmerId: string, prospectId: number) {
   const { data, error } = await getSupabase()
@@ -51,13 +52,16 @@ export async function listOfferableBuyers(farmerId: string) {
   if (error) throw new Error(error.message);
   const bisa = (p: { status: string; phone: string | null; email: string | null }) =>
     p.status !== "tidak_berminat" && Boolean(p.phone || p.email);
+  const semua = (data ?? []).filter(bisa).map((p) => ({ ...p, tahap: tahapPembeli(p, hariIni()) }));
+  const bahan = semua.some((p) => p.tahap === "active") ? await bahanCocok(farmerId) : null;
+  const urut = semua.map((p) => ({ ...p, cocok: bahan && cocokkan(p, bahan.stok, bahan.lahan) })).sort(urutCocok);
   return {
     // Ikut dikirim supaya model tahu pembeli yang disebut petani ada, dan tidak menggantinya dengan yang lain.
     tidakBisaDitawari: (data ?? []).filter((p) => !bisa(p)).map((p) => ({
       name: p.name as string,
       alasan: p.status === "tidak_berminat" ? "tidak berminat" : "belum ada kontak",
     })),
-    buyers: (data ?? []).filter(bisa).map((p) => ({
+    buyers: urut.map((p) => ({
       prospectId: p.id,
       name: p.name,
       type: p.type,
@@ -65,7 +69,10 @@ export async function listOfferableBuyers(farmerId: string) {
       commodity: p.commodity,
       // null = belum diketahui; jangan ditebak sebagai kebutuhan pembeli.
       ...kebutuhan(p),
-      kebutuhanTerkonfirmasi: false,
+      tahap: p.tahap,
+      kebutuhanTerkonfirmasi: !!p.cocok,
+      // Permintaan terkonfirmasi menggantikan catatan lama.
+      ...(p.cocok && { volumeKg: Number(p.demand_kg), needDate: null, berlakuSampai: p.demand_until, ...p.cocok }),
     })),
   };
 }
