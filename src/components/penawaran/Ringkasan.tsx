@@ -67,11 +67,11 @@ export function Ringkasan({ daftar }: { daftar: Offer[] }) {
       />
       <Kartu
         kelas="group relative rounded-caption bg-gradient-to-b from-white to-green-primary/[0.03] border border-green-primary/25 px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_12px_rgba(87,165,48,0.06)] hover:-translate-y-0.5 hover:border-green-primary/55 hover:shadow-[0_8px_20px_rgba(87,165,48,0.12)] transition-all"
-        judul="Negosiasi"
+        judul="Menunggu Balasan"
         kelasJudul="text-[11px] font-semibold uppercase tracking-wider text-light-primary"
         kelasBulat="w-7 h-7 rounded-full bg-green-primary text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
         ikon={<IkonPesan />}
-        angka={jumlah("negosiasi")}
+        angka={jumlah("terkirim")}
         kelasAngka={ANGKA}
         hias={<div className={`${HIAS} bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.12),transparent_72%)]`} aria-hidden="true" />}
         catatan={

@@ -4,17 +4,17 @@ import { useState, type ReactNode, useTransition } from "react";
 import { setujuiPenawaran, tandaiTerkirim, ubahPenawaran } from "@/app/dasbor/jaringan-pembeli/actions";
 import { type Offer, type Status, type Tab } from "./data";
 import { DetailPenawaran } from "./DetailPenawaran";
-import { KartuKesepakatan, KartuNegosiasi, KartuPersetujuan, KartuTerkirim, type Aksi } from "./KartuPenawaran";
+import { KartuKesepakatan, KartuPersetujuan, KartuTerkirim, type Aksi } from "./KartuPenawaran";
 import { Ringkasan } from "./Ringkasan";
 import { TabKategori } from "./TabKategori";
 import { TabelPenawaran } from "./TabelPenawaran";
-import { IkonCentangBulat, IkonJam, IkonKirimJudul, IkonMenu, IkonPerisai, IkonPesanJudul } from "./ikon";
+import { IkonCentangBulat, IkonJam, IkonKirimJudul, IkonMenu, IkonPerisai } from "./ikon";
 import "./penawaran.css";
 
 
 const PIL = "inline-flex items-center gap-sm rounded-full bg-white border border-line p-1.5 pr-lg shadow-[0_2px_12px_rgba(18,19,21,0.04)] shrink-0";
 
-// Judul untuk tab Persetujuan, Terkirim, Negosiasi, dan Kesepakatan.
+// Judul tiap tab alur.
 function JudulBagian({ ikon, judul, keterangan, lencana }: { ikon: ReactNode; judul: string; keterangan: ReactNode; lencana: string }) {
   return (
     <div className="relative rounded-card bg-gradient-to-r from-white via-white to-light-surface-variant/90 border border-line px-lg py-md flex flex-wrap items-center justify-between gap-sm overflow-hidden shadow-[0_3px_14px_rgba(18,19,21,0.03)]">
@@ -49,41 +49,7 @@ function Daftar({ items, kolom = "xl:grid-cols-2", lebar = "xl:col-span-2", koso
 }
 
 // <dialog> bawaan: fokus terkunci di dalam dan Esc menutup.
-function FormBalasan({ o, tutup }: { o: Offer; tutup: () => void }) {
-  const [galat, setGalat] = useState("");
-  const [sibuk, mulai] = useTransition();
-  const isian = "w-full rounded-2xl border border-line px-3 py-2 text-xs";
-  return (
-    <dialog ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={tutup} aria-label="Balasan Pembeli"
-      className="balasan w-[min(28rem,calc(100%-2rem))] rounded-[20px] border border-line bg-white p-5 text-light-on-surface backdrop:bg-green-forest/45">
-      <form className="flex flex-col gap-3 text-xs"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          mulai(async () => {
-            const r = await ubahPenawaran(o.nomor, "negosiasi", f);
-            if (r.ok) tutup();
-            else setGalat(("galat" in r && r.galat) || "Gagal menyimpan.");
-          });
-        }}>
-        <h2 className="m-0 text-[16px] font-bold">Balasan {o.pembeli}</h2>
-        <label className="flex flex-col gap-1.5 font-semibold">Isi balasan
-          <textarea name="reply_message" required maxLength={1000} rows={4} defaultValue={o.balasan ?? ""} className={isian} />
-        </label>
-        <label className="flex flex-col gap-1.5 font-semibold">Harga tawar per kg (Rp, kosongkan jika tidak menawar)
-          <input name="counter_price" type="number" min="1" step="any" defaultValue={o.hargaTawar ?? ""} className={isian} />
-        </label>
-        {galat && <p role="alert" className="m-0 text-price-down">{galat}</p>}
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={tutup} className="rounded-full border border-line px-4 py-2 font-semibold">Batal</button>
-          <button type="submit" disabled={sibuk} className="rounded-full bg-light-on-surface text-white px-5 py-2 font-semibold disabled:opacity-50">Simpan</button>
-        </div>
-      </form>
-    </dialog>
-  );
-}
-
-function FormSepakat({ o, tutup }: { o: Offer; tutup: () => void }) {
+function FormSepakat({ o, tutup, selesai }: { o: Offer; tutup: () => void; selesai: () => void }) {
   const [galat, setGalat] = useState("");
   const [sibuk, mulai] = useTransition();
   const hariIni = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -96,7 +62,7 @@ function FormSepakat({ o, tutup }: { o: Offer; tutup: () => void }) {
           const f = new FormData(e.currentTarget);
           mulai(async () => {
             const r = await ubahPenawaran(o.nomor, "kesepakatan", f);
-            if (r.ok) tutup();
+            if (r.ok) { selesai(); tutup(); }
             else setGalat(("galat" in r && r.galat) || "Gagal menyimpan.");
           });
         }}>
@@ -122,20 +88,22 @@ export function Penawaran({
   daftar,
   hariIni,
   ditawarkan = {},
+  lihat,
 }: {
   daftar: Offer[];
   hariIni: string;
   ditawarkan?: Record<string, number>;
+  lihat?: number;
 }) {
-  const [tab, setTab] = useState<Tab>("semua");
-  const [idDetail, setIdDetail] = useState<string | null>(null);
+  // Datang dari Jaringan Pembeli: buka tab dan detail penawaran itu.
+  const dituju = daftar.find((o) => o.nomor === lihat);
+  const [tab, setTab] = useState<Tab>(dituju && dituju.status !== "ditolak" ? dituju.status : "semua");
+  const [idDetail, setIdDetail] = useState<string | null>(dituju?.id ?? null);
   const [galat, setGalat] = useState("");
-  const [dibalas, setDibalas] = useState<Offer | null>(null);
   const [disepakati, setDisepakati] = useState<Offer | null>(null);
   const [sibuk, setSibuk] = useState(false);
 
   async function pindah(o: Offer, status: Status) {
-    if (status === "negosiasi") return setDibalas(o);
     if (status === "kesepakatan") return setDisepakati(o);
     if (sibuk) return;
     if (status === "ditolak" && !window.confirm(`${o.status === "kesepakatan" ? "Batalkan kesepakatan" : "Tolak penawaran"} ${o.komoditas} untuk ${o.pembeli}?`)) return;
@@ -148,6 +116,7 @@ export function Penawaran({
         status === "disetujui" ? await setujuiPenawaran(o.prospek, o.pesan, undefined, o.nomor)
         : status === "terkirim" ? await tandaiTerkirim(o.nomor)
         : await ubahPenawaran(o.nomor, status);
+      if (r.ok && status !== "ditolak") setTab(status);
       setGalat(r.ok ? "" : ("galat" in r && typeof r.galat === "string" ? r.galat : "Gagal menyimpan perubahan."));
     } catch {
       setGalat("Gagal menyimpan perubahan. Periksa koneksi lalu coba lagi.");
@@ -158,7 +127,6 @@ export function Penawaran({
 
   const aksi: Aksi = { onDetail: setIdDetail, onPindah: pindah, sibuk };
   const menurut = (s: Status) => daftar.filter((o) => o.status === s);
-  const disetujui = daftar.filter((o) => o.status === "disetujui" || o.status === "terkirim");
 
   return (
     <div className="tawaran flex min-h-dvh flex-col">
@@ -170,7 +138,7 @@ export function Penawaran({
                 <div className="flex flex-wrap items-center gap-sm">
                   <h1 className="font-headline text-headline-section-mobile text-light-on-surface m-0 xl:whitespace-nowrap">Penawaran</h1>
                 </div>
-                <p className="text-label-stat text-light-on-surface-variant m-0">Pusat pengelolaan draf, persetujuan petani, pengiriman, negosiasi, hingga kesepakatan penjualan.</p>
+                <p className="text-label-stat text-light-on-surface-variant m-0">Pusat pengelolaan draf, persetujuan petani, pengiriman, hingga kesepakatan penjualan.</p>
               </div>
             </div>
 
@@ -203,16 +171,16 @@ export function Penawaran({
             </section>
 
             <section id="view-disetujui" hidden={tab !== "disetujui"} className="flex flex-col gap-md">
-              <JudulBagian ikon={<IkonKirimJudul />} judul="Penawaran Disetujui" keterangan="Disetujui belum berarti terkirim. Kirim lewat WhatsApp atau email, lalu tandai sudah dikirim atau catat balasan pembeli." lencana="Menunggu Dikirim" />
-              <Daftar items={disetujui} kosong="Belum ada penawaran yang disetujui.">
+              <JudulBagian ikon={<IkonKirimJudul />} judul="Belum Dikirim" keterangan="Sudah Anda setujui. Kirim lewat WhatsApp atau email, lalu tandai sudah dikirim." lencana="Tugas Anda: kirim" />
+              <Daftar items={menurut("disetujui")} kosong="Tidak ada pesan yang perlu dikirim.">
                 {(o) => <KartuTerkirim key={o.id} o={o} {...aksi} />}
               </Daftar>
             </section>
 
-            <section id="view-negosiasi" hidden={tab !== "negosiasi"} className="flex flex-col gap-md">
-              <JudulBagian ikon={<IkonPesanJudul />} judul="Negosiasi Penawaran" keterangan="Bandingkan penawaran awal dan balasan pembeli. Keputusan akhir tetap di tangan petani." lencana="Keputusan Akhir Petani" />
-              <Daftar items={menurut("negosiasi")} kosong="Tidak ada penawaran dalam tahap negosiasi.">
-                {(o) => <KartuNegosiasi key={o.id} o={o} {...aksi} />}
+            <section id="view-terkirim" hidden={tab !== "terkirim"} className="flex flex-col gap-md">
+              <JudulBagian ikon={<IkonJam />} judul="Menunggu Balasan" keterangan="Pesan sudah dikirim. Tawar-menawar di WhatsApp; di sini cukup catat hasilnya: Sepakat atau Tolak." lencana="Menunggu pembeli" />
+              <Daftar items={menurut("terkirim")} kosong="Tidak ada penawaran yang menunggu balasan.">
+                {(o) => <KartuTerkirim key={o.id} o={o} {...aksi} />}
               </Daftar>
             </section>
 
@@ -226,9 +194,7 @@ export function Penawaran({
         </div>
       </div>
 
-      {dibalas && <FormBalasan o={dibalas} tutup={() => setDibalas(null)} />}
-
-      {disepakati && <FormSepakat o={disepakati} tutup={() => setDisepakati(null)} />}
+      {disepakati && <FormSepakat selesai={() => setTab("kesepakatan")} o={disepakati} tutup={() => setDisepakati(null)} />}
       <DetailPenawaran o={daftar.find((o) => o.id === idDetail)} onTutup={() => setIdDetail(null)} onPindah={pindah} sibuk={sibuk} />
     </div>
   );

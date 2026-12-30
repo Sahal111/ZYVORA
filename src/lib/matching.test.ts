@@ -33,13 +33,11 @@ it("perkiraan ongkir dari jarak; jarak tak diketahui tidak ditebak", () => {
   expect(perkiraanOngkir(null)).toBeNull();
 });
 
-it("riwayat hanya menghitung kesepakatan, aksi utama mengikuti penawaran lalu tahap", () => {
+it("riwayat hanya menghitung kesepakatan, aksi utama mengikuti tahap", () => {
   expect(riwayatJual([{ status: "kesepakatan", volume_kg: "100" }, { status: "terkirim", volume_kg: 50 }])).toEqual({ kali: 1, kg: 100 });
-  expect(langkahBerikut("prospect", null)).toBe("kualifikasi");
-  expect(langkahBerikut("active", null)).toBe("tawarkan");
-  expect(langkahBerikut("active", "disetujui")).toBe("kirim");
-  expect(langkahBerikut("verified", "terkirim")).toBe("balasan");
-  expect(langkahBerikut("tidak_aktif", "disetujui")).toBe("aktifkan");
+  expect(langkahBerikut("prospect")).toBe("kualifikasi");
+  expect(langkahBerikut("active")).toBe("tawarkan");
+  expect(langkahBerikut("tidak_aktif")).toBe("aktifkan");
 });
 
 it("perkiraan kota: nama terakhir di alamat menang, KOTA hanya bila disebut", () => {

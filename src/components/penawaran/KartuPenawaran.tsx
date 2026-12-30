@@ -94,7 +94,7 @@ export function KartuPersetujuan({ o, onDetail, onPindah, sibuk }: { o: Offer } 
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
-      <Kepala id={o.id} info={o.komoditas} judul={o.pembeli} lencana={<Lencana teks="Perlu Tindakan" />} />
+      <Kepala id={o.id} info={o.komoditas} judul={o.pembeli} lencana={<Lencana teks="Menunggu Persetujuan" />} />
       <Angka o={o} />
       <Pesan o={o} />
       <div className={KAKI}>
@@ -115,7 +115,7 @@ export function KartuTerkirim({ o, onDetail, onPindah, sibuk }: { o: Offer } & A
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
-      <Kepala id={o.id} info={`Disetujui ${o.disetujui ?? "-"}`} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={o.status === "terkirim" ? "Ditandai Terkirim" : "Belum Dikirim"} />} />
+      <Kepala id={o.id} info={`Disetujui ${o.disetujui ?? "-"}`} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={o.status === "terkirim" ? "Menunggu Balasan" : "Belum Dikirim"} />} />
       <Angka o={o} />
       <Pesan o={o} />
       <div className={KAKI_LIPAT}>
@@ -125,31 +125,15 @@ export function KartuTerkirim({ o, onDetail, onPindah, sibuk }: { o: Offer } & A
           {o.status === "disetujui" && (
             <button type="button" disabled={sibuk} onClick={() => onPindah(o, "terkirim")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors disabled:opacity-50">{sibuk ? "Memproses…" : "Tandai Sudah Dikirim"}</button>
           )}
-          <button type="button" onClick={() => onPindah(o, "negosiasi")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Dibalas, Negosiasi</button>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export function KartuNegosiasi({ o, onDetail, onPindah, sibuk }: { o: Offer } & Aksi) {
-  return (
-    <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
-      <Hias />
-      <Kepala id={o.id} info={`${o.komoditas} · ${o.volume} kg`} judul={o.pembeli} lencana={<Lencana teks="Negosiasi" />} />
-      <Angka o={o} />
-      {o.balasan && <p className="m-0 text-xs whitespace-pre-wrap"><b>Balasan:</b> {o.balasan}</p>}
-      {o.hargaTawar && <p className="m-0 text-xs font-bold">Harga tawar pembeli: {formatRp(o.hargaTawar)}/kg (bisa diubah saat sepakat)</p>}
-      <div className={KAKI_LIPAT}>
-        <TombolDetail onClick={() => onDetail(o.id)} />
-        <div className="flex flex-wrap items-center gap-1.5">
-          <TombolKirim o={o} />
-          <button type="button" onClick={() => onPindah(o, "negosiasi")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors">Catat Balasan</button>
-          <button type="button" disabled={sibuk} onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
-          <button type="button" onClick={() => onPindah(o, "kesepakatan")} className={UTAMA_IKON}>
-            <span>Sepakat</span>
-            <IkonCentangTombol />
-          </button>
+          {o.status === "terkirim" && (
+            <>
+              <button type="button" disabled={sibuk} onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
+              <button type="button" onClick={() => onPindah(o, "kesepakatan")} className={UTAMA_IKON}>
+                <span>Sepakat</span>
+                <IkonCentangTombol />
+              </button>
+            </>
+          )}
         </div>
       </div>
     </article>
@@ -160,7 +144,7 @@ export function KartuKesepakatan({ o, onDetail }: { o: Offer } & Aksi) {
   return (
     <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
       <Hias />
-      <Kepala id={o.id} info={o.diterima ? `Diterima ${o.diterima}` : "Disepakati"} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={o.diterima ? "Selesai, Diterima" : "Kesepakatan Final"} />} />
+      <Kepala id={o.id} info={o.diterima ? `Diterima ${o.diterima}` : "Disepakati"} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={o.diterima ? "Selesai, Diterima" : "Sepakat"} />} />
       <Angka o={o} />
       <div className={KAKI_LIPAT}>
         <TombolDetail onClick={() => onDetail(o.id)} />

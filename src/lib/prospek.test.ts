@@ -167,14 +167,6 @@ it("tahap penawaran diubah di tabel riwayat, bukan di prospek", async () => {
   expect(from).toHaveBeenCalledWith("prospect_offers");
 });
 
-it("negosiasi boleh dicatat dari status disetujui", async () => {
-  let asal: unknown;
-  const q: any = { update: () => q, eq: () => q, in: (_kolom: string, nilai: unknown) => ((asal = nilai), q), select: async () => ({ data: [{ id: 3 }], error: null }) };
-  from.mockReturnValueOnce(q);
-  expect(await ubahPenawaranProspek(1, 3, "negosiasi", { reply_message: "Bisa kirim?", counter_price: "" })).toEqual({ ok: true });
-  expect(asal).toEqual(["disetujui", "terkirim", "negosiasi"]);
-});
-
 it("status aktif lama tanpa bukti konfirmasi tidak dianggap aktif", async () => {
   const baris = (need_date: string) => ({ status: "aktif", need_date, prospect_offers: [] });
   const q: any = { select: () => q, eq: () => q, order: async () => ({ data: [baris("2020-01-01"), baris("2999-01-01")], error: null }) };
@@ -190,16 +182,14 @@ it("prospek ganda ditandai bukan baru", async () => {
   expect((upsert.mock.lastCall as unknown[] | undefined)?.[1]).toMatchObject({ onConflict: "farmer_id,name,location,commodity" });
 });
 
-it("negosiasi menyimpan balasan dan harga tawar, dan menolak tanpa balasan", async () => {
+it("negosiasi bukan tujuan lagi, dan data lama berstatus itu tampil sebagai terkirim", async () => {
   from.mockClear();
   expect((await ubahPenawaranProspek(1, 3, "negosiasi")).ok).toBe(false);
-  expect((await ubahPenawaranProspek(1, 3, "negosiasi", { reply_message: "x", counter_price: "-1" })).ok).toBe(false);
   expect(from).not.toHaveBeenCalled();
-  const ubah = vi.fn();
-  const q: any = { update: (v: unknown) => (ubah(v), q), eq: () => q, in: () => q, select: async () => ({ data: [{ id: 3 }], error: null }) };
+  const q: any = { select: () => q, eq: () => q, order: async () => ({ data: [{ commodity: "Cabai", status: "berminat", prospect_offers: [{ commodity: "Cabai", status: "negosiasi", is_current: true }] }], error: null }) };
   from.mockReturnValueOnce(q);
-  expect((await ubahPenawaranProspek(1, 3, "negosiasi", { reply_message: "Bisa 30rb?", counter_price: "30000" })).ok).toBe(true);
-  expect(ubah).toHaveBeenCalledWith({ status: "negosiasi", reply_message: "Bisa 30rb?", counter_price: 30000 });
+  const [p] = await daftarProspek(1);
+  expect([p.offer_status, p.prospect_offers[0].status]).toEqual(["terkirim", "terkirim"]);
 });
 
 it("penawaran wajib punya volume dan harga positif, dan pesan tanpa tanggal tetap wajar", async () => {

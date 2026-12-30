@@ -27,12 +27,14 @@ export const hariIni = () => new Date().toLocaleDateString("en-CA", { timeZone: 
 export async function daftarProspek(farmerId: string | number) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
-    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,lat,lng,created_at,qualified_at,qualified_note,verified_at,verify_method,verify_note,demand_kg,demand_until,demand_note,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,approved_at,sent_at,is_current,reply_message,counter_price,created_at)")
+    .select("id,name,type,location,commodity,volume_kg,source,status,need_date,price_per_kg,phone,email,lat,lng,created_at,qualified_at,qualified_note,verified_at,verify_method,verify_note,demand_kg,demand_until,demand_note,prospect_offers(id,commodity,volume_kg,price_per_kg,need_date,message,status,approved_at,sent_at,is_current,counter_price,created_at)")
     .eq("farmer_id", farmerId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   // Baris prospek hanya menampilkan penawaran yang masih berlaku; sisanya riwayat.
-  return (data ?? []).map((p) => {
+  return (data ?? []).map((baris) => {
+    // Tahap negosiasi sudah dihapus; data lama berstatus itu tampil sebagai menunggu balasan.
+    const p = { ...baris, prospect_offers: baris.prospect_offers.map((x) => (x.status === "negosiasi" ? { ...x, status: "terkirim" } : x)) };
     const berlaku = p.prospect_offers.filter((x) => x.is_current && x.status !== "ditolak" && x.status !== "kesepakatan");
     const o = berlaku.find((x) => x.commodity === p.commodity) ?? berlaku[0];
     // Status lama tidak punya bukti konfirmasi buyer, jadi jangan tampilkan sebagai aktif.
@@ -257,15 +259,9 @@ export async function tandaiTerkirimProspek(farmerId: string | number, id: numbe
 
 // Tahap tujuan -> tahap asal yang sah. "disetujui" lewat setujuiPenawaranProspek, "terkirim" lewat tandaiTerkirimProspek.
 const ASAL: Record<string, string[]> = {
-  negosiasi: ["disetujui", "terkirim", "negosiasi"], // negosiasi ulang: catat balasan terbaru
   kesepakatan: ["terkirim", "negosiasi"],
   ditolak: ["persetujuan", "disetujui", "terkirim", "negosiasi", "kesepakatan"], // dari kesepakatan = batal
 };
-
-const Balasan = z.object({
-  reply_message: z.string().trim().min(1).max(1000),
-  counter_price: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().positive().nullable()),
-});
 
 const Sepakat = z.object({
   need_date: z.iso.date().refine((t) => t >= hariIni()),
@@ -275,8 +271,6 @@ const Sepakat = z.object({
 
 export async function ubahPenawaranProspek(farmerId: string | number, id: number, ke: string, balasan?: unknown) {
   if (!Object.hasOwn(ASAL, ke)) return { ok: false as const };
-  const b = ke === "negosiasi" ? Balasan.safeParse(balasan) : null;
-  if (b && !b.success) return { ok: false as const, galat: "Isi balasan pembeli; harga tawar harus lebih dari 0." };
   const s = ke === "kesepakatan" ? Sepakat.safeParse(balasan) : null;
   if (s && !s.success) return { ok: false as const, galat: "Isi tanggal kirim (hari ini atau sesudahnya) dan harga akhir lebih dari 0." };
   if (ke === "ditolak") {
@@ -300,7 +294,6 @@ export async function ubahPenawaranProspek(farmerId: string | number, id: number
     .from("prospect_offers")
     .update({
       status: ke,
-      ...b?.data,
       ...(s ? { need_date: s.data.need_date, ...(s.data.counter_price !== undefined && { counter_price: s.data.counter_price }) } : {}),
     })
     .eq("id", id)

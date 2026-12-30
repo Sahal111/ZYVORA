@@ -159,7 +159,7 @@ export default async function Dasbor() {
   const komoditasDipetik = new Set(
     dipetik.map((l) => l.commodity.toLowerCase()),
   ).size;
-  const berminat = calon.filter((p) => p.status === "berminat").length;
+  const aktif = calon.filter((p) => p.tahap === "active").length;
   const adaKontak = calon.filter((p) => p.phone || p.email).length;
   const hargaUsang = harga ? dataUsang(`${harga.bulan}-15`) : false;
 
@@ -198,7 +198,7 @@ export default async function Dasbor() {
       judul: "Jaringan Pembeli",
       judulMobile: "Pembeli",
       nilai: `${calon.length} Prospek`,
-      lencana: `${berminat} berminat`,
+      lencana: `${aktif} active`,
       ket: `${adaKontak} ada kontak`,
       varian: "kontras",
       ikon: (

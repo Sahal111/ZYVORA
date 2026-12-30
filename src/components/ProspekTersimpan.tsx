@@ -14,7 +14,6 @@ import {
   ubahStatus,
   hapusPembeli,
   majukanTahap,
-  tandaiTerkirim,
 } from "@/app/dasbor/jaringan-pembeli/actions";
 
 type OfferProspek = {
@@ -28,7 +27,6 @@ type OfferProspek = {
   approved_at: string | null;
   sent_at: string | null;
   is_current: boolean;
-  reply_message: string | null;
   counter_price: number | string | null;
   created_at?: string | null;
 };
@@ -118,14 +116,8 @@ export function CariProspek({ pilihan }: { pilihan: string[] }) {
   );
 }
 
-// Status di database -> label minat
 const HIJAU = "bg-[#57A530]/5 border-[#57A530]/25 text-[#3F7F20]";
 const ABU = "bg-[#F7F8F7] border-[#EFEFEF] text-[#3F4142]";
-const STATUS: Record<string, string> = {
-  perlu_ditinjau: "Perlu Ditinjau",
-  berminat: "Berminat",
-  tidak_berminat: "Tidak Berminat",
-};
 // tahap -> [label, aksi berikutnya, teks tombol]
 const TAHAP: Record<Tahap, [string, string, string]> = {
   prospect: ["Prospect", "kualifikasi", "Kualifikasi"],
@@ -138,7 +130,6 @@ const STATUS_OFFER: Record<string, [string, string]> = {
   persetujuan: ["Menunggu Persetujuan", "bg-[#121315] text-white"],
   disetujui: ["Pesan Belum Dikirim", "bg-white border border-[#57A530]/40 text-[#3F7F20]"],
   terkirim: ["Menunggu Balasan Pembeli", "bg-[#57A530]/10 border border-[#57A530]/30 text-[#3F7F20]"],
-  negosiasi: ["Negosiasi Harga", "bg-amber-50 border border-amber-300 text-amber-900"],
   kesepakatan: ["Sepakat", "bg-[#57A530]/15 border border-[#57A530]/35 text-[#2F6217]"],
   ditolak: ["Ditolak", "bg-red-50 border border-red-200 text-red-700"],
 };
@@ -204,28 +195,22 @@ export function BarisProspek({
   const [kontak, setKontak] = useState(false);
   const [maju, setMaju] = useState(false);
   const [labelTahap, aksi, teksAksi] = TAHAP[p.tahap];
-  // Sebelum penawaran disetujui, tautan hanya membawa pertanyaan pembuka, bukan draf.
-  const disetujui = !!p.offer_approved_at;
-  const pesanWa = disetujui
-    ? (p.offer_message ?? "")
-    : `Yth. ${p.name}, apakah saat ini menerima pasokan ${p.commodity}? Terima kasih.`;
+  // Dari sini hanya sapaan; pesan penawaran dikirim dari halaman Penawaran.
+  const sapaan = `Yth. ${p.name}, apakah saat ini menerima pasokan ${p.commodity}? Terima kasih.`;
   const boleh = p.status !== "tidak_berminat";
-  const wa = boleh ? tautanWa(p.phone, pesanWa) : null;
-  const surel = boleh ? tautanEmail(p.email, pesanWa) : null;
-  const label = STATUS[p.status] ?? STATUS.perlu_ditinjau;
+  // Bertanya dulu hanya berguna sebelum Verified dan sebelum ada penawaran.
+  const bisaTanya = (p.tahap === "prospect" || p.tahap === "qualified") && p.offer_id == null;
+  const wa = bisaTanya ? tautanWa(p.phone, sapaan) : null;
+  const surel = bisaTanya ? tautanEmail(p.email, sapaan) : null;
   const riwayat = riwayatJual(p.prospect_offers);
-  const langkah = langkahBerikut(p.tahap, p.offer_status);
+  const langkah = langkahBerikut(p.tahap);
+  // Kualifikasi dan verifikasi ditolak server tanpa kontak, jadi minta kontaknya dulu.
+  const perluKontak = !p.phone && !p.email && (langkah === "kualifikasi" || langkah === "verifikasi");
   const [warna, titik] = p.tahap === "active" ? [HIJAU, "bg-[#57A530]"] : [ABU, "bg-[#121315]"];
   const setStatus = (status: string) =>
     mulai(async () =>
       setGalat((await ubahStatus(p.id, status)).ok ? "" : "Gagal menyimpan."),
     );
-  const tandaiKirim = () =>
-    p.offer_id != null &&
-    mulai(async () => {
-      const r = await tandaiTerkirim(p.offer_id!);
-      setGalat(r.ok ? "" : r.galat);
-    });
   const hapus = () => {
     if (!window.confirm(`Hapus ${p.name}?`)) return;
     mulai(async () => {
@@ -235,16 +220,12 @@ export function BarisProspek({
   };
   const infoRingkas = p.kedaluwarsa
     ? ["Jadwal lewat, catat ulang", "text-red-700"]
-    : disetujui
+    : p.offer_status === "disetujui" || p.offer_status === "terkirim"
       ? [p.offer_status === "terkirim" ? "Menunggu balasan" : "Pesan belum dikirim", "text-[#3F4142]"]
-      : p.offer_status === "negosiasi"
-        ? ["Negosiasi harga", "text-amber-800"]
         : p.offer_status === "persetujuan"
           ? ["Draf menunggu setuju", "text-[#3F4142]"]
           : riwayat.kali > 0
             ? [`Sepakat ${riwayat.kali}× · ${formatKg(riwayat.kg)}`, "text-[#3F7F20]"]
-            : p.status === "berminat" && p.tahap !== "active"
-              ? [label, "text-[#3F7F20]"]
               : null;
 
   return (
@@ -342,37 +323,18 @@ export function BarisProspek({
             </button>
           )}
           {(langkah === "kualifikasi" || langkah === "verifikasi" || langkah === "permintaan") && (
-            <button type="button" className={tombolGelap} onClick={() => setMaju(true)}>
-              {teksAksi}
+            <button type="button" className={tombolGelap} onClick={perluKontak ? () => setKontak(true) : () => setMaju(true)}>
+              {perluKontak ? "Isi Kontak" : teksAksi}
             </button>
           )}
-          {langkah === "tawarkan" && (
+          {langkah === "tawarkan" && p.offer_id == null && (
             <button type="button" className={tombolGelap} onClick={() => setTawar(true)}>
               Buat Penawaran
             </button>
           )}
-          {langkah === "kirim" && (
-            <>
-              {wa && (
-                <a className={tombolGelap} href={wa} target="_blank" rel="noreferrer">
-                  WhatsApp
-                </a>
-              )}
-              {surel && (
-                <a className={tombolPutih} href={surel} target="_blank" rel="noreferrer">
-                  Email
-                </a>
-              )}
-              {p.offer_id != null && (
-                <button type="button" disabled={sibuk} className={tombolPutih} onClick={tandaiKirim}>
-                  Sudah saya kirim
-                </button>
-              )}
-            </>
-          )}
-          {langkah === "balasan" && (
-            <a className={tombolGelap} href="/dasbor/penawaran">
-              Catat Balasan
+          {p.offer_id != null && langkah !== "aktifkan" && (
+            <a className={tombolPutih} href={`/dasbor/penawaran?lihat=${p.offer_id}`}>
+              Lihat Penawaran
             </a>
           )}
           <button
@@ -395,11 +357,10 @@ export function BarisProspek({
           <DetailProspek
             p={p}
             labelTahap={labelTahap}
-            labelMinat={label}
             teksAksi={teksAksi}
             langkah={langkah}
+            perluKontak={perluKontak}
             boleh={boleh}
-            disetujui={disetujui}
             wa={wa}
             surel={surel}
             riwayat={riwayat}
@@ -409,7 +370,6 @@ export function BarisProspek({
             onKontak={() => setKontak(true)}
             onMaju={() => setMaju(true)}
             onTawar={() => setTawar(true)}
-            onKirim={tandaiKirim}
             onStatus={setStatus}
             onHapus={hapus}
           />
@@ -425,11 +385,10 @@ export function BarisProspek({
 function DetailProspek({
   p,
   labelTahap,
-  labelMinat,
   teksAksi,
   langkah,
+  perluKontak,
   boleh,
-  disetujui,
   wa,
   surel,
   riwayat,
@@ -439,17 +398,15 @@ function DetailProspek({
   onKontak,
   onMaju,
   onTawar,
-  onKirim,
   onStatus,
   onHapus,
 }: {
   p: ItemProspek;
   labelTahap: string;
-  labelMinat: string;
   teksAksi: string;
   langkah: ReturnType<typeof langkahBerikut>;
+  perluKontak: boolean;
   boleh: boolean;
-  disetujui: boolean;
   wa: string | null;
   surel: string | null;
   riwayat: { kali: number; kg: number };
@@ -459,7 +416,6 @@ function DetailProspek({
   onKontak: () => void;
   onMaju: () => void;
   onTawar: () => void;
-  onKirim: () => void;
   onStatus: (status: string) => void;
   onHapus: () => void;
 }) {
@@ -518,9 +474,6 @@ function DetailProspek({
                 <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeCls}`}>
                   <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${dotCls}`} />
                   {labelTahap}
-                </span>
-                <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#3F4142]">
-                  {labelMinat}
                 </span>
               </div>
               <h2 className="[font-family:inherit] text-[18px] leading-6 font-bold text-[#121315] m-0">
@@ -646,12 +599,12 @@ function DetailProspek({
                 </button>
                 {wa && (
                   <a className={tombolPutih} href={wa} target="_blank" rel="noreferrer">
-                    {disetujui ? "WhatsApp" : "Sapa via WA"}
+                    Tanya via WA
                   </a>
                 )}
                 {surel && (
                   <a className={tombolPutih} href={surel} target="_blank" rel="noreferrer">
-                    Email
+                    Tanya via Email
                   </a>
                 )}
               </div>
@@ -775,11 +728,6 @@ function DetailProspek({
                             .join(" · ")}
                         </p>
                       )}
-                      {o.reply_message && (
-                        <p className="m-0 text-[11px] text-[#121315] bg-white border border-[#EFEFEF] rounded-lg px-2.5 py-1.5 break-words">
-                          <span className="font-semibold text-[#3F4142]">Balasan:</span> {o.reply_message}
-                        </p>
-                      )}
                       {o.message && (
                         <details className="text-[11px]">
                           <summary className="cursor-pointer font-semibold text-[#3F7F20]">
@@ -806,23 +754,13 @@ function DetailProspek({
 
         <footer className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-[#EFEFEF] bg-[#F7F8F7]/60 shrink-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            {langkah !== "aktifkan" && (
-              <button
-                type="button"
-                disabled={sibuk || p.status === "berminat"}
-                className={tombolPutih}
-                onClick={() => onStatus("berminat")}
-              >
-                Berminat
-              </button>
-            )}
             <button
               type="button"
               disabled={sibuk || p.status === "tidak_berminat"}
               className={tombolPutih}
               onClick={() => onStatus("tidak_berminat")}
             >
-              Tidak
+              Tidak Berminat
             </button>
             <button
               type="button"
@@ -839,9 +777,9 @@ function DetailProspek({
                 {teksAksi}
               </button>
             )}
-            {boleh && !disetujui && langkah !== "tawarkan" && (
+            {boleh && (p.offer_status === "persetujuan" || (p.offer_id == null && langkah !== "tawarkan")) && (
               <button type="button" className={tombolPutih} onClick={onTawar}>
-                Buat Penawaran
+                {p.offer_id == null ? "Buat Penawaran" : "Ubah Draf"}
               </button>
             )}
             {langkah === "aktifkan" && (
@@ -850,23 +788,18 @@ function DetailProspek({
               </button>
             )}
             {(langkah === "kualifikasi" || langkah === "verifikasi" || langkah === "permintaan") && (
-              <button type="button" className={tombolGelap} onClick={onMaju}>
-                {teksAksi}
+              <button type="button" className={tombolGelap} onClick={perluKontak ? onKontak : onMaju}>
+                {perluKontak ? "Isi Kontak" : teksAksi}
               </button>
             )}
-            {langkah === "tawarkan" && (
+            {langkah === "tawarkan" && p.offer_id == null && (
               <button type="button" className={tombolGelap} onClick={onTawar}>
                 Buat Penawaran
               </button>
             )}
-            {langkah === "kirim" && p.offer_id != null && (
-              <button type="button" disabled={sibuk} className={tombolGelap} onClick={onKirim}>
-                Sudah saya kirim
-              </button>
-            )}
-            {langkah === "balasan" && (
-              <a className={tombolGelap} href="/dasbor/penawaran">
-                Catat Balasan
+            {p.offer_id != null && langkah !== "aktifkan" && (
+              <a className={tombolPutih} href={`/dasbor/penawaran?lihat=${p.offer_id}`}>
+                Lihat Penawaran
               </a>
             )}
           </div>
@@ -911,8 +844,8 @@ function FormPenawaran({ p, ditawarkanKg, tutup }: { p: ItemProspek; ditawarkanK
             Draf Penawaran
           </h2>
           <p className="m-0 mt-0.5 text-[#3F4142]">
-            {p.name} · setelah disetujui, kirim sendiri lewat WhatsApp atau
-            Email, lalu klik Sudah saya kirim di baris pembeli ini.
+            {p.name} · setelah disetujui, kirim dan tandai terkirim
+            di halaman Penawaran.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2">

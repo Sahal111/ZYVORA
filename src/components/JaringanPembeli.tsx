@@ -33,8 +33,7 @@ export function JaringanPembeli({
     (!komoditasPilih || p.commodity.trim().toLowerCase() === komoditasPilih.trim().toLowerCase()) &&
     teksProspek(p).includes(cari.trim().toLowerCase());
   const jumlah = (s: string) => prospek.filter((p) => p.status === s).length;
-  const ditinjau = jumlah("perlu_ditinjau");
-  const berminat = jumlah("berminat");
+  const baru = prospek.filter((p) => p.tahap === "prospect").length;
   const aktif = prospek.filter((p) => p.tahap === "active").length;
   const nonaktif = jumlah("tidak_berminat");
   const total = prospek.length;
@@ -117,7 +116,7 @@ export function JaringanPembeli({
         aria-label="Ringkasan Jaringan Pembeli"
         className="grid grid-cols-1 sm:grid-cols-3 gap-4"
       >
-        {/* KPI 2: Berminat */}
+        {/* KPI 2: Active */}
         <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.04)] hover:border-[#57A530]/50 transition-all">
           <div
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(18,19,21,0.04),transparent_72%)]"
@@ -125,7 +124,7 @@ export function JaringanPembeli({
           ></div>
           <div className="relative z-10 flex items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#3F4142]">
-              Berminat
+              Active
             </span>
             <span
               className="w-8 h-8 rounded-full bg-[#121315] text-white inline-flex items-center justify-center shrink-0 group-hover:bg-[#57A530] transition-colors"
@@ -147,12 +146,9 @@ export function JaringanPembeli({
           </div>
           <div className="relative z-10 flex flex-col gap-1">
             <p className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0">
-              {berminat} Mitra
+              {aktif} Mitra
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
-                {aktif} Active
-              </span>
               <span className="text-xs text-[#3F4142] whitespace-nowrap">
                 Punya permintaan berlaku
               </span>
@@ -160,7 +156,7 @@ export function JaringanPembeli({
           </div>
         </article>
 
-        {/* KPI 3: Perlu Ditinjau */}
+        {/* KPI 3: Prospect */}
         <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.04)] hover:border-[#57A530]/50 transition-all">
           <div
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(18,19,21,0.04),transparent_72%)]"
@@ -168,7 +164,7 @@ export function JaringanPembeli({
           ></div>
           <div className="relative z-10 flex items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#3F4142]">
-              Perlu Ditinjau
+              Prospect
             </span>
             <span
               className="w-8 h-8 rounded-full bg-[#121315] text-white inline-flex items-center justify-center shrink-0 group-hover:bg-[#57A530] transition-colors"
@@ -191,11 +187,11 @@ export function JaringanPembeli({
           </div>
           <div className="relative z-10 flex flex-col gap-1">
             <p className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0">
-              {ditinjau} Prospek
+              {baru} Prospek
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="text-xs text-[#3F4142] whitespace-nowrap">
-                Belum dinilai
+                Belum dikualifikasi
               </span>
             </div>
           </div>
@@ -464,11 +460,11 @@ export function JaringanPembeli({
           </span>
           <span className="tabular-nums">
             <strong className="text-[#121315] font-semibold">
-              {berminat} Berminat
+              {aktif} Active
             </strong>{" "}
             ·{" "}
             <strong className="text-[#121315] font-semibold">
-              {ditinjau} Perlu Ditinjau
+              {baru} Prospect
             </strong>{" "}
             ·{" "}
             <strong className="text-[#3F4142] font-semibold">
@@ -495,8 +491,8 @@ export function JaringanPembeli({
                   Tambah Prospek Pembeli
                 </h2>
                 <p className="text-xs text-[#3F4142] m-0 mt-0.5">
-                  Prospek baru masuk ke status Perlu Ditinjau sampai Anda
-                  memeriksanya.
+                  Prospek baru masuk ke tahap Prospect sampai Anda
+                  mengkualifikasinya.
                 </p>
               </div>
               <button

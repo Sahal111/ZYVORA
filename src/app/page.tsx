@@ -128,7 +128,7 @@ const LANGKAH = [
   {
     tag: "Tinjauan",
     judul: "Petani Meninjau Calon Pembeli",
-    isi: "Periksa identitas dan kebutuhan calon pembeli, lalu tandai Berminat atau Tidak Berminat.",
+    isi: "Periksa identitas dan kebutuhan calon pembeli, lalu lanjutkan tahapnya, atau tandai Tidak Berminat.",
     ikon: (
       <>
         <rect x="9" y="9" width="24" height="30" rx="4" {...G} />

@@ -42,19 +42,13 @@ function Tindakan({ o, onPindah, onTutup, sibuk }: { o: Offer; onTutup: () => vo
         <TombolKirim o={o} />
         <button type="button" disabled={sibuk} className={utama} onClick={() => pindah("terkirim")}>{sibuk ? "Memproses…" : "Pesan Sudah Saya Kirim"}</button>
         <button type="button" disabled={sibuk} className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
-        <button type="button" className="rounded-full border border-line bg-white text-light-on-surface px-md py-sm text-xs font-semibold" onClick={() => pindah("negosiasi")}>
-          Dibalas, Negosiasi
-        </button>
       </>
     );
-  if (o.status === "terkirim" || o.status === "negosiasi")
+  if (o.status === "terkirim")
     return (
       <>
         <TombolKirim o={o} />
         <button type="button" disabled={sibuk} className={tolak} onClick={() => pindah("ditolak")}>Tolak</button>
-        <button type="button" className="rounded-full border border-line bg-white text-light-on-surface px-md py-sm text-xs font-semibold" onClick={() => pindah("negosiasi")}>
-          {o.status === "negosiasi" ? "Catat Balasan" : "Dibalas, Negosiasi"}
-        </button>
         <button type="button" className={utama} onClick={() => pindah("kesepakatan")}>Sepakat</button>
       </>
     );
@@ -102,7 +96,7 @@ export function DetailPenawaran({ o, onTutup, onPindah, sibuk }: {
               ]} />
               <Kelompok kelas={ABU} warna="text-light-on-surface-variant" judul="2. Rincian Penawaran" baris={[
                 ["Komoditas", o.komoditas], ["Volume", `${o.volume.toLocaleString("id-ID")} kg`],
-                ["Harga / kg", formatRp(o.harga)], ...(o.hargaTawar ? [["Harga Tawar Pembeli", formatRp(o.hargaTawar)] as [string, string]] : []), ...(o.balasan ? [["Balasan", o.balasan] as [string, string]] : []), ["Nilai Total", formatRp(o.harga * o.volume)],
+                ["Harga / kg", formatRp(o.harga)], ["Nilai Total", formatRp(o.harga * o.volume)],
                 ["Dibutuhkan", o.tanggalButuh], ["Disetujui", o.disetujui ?? "-"],
                 ...(o.dikirim ? [["Pesan dikirim", o.dikirim] as [string, string]] : []),
                 ...(o.diterima ? [["Diterima pembeli", o.diterima] as [string, string]] : []),

@@ -60,13 +60,9 @@ export function riwayatJual(penawaran: { status: string; volume_kg: number | str
   return { kali: sepakat.length, kg: sepakat.reduce((n, o) => n + Number(o.volume_kg ?? 0), 0) };
 }
 
-// Satu aksi utama per baris. Penawaran yang sedang berjalan didahulukan dari tahap pembeli.
-export function langkahBerikut(tahap: Tahap, statusPenawaran: string | null) {
-  if (tahap === "tidak_aktif") return "aktifkan";
-  if (statusPenawaran === "disetujui") return "kirim";
-  if (statusPenawaran === "terkirim" || statusPenawaran === "negosiasi") return "balasan";
-  if (statusPenawaran === "persetujuan" || tahap === "active") return "tawarkan";
-  return ({ prospect: "kualifikasi", qualified: "verifikasi", verified: "permintaan" } as const)[tahap];
+// Satu aksi tahap pembeli per baris; aksi transaksi ada di halaman Penawaran.
+export function langkahBerikut(tahap: Tahap) {
+  return ({ prospect: "kualifikasi", qualified: "verifikasi", verified: "permintaan", active: "tawarkan", tidak_aktif: "aktifkan" } as const)[tahap];
 }
 
 export const TAB_PEMBELI = [

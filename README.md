@@ -20,7 +20,7 @@ Petani kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar kota, 
 - Pendaftaran petani dengan konfirmasi surel, profil per komoditas, dan batas pertanyaan harian per akun.
 - Peringkat kota (indikatif, memakai ASUMSI) dan cuaca BMKG dengan cache.
 - Gerbang persetujuan di server, audit langkah, route API Next.js.
-- Buyer Network (sebagian): prospek manual, pencarian usaha lewat Google Maps (Apify), draf penawaran, kirim sendiri lewat WhatsApp atau email, negosiasi, kesepakatan, dan jadwal pengiriman.
+- Buyer Network (sebagian): prospek manual, pencarian usaha lewat Google Maps (Apify), draf penawaran, kirim sendiri lewat WhatsApp atau email (tawar-menawar terjadi di sana), pencatatan kesepakatan, dan jadwal pengiriman.
 
 **Arah produk (belum diimplementasikan):**
 - **Hybrid Buyer Network (lanjutan):** pendaftaran mandiri buyer dan status *Prospect → Qualified → Verified → Active*. *Active* hanya bila ada demand terkonfirmasi.

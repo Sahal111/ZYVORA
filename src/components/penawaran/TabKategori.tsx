@@ -2,12 +2,13 @@ import Link from "next/link";
 import type { Offer, Tab } from "./data";
 import { IkonTambah } from "./ikon";
 
+// Urutan tab = urutan alur penawaran. Yang ditolak hanya ada di "Semua".
 const TAB: [Tab, string, string][] = [
-  ["semua", "Semua Penawaran", "Semua Penawaran — Semua"],
-  ["persetujuan", "Menunggu Persetujuan", "Menunggu Persetujuan — Perlu tindakan petani"],
-  ["disetujui", "Disetujui", "Disetujui — Kirim pesan, lalu tunggu balasan"],
-  ["negosiasi", "Negosiasi", "Negosiasi — Pembahasan penawaran"],
-  ["kesepakatan", "Kesepakatan", "Kesepakatan — Disetujui kedua pihak"],
+  ["persetujuan", "1. Menunggu Persetujuan", "Periksa draf, lalu setujui atau tolak"],
+  ["disetujui", "2. Belum Dikirim", "Kirim pesan, lalu tandai sudah dikirim"],
+  ["terkirim", "3. Menunggu Balasan", "Sepakat atau tolak"],
+  ["kesepakatan", "4. Sepakat", "Lanjut ke Jadwal & Pengiriman"],
+  ["semua", "Semua", "Semua penawaran, termasuk yang ditolak"],
 ];
 
 export function TabKategori({ aktif, daftar, onPilih }: {
@@ -25,15 +26,11 @@ export function TabKategori({ aktif, daftar, onPilih }: {
             data-tab={kunci}
             title={judul}
             onClick={() => onPilih(kunci)}
-            className={`offer-tab-btn${aktif === kunci ? " is-active" : ""} rounded-full border border-transparent px-3 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold ${kunci === "semua" ? "" : "text-light-on-surface-variant hover:text-light-on-surface "}transition-all hover:bg-white hover:shadow-[0_2px_8px_rgba(18,19,21,0.05)]`}
+            className={`offer-tab-btn${aktif === kunci ? " is-active" : ""} rounded-full border border-transparent px-3 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold ${aktif === kunci ? "" : "text-light-on-surface-variant hover:text-light-on-surface hover:bg-white hover:shadow-[0_2px_8px_rgba(18,19,21,0.05)] "}transition-all`}
           >
             <span>{label}</span>
             <span className="offer-tab-count rounded-full bg-white border border-line px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none">
-              {kunci === "semua"
-                ? daftar.length
-                : kunci === "disetujui"
-                  ? daftar.filter((o) => o.status === "disetujui" || o.status === "terkirim").length
-                  : daftar.filter((o) => o.status === kunci).length}
+              {kunci === "semua" ? daftar.length : daftar.filter((o) => o.status === kunci).length}
             </span>
           </button>
         ))}

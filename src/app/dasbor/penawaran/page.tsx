@@ -10,7 +10,8 @@ export const metadata = { title: "Penawaran | Zyvoplan by ZYVORA" };
 
 const tanggal = (t: string) => new Date(t).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" });
 
-export default async function Halaman() {
+export default async function Halaman({ searchParams }: { searchParams: Promise<{ lihat?: string }> }) {
+  const { lihat } = await searchParams;
   const petani = await requireFarmer();
   const [prospek, jadwal] = await Promise.all([daftarProspek(petani.id), muatJadwal(petani.id)]);
   // Status "sudah diterima" hanya ada di jadwal; penawarannya tetap "kesepakatan".
@@ -31,7 +32,6 @@ export default async function Halaman() {
       // Setelah sepakat, harga yang berlaku adalah harga tawar pembeli (bila ada).
       harga: Number((o.status === "kesepakatan" && o.counter_price) || o.price_per_kg),
       hargaTawar: o.counter_price ? Number(o.counter_price) : null,
-      balasan: o.reply_message,
       tanggalButuh: o.need_date ? tanggal(o.need_date) : "-",
       disetujui: o.approved_at ? tanggal(o.approved_at) : null,
       dikirim: o.sent_at ? tanggal(o.sent_at) : null,
@@ -41,5 +41,5 @@ export default async function Halaman() {
       diterima: (o.status === "kesepakatan" && diterima.get(idKesepakatan(o.id))) || null,
     })))
     .sort((a, b) => b.nomor - a.nomor);
-  return <Penawaran daftar={daftar} ditawarkan={ditawarkan} hariIni={tanggal(new Date().toISOString())} />;
+  return <Penawaran lihat={Number(lihat)} daftar={daftar} ditawarkan={ditawarkan} hariIni={tanggal(new Date().toISOString())} />;
 }
