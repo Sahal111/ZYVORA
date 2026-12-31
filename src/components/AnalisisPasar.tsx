@@ -3,22 +3,51 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Analisis } from "@/lib/analisis";
-import { kota, perKg, rp, sumberData, tgl, bulan } from "./format";
+import { kota, perKg, sumberData, tgl, bulan } from "./format";
 import { dataUsang } from "@/lib/pricing";
+import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
+import { FilterDropdown, KakiTabel } from "./KontrolTabel";
 
 const persen = (n: number | null) =>
   n === null
     ? "Belum ada pembanding"
     : `${n >= 0 ? "+" : ""}${n.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`;
-const inisial = (s: string) =>
-  s
-    .replace(/[^A-Za-z ]/g, "")
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
 const PER_HALAMAN = 10;
+
+// Kelas yang sama dengan kartu dan panel di Data Panen.
+const KARTU =
+  "flex min-w-0 flex-col justify-between gap-1.5 rounded-[16px] border p-2.5 sm:gap-3 sm:rounded-[20px] sm:p-4";
+const PANEL =
+  "rounded-[20px] border border-[#E5E8E3] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)]";
+const JUDUL_PANEL =
+  "m-0 font-rubik text-sm font-bold tracking-normal text-[#161917] sm:text-[16px] sm:leading-[23px]";
+const LENCANA =
+  "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold";
+const LENCANA_NETRAL = "bg-[#F6F8F5] text-[#161917] ring-1 ring-inset ring-[#E5E8E3]";
+
+function Ikon({ children, className = "h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+const IKON_KALENDER = (
+  <>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
+  </>
+);
 
 export function AnalisisPasar({ data }: { data: Analisis }) {
   const [bawaan] = useState(
@@ -40,6 +69,8 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
   if (!d || !d.seri.length)
     return (
       <main className="mx-auto w-full max-w-[1360px] px-4 py-6">
+        <MobileMenuButton />
+        <MobileNavDrawer />
         <p>
           Belum ada data harga untuk ditampilkan. Jalankan impor data harga
           terlebih dahulu.
@@ -52,13 +83,25 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
   );
   const jumlahHalaman = Math.max(1, Math.ceil(baris.length / PER_HALAMAN));
   const awal = (halaman - 1) * PER_HALAMAN;
-  const nomor = [...new Set([1, halaman - 1, halaman, halaman + 1, jumlahHalaman])].filter(
-    (n) => n >= 1 && n <= jumlahHalaman,
-  );
+  const tampil = baris.slice(awal, awal + PER_HALAMAN);
+  // Angka tiap pilihan mengikuti filter yang lain, supaya sama dengan jumlah baris yang akan tampil.
+  const opsiFilter = (kunci: "komoditas" | "wilayah", semua: string) => {
+    const [lain, nilaiLain] = kunci === "komoditas" ? (["wilayah", fWilayah] as const) : (["komoditas", fKomoditas] as const);
+    const cocok = data.semua.filter((b) => !nilaiLain || b[lain] === nilaiLain);
+    return [
+      { value: "", label: semua, count: cocok.length },
+      ...[...new Set(data.semua.map((b) => b[kunci]))].sort().map((v) => ({
+        value: v,
+        label: kunci === "wilayah" ? kota(v) : v,
+        count: cocok.filter((b) => b[kunci] === v).length,
+      })),
+    ];
+  };
   const pilihanFilter = [
-    { label: "Komoditas", semua: "Semua komoditas", nilai: fKomoditas, set: setFKomoditas, opsi: [...new Set(data.semua.map((b) => b.komoditas))] },
-    { label: "Wilayah", semua: "Semua wilayah", nilai: fWilayah, set: setFWilayah, opsi: [...new Set(data.semua.map((b) => b.wilayah))].sort() },
+    { label: "Filter komoditas", nilai: fKomoditas, set: setFKomoditas, opsi: opsiFilter("komoditas", "Semua komoditas"), align: "left" as const },
+    { label: "Filter wilayah", nilai: fWilayah, set: setFWilayah, opsi: opsiFilter("wilayah", "Semua wilayah"), align: "right" as const },
   ];
+  const nLama = baris.filter((b) => b.usang).length;
   const tanggalKini = d.kini?.date ?? d.tanggal;
   const eceranKini = d.kini?.avgPrice ?? akhir.eceran;
   const ongkosTeks = data.ongkos.length
@@ -68,558 +111,282 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
         .join(" · ")
     : "Belum ada wilayah";
 
-  return (
-    <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
-      <header
-        id="ringkasan-pasar"
-        className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#EFEFEF]"
+  const tren = (komoditas: string, wilayah: string) => {
+    // Tren hanya dihitung untuk wilayah acuan.
+    const t = data.komoditas.find((x) => x.nama === komoditas && x.wilayah === wilayah);
+    return (
+      <span
+        className={`${LENCANA} tabular-nums ${!t || t.ubahPct === null ? LENCANA_NETRAL : t.ubahPct < 0 ? "bg-[#B3261E]/5 text-[#B3261E]" : "bg-[#EBF5E9] text-[#27642A]"}`}
       >
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col gap-1">
-            <h1 className="[font-family:inherit]  text-[26px] leading-[34px] font-bold text-[#121315] m-0">
-              Analisis Pasar
-            </h1>
-            <p className="text-[14px] leading-5 text-[#3F4142] m-0">
-              Referensi harga eceran, cuaca, dan biaya distribusi.
-            </p>
-          </div>
-        </div>
+        {t ? persen(t.ubahPct) : "–"}
+      </span>
+    );
+  };
+  const usang = <span className={`${LENCANA} bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-300`}>Data lama</span>;
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F7F8F7]/70 border border-[#EFEFEF] text-[14px] leading-5 text-[#121315]">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="text-[#3F7F20]"
-              aria-hidden="true"
-            >
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <span className="font-medium">Data: {tgl(tanggalKini)}</span>
-          </div>
+  const kpi = [
+    {
+      id: "kpi-producer",
+      judul: "Harga Produsen",
+      nilai: akhir.produsen === null ? "Belum ada data" : perKg(akhir.produsen),
+      lencana: akhir.produsen === null ? "Sumber hanya eceran" : bulan(akhir.bulan),
+      ket: "Tingkat petani",
+      ikon: <path d="M23 6l-9.5 9.5-5-5L1 18M17 6h6v6" />,
+    },
+    {
+      id: "kpi-wholesale",
+      judul: "Harga Grosir",
+      nilai: perKg(d.grosirAsumsi ? eceranKini * data.faktorGrosir : akhir.grosir),
+      lencana: d.grosirAsumsi ? "ASUMSI" : "Data grosir",
+      ket: d.grosirAsumsi ? `Eceran × ${data.faktorGrosir}` : kota(d.wilayah),
+      ikon: <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10" />,
+    },
+    {
+      id: "kpi-retail",
+      judul: "Harga Eceran",
+      nilai: perKg(eceranKini),
+      lencana: "Bukan harga petani",
+      ket: d.kini ? `${sumberData(d.kini.sumber)} · ${tgl(d.kini.date)}` : bulan(akhir.bulan),
+      ikon: (
+        <>
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+        </>
+      ),
+    },
+    {
+      id: "kpi-source",
+      judul: "Sumber Data",
+      nilai: sumberData(d.kini?.sumber ?? d.sumber),
+      lencana: tgl(tanggalKini),
+      ket: `Riwayat: ${sumberData(d.sumber)}`,
+      gelap: true,
+      ikon: (
+        <>
+          <ellipse cx="12" cy="5" rx="9" ry="3" />
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+        </>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <MobileNavDrawer />
+
+      <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <MobileMenuButton />
+          <MobileBrand />
+        </div>
+        <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3]">
+          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#3D8B40]" aria-hidden="true">
+            <Ikon className="h-3 w-3">{IKON_KALENDER}</Ikon>
+          </span>
+          <span className="whitespace-nowrap tabular-nums">{tgl(tanggalKini)}</span>
         </div>
       </header>
 
-      {tanggalKini && dataUsang(tanggalKini) && (
-        <div
-          role="status"
-          className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900"
-        >
-          <span
-            className="w-7 h-7 rounded-full bg-amber-400 text-white font-bold text-sm inline-flex items-center justify-center shrink-0"
-            aria-hidden="true"
-          >
-            !
-          </span>
-          <div className="text-xs leading-5">
-            <p className="m-0 font-semibold">Data {d.nama} sudah lama</p>
-            <p className="m-0">
-              Harga terakhir: {tgl(tanggalKini)}. Jangan dipakai sebagai harga saat ini.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Mobile Navigation Drawer */}
-
-      {/* Row 1: 4 Market Price & Source KPI Cards */}
-      <section
-        aria-label="Ringkasan Harga Pasar"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
-      >
-        {/* KPI 1: Harga Produsen (Petani) */}
-        <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.03)]">
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#3F4142]">
-              Harga Produsen
-            </span>
-            <span
-              className="w-8 h-8 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                <polyline points="17 6 23 6 23 12"></polyline>
-              </svg>
-            </span>
-          </div>
-          <div className="relative z-10 flex flex-col gap-1">
-            <p
-              id="kpi-producer"
-              className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0"
-            >
-              {akhir.produsen === null
-                ? "Belum ada data"
-                : perKg(akhir.produsen)}
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span
-                id="kpi-producer-delta"
-                className="inline-flex items-center rounded-full bg-[#57A530]/5 border border-[#57A530]/25 text-[#3F7F20] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
-              >
-                {akhir.produsen === null
-                  ? "Sumber hanya eceran"
-                  : bulan(akhir.bulan)}
-              </span>
-              <span className="text-xs text-[#3F4142] whitespace-nowrap">
-                Tingkat petani
-              </span>
+      <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
+        <div className="@container flex min-w-0 flex-col gap-4 sm:gap-5">
+          <header id="ringkasan-pasar" className="flex flex-wrap items-center justify-between gap-3 lg:border-b lg:border-[#E5E8E3] lg:pb-4">
+            <div className="flex min-w-0 flex-col gap-0.5 lg:gap-1">
+              <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#161917] sm:text-[22px] lg:text-[26px] lg:leading-[34px] lg:tracking-normal">
+                Analisis Pasar
+              </h1>
+              <p className="m-0 text-[11px] leading-snug text-[#525652] sm:text-[13px] lg:text-[14px] lg:leading-5">
+                Referensi harga eceran, cuaca, dan biaya distribusi.
+              </p>
             </div>
-          </div>
-        </article>
-
-        {/* KPI 2: Harga Grosir Wilayah */}
-        <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.03)]">
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#3F4142]">
-              Harga Grosir
-            </span>
-            <span
-              className="w-8 h-8 rounded-full bg-[#121315] text-white inline-flex items-center justify-center shrink-0"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-              </svg>
-            </span>
-          </div>
-          <div className="relative z-10 flex flex-col gap-1">
-            <p
-              id="kpi-wholesale"
-              className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0"
-            >
-              {perKg(d.grosirAsumsi ? eceranKini * data.faktorGrosir : akhir.grosir)}
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
-                {d.grosirAsumsi ? "ASUMSI" : "Data grosir"}
+            <div className="hidden items-center gap-2.5 rounded-full border border-[#E5E8E3] bg-white py-1.5 pl-1.5 pr-3.5 text-[14px] leading-5 text-[#161917] shadow-[0_1px_3px_rgba(17,21,18,0.03)] lg:inline-flex">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#27642A]" aria-hidden="true">
+                <Ikon className="h-3.5 w-3.5">{IKON_KALENDER}</Ikon>
               </span>
-              <span className="text-xs text-[#3F4142] whitespace-nowrap">
-                {d.grosirAsumsi
-                  ? `Eceran × ${data.faktorGrosir}`
-                  : kota(d.wilayah)}
-              </span>
+              <span className="whitespace-nowrap font-semibold tabular-nums">Data: {tgl(tanggalKini)}</span>
             </div>
-          </div>
-        </article>
+          </header>
 
-        {/* KPI 3: Harga Eceran (Bukan Harga Petani) */}
-        <article className="group relative rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.03)]">
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#3F4142]">
-              Harga Eceran
-            </span>
-            <span
-              className="w-8 h-8 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="9" cy="21" r="1"></circle>
-                <circle cx="20" cy="21" r="1"></circle>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-              </svg>
-            </span>
-          </div>
-          <div className="relative z-10 flex flex-col gap-1">
-            <p
-              id="kpi-retail"
-              className=" font-bold text-lg xl:text-[22px] text-[#121315] tabular-nums whitespace-nowrap m-0"
-            >
-              {perKg(eceranKini)}
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="inline-flex items-center rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
-                Bukan harga petani
-              </span>
-              <span className="text-xs text-[#3F4142] whitespace-nowrap">
-                {d.kini ? `${sumberData(d.kini.sumber)} · ${tgl(d.kini.date)}` : bulan(akhir.bulan)}
-              </span>
+          {tanggalKini && dataUsang(tanggalKini) && (
+            <div role="status" className="rounded-[20px] border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900 sm:px-5">
+              <p className="m-0 font-semibold">Data {d.nama} sudah lama</p>
+              <p className="m-0">Harga terakhir: {tgl(tanggalKini)}. Jangan dipakai sebagai harga saat ini.</p>
             </div>
-          </div>
-        </article>
+          )}
 
-        {/* KPI 4: Sumber & Tanggal Pembaruan (Dark Forest Card) */}
-        <article className="group relative rounded-[20px] bg-gradient-to-br from-[#121315] via-[#252C24] to-[#374631] p-4 flex flex-col justify-between gap-3 overflow-hidden shadow-[0_10px_24px_rgba(18,19,21,0.16)]">
-          <div
-            className="pointer-events-none absolute -right-6 -bottom-6 w-28 h-28 rounded-full border border-white/10"
-            aria-hidden="true"
-          ></div>
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/75">
-              Sumber Data
-            </span>
-            <span
-              className="w-8 h-8 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.4)]"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+          <section aria-label="Ringkasan Harga Pasar" className="grid grid-cols-2 gap-2 sm:gap-4 @[860px]:grid-cols-4">
+            {kpi.map((k) => (
+              <article
+                key={k.id}
+                className={`${KARTU} ${k.gelap ? "border-[#161917] bg-[#161917] text-white shadow-[0_2px_6px_rgba(23,25,24,0.08)]" : "border-[#E5E8E3] bg-white text-[#161917] shadow-[0_1px_2px_rgba(23,25,24,0.04)]"}`}
               >
-                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-              </svg>
-            </span>
-          </div>
-          <div className="relative z-10 flex flex-col gap-1">
-            <p className=" font-bold text-lg xl:text-[22px] text-white whitespace-nowrap m-0">
-              {sumberData(d.kini?.sumber ?? d.sumber)}
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="inline-flex items-center rounded-full bg-white/12 border border-white/15 px-2.5 py-0.5 text-xs font-semibold text-white whitespace-nowrap">
-                {tgl(tanggalKini)}
-              </span>
-              <span className="text-xs text-white/75 whitespace-nowrap">
-                Riwayat: {sumberData(d.sumber)}
-              </span>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      {/* Row 2: Refined Editorial Ribbon — Weather, Distribution Cost & Price Category Rule (Non-card) */}
-      <section
-        aria-label="Cuaca, Biaya Distribusi &amp; Aturan Harga"
-        className="rounded-2xl bg-gradient-to-r from-[#F7F8F7]/80 via-[#F7F8F7]/55 to-[#57A530]/[0.05] px-4 sm:px-5 py-4"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-center">
-          {/* Left Zone: Weather & Distribution Cost */}
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            {/* Weather Info */}
-            <div className="flex items-start gap-3 sm:pr-4 sm:border-r sm:border-[#EFEFEF]/80">
-              <span
-                className="w-9 h-9 rounded-full bg-[#121315] text-white inline-flex items-center justify-center shrink-0 mt-0.5 ring-4 ring-[#121315]/5 shadow-[0_3px_10px_rgba(18,19,21,0.14)]"
-                aria-hidden="true"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
-                </svg>
-              </span>
-              <div className="min-w-0 flex flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-[#3F4142]">
-                    Cuaca
+                <div className="flex min-w-0 items-center justify-between gap-1 sm:gap-2">
+                  <span className={`min-w-0 truncate text-[9px] font-semibold uppercase sm:text-xs sm:tracking-wider ${k.gelap ? "text-white/80" : "text-[#525652]"}`}>
+                    {k.judul}
                   </span>
-                  <h2 className="[font-family:inherit]  font-bold text-[13px] text-[#121315] m-0">
-                    {kota(data.asal)}
-                  </h2>
-                  <span className="inline-flex items-center rounded-full bg-white/90 border border-[#EFEFEF] px-2 py-0.5 text-[10px] font-semibold text-[#121315]">
-                    {data.cuaca
-                      ? `${data.cuaca.suhu} · ${data.cuaca.label}`
-                      : "Tidak tersedia"}
+                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white sm:h-8 sm:w-8 ${k.gelap ? "border border-white/15 bg-[#3D8B40]" : "bg-[#161917]"}`} aria-hidden="true">
+                    <Ikon>{k.ikon}</Ikon>
                   </span>
                 </div>
-                <p className="text-xs text-[#3F4142] leading-relaxed m-0">
-                  {data.cuaca ? (
-                    <>
-                      {data.cuaca.keterangan}.{" "}
-                      {data.cuaca.hujan
-                        ? "Ada potensi hujan."
-                        : "Tidak ada hujan pada prakiraan."}
-                      {data.cuaca.basi ? " (data cache)" : ""} Sumber: BMKG.
-                    </>
-                  ) : (
-                    <>
-                      Isi kode wilayah BMKG di{" "}
-                      <Link href="/profil" className="underline">
-                        profil
-                      </Link>{" "}
-                      untuk melihat prakiraan.
-                    </>
-                  )}
-                </p>
-              </div>
-            </div>
-
-            {/* Distribution Cost Info */}
-            <div className="flex items-start gap-3">
-              <span
-                className="w-9 h-9 rounded-full bg-[#57A530] text-white inline-flex items-center justify-center shrink-0 mt-0.5 ring-4 ring-[#57A530]/12 shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
-                aria-hidden="true"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="1" y="3" width="15" height="13"></rect>
-                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                  <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                  <circle cx="18.5" cy="18.5" r="2.5"></circle>
-                </svg>
-              </span>
-              <div className="min-w-0 flex flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-[#3F7F20]">
-                    Logistik
-                  </span>
-                  <h2 className="[font-family:inherit]  font-bold text-[13px] text-[#121315] m-0">
-                    Biaya Distribusi
-                  </h2>
-                  <span className="inline-flex items-center rounded-full bg-white/90 border border-[#57A530]/25 text-[#3F7F20] px-2 py-0.5 text-[10px] font-semibold">
-                    ASUMSI
-                  </span>
+                <div className="flex min-w-0 flex-col gap-0.5 sm:gap-1">
+                  <p id={k.id} className="m-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums min-[390px]:text-[14px] sm:text-lg @[860px]:text-[21px]" title={k.nilai}>
+                    {k.nilai}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className={`${LENCANA} max-sm:px-1.5 max-sm:text-[9px] ${k.gelap ? "bg-white/10 text-white ring-1 ring-inset ring-white/20" : LENCANA_NETRAL}`}>
+                      {k.lencana}
+                    </span>
+                    <span className={`truncate text-[9.5px] sm:text-xs ${k.gelap ? "text-white/75" : "text-[#525652]"}`}>{k.ket}</span>
+                  </div>
                 </div>
-                <p className="text-xs text-[#3F4142] leading-relaxed m-0 tabular-nums">
-                  {ongkosTeks}
-                </p>
-              </div>
-            </div>
-          </div>
+              </article>
+            ))}
+          </section>
 
-          {/* Right Zone: Strict Price Category Safeguard */}
-          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l-2 border-[#EFEFEF] lg:border-l-[#57A530] pt-3 lg:pt-0 lg:pl-5 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <svg
-                  className="text-[#3F7F20] shrink-0"
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                </svg>
-                <h2 className="[font-family:inherit]  font-bold text-[11px] uppercase tracking-wider text-[#121315] m-0">
-                  Kategori Harga Dataset
-                </h2>
+          <section aria-label="Cuaca dan Biaya Distribusi" className="grid gap-4 sm:gap-5 @[720px]:grid-cols-2">
+            <article className={`${PANEL} flex flex-col gap-2 p-3.5 sm:p-5`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className={JUDUL_PANEL}>Cuaca {kota(data.asal)}</h2>
+                <span className={`${LENCANA} ${LENCANA_NETRAL}`}>
+                  {data.cuaca ? `${data.cuaca.suhu} · ${data.cuaca.label}` : "Tidak tersedia"}
+                </span>
               </div>
-              <span className="inline-flex items-center rounded-full bg-white/90 border border-[#EFEFEF] px-2 py-0.5 text-[10px] font-semibold text-[#3F4142]">
-                WFP
-              </span>
-            </div>
-            <p className="text-xs text-[#3F4142] leading-relaxed m-0">
-              Kategori harga mengikuti sumber dataset.{" "}
-              <strong className="text-[#121315] font-semibold">
-                Harga eceran bukan harga yang diterima petani.
-              </strong>
-            </p>
-          </div>
-        </div>
-      </section>
+              <p className="m-0 text-xs leading-relaxed text-[#525652]">
+                {data.cuaca ? (
+                  <>
+                    {data.cuaca.keterangan}.{" "}
+                    {data.cuaca.hujan ? "Ada potensi hujan." : "Tidak ada hujan pada prakiraan."}
+                    {data.cuaca.basi ? " (data cache)" : ""} Sumber: BMKG.
+                  </>
+                ) : (
+                  <>
+                    Isi kode wilayah BMKG di{" "}
+                    <Link href="/profil" className="font-semibold text-[#27642A] underline">profil</Link>{" "}
+                    untuk melihat prakiraan.
+                  </>
+                )}
+              </p>
+            </article>
+            <article className={`${PANEL} flex flex-col gap-2 p-3.5 sm:p-5`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className={JUDUL_PANEL}>Biaya Distribusi</h2>
+                <span className={`${LENCANA} bg-[#EBF5E9] text-[#27642A]`}>ASUMSI</span>
+              </div>
+              <p className="m-0 text-xs leading-relaxed tabular-nums text-[#525652]">{ongkosTeks}</p>
+            </article>
+          </section>
 
-      {/* Row 4: Commodity Reference & Market Analysis History Panel */}
-      <section
-        id="tabel-analisis"
-        className="rounded-[20px] bg-white border border-[#EFEFEF] shadow-[0_4px_24px_rgba(18,19,21,0.04)] overflow-hidden flex flex-col"
-      >
-        {/* Panel Header & View Switcher */}
-        <div className="px-5 pt-5 pb-4 border-b border-[#EFEFEF] flex flex-wrap items-center justify-between gap-3 bg-gradient-to-b from-[#F7F8F7]/35 to-white">
-          <h2 className="text-sm font-bold text-[#121315] m-0">
-            Referensi Harga Komoditas ({baris.length})
-          </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            {pilihanFilter.map((f) => (
-              <select
-                key={f.label}
-                aria-label={`Filter ${f.label}`}
-                value={f.nilai}
-                onChange={(e) => {
-                  f.set(e.target.value);
-                  setHalaman(1);
-                }}
-                className="rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-xs font-semibold text-[#121315]"
-              >
-                <option value="">{f.semua}</option>
-                {f.opsi.map((o) => (
-                  <option key={o} value={o}>
-                    {f.label === "Wilayah" ? kota(o) : o}
-                  </option>
+          <section id="tabel-analisis" className={`${PANEL} flex flex-col`}>
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E5E8E3] p-3.5 sm:px-5 sm:py-4">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <h2 className={JUDUL_PANEL}>Referensi Harga Komoditas</h2>
+                <span className="text-[11px] font-medium tabular-nums text-[#525652] sm:text-xs">· {baris.length} harga</span>
+              </div>
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                {pilihanFilter.map((f) => (
+                  <FilterDropdown
+                    key={f.label}
+                    label={f.label}
+                    value={f.nilai}
+                    opsi={f.opsi}
+                    align={f.align}
+                    onChange={(v) => {
+                      f.set(v);
+                      setHalaman(1);
+                    }}
+                  />
                 ))}
-              </select>
-            ))}
-          </div>
-        </div>
+              </div>
+            </div>
 
-        {/* View 1: Commodity Price Reference Table */}
-        <div id="view-referensi" className="overflow-x-auto">
-          <table className="w-full min-w-[780px] lg:min-w-0 text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#EFEFEF] text-[10px] font-semibold uppercase tracking-wider text-[#3F4142] bg-[#F7F8F7]/45">
-                <th className="py-3.5 pl-4 pr-2.5">Komoditas</th>
-                <th className="py-3.5 px-2.5">Harga Eceran</th>
-                <th className="py-3.5 px-2.5">Grosir</th>
-                <th className="py-3.5 px-2.5">Sumber &amp; Pembaruan</th>
-                <th className="py-3.5 px-2.5">Biaya Distribusi</th>
-                <th className="py-3.5 pl-2.5 pr-4 text-right">Tren Bulanan</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFEFEF] text-xs">
-              {baris.slice(awal, awal + PER_HALAMAN).map((k) => {
-                  // Tren hanya dihitung untuk wilayah acuan.
-                  const tren = data.komoditas.find((x) => x.nama === k.komoditas && x.wilayah === k.wilayah);
-                  return (
-                    <tr
-                      key={`${k.komoditas}|${k.wilayah}`}
-                      className="hover:bg-[#F7F8F7]/45 transition-colors"
-                    >
-                      <td className="py-4 pl-4 pr-2.5">
-                        <div className="flex items-center gap-3">
-                          <span
-                            className="w-9 h-9 rounded-full bg-[#57A530]/10 border border-[#57A530]/25 text-[#3F7F20] inline-flex items-center justify-center shrink-0 font-bold text-xs"
-                            aria-hidden="true"
-                          >
-                            {inisial(k.komoditas)}
-                          </span>
-                          <div>
-                            <p className="font-semibold text-[13px] text-[#121315] m-0">
-                              {k.komoditas}
-                            </p>
-                            <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                              {kota(k.wilayah)}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-4 px-2.5 tabular-nums font-bold text-[13px] text-[#121315]">
-                        {perKg(k.harga)}
-                      </td>
-                      <td className="py-4 px-2.5 tabular-nums">
-                        <p className="font-medium text-[#121315] m-0">
-                          {perKg(k.harga * data.faktorGrosir)}
-                        </p>
-                        <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                          ASUMSI
-                        </p>
-                      </td>
-                      <td className="py-4 px-2.5">
-                        <p className="font-medium text-[#121315] m-0">
-                          {sumberData(k.sumber)}
-                        </p>
-                        <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                          {tgl(k.tanggal)}
-                          {k.usang && (
-                            <span className="ml-2 inline-block rounded-full border border-amber-300 bg-amber-50 px-2 font-semibold text-amber-900">
-                              ! Data lama
-                            </span>
-                          )}
-                        </p>
-                      </td>
-                      <td className="py-4 px-2.5 tabular-nums">
-                        <p className="font-medium text-[#121315] m-0">
-                          {perKg(data.ongkosWilayah[k.wilayah])}
-                        </p>
-                        <p className="text-[11px] text-[#3F4142] m-0 mt-0.5">
-                          ASUMSI
-                        </p>
-                      </td>
-                      <td className="py-4 pl-2.5 pr-4 text-right whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-1 text-[11px] font-semibold tabular-nums ${(tren?.ubahPct ?? 0) < 0 ? "text-[#C62828]" : "text-[#3F7F20]"}`}
-                        >
-                          {tren ? persen(tren.ubahPct) : "–"}
-                        </span>
-                      </td>
+            {!baris.length && (
+              <p className="m-0 py-6 text-center text-xs text-[#525652]">Tidak ada data untuk pilihan ini. Ubah filter di atas.</p>
+            )}
+
+            <div className="flex flex-col gap-2.5 p-3 empty:hidden @[720px]:hidden">
+              {tampil.map((k) => (
+                <article key={`${k.komoditas}|${k.wilayah}`} className="flex flex-col gap-2 rounded-2xl bg-[#F6F8F5]/65 p-3 ring-1 ring-inset ring-[#E5E8E3]">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="m-0 text-[13px] font-semibold leading-snug text-[#161917]">{k.komoditas}</p>
+                      <p className="m-0 text-[11px] text-[#525652]">{kota(k.wilayah)}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="m-0 text-xs font-bold tabular-nums text-[#161917]">{perKg(k.harga)}</p>
+                      <p className="m-0 text-[10.5px] text-[#525652]">Eceran</p>
+                    </div>
+                  </div>
+                  <p className="m-0 text-[11px] tabular-nums text-[#525652]">
+                    Grosir {perKg(k.harga * data.faktorGrosir)} (ASUMSI) · Distribusi {perKg(data.ongkosWilayah[k.wilayah])} (ASUMSI)
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#525652]">
+                    <span>{sumberData(k.sumber)} · {tgl(k.tanggal)}</span>
+                    <span className="flex gap-1">{k.usang && usang}{tren(k.komoditas, k.wilayah)}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {baris.length > 0 && (
+              <div className="hidden overflow-x-auto @[720px]:block">
+                <table className="w-full min-w-[780px] border-collapse text-left @[980px]:min-w-0">
+                  <thead>
+                    <tr className="border-b border-[#E5E8E3] bg-[#F6F8F5]/40 text-[11px] font-semibold uppercase tracking-wider text-[#525652]">
+                      <th className="py-3.5 pl-4 pr-2 font-semibold">Komoditas</th>
+                      <th className="px-2 py-3.5 font-semibold">Harga Eceran</th>
+                      <th className="px-2 py-3.5 font-semibold">Grosir</th>
+                      <th className="px-2 py-3.5 font-semibold">Sumber &amp; Pembaruan</th>
+                      <th className="px-2 py-3.5 font-semibold">Biaya Distribusi</th>
+                      <th className="py-3.5 pl-2 pr-4 text-right font-semibold">Tren Bulanan</th>
                     </tr>
-                  );
-                })}
-              {!baris.length && (
-                <tr>
-                  <td colSpan={6} className="py-6 text-center text-[#3F4142]">
-                    Tidak ada data untuk pilihan ini.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                  </thead>
+                  <tbody className="divide-y divide-[#E5E8E3] text-xs">
+                    {tampil.map((k) => (
+                      <tr key={`${k.komoditas}|${k.wilayah}`} className="transition-colors hover:bg-[#F6F8F5]/50">
+                        <td className="py-3.5 pl-4 pr-2">
+                          <p className="m-0 text-[13px] font-semibold text-[#161917]">{k.komoditas}</p>
+                          <p className="m-0 mt-0.5 text-[11px] text-[#525652]">{kota(k.wilayah)}</p>
+                        </td>
+                        <td className="px-2 py-3.5 text-[13px] font-bold tabular-nums text-[#161917]">{perKg(k.harga)}</td>
+                        <td className="px-2 py-3.5 tabular-nums">
+                          <p className="m-0 font-medium text-[#161917]">{perKg(k.harga * data.faktorGrosir)}</p>
+                          <p className="m-0 mt-0.5 text-[11px] text-[#525652]">ASUMSI</p>
+                        </td>
+                        <td className="px-2 py-3.5">
+                          <p className="m-0 font-medium text-[#161917]">{sumberData(k.sumber)}</p>
+                          <p className="m-0 mt-0.5 flex items-center gap-2 text-[11px] text-[#525652]">{tgl(k.tanggal)}{k.usang && usang}</p>
+                        </td>
+                        <td className="px-2 py-3.5 tabular-nums">
+                          <p className="m-0 font-medium text-[#161917]">{perKg(data.ongkosWilayah[k.wilayah])}</p>
+                          <p className="m-0 mt-0.5 text-[11px] text-[#525652]">ASUMSI</p>
+                        </td>
+                        <td className="whitespace-nowrap py-3.5 pl-2 pr-4 text-right">{tren(k.komoditas, k.wilayah)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
 
-        {/* Footer Summary */}
-        <div className="px-5 py-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3F4142]">
-          <span>
-            Menampilkan {baris.length ? awal + 1 : 0}–{Math.min(awal + PER_HALAMAN, baris.length)} dari {baris.length} harga
-          </span>
-          <nav aria-label="Halaman tabel harga" className="flex items-center gap-1.5">
-            {[
-              { teks: "‹", ke: halaman - 1, label: "Halaman sebelumnya" },
-              ...nomor.flatMap((n, i) => [
-                ...(i && n - nomor[i - 1] > 1 ? [{ teks: "…", ke: 0, label: "" }] : []),
-                { teks: String(n), ke: n, label: `Halaman ${n}` },
-              ]),
-              { teks: "›", ke: halaman + 1, label: "Halaman berikutnya" },
-            ].map((t, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={t.label || undefined}
-                aria-current={t.teks === String(halaman) ? "page" : undefined}
-                disabled={t.ke < 1 || t.ke > jumlahHalaman}
-                onClick={() => setHalaman(t.ke)}
-                className={`min-w-8 h-8 rounded-full border border-[#EFEFEF] px-2 font-semibold disabled:opacity-40 ${t.teks === String(halaman) ? "bg-[#121315] text-white" : "bg-white text-[#121315]"}`}
-              >
-                {t.teks}
-              </button>
-            ))}
-          </nav>
-          <span>
-            Catatan: Harga eceran hanya referensi konsumen akhir, bukan harga
-            jual petani.
-          </span>
+            <KakiTabel
+              rentang={`${baris.length ? awal + 1 : 0}–${Math.min(awal + PER_HALAMAN, baris.length)} dari ${baris.length} harga`}
+              ringkasan={[
+                { nilai: baris.length - nLama, label: "data terbaru", titik: "bg-[#3D8B40]", hijau: true },
+                { nilai: nLama, label: "data lama", titik: "bg-amber-500" },
+                { nilai: new Set(baris.map((b) => b.komoditas)).size, label: "komoditas", titik: "bg-[#161917]" },
+              ]}
+              halaman={halaman}
+              total={jumlahHalaman}
+              onHalaman={setHalaman}
+            />
+          </section>
+
+          <p className="m-0 rounded-[20px] border border-[#E5E8E3] bg-[#F6F8F5]/80 p-3.5 text-xs leading-relaxed text-[#525652] sm:px-5">
+            Kategori harga mengikuti sumber dataset (WFP).{" "}
+            <strong className="font-semibold text-[#161917]">Harga eceran bukan harga yang diterima petani.</strong>
+          </p>
         </div>
-      </section>
-    </main>
+      </main>
+    </>
   );
 }

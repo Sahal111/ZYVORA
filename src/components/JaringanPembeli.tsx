@@ -8,6 +8,7 @@ import {
   TAB_PEMBELI as TAB,
 } from "@/lib/matching";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
+import { KakiTabel } from "./KontrolTabel";
 import {
   BarisProspek,
   CariProspek,
@@ -60,6 +61,8 @@ const OPSI_SUMBER: OpsiDropdown[] = [
   { value: "Rekomendasi Mitra", label: "Rekomendasi Mitra" },
 ];
 
+const PER_HALAMAN = 6;
+
 export function JaringanPembeli({
   prospek,
   komoditas,
@@ -70,6 +73,7 @@ export function JaringanPembeli({
   ditawarkan?: Record<string, number>;
 }) {
   const [status, setStatus] = useState("all");
+  const [halaman, setHalaman] = useState(1);
   const [cari, setCari] = useState("");
   const [komoditasPilih, setKomoditasPilih] = useState("");
   const [buka, setBuka] = useState(false);
@@ -113,6 +117,11 @@ export function JaringanPembeli({
   const total = prospek.length;
   const daftarTampil = prospek.filter(tampil);
   const tampilCount = daftarTampil.length;
+  const jumlahHalaman = Math.max(1, Math.ceil(tampilCount / PER_HALAMAN));
+  const halamanAman = Math.min(halaman, jumlahHalaman);
+  const awal = (halamanAman - 1) * PER_HALAMAN;
+  const daftarHalaman = daftarTampil.slice(awal, awal + PER_HALAMAN);
+  const idHalaman = new Set(daftarHalaman.map((p) => p.id));
   const adaFilter = status !== "all" || !!komoditasPilih || !!cari.trim();
 
   const hariIni = new Intl.DateTimeFormat("id-ID", {
@@ -455,8 +464,8 @@ export function JaringanPembeli({
                   <strong className="font-rubik font-semibold text-[#121315]">
                     Direct Outreach
                   </strong>{" "}
-                  · Hubungi calon pembeli langsung setelah penawaran jual
-                  disetujui petani.
+                  <span className="sm:hidden">: Hubungi pembeli setelah penawaran disetujui.</span>
+                  <span className="hidden sm:inline">· Hubungi calon pembeli langsung setelah penawaran jual disetujui petani.</span>
                 </p>
               </div>
 
@@ -479,8 +488,8 @@ export function JaringanPembeli({
                   <strong className="font-rubik font-semibold text-[#121315]">
                     Aturan Prospek
                   </strong>{" "}
-                  · Prospek temuan internet belum diverifikasi aplikasi. Periksa
-                  sendiri sebelum bertransaksi.
+                  <span className="sm:hidden">: Prospek internet belum diverifikasi aplikasi.</span>
+                  <span className="hidden sm:inline">· Prospek temuan internet belum diverifikasi aplikasi. Periksa sendiri sebelum bertransaksi.</span>
                 </p>
               </div>
             </div>
@@ -499,7 +508,8 @@ export function JaringanPembeli({
               <div className="flex min-w-0 shrink-0 flex-col gap-1">
                 <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                   <h2 className="m-0 truncate font-rubik text-sm font-bold tracking-normal text-[#121315] sm:text-[16px] sm:leading-[23px]">
-                    Daftar Prospek &amp; Pembeli
+                    <span className="sm:hidden">Daftar Pembeli</span>
+                    <span className="hidden sm:inline">Daftar Prospek &amp; Pembeli</span>
                   </h2>
                   <span className="shrink-0 text-[11px] font-medium tabular-nums text-[#3F4142] sm:text-xs">
                     · {total} Entitas
@@ -543,13 +553,16 @@ export function JaringanPembeli({
                     badgeText={`${total} Entitas`}
                     options={opsiStatus}
                     value={status}
-                    onChange={setStatus}
+                    onChange={(v) => {
+                      setStatus(v);
+                      setHalaman(1);
+                    }}
                     fullWidth
                     align="left"
                     iconBare
                     showSelectedCount
                     popoverWidthClass="w-56"
-                    triggerClassName="px-3 py-2 hover:bg-[#F7F8F7]/40 hover:ring-[#121315]/25 sm:px-3.5"
+                    triggerClassName="px-3 py-2 hover:bg-[#F7F8F7]/40 hover:ring-[#121315]/25 max-sm:gap-1 max-sm:px-2.5 max-sm:text-[11px] sm:px-3.5"
                     leadingIcon={
                       <svg
                         width="13"
@@ -575,12 +588,15 @@ export function JaringanPembeli({
                     badgeText={`${komoditas.length} Jenis`}
                     options={opsiFilterKomoditas}
                     value={komoditasPilih}
-                    onChange={setKomoditasPilih}
+                    onChange={(v) => {
+                      setKomoditasPilih(v);
+                      setHalaman(1);
+                    }}
                     fullWidth
                     align="right"
                     iconBare
                     popoverWidthClass="w-52"
-                    triggerClassName="px-3 py-2 hover:bg-[#F7F8F7]/40 hover:ring-[#121315]/25 sm:px-3.5"
+                    triggerClassName="px-3 py-2 hover:bg-[#F7F8F7]/40 hover:ring-[#121315]/25 max-sm:gap-1 max-sm:px-2.5 max-sm:text-[11px] sm:px-3.5"
                     leadingIcon={
                       <svg
                         width="13"
@@ -621,7 +637,10 @@ export function JaringanPembeli({
                     id="buyer-search"
                     type="search"
                     value={cari}
-                    onChange={(e) => setCari(e.target.value)}
+                    onChange={(e) => {
+                      setCari(e.target.value);
+                      setHalaman(1);
+                    }}
                     aria-label="Cari pembeli"
                     placeholder="Cari usaha, lokasi, komoditas..."
                     className="w-full rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/50 py-2 pl-9 pr-4 text-xs text-[#121315] transition-all placeholder:text-[#3F4142] hover:bg-[#F7F8F7]/75 focus:border-[#57A530] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#57A530]/15"
@@ -635,7 +654,7 @@ export function JaringanPembeli({
               id="buyer-mobile-list"
               className="flex flex-col gap-2.5 bg-white p-3 @[720px]:hidden"
             >
-              {daftarTampil.map((p) => (
+              {daftarHalaman.map((p) => (
                 <KartuProspek
                   key={p.id}
                   p={p}
@@ -669,7 +688,7 @@ export function JaringanPembeli({
                     <BarisProspek
                       key={p.id}
                       p={p}
-                      tampil={tampil}
+                      tampil={(x) => idHalaman.has(x.id)}
                       ditawarkanKg={
                         ditawarkan[p.commodity.trim().toLowerCase()] ?? 0
                       }
@@ -718,6 +737,7 @@ export function JaringanPembeli({
                       setStatus("all");
                       setKomoditasPilih("");
                       setCari("");
+                      setHalaman(1);
                     }}
                     className="mt-3 inline-flex cursor-pointer items-center rounded-full border border-[#EFEFEF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#57A530]"
                   >
@@ -727,40 +747,23 @@ export function JaringanPembeli({
               </div>
             )}
 
-            {/* Clean Table Footer Summary */}
-            <div
-              id="buyer-footer-summary"
-              className="flex flex-col gap-1.5 rounded-b-[20px] border-t border-[#EFEFEF]/70 bg-[#F7F8F7]/75 p-3.5 text-[11px] text-[#3F4142] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:bg-[#F7F8F7]/20 sm:px-5 sm:py-3.5"
-            >
-              <span>
-                Menampilkan{" "}
-                <strong className="font-semibold tabular-nums text-[#121315]">
-                  {tampilCount} dari {total} entitas
-                </strong>{" "}
-                dari temuan internet &amp; input manual
-              </span>
-              <span className="tabular-nums">
-                <strong className="font-semibold text-[#3F7F20]">
-                  {aktif} Active
-                </strong>{" "}
-                ·{" "}
-                <strong className="font-semibold text-[#121315]">
-                  {terverifikasi} Verified
-                </strong>{" "}
-                ·{" "}
-                <strong className="font-semibold text-[#121315]">
-                  {perluDitinjau} Prospect/Qualified
-                </strong>{" "}
-                ·{" "}
-                <strong className="font-semibold text-[#3F4142]">
-                  {riwayatCount} Riwayat
-                </strong>{" "}
-                ·{" "}
-                <strong className="font-semibold text-[#3F4142]">
-                  {nonaktif} Inactive
-                </strong>
-              </span>
-            </div>
+            <KakiTabel
+              rentang={`${tampilCount ? awal + 1 : 0}–${awal + daftarHalaman.length} dari ${tampilCount} entitas`}
+              ringkasan={[
+                { nilai: aktif, label: "Active", titik: "bg-[#3D8B40]", hijau: true },
+                { nilai: terverifikasi, label: "Verified", titik: "bg-[#161917]" },
+                { nilai: perluDitinjau, label: "Prospect/Qualified", titik: "bg-amber-500" },
+                { nilai: riwayatCount, label: "Riwayat", titik: "bg-[#9A9E99]" },
+                { nilai: nonaktif, label: "Inactive", titik: "bg-[#A2A8A1]" },
+              ]}
+              ubin={[
+                { label: "Aktif", teks: `${aktif} Mitra`, titik: "bg-[#3D8B40]", hijau: true },
+                { label: "Ditinjau", teks: `${perluDitinjau} Prospek`, titik: "bg-[#161917]" },
+              ]}
+              halaman={halamanAman}
+              total={jumlahHalaman}
+              onHalaman={setHalaman}
+            />
           </section>
         </div>
 

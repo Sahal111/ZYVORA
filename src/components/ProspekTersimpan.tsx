@@ -787,12 +787,20 @@ export function CariProspek({
           </span>
           <div className="min-w-0">
             <p className="m-0 font-rubik text-xs font-semibold text-[#121315]">
-              Temukan Prospek Baru lewat Google Maps
+              <span className="sm:hidden">Temukan Prospek di Google Maps</span>
+              <span className="hidden sm:inline">Temukan Prospek Baru lewat Google Maps</span>
             </p>
             <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] [text-wrap:balance]">
-              {pilihan.length > 0
-                ? "Pilih komoditas panen untuk mencari grosir, pasar induk, atau distributor potensial di sekitar Anda."
-                : "Isi daftar komoditas di halaman Profil terlebih dahulu agar dapat mencari prospek."}
+              {pilihan.length > 0 ? (
+                <>
+                  <span className="sm:hidden">Cari grosir, pasar induk, atau distributor potensial.</span>
+                  <span className="hidden sm:inline">
+                    Pilih komoditas panen untuk mencari grosir, pasar induk, atau distributor potensial di sekitar Anda.
+                  </span>
+                </>
+              ) : (
+                "Isi daftar komoditas di halaman Profil terlebih dahulu agar dapat mencari prospek."
+              )}
             </p>
           </div>
         </div>
@@ -802,7 +810,7 @@ export function CariProspek({
             e.preventDefault();
             cari();
           }}
-          className="flex w-full shrink-0 flex-col gap-2 sm:flex-row sm:items-center @[780px]:w-auto @[780px]:min-w-[380px]"
+          className="flex w-full shrink-0 items-center gap-2 @[780px]:w-auto @[780px]:min-w-[380px]"
         >
           <div className="min-w-0 flex-1 sm:min-w-[210px]">
             <DropdownPil
@@ -860,7 +868,9 @@ export function CariProspek({
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <span>{sibuk ? "Mencari…" : "Cari di Google Maps"}</span>
+            <span>
+              {sibuk ? "Mencari…" : <>Cari<span className="hidden sm:inline"> di Google Maps</span></>}
+            </span>
           </button>
         </form>
       </div>
@@ -1681,175 +1691,59 @@ export function KartuProspek({
   onToast?: (msg: string) => void;
 }) {
   const aksi = useAksiProspek(p, onToast);
-  const { meta, langkah, perluKontak, infoRingkas } = aksi;
+  const { meta, infoRingkas } = aksi;
   const volLabel = p.cocok
     ? `Cocok ${formatKg(p.cocok.cocokKg)}`
     : p.volume_kg
       ? formatKg(p.volume_kg)
-      : null;
-  const stepFraction = meta.stepNum ? `${meta.stepNum}/4` : "Arsip";
+      : "–";
 
+  // Aksi lain (penawaran, kontak, tahap) ada di menu ⋮ dan jendela detail.
   return (
-    <article className="flex flex-col gap-2.5 rounded-2xl bg-[#F6F8F5]/65 p-3 ring-1 ring-inset ring-[#EFEFEF]">
+    <article className="flex flex-col gap-2 rounded-2xl bg-[#F6F8F5]/65 p-3 ring-1 ring-inset ring-[#E5E8E3]">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <button
             type="button"
             onClick={aksi.bukaDetail}
-            className="block max-w-full cursor-pointer break-words border-0 bg-transparent p-0 text-left text-[13px] font-semibold leading-snug text-[#121315] hover:text-[#3F7F20]"
+            className="block max-w-full cursor-pointer break-words border-0 bg-transparent p-0 text-left text-[13px] font-semibold leading-snug text-[#161917] hover:text-[#27642A]"
           >
             {p.name}
           </button>
-          <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142]">
+          <p className="m-0 text-[11px] text-[#525652]">
             {p.type} · {p.location}
           </p>
-          <p className="m-0 mt-0.5 text-[10.5px] tabular-nums text-[#3F4142]">
-            {p.jarakKm == null
-              ? "Jarak belum diketahui"
-              : `±${p.jarakKm} km garis lurus`}
-          </p>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
-          <span
-            className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[10.5px] font-semibold shadow-[0_1px_2px_rgba(22,25,23,0.03)] ${meta.badgeClass}`}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`}
-              aria-hidden="true"
-            />
-            <span>{meta.label}</span>
-          </span>
-          <span
-            className={`text-[10px] font-semibold tabular-nums ${
-              p.tahap === "active" ? "text-[#3F7F20]" : "text-[#3F4142]"
-            }`}
-          >
-            {stepFraction}
-          </span>
+        <div className="shrink-0 text-right tabular-nums">
+          <p className={`m-0 text-xs font-bold leading-snug ${p.cocok ? "text-[#27642A]" : "text-[#161917]"}`}>
+            {volLabel}
+          </p>
+          <p className="m-0 text-[10.5px] text-[#525652]">{p.commodity}</p>
         </div>
       </div>
 
-      {/* 4-segment lifecycle progress bar matching table */}
-      <div className="grid w-full grid-cols-4 gap-1" aria-hidden="true">
+      <div className="grid w-full grid-cols-4 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
         {[1, 2, 3, 4].map((n) => (
-          <span
-            key={n}
-            className={`h-1 rounded-full ${
-              meta.stepNum >= n ? meta.barClass : "bg-white ring-1 ring-inset ring-[#EFEFEF]"
-            }`}
-          />
+          <span key={n} className={`h-1.5 ${meta.stepNum >= n ? meta.barClass : "bg-[#E5E8E3]"}`} />
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 rounded-xl bg-white p-2.5 text-xs ring-1 ring-inset ring-[#EFEFEF]/80">
-        <div className="min-w-0">
-          <p className="m-0 text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
-            Kebutuhan
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <div className="min-w-0 leading-tight tabular-nums">
+          <p className="m-0 truncate text-[11px] text-[#525652]">
+            {p.phone || p.email || "Kontak belum ada"}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-1">
-            <span className="inline-flex max-w-full items-center truncate rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5 text-[10.5px] font-semibold text-[#121315]">
-              {p.commodity}
-            </span>
-            {volLabel && (
-              <span className="inline-flex items-center rounded-full border border-[#57A530]/20 bg-[#57A530]/5 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums text-[#3F7F20]">
-                {volLabel}
-              </span>
-            )}
-          </div>
-          {p.price_per_kg != null && (
-            <p className="m-0 mt-1 text-[10.5px] tabular-nums text-[#3F4142]">
-              {perKg(Number(p.price_per_kg))}
-            </p>
-          )}
-        </div>
-        <div className="min-w-0">
-          <p className="m-0 text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
-            Status &amp; Detail
+          <p className={`m-0 mt-0.5 text-[10.5px] ${infoRingkas.cls}`}>
+            {meta.stepNum ? `${meta.stepNum}/4` : "Arsip"} · {infoRingkas.teks}
           </p>
-          <p className={`m-0 mt-1 text-[11px] font-medium leading-snug ${infoRingkas.cls}`}>
-            {infoRingkas.teks}
-          </p>
-          <button
-            type="button"
-            onClick={aksi.bukaDetail}
-            className="mt-1 inline-block cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-[#3F7F20] hover:underline"
-          >
-            Lihat Detail →
-          </button>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3F4142]">
-        <span className="min-w-0 flex-1 truncate">
-          {p.source} · {p.phone || p.email || "Kontak belum ada"}
-        </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5">
-          <a
-            href={aksi.urlPeriksa}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-full border border-[#57A530]/20 bg-[#57A530]/5 px-2 py-0.5 text-[10.5px] font-semibold text-[#3F7F20]"
-          >
-            Periksa ↗
-          </a>
-          {!p.phone && !p.email && (
-            <button
-              type="button"
-              onClick={aksi.bukaKontak}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#EFEFEF] bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[#3F4142]"
-            >
-              Isi Kontak
-            </button>
-          )}
-        </span>
-      </div>
-
-      <div className="flex items-center justify-between gap-2 border-t border-[#EFEFEF]/80 pt-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          {langkah === "aktifkan" && (
-            <button
-              type="button"
-              disabled={aksi.sibuk}
-              onClick={() => aksi.setStatus("berminat")}
-              className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#121315] disabled:opacity-50"
-            >
-              Aktifkan Lagi
-            </button>
-          )}
-          {(langkah === "kualifikasi" ||
-            langkah === "verifikasi" ||
-            langkah === "permintaan") && (
-            <button
-              type="button"
-              onClick={perluKontak ? aksi.bukaKontak : aksi.bukaMaju}
-              className="cursor-pointer rounded-full bg-[#121315] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#252C24]"
-            >
-              {perluKontak ? "Isi Kontak" : meta.teksAksi}
-            </button>
-          )}
-          {langkah === "tawarkan" && p.offer_id == null && (
-            <button
-              type="button"
-              onClick={aksi.bukaTawar}
-              className="cursor-pointer rounded-full bg-[#121315] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#252C24]"
-            >
-              Buat Penawaran
-            </button>
-          )}
-          {p.offer_id != null && langkah !== "aktifkan" && (
-            <a
-              href={`/dasbor/penawaran?lihat=${p.offer_id}`}
-              className="rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#121315]"
-            >
-              Lihat Penawaran
-            </a>
-          )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold ${meta.badgeClass}`}>
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dotClass}`} aria-hidden="true" />
+            <span>{meta.label}</span>
+          </span>
+          <MenuAksiBaris labelHeader={meta.label} namaPembeli={p.name} items={aksi.buatItemMenu()} />
         </div>
-        <MenuAksiBaris
-          labelHeader={meta.label}
-          namaPembeli={p.name}
-          items={aksi.buatItemMenu()}
-        />
       </div>
 
       {aksi.galat && !aksi.detail && (
