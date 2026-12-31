@@ -5,18 +5,38 @@ import { createTransport } from "nodemailer";
 import { jalankanProaktif, type BeriTahu } from "../src/agent/proaktif";
 import { modelAgen } from "../src/api/instance";
 
+// Email memakai tabel dan style inline karena Gmail mengabaikan sebagian besar CSS lain.
+function htmlEmail(komoditas: string, url: string) {
+  const k = komoditas.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const tombol = url
+    ? `<a href="${url}" style="display:inline-block;background:#d2281e;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:8px">Periksa draf</a>`
+    : "";
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3ec;padding:24px 12px;font-family:Arial,sans-serif">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fbfcf8;border:1px solid #d3d9c8;border-radius:12px">
+<tr><td style="background:#12301f;color:#ffffff;padding:18px 24px;border-radius:12px 12px 0 0;font-size:20px;font-weight:bold">Zyvoplan</td></tr>
+<tr><td style="padding:24px;color:#12301f;font-size:15px;line-height:1.6">
+<p style="margin:0 0 12px;font-size:19px;font-weight:bold">Draf penawaran ${k} siap diperiksa</p>
+<p style="margin:0 0 20px">Agen menyiapkan draf ini untuk Anda. <b>Belum ada yang dikirim ke pembeli</b> sebelum Anda menyetujuinya.</p>
+${tombol}
+<p style="margin:24px 0 0;font-size:12px;color:#5a6a5e">Anda menerima email ini karena akun Anda terdaftar di agen otomatis Zyvoplan.</p>
+</td></tr></table>
+</td></tr></table>`;
+}
+
 // Tanpa SMTP_USER dan SMTP_PASS (App Password Gmail), agen tetap jalan tanpa email.
 function pengirim(): BeriTahu | undefined {
   const { SMTP_USER: user, SMTP_PASS: pass, APP_URL } = process.env;
   if (!user || !pass) return undefined;
   const smtp = createTransport({ service: "gmail", auth: { user, pass } });
-  const tautan = APP_URL ? `\n${APP_URL.replace(/\/$/, "")}/dasbor/ai-agent\n` : "";
+  const url = APP_URL ? `${APP_URL.replace(/\/$/, "")}/dasbor/ai-agent` : "";
   return (to, komoditas) =>
     smtp.sendMail({
       from: `Zyvoplan <${user}>`,
       to,
       subject: `Draf penawaran ${komoditas} menunggu persetujuan Anda`,
-      text: `Agen Zyvoplan menyiapkan draf penawaran ${komoditas}. Belum ada yang dikirim ke pembeli.\n\nPeriksa lalu setujui atau tolak di halaman AI Agent.\n${tautan}`,
+      text: `Agen Zyvoplan menyiapkan draf penawaran ${komoditas}. Belum ada yang dikirim ke pembeli.\n\nPeriksa lalu setujui atau tolak di halaman AI Agent.\n${url}`,
+      html: htmlEmail(komoditas, url),
     });
 }
 
