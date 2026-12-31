@@ -16,6 +16,7 @@ import {
   saveSettings,
   setCropActive,
 } from "@/lib/profile";
+import { getSupabase } from "@/lib/supabase";
 import { requireUser } from "../session";
 
 export type ProfilState = { galat?: string[]; ok?: boolean };
@@ -130,4 +131,14 @@ export async function ubahSandi(
         "Kata sandi baru terlalu lemah atau sama dengan kata sandi saat ini.",
     };
   return { galat: "Gagal memperbarui kata sandi. Coba lagi nanti." };
+}
+
+export async function simpanFoto(data: FormData): Promise<{ galat?: string }> {
+  const { userId } = await requireUser();
+  const foto = data.get("foto");
+  if (!(foto instanceof File) || foto.size > 1024 * 1024) return { galat: "Foto tidak valid atau terlalu besar." };
+  const isi = new Uint8Array(await foto.arrayBuffer());
+  if (isi[0] !== 0xff || isi[1] !== 0xd8 || isi[2] !== 0xff) return { galat: "Berkas bukan gambar JPEG." };
+  const { error } = await getSupabase().storage.from("foto-profil").upload(userId, isi, { contentType: "image/jpeg", upsert: true });
+  return error ? { galat: "Foto gagal disimpan. Coba lagi." } : {};
 }

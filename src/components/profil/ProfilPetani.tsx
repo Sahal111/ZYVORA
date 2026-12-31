@@ -1,6 +1,7 @@
 "use client";
 
 import { Inisial } from "@/components/Inisial";
+import { UnggahFoto } from "./UnggahFoto";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -536,7 +537,7 @@ export function ProfilPetani({
                 aria-hidden="true"
               />
               <div className="relative z-10 flex items-center gap-3 sm:gap-4 min-w-0">
-                <Inisial nama={nama} className="w-14 h-14 rounded-full ring-2 ring-[#57A530]/35 shrink-0" />
+                <UnggahFoto nama={nama} />
                 <div className="flex flex-col gap-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
