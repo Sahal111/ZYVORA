@@ -152,7 +152,9 @@
   color: #FFFFFF;
 }
 .sidebar-nav-item.is-active::before,
-.sidebar-nav-item.is-active::after {
+.sidebar-nav-item.is-active::after,
+.sidebar-indikator::before,
+.sidebar-indikator::after {
   content: "";
   position: absolute;
   right: 0;
@@ -161,15 +163,40 @@
   background: transparent;
   pointer-events: none;
 }
-.sidebar-nav-item.is-active::before {
+.sidebar-nav-item.is-active::before,
+.sidebar-indikator::before {
   top: -20px;
   border-bottom-right-radius: 20px;
   box-shadow: 6px 6px 0 6px #FFFFFF;
 }
-.sidebar-nav-item.is-active::after {
+.sidebar-nav-item.is-active::after,
+.sidebar-indikator::after {
   bottom: -20px;
   border-top-right-radius: 20px;
   box-shadow: 6px -6px 0 6px #FFFFFF;
+}
+
+/* Satu penanda putih yang meluncur, supaya lekukannya tidak patah saat pindah menu. */
+.sidebar-indikator {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 0;
+  border-radius: 9999px 0 0 9999px;
+  background-color: #FFFFFF;
+  pointer-events: none;
+  transition: transform 0.36s cubic-bezier(0.2, 0, 0, 1), height 0.36s cubic-bezier(0.2, 0, 0, 1);
+}
+.sidebar-nav[data-siap] .sidebar-nav-item.is-active {
+  background-color: transparent;
+  transition: color 0.2s ease 0.14s;
+}
+.sidebar-nav[data-siap] .sidebar-nav-item.is-active::before,
+.sidebar-nav[data-siap] .sidebar-nav-item.is-active::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-indikator { transition: none; }
 }
 
 /* Scrollbar tipis untuk daftar stok komoditas dan sidebar pada layar pendek. */

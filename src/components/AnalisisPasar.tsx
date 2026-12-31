@@ -181,16 +181,24 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
           <MobileBrand />
         </div>
         <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3]">
-          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#3D8B40]" aria-hidden="true">
+          <span
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#3D8B40]"
+            aria-hidden="true"
+          >
             <Ikon className="h-3 w-3">{IKON_KALENDER}</Ikon>
           </span>
-          <span className="whitespace-nowrap tabular-nums">{tgl(tanggalKini)}</span>
+          <span className="whitespace-nowrap tabular-nums">
+            {tgl(tanggalKini)}
+          </span>
         </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
         <div className="@container flex min-w-0 flex-col gap-4 sm:gap-5">
-          <header id="ringkasan-pasar" className="flex flex-wrap items-center justify-between gap-3 lg:border-b lg:border-[#E5E8E3] lg:pb-4">
+          <header
+            id="ringkasan-pasar"
+            className="flex flex-wrap items-center justify-between gap-3 lg:border-b lg:border-[#E5E8E3] lg:pb-4"
+          >
             <div className="flex min-w-0 flex-col gap-0.5 lg:gap-1">
               <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#161917] sm:text-[22px] lg:text-[26px] lg:leading-[34px] lg:tracking-normal">
                 Analisis Pasar
@@ -200,87 +208,162 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
               </p>
             </div>
             <div className="hidden items-center gap-2.5 rounded-full border border-[#E5E8E3] bg-white py-1.5 pl-1.5 pr-3.5 text-[14px] leading-5 text-[#161917] shadow-[0_1px_3px_rgba(17,21,18,0.03)] lg:inline-flex">
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#27642A]" aria-hidden="true">
+              <span
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#27642A]"
+                aria-hidden="true"
+              >
                 <Ikon className="h-3.5 w-3.5">{IKON_KALENDER}</Ikon>
               </span>
-              <span className="whitespace-nowrap font-semibold tabular-nums">Data: {tgl(tanggalKini)}</span>
+              <span className="whitespace-nowrap font-semibold tabular-nums">
+                Data: {tgl(tanggalKini)}
+              </span>
             </div>
           </header>
 
           {tanggalKini && dataUsang(tanggalKini) && (
-            <div role="status" className="rounded-[20px] border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900 sm:px-5">
+            <div
+              role="status"
+              className="rounded-[20px] border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900 sm:px-5"
+            >
               <p className="m-0 font-semibold">Data {d.nama} sudah lama</p>
-              <p className="m-0">Harga terakhir: {tgl(tanggalKini)}. Jangan dipakai sebagai harga saat ini.</p>
+              <p className="m-0">
+                Harga terakhir: {tgl(tanggalKini)}. Jangan dipakai sebagai harga
+                saat ini.
+              </p>
             </div>
           )}
 
-          <section aria-label="Ringkasan Harga Pasar" className="grid grid-cols-2 gap-2 sm:gap-4 @[860px]:grid-cols-4">
+          <section
+            aria-label="Ringkasan Harga Pasar"
+            className="grid grid-cols-2 gap-2 sm:gap-4 @[860px]:grid-cols-4"
+          >
             {kpi.map((k) => (
               <article
                 key={k.id}
                 className={`${KARTU} ${k.gelap ? "border-[#161917] bg-[#161917] text-white shadow-[0_2px_6px_rgba(23,25,24,0.08)]" : "border-[#E5E8E3] bg-white text-[#161917] shadow-[0_1px_2px_rgba(23,25,24,0.04)]"}`}
               >
                 <div className="flex min-w-0 items-center justify-between gap-1 sm:gap-2">
-                  <span className={`min-w-0 truncate text-[9px] font-semibold uppercase sm:text-xs sm:tracking-wider ${k.gelap ? "text-white/80" : "text-[#525652]"}`}>
+                  <span
+                    className={`min-w-0 truncate text-[9px] font-semibold uppercase sm:text-xs sm:tracking-wider ${k.gelap ? "text-white/80" : "text-[#525652]"}`}
+                  >
                     {k.judul}
                   </span>
-                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white sm:h-8 sm:w-8 ${k.gelap ? "border border-white/15 bg-[#3D8B40]" : "bg-[#161917]"}`} aria-hidden="true">
+                  <span
+                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white sm:h-8 sm:w-8 ${k.gelap ? "border border-white/15 bg-[#3D8B40]" : "bg-[#161917]"}`}
+                    aria-hidden="true"
+                  >
                     <Ikon>{k.ikon}</Ikon>
                   </span>
                 </div>
                 <div className="flex min-w-0 flex-col gap-0.5 sm:gap-1">
-                  <p id={k.id} className="m-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums min-[390px]:text-[14px] sm:text-lg @[860px]:text-[21px]" title={k.nilai}>
+                  <p
+                    id={k.id}
+                    className="m-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums min-[390px]:text-[14px] sm:text-lg @[860px]:text-[21px]"
+                    title={k.nilai}
+                  >
                     {k.nilai}
                   </p>
                   <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className={`${LENCANA} max-sm:px-1.5 max-sm:text-[9px] ${k.gelap ? "bg-white/10 text-white ring-1 ring-inset ring-white/20" : LENCANA_NETRAL}`}>
+                    <span
+                      className={`${LENCANA} max-sm:px-1.5 max-sm:text-[9px] ${k.gelap ? "bg-white/10 text-white ring-1 ring-inset ring-white/20" : LENCANA_NETRAL}`}
+                    >
                       {k.lencana}
                     </span>
-                    <span className={`truncate text-[9.5px] sm:text-xs ${k.gelap ? "text-white/75" : "text-[#525652]"}`}>{k.ket}</span>
+                    <span
+                      className={`truncate text-[9.5px] sm:text-xs ${k.gelap ? "text-white/75" : "text-[#525652]"}`}
+                    >
+                      {k.ket}
+                    </span>
                   </div>
                 </div>
               </article>
             ))}
           </section>
 
-          <section aria-label="Cuaca dan Biaya Distribusi" className="grid gap-4 sm:gap-5 @[720px]:grid-cols-2">
-            <article className={`${PANEL} flex flex-col gap-2 p-3.5 sm:p-5`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className={JUDUL_PANEL}>Cuaca {kota(data.asal)}</h2>
-                <span className={`${LENCANA} ${LENCANA_NETRAL}`}>
-                  {data.cuaca ? `${data.cuaca.suhu} · ${data.cuaca.label}` : "Tidak tersedia"}
-                </span>
+          <section
+            aria-label="Cuaca dan Biaya Distribusi"
+            className="px-1 py-0.5"
+          >
+            <div className="flex flex-col gap-1.5 @[720px]:flex-row @[720px]:items-center @[720px]:justify-between @[720px]:gap-5">
+              <div className="flex min-w-0 items-start gap-2 @[720px]:items-center">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="mt-0.5 shrink-0 text-[#3F4142] @[720px]:mt-0"
+                  aria-hidden="true"
+                >
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                </svg>
+                <p className="m-0 text-[10.5px] leading-snug text-[#3F4142] sm:text-[11px] [text-wrap:balance]">
+                  <strong className="font-rubik font-semibold text-[#121315]">
+                    Cuaca {kota(data.asal)}
+                  </strong>
+                  {" · "}
+                  {data.cuaca ? (
+                    <>
+                      {data.cuaca.suhu} {data.cuaca.label}.{" "}
+                      {data.cuaca.keterangan}.{" "}
+                      {data.cuaca.hujan
+                        ? "Ada potensi hujan."
+                        : "Tidak ada hujan pada prakiraan."}
+                      {data.cuaca.basi ? " (data cache)" : ""} Sumber: BMKG.
+                    </>
+                  ) : (
+                    <>
+                      Isi kode wilayah BMKG di{" "}
+                      <Link
+                        href="/profil"
+                        className="font-semibold text-[#27642A] underline"
+                      >
+                        profil
+                      </Link>{" "}
+                      untuk melihat prakiraan.
+                    </>
+                  )}
+                </p>
               </div>
-              <p className="m-0 text-xs leading-relaxed text-[#525652]">
-                {data.cuaca ? (
-                  <>
-                    {data.cuaca.keterangan}.{" "}
-                    {data.cuaca.hujan ? "Ada potensi hujan." : "Tidak ada hujan pada prakiraan."}
-                    {data.cuaca.basi ? " (data cache)" : ""} Sumber: BMKG.
-                  </>
-                ) : (
-                  <>
-                    Isi kode wilayah BMKG di{" "}
-                    <Link href="/profil" className="font-semibold text-[#27642A] underline">profil</Link>{" "}
-                    untuk melihat prakiraan.
-                  </>
-                )}
-              </p>
-            </article>
-            <article className={`${PANEL} flex flex-col gap-2 p-3.5 sm:p-5`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className={JUDUL_PANEL}>Biaya Distribusi</h2>
-                <span className={`${LENCANA} bg-[#EBF5E9] text-[#27642A]`}>ASUMSI</span>
+
+              <div className="flex min-w-0 items-start gap-2 @[720px]:items-center">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="mt-0.5 shrink-0 text-[#3F4142] @[720px]:mt-0"
+                  aria-hidden="true"
+                >
+                  <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7" />
+                  <circle cx="5.5" cy="18.5" r="2.5" />
+                  <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+                <p className="m-0 text-[10.5px] leading-snug tabular-nums text-[#3F4142] sm:text-[11px] [text-wrap:balance]">
+                  <strong className="font-rubik font-semibold text-[#121315]">
+                    Biaya Distribusi (ASUMSI)
+                  </strong>
+                  {" · "}
+                  {ongkosTeks}
+                </p>
               </div>
-              <p className="m-0 text-xs leading-relaxed tabular-nums text-[#525652]">{ongkosTeks}</p>
-            </article>
+            </div>
           </section>
 
           <section id="tabel-analisis" className={`${PANEL} flex flex-col`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E5E8E3] p-3.5 sm:px-5 sm:py-4">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <h2 className={JUDUL_PANEL}>Referensi Harga Komoditas</h2>
-                <span className="text-[11px] font-medium tabular-nums text-[#525652] sm:text-xs">· {baris.length} harga</span>
+                <span className="text-[11px] font-medium tabular-nums text-[#525652] sm:text-xs">
+                  · {baris.length} harga
+                </span>
               </div>
               <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 {pilihanFilter.map((f) => (
@@ -300,28 +383,45 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
             </div>
 
             {!baris.length && (
-              <p className="m-0 py-6 text-center text-xs text-[#525652]">Tidak ada data untuk pilihan ini. Ubah filter di atas.</p>
+              <p className="m-0 py-6 text-center text-xs text-[#525652]">
+                Tidak ada data untuk pilihan ini. Ubah filter di atas.
+              </p>
             )}
 
             <div className="flex flex-col gap-2.5 p-3 empty:hidden @[720px]:hidden">
               {tampil.map((k) => (
-                <article key={`${k.komoditas}|${k.wilayah}`} className="flex flex-col gap-2 rounded-2xl bg-[#F6F8F5]/65 p-3 ring-1 ring-inset ring-[#E5E8E3]">
+                <article
+                  key={`${k.komoditas}|${k.wilayah}`}
+                  className="flex flex-col gap-2 rounded-2xl bg-[#F6F8F5]/65 p-3 ring-1 ring-inset ring-[#E5E8E3]"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="m-0 text-[13px] font-semibold leading-snug text-[#161917]">{k.komoditas}</p>
-                      <p className="m-0 text-[11px] text-[#525652]">{kota(k.wilayah)}</p>
+                      <p className="m-0 text-[13px] font-semibold leading-snug text-[#161917]">
+                        {k.komoditas}
+                      </p>
+                      <p className="m-0 text-[11px] text-[#525652]">
+                        {kota(k.wilayah)}
+                      </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="m-0 text-xs font-bold tabular-nums text-[#161917]">{perKg(k.harga)}</p>
+                      <p className="m-0 text-xs font-bold tabular-nums text-[#161917]">
+                        {perKg(k.harga)}
+                      </p>
                       <p className="m-0 text-[10.5px] text-[#525652]">Eceran</p>
                     </div>
                   </div>
                   <p className="m-0 text-[11px] tabular-nums text-[#525652]">
-                    Grosir {perKg(k.harga * data.faktorGrosir)} (ASUMSI) · Distribusi {perKg(data.ongkosWilayah[k.wilayah])} (ASUMSI)
+                    Grosir {perKg(k.harga * data.faktorGrosir)} (ASUMSI) ·
+                    Distribusi {perKg(data.ongkosWilayah[k.wilayah])} (ASUMSI)
                   </p>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#525652]">
-                    <span>{sumberData(k.sumber)} · {tgl(k.tanggal)}</span>
-                    <span className="flex gap-1">{k.usang && usang}{tren(k.komoditas, k.wilayah)}</span>
+                    <span>
+                      {sumberData(k.sumber)} · {tgl(k.tanggal)}
+                    </span>
+                    <span className="flex gap-1">
+                      {k.usang && usang}
+                      {tren(k.komoditas, k.wilayah)}
+                    </span>
                   </div>
                 </article>
               ))}
@@ -332,35 +432,69 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
                 <table className="w-full min-w-[780px] border-collapse text-left @[980px]:min-w-0">
                   <thead>
                     <tr className="border-b border-[#E5E8E3] bg-[#F6F8F5]/40 text-[11px] font-semibold uppercase tracking-wider text-[#525652]">
-                      <th className="py-3.5 pl-4 pr-2 font-semibold">Komoditas</th>
-                      <th className="px-2 py-3.5 font-semibold">Harga Eceran</th>
+                      <th className="py-3.5 pl-4 pr-2 font-semibold">
+                        Komoditas
+                      </th>
+                      <th className="px-2 py-3.5 font-semibold">
+                        Harga Eceran
+                      </th>
                       <th className="px-2 py-3.5 font-semibold">Grosir</th>
-                      <th className="px-2 py-3.5 font-semibold">Sumber &amp; Pembaruan</th>
-                      <th className="px-2 py-3.5 font-semibold">Biaya Distribusi</th>
-                      <th className="py-3.5 pl-2 pr-4 text-right font-semibold">Tren Bulanan</th>
+                      <th className="px-2 py-3.5 font-semibold">
+                        Sumber &amp; Pembaruan
+                      </th>
+                      <th className="px-2 py-3.5 font-semibold">
+                        Biaya Distribusi
+                      </th>
+                      <th className="py-3.5 pl-2 pr-4 text-right font-semibold">
+                        Tren Bulanan
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E5E8E3] text-xs">
                     {tampil.map((k) => (
-                      <tr key={`${k.komoditas}|${k.wilayah}`} className="transition-colors hover:bg-[#F6F8F5]/50">
+                      <tr
+                        key={`${k.komoditas}|${k.wilayah}`}
+                        className="transition-colors hover:bg-[#F6F8F5]/50"
+                      >
                         <td className="py-3.5 pl-4 pr-2">
-                          <p className="m-0 text-[13px] font-semibold text-[#161917]">{k.komoditas}</p>
-                          <p className="m-0 mt-0.5 text-[11px] text-[#525652]">{kota(k.wilayah)}</p>
+                          <p className="m-0 text-[13px] font-semibold text-[#161917]">
+                            {k.komoditas}
+                          </p>
+                          <p className="m-0 mt-0.5 text-[11px] text-[#525652]">
+                            {kota(k.wilayah)}
+                          </p>
                         </td>
-                        <td className="px-2 py-3.5 text-[13px] font-bold tabular-nums text-[#161917]">{perKg(k.harga)}</td>
+                        <td className="px-2 py-3.5 text-[13px] font-bold tabular-nums text-[#161917]">
+                          {perKg(k.harga)}
+                        </td>
                         <td className="px-2 py-3.5 tabular-nums">
-                          <p className="m-0 font-medium text-[#161917]">{perKg(k.harga * data.faktorGrosir)}</p>
-                          <p className="m-0 mt-0.5 text-[11px] text-[#525652]">ASUMSI</p>
+                          <p className="m-0 font-medium text-[#161917]">
+                            {perKg(k.harga * data.faktorGrosir)}
+                          </p>
+                          <p className="m-0 mt-0.5 text-[11px] text-[#525652]">
+                            ASUMSI
+                          </p>
                         </td>
                         <td className="px-2 py-3.5">
-                          <p className="m-0 font-medium text-[#161917]">{sumberData(k.sumber)}</p>
-                          <p className="m-0 mt-0.5 flex items-center gap-2 text-[11px] text-[#525652]">{tgl(k.tanggal)}{k.usang && usang}</p>
+                          <p className="m-0 font-medium text-[#161917]">
+                            {sumberData(k.sumber)}
+                          </p>
+                          <p className="m-0 mt-0.5 flex items-center gap-2 text-[11px] text-[#525652]">
+                            {tgl(k.tanggal)}
+                            {k.usang && usang}
+                          </p>
                         </td>
                         <td className="px-2 py-3.5 tabular-nums">
-                          <p className="m-0 font-medium text-[#161917]">{perKg(data.ongkosWilayah[k.wilayah])}</p>
-                          <p className="m-0 mt-0.5 text-[11px] text-[#525652]">ASUMSI</p>
+                          <p className="m-0 font-medium text-[#161917]">
+                            {perKg(data.ongkosWilayah[k.wilayah])}
+                          </p>
+                          <p className="m-0 mt-0.5 text-[11px] text-[#525652]">
+                            ASUMSI
+                          </p>
                         </td>
-                        <td className="whitespace-nowrap py-3.5 pl-2 pr-4 text-right">{tren(k.komoditas, k.wilayah)}</td>
+                        <td className="whitespace-nowrap py-3.5 pl-2 pr-4 text-right">
+                          {tren(k.komoditas, k.wilayah)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -371,9 +505,18 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
             <KakiTabel
               rentang={`${baris.length ? awal + 1 : 0}–${Math.min(awal + PER_HALAMAN, baris.length)} dari ${baris.length} harga`}
               ringkasan={[
-                { nilai: baris.length - nLama, label: "data terbaru", titik: "bg-[#3D8B40]", hijau: true },
+                {
+                  nilai: baris.length - nLama,
+                  label: "data terbaru",
+                  titik: "bg-[#3D8B40]",
+                  hijau: true,
+                },
                 { nilai: nLama, label: "data lama", titik: "bg-amber-500" },
-                { nilai: new Set(baris.map((b) => b.komoditas)).size, label: "komoditas", titik: "bg-[#161917]" },
+                {
+                  nilai: new Set(baris.map((b) => b.komoditas)).size,
+                  label: "komoditas",
+                  titik: "bg-[#161917]",
+                },
               ]}
               halaman={halaman}
               total={jumlahHalaman}
@@ -383,7 +526,9 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
 
           <p className="m-0 rounded-[20px] border border-[#E5E8E3] bg-[#F6F8F5]/80 p-3.5 text-xs leading-relaxed text-[#525652] sm:px-5">
             Kategori harga mengikuti sumber dataset (WFP).{" "}
-            <strong className="font-semibold text-[#161917]">Harga eceran bukan harga yang diterima petani.</strong>
+            <strong className="font-semibold text-[#161917]">
+              Harga eceran bukan harga yang diterima petani.
+            </strong>
           </p>
         </div>
       </main>

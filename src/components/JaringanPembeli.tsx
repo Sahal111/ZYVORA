@@ -776,11 +776,14 @@ export function JaringanPembeli({
           >
             <div className="flex flex-col gap-3 p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] pb-3">
-                <div>
+                <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white sm:hidden">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></svg>
+                </span>
+                <div className="min-w-0 flex-1">
                   <h2 className="m-0 font-rubik text-[16px] font-bold leading-[23px] tracking-normal text-[#121315]">
                     Tambah Prospek Pembeli
                   </h2>
-                  <p className="m-0 mt-0.5 text-xs text-[#3F4142] [text-wrap:balance]">
+                  <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] [text-wrap:balance] sm:text-xs">
                     Prospek baru masuk ke tahap Prospect hingga profil dan bukti
                     usaha diverifikasi.
                   </p>
@@ -1028,13 +1031,13 @@ export function JaringanPembeli({
                   <button
                     type="submit"
                     disabled={sibukSimpan}
-                    className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#121315] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(22,25,23,0.14)] transition-colors hover:bg-[#57A530] disabled:opacity-50"
+                    className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#121315] py-1.5 pl-4 pr-1.5 max-sm:bg-[#3F7F20] max-sm:py-2 max-sm:pr-4 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(22,25,23,0.14)] transition-colors hover:bg-[#57A530] disabled:opacity-50"
                   >
                     <span>
                       {sibukSimpan ? "Menyimpan…" : "Simpan sebagai Prospek"}
                     </span>
                     <span
-                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:translate-x-0.5"
+                      className="inline-flex max-sm:hidden h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
                     >
                       <svg

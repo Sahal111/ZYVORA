@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLayoutEffect, useRef, useState } from "react";
 
 type NavItem = {
   label: string;
@@ -116,7 +117,29 @@ export function MenuDasbor({
   variant?: "sidebar" | "drawer";
   onNavigate?: () => void;
 }) {
-  const path = usePathname();
+    const path = usePathname();
+    // Penanda putih pindah begitu diklik, tanpa menunggu halaman tujuan selesai dimuat.
+    const [klik, setKlik] = useState<{ dari: string; ke: string } | null>(null);
+    const tujuan = klik?.dari === path ? klik.ke : path;
+    const navRef = useRef<HTMLElement>(null);
+    const [posisi, setPosisi] = useState<{ y: number; tinggi: number } | null>(
+      null,
+    );
+
+    useLayoutEffect(() => {
+      const nav = navRef.current;
+      if (!nav) return;
+      const ukur = () => {
+        const el = nav.querySelector<HTMLElement>(
+          ".sidebar-nav-item.is-active",
+        );
+        setPosisi(el ? { y: el.offsetTop, tinggi: el.offsetHeight } : null);
+      };
+      ukur();
+      const pengamat = new ResizeObserver(ukur);
+      pengamat.observe(nav);
+      return () => pengamat.disconnect();
+    }, [tujuan]);
 
   if (variant === "drawer") {
     return (
@@ -160,9 +183,24 @@ export function MenuDasbor({
   }
 
   return (
-    <nav aria-label="Navigasi Dashboard" className="flex flex-col gap-1">
+    <nav
+      ref={navRef}
+      aria-label="Navigasi Dashboard"
+      data-siap={posisi ? "" : undefined}
+      className="sidebar-nav relative flex flex-col gap-1"
+    >
+      {posisi && (
+        <span
+          aria-hidden="true"
+          className="sidebar-indikator"
+          style={{
+            transform: `translateY(${posisi.y}px)`,
+            height: posisi.tinggi,
+          }}
+        />
+      )}
       {MENU.map((item) => {
-        const aktif = item.href === path;
+        const aktif = item.href === tujuan;
         return (
           <div key={item.href} className="contents">
             {item.section && (
@@ -175,8 +213,12 @@ export function MenuDasbor({
             <Link
               href={item.href}
               prefetch
-              onClick={onNavigate}
-              aria-current={aktif ? "page" : undefined}
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey)
+                  setKlik({ dari: path, ke: item.href });
+                onNavigate?.();
+              }}
+              aria-current={item.href === path ? "page" : undefined}
               className={`sidebar-nav-item ${aktif ? "is-active" : ""}`}
             >
               <span className="sidebar-nav-icon">

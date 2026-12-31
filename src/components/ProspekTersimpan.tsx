@@ -161,13 +161,16 @@ const STATUS_OFFER: Record<string, [string, string]> = {
   ],
   terkirim: [
     "Menunggu Balasan Pembeli",
-    "bg-[#57A530]/10 border border-[#57A530]/30 text-[#3F7F20]",
+    "bg-amber-50 border border-amber-200 text-amber-800",
   ],
   kesepakatan: [
     "Sepakat",
     "bg-[#57A530]/15 border border-[#57A530]/35 text-[#2F6217]",
   ],
-  ditolak: ["Ditolak", "bg-[#C62828]/5 border border-[#C62828]/25 text-[#C62828]"],
+  ditolak: [
+    "Ditolak",
+    "bg-[#C62828]/5 border border-[#C62828]/25 text-[#C62828]",
+  ],
 };
 
 const METODE_VERIFIKASI: Record<string, string> = {
@@ -381,9 +384,7 @@ export function DropdownPil({
           role="listbox"
           aria-label={ariaLabel}
           className={`dasbor-drawer-enter absolute top-full z-50 mt-1.5 ${
-            align === "right"
-              ? "right-0"
-              : "left-0"
+            align === "right" ? "right-0" : "left-0"
           } ${popoverWidthClass} max-w-[calc(100vw-2rem)] rounded-[20px] border border-[#EFEFEF] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)]`}
         >
           <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#EFEFEF] pb-1.5">
@@ -788,14 +789,19 @@ export function CariProspek({
           <div className="min-w-0">
             <p className="m-0 font-rubik text-xs font-semibold text-[#121315]">
               <span className="sm:hidden">Temukan Prospek di Google Maps</span>
-              <span className="hidden sm:inline">Temukan Prospek Baru lewat Google Maps</span>
+              <span className="hidden sm:inline">
+                Temukan Prospek Baru lewat Google Maps
+              </span>
             </p>
             <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] [text-wrap:balance]">
               {pilihan.length > 0 ? (
                 <>
-                  <span className="sm:hidden">Cari grosir, pasar induk, atau distributor potensial.</span>
+                  <span className="sm:hidden">
+                    Cari grosir, pasar induk, atau distributor potensial.
+                  </span>
                   <span className="hidden sm:inline">
-                    Pilih komoditas panen untuk mencari grosir, pasar induk, atau distributor potensial di sekitar Anda.
+                    Pilih komoditas panen untuk mencari grosir, pasar induk,
+                    atau distributor potensial di sekitar Anda.
                   </span>
                 </>
               ) : (
@@ -869,7 +875,13 @@ export function CariProspek({
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
             <span>
-              {sibuk ? "Mencari…" : <>Cari<span className="hidden sm:inline"> di Google Maps</span></>}
+              {sibuk ? (
+                "Mencari…"
+              ) : (
+                <>
+                  Cari<span className="hidden sm:inline"> di Google Maps</span>
+                </>
+              )}
             </span>
           </button>
         </form>
@@ -878,7 +890,10 @@ export function CariProspek({
       {pilihan.length === 0 && (
         <p className="m-0 text-[11px] text-[#3F4142]">
           Belum ada komoditas di akun Anda.{" "}
-          <a href="/profil" className="font-semibold text-[#3F7F20] hover:underline">
+          <a
+            href="/profil"
+            className="font-semibold text-[#3F7F20] hover:underline"
+          >
             Tambah di Profil →
           </a>
         </p>
@@ -941,75 +956,185 @@ function IkonMenu({ jenis }: { jenis: string }) {
   switch (jenis) {
     case "check":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <polyline points="20 6 9 17 4 12" />
         </svg>
       );
     case "shield":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
           <polyline points="9 12 11 14 15 10" />
         </svg>
       );
     case "plus":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <line x1="12" y1="5" x2="12" y2="19" />
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       );
     case "edit":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
           <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
         </svg>
       );
     case "offer":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
         </svg>
       );
     case "phone":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
         </svg>
       );
     case "mail":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
           <polyline points="22,6 12,13 2,6" />
         </svg>
       );
     case "refresh":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <polyline points="23 4 23 10 17 10" />
           <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
         </svg>
       );
     case "x":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
       );
     case "eye":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
           <circle cx="12" cy="12" r="3" />
         </svg>
       );
     case "trash":
       return (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <polyline points="3 6 5 6 21 6" />
           <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
         </svg>
@@ -1062,7 +1187,8 @@ function MenuAksiBaris({
       12,
       Math.min(rect.right - lebar, window.innerWidth - lebar - 12),
     );
-    const muatDiBawah = rect.bottom + 6 + estimasiTinggi <= window.innerHeight - 12;
+    const muatDiBawah =
+      rect.bottom + 6 + estimasiTinggi <= window.innerHeight - 12;
     const top = muatDiBawah
       ? rect.bottom + 6
       : Math.max(12, rect.top - estimasiTinggi - 6);
@@ -1311,7 +1437,9 @@ function useAksiProspek(p: ItemProspek, onToast?: (msg: string) => void) {
               cls: "text-[#3F4142]",
             };
 
-  const buatItemMenu = (opsi?: { sembunyikanDetail?: boolean }): ItemMenuAksi[] => {
+  const buatItemMenu = (opsi?: {
+    sembunyikanDetail?: boolean;
+  }): ItemMenuAksi[] => {
     const items: ItemMenuAksi[] = [];
 
     if (langkah === "kualifikasi" || langkah === "verifikasi") {
@@ -1383,7 +1511,11 @@ function useAksiProspek(p: ItemProspek, onToast?: (msg: string) => void) {
       });
     }
 
-    if (p.offer_id != null && langkah !== "aktifkan" && langkah !== "tawarkan") {
+    if (
+      p.offer_id != null &&
+      langkah !== "aktifkan" &&
+      langkah !== "tawarkan"
+    ) {
       items.push({
         key: "view-offer",
         label: "Lihat Penawaran",
@@ -1491,11 +1623,7 @@ function useAksiProspek(p: ItemProspek, onToast?: (msg: string) => void) {
         />
       )}
       {kontak && (
-        <FormKontak
-          p={p}
-          onToast={onToast}
-          tutup={() => setKontak(false)}
-        />
+        <FormKontak p={p} onToast={onToast} tutup={() => setKontak(false)} />
       )}
       {konfirmHapus && (
         <ModalHapus
@@ -1715,16 +1843,24 @@ export function KartuProspek({
           </p>
         </div>
         <div className="shrink-0 text-right tabular-nums">
-          <p className={`m-0 text-xs font-bold leading-snug ${p.cocok ? "text-[#27642A]" : "text-[#161917]"}`}>
+          <p
+            className={`m-0 text-xs font-bold leading-snug ${p.cocok ? "text-[#27642A]" : "text-[#161917]"}`}
+          >
             {volLabel}
           </p>
           <p className="m-0 text-[10.5px] text-[#525652]">{p.commodity}</p>
         </div>
       </div>
 
-      <div className="grid w-full grid-cols-4 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+      <div
+        className="grid w-full grid-cols-4 gap-0.5 overflow-hidden rounded-full"
+        aria-hidden="true"
+      >
         {[1, 2, 3, 4].map((n) => (
-          <span key={n} className={`h-1.5 ${meta.stepNum >= n ? meta.barClass : "bg-[#E5E8E3]"}`} />
+          <span
+            key={n}
+            className={`h-1.5 ${meta.stepNum >= n ? meta.barClass : "bg-[#E5E8E3]"}`}
+          />
         ))}
       </div>
 
@@ -1738,11 +1874,20 @@ export function KartuProspek({
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold ${meta.badgeClass}`}>
-            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dotClass}`} aria-hidden="true" />
+          <span
+            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold ${meta.badgeClass}`}
+          >
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dotClass}`}
+              aria-hidden="true"
+            />
             <span>{meta.label}</span>
           </span>
-          <MenuAksiBaris labelHeader={meta.label} namaPembeli={p.name} items={aksi.buatItemMenu()} />
+          <MenuAksiBaris
+            labelHeader={meta.label}
+            namaPembeli={p.name}
+            items={aksi.buatItemMenu()}
+          />
         </div>
       </div>
 
@@ -1792,7 +1937,10 @@ function DetailProspek({
   sibuk: boolean;
 }) {
   const permintaanHabis =
-    !!p.verified_at && !!p.demand_kg && !!p.demand_until && p.tahap === "verified";
+    !!p.verified_at &&
+    !!p.demand_kg &&
+    !!p.demand_until &&
+    p.tahap === "verified";
   const daftarOffer = [...p.prospect_offers].sort((a, b) => b.id - a.id);
 
   const tahapRail = [
@@ -1846,7 +1994,7 @@ function DetailProspek({
     <Modal label={`Detail ${p.name}`} kelas="max-w-4xl" tutup={tutup}>
       <div className="flex max-h-[88dvh] flex-col overflow-hidden rounded-[20px]">
         {/* Pure White Editorial Header */}
-        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-5 py-4">
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:px-5 sm:py-4">
           <div className="min-w-0">
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
               <span
@@ -1864,7 +2012,7 @@ function DetailProspek({
                 </span>
               )}
             </div>
-            <h2 className="m-0 truncate font-rubik text-xl font-bold tracking-normal text-[#121315]">
+            <h2 className="m-0 truncate font-rubik text-base font-bold sm:text-xl tracking-normal text-[#121315]">
               {p.name}
             </h2>
             <p className="m-0 mt-1 truncate text-xs text-[#3F4142]">
@@ -1875,7 +2023,7 @@ function DetailProspek({
             type="button"
             onClick={tutup}
             aria-label="Tutup detail pembeli"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] transition-colors hover:border-[#121315] hover:bg-[#121315] hover:text-white"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] transition-colors hover:border-[#121315] hover:bg-[#121315] hover:text-white"
           >
             <svg
               width="14"
@@ -1895,13 +2043,13 @@ function DetailProspek({
         </header>
 
         {/* Scrollable Body */}
-        <div className="stock-scroll flex-1 divide-y divide-[#EFEFEF] overflow-y-auto bg-white px-5 py-3">
+        <div className="stock-scroll flex-1 divide-y divide-[#EFEFEF] overflow-y-auto bg-white px-4 py-3 sm:px-5">
           {/* Section 1: Tahap & Bukti Verifikasi */}
           <section className="pb-4" aria-label="Tahap dan bukti pembeli">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+                  className="inline-flex h-6 w-6 shrink-0 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-[#121315] text-white"
                   aria-hidden="true"
                 >
                   <svg
@@ -1918,7 +2066,7 @@ function DetailProspek({
                     <polyline points="9 12 11 14 15 10" />
                   </svg>
                 </span>
-                <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                <h3 className="m-0 font-rubik text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#121315]">
                   Tahap &amp; Bukti Verifikasi
                 </h3>
               </div>
@@ -1928,7 +2076,7 @@ function DetailProspek({
             </div>
 
             <div className="rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/60 p-2">
-              <ol className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 lg:grid-cols-4">
+              <ol className="m-0 grid list-none grid-cols-2 gap-1.5 p-0 sm:gap-2 lg:grid-cols-4">
                 {tahapRail.map((step, i) => {
                   const isCurrent =
                     p.tahap !== "tidak_aktif" && meta.stepNum === i + 1;
@@ -1937,7 +2085,7 @@ function DetailProspek({
                   return (
                     <li
                       key={step.judul}
-                      className={`flex flex-col gap-2 rounded-xl p-3 ${
+                      className={`flex flex-col gap-2 rounded-xl p-2 sm:p-3 ${
                         isCurrent
                           ? "border border-[#57A530]/30 bg-white shadow-[0_2px_8px_rgba(18,19,21,0.05)]"
                           : isDone
@@ -1970,7 +2118,7 @@ function DetailProspek({
                         )}
                       </div>
                       <div>
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2">
                           <span className="text-xs font-bold text-[#121315]">
                             {step.judul}
                           </span>
@@ -1997,11 +2145,11 @@ function DetailProspek({
 
           {/* Section 2: Kontak & Sumber + Kebutuhan & Pencocokan */}
           <div className="grid grid-cols-1 gap-3 py-4 md:grid-cols-2">
-            <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
+            <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-3 sm:p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
               <div className="flex flex-col gap-3.5">
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+                    className="inline-flex h-6 w-6 shrink-0 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-[#121315] text-white"
                     aria-hidden="true"
                   >
                     <svg
@@ -2017,12 +2165,12 @@ function DetailProspek({
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                     </svg>
                   </span>
-                  <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                  <h3 className="m-0 font-rubik text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#121315]">
                     Kontak &amp; Sumber
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 rounded-xl bg-[#F7F8F7]/60 px-3.5 py-2.5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-1.5 rounded-xl bg-[#F7F8F7]/60 px-2.5 py-2 sm:grid-cols-2 sm:gap-3 sm:px-3.5 sm:py-2.5 max-sm:[&>div]:flex-row max-sm:[&>div]:items-center max-sm:[&>div]:justify-between max-sm:[&>div]:gap-3">
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                       Telepon
@@ -2047,7 +2195,7 @@ function DetailProspek({
                   </div>
                 </div>
 
-                <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-2.5 px-1">
+                <dl className="m-0 grid grid-cols-1 px-0.5 max-sm:divide-y max-sm:divide-[#EFEFEF] sm:grid-cols-2 sm:gap-x-3 sm:gap-y-2.5 sm:px-1 max-sm:[&>div]:flex-row max-sm:[&>div]:items-center max-sm:[&>div]:justify-between max-sm:[&>div]:gap-3 max-sm:[&>div]:py-1.5 max-sm:[&_dd]:text-right">
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                       Sumber
@@ -2067,7 +2215,7 @@ function DetailProspek({
                       {tgl(p.created_at ?? null)}
                     </dd>
                   </div>
-                  <div className="col-span-2 flex min-w-0 flex-col gap-0.5">
+                  <div className="sm:col-span-2 flex min-w-0 flex-col gap-0.5">
                     <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                       Jarak
                     </dt>
@@ -2078,7 +2226,7 @@ function DetailProspek({
                     </dd>
                   </div>
                   {p.lat != null && p.lng != null && (
-                    <div className="col-span-2 flex min-w-0 flex-col gap-0.5">
+                    <div className="sm:col-span-2 flex min-w-0 flex-col gap-0.5">
                       <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                         Koordinat
                       </dt>
@@ -2112,11 +2260,11 @@ function DetailProspek({
               </div>
             </section>
 
-            <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
+            <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-3 sm:p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
               <div className="flex flex-col gap-3.5">
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white"
+                    className="inline-flex h-6 w-6 shrink-0 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-[#57A530] text-white"
                     aria-hidden="true"
                   >
                     <svg
@@ -2134,12 +2282,12 @@ function DetailProspek({
                       <line x1="12" y1="22.08" x2="12" y2="12" />
                     </svg>
                   </span>
-                  <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                  <h3 className="m-0 font-rubik text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#121315]">
                     Kebutuhan &amp; Pencocokan
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#57A530]/20 bg-[#57A530]/5 px-3.5 py-2.5">
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#57A530]/20 bg-[#57A530]/5 px-2.5 py-2 max-sm:[&>div:last-child]:text-right sm:px-3.5 sm:py-2.5">
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                       Komoditas
@@ -2158,7 +2306,7 @@ function DetailProspek({
                   </div>
                 </div>
 
-                <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-2.5 px-1">
+                <dl className="m-0 grid grid-cols-1 px-0.5 max-sm:divide-y max-sm:divide-[#EFEFEF] sm:grid-cols-2 sm:gap-x-3 sm:gap-y-2.5 sm:px-1 max-sm:[&>div]:flex-row max-sm:[&>div]:items-center max-sm:[&>div]:justify-between max-sm:[&>div]:gap-3 max-sm:[&>div]:py-1.5 max-sm:[&_dd]:text-right">
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                       Permintaan aktif
@@ -2181,7 +2329,7 @@ function DetailProspek({
                         : "Belum ada kesepakatan"}
                     </dd>
                   </div>
-                  <div className="col-span-2 flex min-w-0 flex-col gap-0.5">
+                  <div className="sm:col-span-2 flex min-w-0 flex-col gap-0.5">
                     <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                       Catatan awal
                     </dt>
@@ -2271,7 +2419,7 @@ function DetailProspek({
                     <line x1="16" y1="17" x2="8" y2="17" />
                   </svg>
                 </span>
-                <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                <h3 className="m-0 font-rubik text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#121315]">
                   Riwayat Penawaran
                 </h3>
               </div>
@@ -2297,19 +2445,33 @@ function DetailProspek({
                   ];
                   const vol = Number(o.volume_kg ?? 0);
                   const harga = Number(o.price_per_kg ?? 0);
+                  const sepakat = o.status === "kesepakatan";
+                  const hargaTampil = sepakat
+                    ? Number(o.counter_price ?? harga)
+                    : harga;
+                  const akhir = sepakat
+                    ? "Selesai"
+                    : o.status === "terkirim"
+                      ? "Menunggu balasan"
+                      : null;
                   return (
-                    <div
+                    <details
                       key={o.id}
-                      className="flex flex-col gap-1.5 px-4 py-3 text-xs"
+                      open
+                      className="group px-4 py-3 text-xs"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                      <summary className="flex cursor-pointer list-none flex-col gap-2 [&::-webkit-details-marker]:hidden">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold tabular-nums text-[#121315]">
                             {idKesepakatan(o.id)}
                           </span>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusCls}`}
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusCls}`}
                           >
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-current"
+                            />
                             {statusLabel}
                           </span>
                           {!o.is_current && (
@@ -2317,46 +2479,44 @@ function DetailProspek({
                               Arsip
                             </span>
                           )}
+                          <span className="flex w-full items-center justify-between gap-2.5 sm:ml-auto sm:w-auto sm:justify-end">
+                            <span className="text-[11px] tabular-nums text-[#3F4142]">
+                              {o.sent_at
+                                ? `Dikirim ${tgl(o.sent_at)}`
+                                : o.approved_at
+                                  ? `Disetujui ${tgl(o.approved_at)}`
+                                  : o.created_at
+                                    ? tgl(o.created_at)
+                                    : "—"}
+                            </span>
+                            {o.message && (
+                              <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-3 py-1 text-[11px] font-semibold text-[#121315]">
+                                <span className="hidden group-open:inline">
+                                  Tutup pesan
+                                </span>
+                                <span className="group-open:hidden">
+                                  Buka pesan
+                                </span>
+                              </span>
+                            )}
+                          </span>
                         </div>
-                        <span className="text-[10.5px] tabular-nums text-[#3F4142]">
-                          {o.sent_at
-                            ? `Dikirim ${tgl(o.sent_at)}`
-                            : o.approved_at
-                              ? `Disetujui ${tgl(o.approved_at)}`
-                              : o.created_at
-                                ? tgl(o.created_at)
-                                : "—"}
-                        </span>
-                      </div>
-                      <p className="m-0 font-medium tabular-nums text-[#121315]">
-                        {o.commodity} · {formatKg(vol)} · {perKg(harga)} (
-                        {rp(vol * harga)})
-                      </p>
-                      {(o.counter_price != null || o.need_date) && (
-                        <p className="m-0 text-[11px] tabular-nums text-[#3F4142]">
-                          {[
-                            o.counter_price != null
-                              ? `${o.status === "kesepakatan" ? "Harga akhir" : "Harga tawar"} ${perKg(Number(o.counter_price))}`
-                              : null,
-                            o.need_date
-                              ? `${o.status === "kesepakatan" ? "Tgl kirim" : "Tgl butuh"} ${tgl(o.need_date)}`
-                              : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
+                        <p className="m-0 font-medium tabular-nums text-[#121315]">
+                          <b>{o.commodity}</b> •{" "}
+                          {sepakat ? "Sepakat" : "Penawaran"} {formatKg(vol)} @{" "}
+                          {perKg(hargaTampil)}
+                          {!sepakat &&
+                            o.counter_price != null &&
+                            ` • Tawaran pembeli ${perKg(Number(o.counter_price))}`}
+                          {akhir && ` • ${akhir}`}
+                        </p>
+                      </summary>
+                      {o.message && (
+                        <p className="m-0 mt-2 whitespace-pre-wrap rounded-r-lg border-l-2 border-[#57A530]/50 bg-[#F7F8F7]/70 px-3.5 py-2.5 leading-relaxed text-[#3F4142]">
+                          {o.message}
                         </p>
                       )}
-                      {o.message && (
-                        <details className="text-[11px]">
-                          <summary className="cursor-pointer font-semibold text-[#3F7F20]">
-                            Lihat isi pesan
-                          </summary>
-                          <p className="m-0 mt-1.5 whitespace-pre-wrap rounded-lg border border-[#EFEFEF] bg-[#F7F8F7]/60 p-2.5 leading-relaxed text-[#121315]">
-                            {o.message}
-                          </p>
-                        </details>
-                      )}
-                    </div>
+                    </details>
                   );
                 })
               )}
@@ -2390,7 +2550,7 @@ function DetailProspek({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:shrink-0 sm:justify-start max-sm:[&>*]:px-2.5 max-sm:[&>*]:py-1 max-sm:[&>*]:text-[11px]">
             <a
               href={urlPeriksa}
               target="_blank"
@@ -2489,9 +2649,9 @@ function ModalHapus({
   return (
     <Modal label="Hapus Entitas Pembeli" kelas="max-w-md" tutup={tutup}>
       <div className="flex flex-col overflow-hidden rounded-[20px]">
-        <header className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-5 py-4">
+        <header className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-4 py-4 sm:px-5">
           <div className="min-w-0">
-            <h2 className="m-0 font-rubik text-xl font-bold tracking-normal text-[#121315]">
+            <h2 className="m-0 font-rubik text-lg sm:text-xl font-bold tracking-normal text-[#121315]">
               Hapus Entitas Pembeli?
             </h2>
             <p className="m-0 mt-1 text-xs leading-relaxed text-[#3F4142]">
@@ -2522,7 +2682,7 @@ function ModalHapus({
           </button>
         </header>
 
-        <div className="flex flex-col gap-3 bg-white px-5 py-4">
+        <div className="flex flex-col gap-3 bg-white px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-start gap-3 rounded-[16px] border border-[#C62828]/20 bg-[#C62828]/5 px-4 py-3">
             <span
               className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C62828] text-white"
@@ -2563,7 +2723,7 @@ function ModalHapus({
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-5 py-3">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span
               className="h-2 w-2 shrink-0 rounded-full bg-[#C62828]"
@@ -2646,9 +2806,9 @@ function FormPenawaran({
           });
         }}
       >
-        <header className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-5 py-4">
+        <header className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-4 py-4 sm:px-5">
           <div className="min-w-0">
-            <h2 className="m-0 font-rubik text-xl font-bold tracking-normal text-[#121315]">
+            <h2 className="m-0 font-rubik text-lg sm:text-xl font-bold tracking-normal text-[#121315]">
               Draf Penawaran
             </h2>
             <p className="m-0 mt-1 text-xs leading-relaxed text-[#3F4142]">
@@ -2682,7 +2842,7 @@ function FormPenawaran({
         {ditawarkanKg > 0 && (
           <div
             role="alert"
-            className="mx-5 mt-3 flex items-center gap-2.5 rounded-xl border border-amber-200/75 bg-amber-50/65 px-3.5 py-2.5"
+            className="mx-4 mt-3 sm:mx-5 flex items-center gap-2.5 rounded-xl border border-amber-200/75 bg-amber-50/65 px-3.5 py-2.5"
           >
             <svg
               width="16"
@@ -2707,7 +2867,7 @@ function FormPenawaran({
           </div>
         )}
 
-        <div className="divide-y divide-[#EFEFEF] bg-white px-5 py-3">
+        <div className="divide-y divide-[#EFEFEF] bg-white px-4 py-3 sm:px-5">
           <section className="flex flex-col gap-3.5 pb-4">
             <div className="flex items-center gap-2.5">
               <span
@@ -2768,8 +2928,9 @@ function FormPenawaran({
 
             {p.cocok && (
               <p className="m-0 text-[11px] tabular-nums text-[#3F4142]">
-                Pembeli meminta {Number(p.demand_kg).toLocaleString("id-ID")} kg,
-                stok yang cocok {p.cocok.cocokKg.toLocaleString("id-ID")} kg.
+                Pembeli meminta {Number(p.demand_kg).toLocaleString("id-ID")}{" "}
+                kg, stok yang cocok {p.cocok.cocokKg.toLocaleString("id-ID")}{" "}
+                kg.
               </p>
             )}
           </section>
@@ -2841,7 +3002,7 @@ function FormPenawaran({
           </section>
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-5 py-3">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span
               className="h-2 w-2 shrink-0 rounded-full bg-[#57A530]"
@@ -2931,9 +3092,9 @@ function FormKontak({
           });
         }}
       >
-        <header className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-5 py-4">
+        <header className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-4 py-4 sm:px-5">
           <div className="min-w-0">
-            <h2 className="m-0 font-rubik text-xl font-bold tracking-normal text-[#121315]">
+            <h2 className="m-0 font-rubik text-lg sm:text-xl font-bold tracking-normal text-[#121315]">
               Kontak Usaha
             </h2>
             <p className="m-0 mt-1 text-xs leading-relaxed text-[#3F4142]">
@@ -2963,7 +3124,7 @@ function FormKontak({
           </button>
         </header>
 
-        <div className="flex flex-col gap-3.5 bg-white px-5 py-4">
+        <div className="flex flex-col gap-3.5 bg-white px-4 py-3 sm:px-5 sm:py-4">
           <div>
             <label
               htmlFor={`contact-phone-${p.id}`}
@@ -3014,7 +3175,7 @@ function FormKontak({
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-5 py-3">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span
               className="h-2 w-2 shrink-0 rounded-full bg-[#57A530]"
@@ -3091,7 +3252,10 @@ function FormTahap({
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
-          if (aksi === "permintaan" && !String(f.get("demand_until") ?? "").trim()) {
+          if (
+            aksi === "permintaan" &&
+            !String(f.get("demand_until") ?? "").trim()
+          ) {
             setGalat("Pilih tanggal berlaku sampai.");
             return;
           }
@@ -3106,9 +3270,9 @@ function FormTahap({
           });
         }}
       >
-        <header className="flex items-start justify-between gap-3 rounded-t-[20px] border-b border-[#EFEFEF] bg-white px-5 py-4">
+        <header className="flex items-start justify-between gap-3 rounded-t-[20px] border-b border-[#EFEFEF] bg-white px-4 py-4 sm:px-5">
           <div className="min-w-0">
-            <h2 className="m-0 font-rubik text-xl font-bold tracking-normal text-[#121315]">
+            <h2 className="m-0 font-rubik text-lg sm:text-xl font-bold tracking-normal text-[#121315]">
               {judul}
             </h2>
             <p className="m-0 mt-1 text-xs leading-relaxed text-[#3F4142]">
@@ -3138,7 +3302,7 @@ function FormTahap({
           </button>
         </header>
 
-        <div className="divide-y divide-[#EFEFEF] bg-white px-5 py-4">
+        <div className="divide-y divide-[#EFEFEF] bg-white px-4 py-3 sm:px-5 sm:py-4">
           {aksi === "verifikasi" && (
             <section className="flex flex-col gap-3 pb-4">
               <div className="flex items-center gap-2.5">
@@ -3333,7 +3497,7 @@ function FormTahap({
           </section>
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-b-[20px] border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-5 py-3">
+        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-b-[20px] border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span
               className="h-2 w-2 shrink-0 rounded-full bg-[#57A530]"
