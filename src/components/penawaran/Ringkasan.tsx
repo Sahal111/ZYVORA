@@ -1,102 +1,201 @@
 import type { ReactNode } from "react";
 import type { Offer, Status } from "./data";
-import { IkonBerkas, IkonCentangKpi, IkonJamKpi, IkonKirim, IkonPesan } from "./ikon";
+import {
+  IkonBerkas,
+  IkonCentangKpi,
+  IkonJamKpi,
+  IkonKirim,
+  IkonPesan,
+} from "./ikon";
 
-const KARTU =
-  "group relative rounded-caption bg-gradient-to-b from-white to-light-surface-variant/40 border border-line px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_10px_rgba(18,19,21,0.03)] hover:-translate-y-0.5 hover:border-green-primary/45 hover:shadow-[0_8px_20px_rgba(18,19,21,0.06)] transition-all";
-const BULAT =
-  "w-7 h-7 rounded-full bg-light-surface-variant border border-line text-light-on-surface inline-flex items-center justify-center shrink-0 group-hover:bg-green-primary group-hover:border-green-primary group-hover:text-white transition-colors";
-const JUDUL = "text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant";
-const ANGKA = "font-headline font-bold text-2xl text-light-on-surface tabular-nums leading-none m-0";
-const CATATAN = "text-[11px] font-medium text-light-on-surface-variant";
-const HIAS = "pointer-events-none absolute inset-0";
+const KARTU_BIASA =
+  "group relative flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4";
+const BULAT_GELAP =
+  "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white transition-colors group-hover:bg-[#57A530] sm:h-8 sm:w-8";
+const JUDUL =
+  "min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-[#3F4142] sm:text-xs";
+const ANGKA =
+  "m-0 font-rubik text-lg font-bold leading-none tabular-nums text-[#121315] sm:text-[22px]";
 
-type Props = {
-  kelas: string; hias: ReactNode; judul: string; kelasJudul: string; kelasBulat: string;
-  ikon: ReactNode; angka: number; kelasAngka: string; catatan: ReactNode;
-};
-
-function Kartu({ kelas, hias, judul, kelasJudul, kelasBulat, ikon, angka, kelasAngka, catatan }: Props) {
+function Kartu({
+  judul,
+  labelHp,
+  ikon,
+  angka,
+  catatan,
+}: {
+  judul: string;
+  labelHp?: string;
+  ikon: ReactNode;
+  angka: number;
+  catatan: ReactNode;
+}) {
   return (
-    <article className={kelas}>
-      {hias}
-      <div className="relative z-10 flex items-center justify-between gap-xs">
-        <span className={kelasJudul}>{judul}</span>
-        <span className={kelasBulat} aria-hidden="true">{ikon}</span>
+    <article className={KARTU_BIASA}>
+      <div className="flex min-w-0 items-center justify-between gap-1.5 sm:gap-2">
+        <span className={JUDUL}>
+          {labelHp ? (
+            <>
+              <span className="sm:hidden">{labelHp}</span>
+              <span className="hidden sm:inline">{judul}</span>
+            </>
+          ) : (
+            judul
+          )}
+        </span>
+        <span className={BULAT_GELAP} aria-hidden="true">
+          <span className="scale-[0.82] sm:scale-100 inline-flex">{ikon}</span>
+        </span>
       </div>
-      <div className="relative z-10 flex items-baseline justify-between gap-xs">
-        <p className={kelasAngka}>{angka}</p>
-        {catatan}
+      <div className="flex items-end justify-between gap-1 sm:flex-col sm:items-stretch sm:gap-1.5">
+        <p className={ANGKA}>{angka}</p>
+        <div className="flex shrink-0 items-center justify-between gap-1 sm:shrink">
+          {catatan}
+        </div>
       </div>
     </article>
   );
 }
 
 export function Ringkasan({ daftar }: { daftar: Offer[] }) {
-  const jumlah = (...s: Status[]) => daftar.filter((o) => s.includes(o.status)).length;
-  const biasa = { kelas: KARTU, kelasJudul: JUDUL, kelasBulat: BULAT, kelasAngka: ANGKA };
+  const jumlah = (...s: Status[]) =>
+    daftar.filter((o) => s.includes(o.status)).length;
+
   return (
-    <section id="penawaran-ringkasan" aria-label="Ringkasan Penawaran" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-sm">
+    <section
+      id="penawaran-ringkasan"
+      aria-label="Ringkasan Penawaran"
+      className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5"
+    >
       <Kartu
-        {...biasa}
         judul="Total Penawaran"
+        labelHp="Total"
         ikon={<IkonBerkas />}
         angka={daftar.length}
-        hias={<div className={`${HIAS} bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.08),transparent_72%)]`} aria-hidden="true" />}
-        catatan={<span className={CATATAN}>arsip</span>}
-      />
-      <Kartu
-        {...biasa}
-        judul="Perlu Persetujuan"
-        ikon={<IkonJamKpi />}
-        angka={jumlah("persetujuan")}
-        hias={<div className={`${HIAS} bg-[radial-gradient(120px_circle_at_92%_8%,rgba(37,44,36,0.06),transparent_72%)]`} aria-hidden="true" />}
         catatan={
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-light-on-surface-variant">
-            <span className="w-1.5 h-1.5 rounded-full bg-light-on-surface" aria-hidden="true" />tinjau
+          <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5 text-[10px] font-semibold text-[#3F4142] sm:px-2.5 sm:text-xs">
+            <span className="sm:hidden">Arsip</span>
+            <span className="hidden sm:inline">Semua Arsip</span>
           </span>
         }
       />
+
       <Kartu
-        {...biasa}
+        judul="Persetujuan"
+        ikon={<IkonJamKpi />}
+        angka={jumlah("persetujuan")}
+        catatan={
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5 text-[10px] font-semibold text-[#121315] sm:gap-1.5 sm:px-2.5 sm:text-xs">
+            <span
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#121315]"
+              aria-hidden="true"
+            />
+            <span className="sm:hidden">Tinjau</span>
+            <span className="hidden sm:inline">Perlu Tinjau</span>
+          </span>
+        }
+      />
+
+      <Kartu
         judul="Disetujui"
         ikon={<IkonKirim />}
         angka={jumlah("disetujui", "terkirim")}
-        hias={<div className={`${HIAS} bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.08),transparent_72%)]`} aria-hidden="true" />}
-        catatan={<span className={CATATAN}>disetujui petani</span>}
-      />
-      <Kartu
-        kelas="group relative rounded-caption bg-gradient-to-b from-white to-green-primary/[0.03] border border-green-primary/25 px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_2px_12px_rgba(87,165,48,0.06)] hover:-translate-y-0.5 hover:border-green-primary/55 hover:shadow-[0_8px_20px_rgba(87,165,48,0.12)] transition-all"
-        judul="Menunggu Balasan"
-        kelasJudul="text-[11px] font-semibold uppercase tracking-wider text-light-primary"
-        kelasBulat="w-7 h-7 rounded-full bg-green-primary text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
-        ikon={<IkonPesan />}
-        angka={jumlah("terkirim")}
-        kelasAngka={ANGKA}
-        hias={<div className={`${HIAS} bg-[radial-gradient(120px_circle_at_92%_8%,rgba(87,165,48,0.12),transparent_72%)]`} aria-hidden="true" />}
         catatan={
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-light-primary">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-primary" aria-hidden="true" />aktif
+          <span className="truncate whitespace-nowrap text-[10px] text-[#3F4142] sm:text-xs">
+            <span className="sm:hidden">Petani</span>
+            <span className="hidden sm:inline">Disetujui petani</span>
           </span>
         }
       />
-      <Kartu
-        kelas="col-span-2 sm:col-span-1 relative rounded-caption bg-gradient-to-br from-light-on-surface via-green-forest to-green-olive border border-light-on-surface text-light-on-primary px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_8px_22px_rgba(18,19,21,0.18)] hover:-translate-y-0.5 transition-all"
-        judul="Kesepakatan"
-        kelasJudul="text-[11px] font-semibold uppercase tracking-wider text-light-on-primary/85"
-        kelasBulat="w-7 h-7 rounded-full bg-green-primary text-white inline-flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(87,165,48,0.38)]"
-        ikon={<IkonCentangKpi />}
-        angka={jumlah("kesepakatan")}
-        kelasAngka="font-headline font-bold text-2xl text-light-on-primary tabular-nums leading-none m-0"
-        hias={
-          <>
-            <div className={`${HIAS} bg-[radial-gradient(130px_circle_at_90%_12%,rgba(87,165,48,0.30),transparent_70%)]`} aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-8 -right-8 w-24 h-24 rounded-full border border-white/10" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-4 -right-4 w-14 h-14 rounded-full border border-white/10" aria-hidden="true" />
-          </>
-        }
-        catatan={<span className="text-[11px] font-medium text-light-on-primary/75">disetujui</span>}
-      />
+
+      <article className={KARTU_BIASA}>
+        <div className="flex min-w-0 items-center justify-between gap-1.5 sm:gap-2">
+          <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-[#3F7F20] sm:text-xs">
+            <span className="sm:hidden">Balasan</span>
+            <span className="hidden sm:inline">Menunggu Balasan</span>
+          </span>
+          <span
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white sm:h-8 sm:w-8"
+            aria-hidden="true"
+          >
+            <span className="scale-[0.82] sm:scale-100 inline-flex">
+              <IkonPesan />
+            </span>
+          </span>
+        </div>
+        <div className="flex items-end justify-between gap-1 sm:flex-col sm:items-stretch sm:gap-1.5">
+          <p className={ANGKA}>{jumlah("terkirim")}</p>
+          <div className="flex shrink-0 items-center justify-between gap-1 sm:shrink">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#57A530]/25 bg-[#57A530]/5 px-2 py-0.5 text-[10px] font-semibold text-[#3F7F20] sm:gap-1.5 sm:px-2.5 sm:text-xs">
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
+                aria-hidden="true"
+              />
+              Aktif
+            </span>
+          </div>
+        </div>
+      </article>
+
+      {/* Kartu gelap Kesepakatan: horizontal pada mobile (< sm), vertikal pada sm+ */}
+      <article className="relative col-span-2 flex min-w-0 flex-row items-center justify-between gap-3 overflow-hidden rounded-[16px] bg-gradient-to-br from-[#121315] via-[#121315] to-[#252C24] p-3.5 shadow-[0_8px_20px_rgba(18,19,21,0.14)] sm:flex-col sm:items-stretch sm:justify-between sm:rounded-[20px] sm:p-4 sm:shadow-[0_10px_24px_rgba(18,19,21,0.16)] xl:col-span-1">
+        <div
+          className="pointer-events-none absolute -bottom-5 -right-5 h-24 w-24 rounded-full border border-white/10 sm:-bottom-6 sm:-right-6 sm:h-28 sm:w-28"
+          aria-hidden="true"
+        />
+
+        {/* Mobile horizontal (< sm) */}
+        <div className="relative z-10 flex min-w-0 items-center gap-3 sm:hidden">
+          <span
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.4)]"
+            aria-hidden="true"
+          >
+            <IkonCentangKpi />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/75">
+              Kesepakatan
+            </span>
+            <div className="mt-0.5 flex items-center gap-2">
+              <p className="m-0 font-rubik text-lg font-bold leading-none tabular-nums text-white">
+                {jumlah("kesepakatan")}
+              </p>
+              <span className="whitespace-nowrap text-[11px] text-white/75">
+                Siap kirim
+              </span>
+            </div>
+          </div>
+        </div>
+        <span className="relative z-10 inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white sm:hidden">
+          Disetujui
+        </span>
+
+        {/* Tablet & Desktop vertikal (sm+) */}
+        <div className="relative z-10 hidden min-w-0 items-center justify-between gap-2 sm:flex">
+          <span className="min-w-0 truncate text-xs font-semibold uppercase tracking-wider text-white/75">
+            Kesepakatan
+          </span>
+          <span
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.4)]"
+            aria-hidden="true"
+          >
+            <IkonCentangKpi />
+          </span>
+        </div>
+        <div className="relative z-10 hidden flex-col gap-1.5 sm:flex">
+          <p className="m-0 font-rubik text-[22px] font-bold leading-none tabular-nums text-white">
+            {jumlah("kesepakatan")}
+          </p>
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white">
+              Disetujui
+            </span>
+            <span className="whitespace-nowrap text-xs text-white/70">
+              Siap kirim
+            </span>
+          </div>
+        </div>
+      </article>
     </section>
   );
 }

@@ -1,46 +1,140 @@
-import Link from "next/link";
-import type { Offer, Tab } from "./data";
-import { IkonTambah } from "./ikon";
+"use client";
 
-// Urutan tab = urutan alur penawaran. Yang ditolak hanya ada di "Semua".
-const TAB: [Tab, string, string][] = [
-  ["persetujuan", "1. Menunggu Persetujuan", "Periksa draf, lalu setujui atau tolak"],
-  ["disetujui", "2. Belum Dikirim", "Kirim pesan, lalu tandai sudah dikirim"],
-  ["terkirim", "3. Menunggu Balasan", "Sepakat atau tolak"],
-  ["kesepakatan", "4. Sepakat", "Lanjut ke Jadwal & Pengiriman"],
-  ["semua", "Semua", "Semua penawaran, termasuk yang ditolak"],
-];
+import { useEffect, useRef, useState } from "react";
+import { OPSI_KATEGORI, type FilterKategori, type Offer } from "./data";
+import { IkonCentangTombol, IkonChevron, IkonDropdownKategori } from "./ikon";
 
-export function TabKategori({ aktif, daftar, onPilih }: {
-  aktif: Tab; daftar: Offer[]; onPilih: (t: Tab) => void;
+export function DropdownKategori({
+  aktif,
+  daftar,
+  onPilih,
+}: {
+  aktif: FilterKategori;
+  daftar: Offer[];
+  onPilih: (k: FilterKategori) => void;
 }) {
+  const [buka, setBuka] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!buka) return;
+    const onOutside = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setBuka(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setBuka(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [buka]);
+
+  const hitung = (k: FilterKategori) =>
+    k === "semua"
+      ? daftar.length
+      : daftar.filter((o) => o.status === k).length;
+
+  const terpilih =
+    OPSI_KATEGORI.find((o) => o.value === aktif) ??
+    OPSI_KATEGORI[OPSI_KATEGORI.length - 1];
+
   return (
-    <section aria-label="Kategori Penawaran" className="rounded-card xl:rounded-full bg-light-surface-variant/90 border border-line p-1 shadow-[0_8px_24px_-10px_rgba(37,44,36,0.10)] flex flex-col xl:flex-row xl:items-center justify-between gap-xs">
-      <div role="tablist" aria-label="Submenu Penawaran" className="flex flex-wrap items-center gap-xs flex-1 min-w-0">
-        {TAB.map(([kunci, label, judul]) => (
-          <button
-            key={kunci}
-            type="button"
-            role="tab"
-            aria-selected={aktif === kunci}
-            data-tab={kunci}
-            title={judul}
-            onClick={() => onPilih(kunci)}
-            className={`offer-tab-btn${aktif === kunci ? " is-active" : ""} rounded-full border border-transparent px-3 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold ${aktif === kunci ? "" : "text-light-on-surface-variant hover:text-light-on-surface hover:bg-white hover:shadow-[0_2px_8px_rgba(18,19,21,0.05)] "}transition-all`}
+    <div ref={rootRef} id="category-filter-dropdown" className="relative shrink-0">
+      <button
+        type="button"
+        id="category-filter-btn"
+        aria-haspopup="listbox"
+        aria-expanded={buka}
+        aria-controls="category-filter-popover"
+        aria-label="Filter kategori penawaran"
+        onClick={() => setBuka((v) => !v)}
+        className="group inline-flex cursor-pointer items-center justify-between gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#121315]/35 sm:gap-2 sm:py-1.5 sm:pl-1.5 sm:pr-3 sm:text-xs"
+      >
+        <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <span
+            className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-[#3F4142] transition-colors sm:h-6 sm:w-6 sm:rounded-full sm:border sm:border-[#EFEFEF]/80 sm:bg-[#F7F8F7] sm:text-[#121315] sm:group-hover:border-[#121315] sm:group-hover:bg-[#121315] sm:group-hover:text-white"
+            aria-hidden="true"
           >
-            <span>{label}</span>
-            <span className="offer-tab-count rounded-full bg-white border border-line px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none">
-              {kunci === "semua" ? daftar.length : daftar.filter((o) => o.status === kunci).length}
-            </span>
-          </button>
-        ))}
-      </div>
-      <Link href="/dasbor/jaringan-pembeli" id="btn-new-draft" className="group inline-flex items-center justify-center gap-sm rounded-full bg-light-on-surface hover:bg-green-forest text-light-on-primary font-body text-[11px] font-semibold pl-md pr-1 py-1 shadow-[0_4px_12px_rgba(18,19,21,0.14)] transition-colors shrink-0">
-        <span>Buat Penawaran</span>
-        <span className="w-6 h-6 rounded-full bg-green-primary text-white inline-flex items-center justify-center shrink-0 transition-transform group-hover:scale-105" aria-hidden="true">
-          <IkonTambah />
+            <IkonDropdownKategori />
+          </span>
+          <span className="max-w-20 truncate sm:max-w-none">{terpilih.label}</span>
+          <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-[#121315]">
+            {hitung(aktif)}
+          </span>
         </span>
-      </Link>
-    </section>
+        <IkonChevron
+          className={`h-3 w-3 shrink-0 text-[#3F4142] transition-transform duration-200 group-hover:text-[#121315] sm:h-4 sm:w-4 ${buka ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {buka && (
+        <div
+          id="category-filter-popover"
+          role="listbox"
+          aria-label="Pilih kategori penawaran"
+          className="dasbor-drawer-enter absolute right-0 top-full z-40 mt-1.5 w-60 rounded-[20px] border border-[#EFEFEF] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)] sm:left-0 sm:right-auto sm:w-64 xl:left-auto xl:right-0"
+        >
+          <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#EFEFEF] px-1 pb-1.5">
+            <span className="font-rubik text-[11px] font-bold text-[#121315]">
+              Kategori Penawaran
+            </span>
+            <span className="inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#3F4142]">
+              {OPSI_KATEGORI.length} Tampilan
+            </span>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            {OPSI_KATEGORI.map((opsi) => {
+              const isSel = opsi.value === aktif;
+              const jml = hitung(opsi.value);
+              return (
+                <button
+                  key={opsi.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSel}
+                  title={opsi.judul}
+                  onClick={() => {
+                    onPilih(opsi.value);
+                    setBuka(false);
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                    isSel
+                      ? "bg-[#121315] font-semibold text-white"
+                      : "font-medium text-[#121315] hover:bg-[#F7F8F7]"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#57A530]" : opsi.dot}`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{opsi.label}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
+                        isSel
+                          ? "bg-white/15 text-white"
+                          : "border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
+                      }`}
+                    >
+                      {jml}
+                    </span>
+                    {isSel && (
+                      <span className="text-[#57A530]" aria-hidden="true">
+                        <IkonCentangTombol />
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

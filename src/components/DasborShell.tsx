@@ -122,7 +122,11 @@ export function DasborShell({
     path === "/dasbor" ||
     path === "/dasbor/data-panen" ||
     path === "/dasbor/jaringan-pembeli" ||
-    path === "/dasbor/analisis-pasar";
+    path === "/dasbor/analisis-pasar" ||
+    path === "/dasbor/penawaran" ||
+    path === "/dasbor/laporan" ||
+    path === "/dasbor/ai-agent" ||
+    path === "/dasbor/jadwal-pengiriman";
 
   useEffect(() => {
     setOpen(false);

@@ -4,6 +4,78 @@
 
 ## [Belum dirilis] — 2026-12-31
 
+### Redesign UI halaman Jadwal & Pengiriman
+
+- `src/components/DasborShell.tsx`: menambahkan `/dasbor/jadwal-pengiriman` ke `hasCustomMobileHeader` untuk header sticky mobile terpadu tanpa bar ganda.
+- `src/components/JadwalPengiriman.tsx`:
+  - Seluruh kueri, server action (`simpanJadwalPetani` dengan `versi`/antrean), dan fungsi logika murni (`src/lib/jadwal.ts`, `perkiraanOngkir`) dipertahankan tanpa perubahan; tanpa data dummy.
+  - Header responsif: bar sticky mobile `60px` dengan tanggal WIB + strip cuaca BMKG ringkas; desktop header dengan `JamPill` dan pill cuaca BMKG nyata.
+  - 3 kartu KPI mengikuti template (`Dalam Persiapan` dengan total kg nyata dari pesanan persiapan, `Sedang Berjalan` dengan rute aktif nyata atau `Belum ada rute`, dan kartu gelap `#121315` → `#252C24` untuk `Tunggu Konfirmasi`). Di mobile tersusun 2 kartu sejajar + 1 banner gelap horizontal penuh.
+  - Panel kerja terpadu (`rounded-[20px]`) dengan judul + jumlah dinamis, legenda titik status (`Siap`/`Proses`/`Rencana`/`Kendala`), dan tab switcher pil tersegmen (`Kalender`, `Persiapan Pesanan`, `Pengiriman`, `Riwayat Pengiriman`).
+  - Komponen dropdown pil kustom (`PillDropdown` dan `BulanTahunPicker`) menggantikan `<select>` bawaan; seluruh opsi filter (`Jenis Aktivitas` kalender, `Status` persiapan, `Status` pengiriman, serta `Periode`, `Komoditas`, dan `Pembeli` riwayat) diturunkan dinamis dari data nyata (tanpa opsi `0`, badge jumlah dinamis, fallback otomatis ke `all` bila nilai terpilih hilang, dan dropdown disembunyikan saat data kosong), dengan titik hijau pada bulan/tahun yang memiliki agenda.
+  - Kalender 2 kolom seimbang (`lg:h-[498px]`): grid 7 kolom kiri memakai `lg:auto-rows-fr` sehingga baris minggu mengisi tinggi kartu secara merata (4/5/6 minggu tanpa ruang kosong berlebih), sementara daftar agenda kanan dibatasi ±6 item terlihat dengan scroll internal khusus kolom kanan (`stock-scroll overflow-y-auto`, item `shrink-0`, batas `max-h-[452px]` di `< lg`).
+  - Kartu lebar `Persiapan Pesanan` dengan bar progres stok + checklist 4 tahap pil interaktif + `FormKirim` hijau ber-ASUMSI tarif, kartu `Pengiriman` dengan stepper rute asal→tujuan + kartu transportasi/biaya jujur (tanpa klaim verifikasi armada) + `FormTerima` & `Koreksi`, serta `Riwayat Pengiriman` (kartu mobile `< md`, tabel 10 kolom termasuk `Bukti` di `md+`, footer ringkas).
+  - Toolbar `Riwayat Pengiriman` dirapikan satu baris di `xl+` (`Arsip selesai & rincian biaya kirim.`, 3 filter `showTriggerCount={false}` tanpa pengulangan badge `6` pada tombol pemicu — jumlah tetap tampil di dalam popover, tombol `Reset` bersyarat saat ada filter aktif, dan pill `Total Biaya`).
+  - Modal detail editorial adaptif (`ModalDetail`): menyembunyikan bidang & tahap yang tidak memiliki data (`-`, `—`, kosong, `Batas -`, serta `Biaya: Diisi saat kirim`), menyesuaikan jumlah kolom grid secara otomatis (`1`–`4` tahap, `1`–`2` kolom highlight & `<dl>`, serta sembunyikan kartu `Detail Distribusi` jika seluruh isinya kosong), dengan tampilan bottom-sheet di mobile dan daftar riwayat perubahan status; `ModalKonfirmasiSelesai` menggantikan `window.confirm`.
+
+### Tinggi halaman peta AI Agent pas satu layar desktop
+
+- `src/components/ai-agent/AiAgent.tsx` & `src/components/ai-agent/Peta.tsx`: mengganti tinggi peta tetap `88vh` (inline style) menjadi layout fleksibel pas satu layar pada desktop `xl+` (`xl:h-dvh xl:overflow-hidden`, `xl:min-h-0 xl:flex-1`, `xl:h-full xl:min-h-0`, dan padding/gap dirapatkan) agar header `AI Agent Command Center`, bar wilayah, peta 3D, kartu `Asisten AI Zyvoplan`, dan catatan bawah muat tanpa scroll halaman; pada `< xl` (`lg` ke bawah di mana panel analitik berada di bawah peta), halaman tetap bisa digulir normal dengan tinggi peta `max(480px, min(720px, 76dvh))`.
+
+### Pemindahan riwayat obrolan ke dalam kotak output AI Agent
+
+- `src/components/ai-agent/AiAgent.tsx`: memindahkan `Riwayat obrolan` (`<details>`) keluar dari kartu perintah `Asisten AI Zyvoplan` di atas peta ke dalam kotak output putih (`keluaran` pada `PanelAnalitik`), agar kartu di atas peta lebih ringkas. Kotak `keluaran` tetap tampil saat `status === null` jika ada riwayat (`daftarRiwayat.length > 0`); `role="status"`/`aria-live="polite"` dibatasi hanya pada area percakapan & status aktif agar riwayat tidak memicu pembacaan layar berulang. Desain `<summary>` dirapikan dengan ikon jam `#3F7F20`, badge jumlah pill, dan chevron berputar (`max-h-36 overflow-y-auto`).
+
+### Tombol dropdown panduan peta di samping badge status agen
+
+- `src/components/ai-agent/Peta.tsx` & `src/components/ai-agent/AiAgent.tsx`: mengganti paragraf tutorial statis di bawah peta menjadi satu tombol pil dropdown **`Panduan peta`** (`PanduanPetaDropdown`, state terpisah dari scene 3D, diekspor dari `Peta.tsx`) yang diletakkan tepat di samping badge status fase (`Siaga`/`Bekerja`/`Menunggu persetujuan`/`Selesai`/`Gagal`) pada header seksi `Peta Lahan & Calon Pembeli` (tampil berdampingan di desktop, tablet, dan mobile; `z-30` agar popover mengambang di atas kontrol peta `z-20`). Tinggi pill diselaraskan dengan badge `Siaga`, popover `rounded-[20px]` `dasbor-drawer-enter`, penutup klik luar & `Escape`. Seluruh informasi kontrol (putar/zoom/geser), legenda angka hitam, pin perkiraan bersyarat, dan sumber lokasi lahan (`Profil`/`BMKG`) tetap ada di dalam dropdown; catatan status data (`!data.titik.length` dan `tanpaLokasi`) tetap tampil ringkas di bawah peta saat berlaku. Logika 3D/WebGL tidak diubah.
+
+### Redesign UI halaman AI Agent (peta tidak disentuh)
+
+- `src/components/DasborShell.tsx`: menambahkan `/dasbor/ai-agent` ke `hasCustomMobileHeader` untuk header sticky mobile terpadu tanpa bar ganda.
+- `src/components/ai-agent/AiAgent.tsx` & `src/components/ai-agent/PanelAnalitik.tsx`:
+  - Seluruh berkas dan komponen peta (`Peta.tsx`, `dunia.ts`, `dataPulau.ts`, `tempat.ts`, `peniti.ts`, `efek.ts`, `ai-agent.css`, `public/peta.webp`) **tidak disentuh**; alur agen, `useReducer`/polling API, dan gerbang persetujuan server tetap utuh.
+  - Header responsif (mobile sticky `60px` dengan jam WIB + strip cuaca ringkas + badge fase agen; desktop dengan pill jam & cuaca BMKG), judul seksi peta dilengkapi badge status fase nyata (`Siaga`/`Bekerja`/`Menunggu persetujuan`/`Selesai`/`Gagal`) dan keterangan langkah aktif.
+  - Kartu perintah `Asisten AI Zyvoplan` dirapikan (`rounded-[20px]`, latar putih kaca bersih, input pill, CTA gelap + panah hijau, saran cepat pill, dan riwayat obrolan `<details>` berikon).
+  - Gelembung percakapan diselaraskan (`#121315` pengguna, `#F7F8F7` agen), indikator status bertitik hidup, tautan `Buka halaman Penawaran` / `WhatsApp` / `Email` / `Isi kontak pembeli dulu`, dan breadcrumb pill langkah agen.
+  - `PanelAnalitik`: kartu `Hasil Analisis` putih bersih (peringkat bernomor berprogres bar, ubin `Stok`/`Grosir`/`Eceran`, peringatan harga lama & asumsi), kartu `Persetujuan Draf` gelap bergradien `#121315` → `#252C24` dengan tombol `Setujui`/`Sesuaikan`/`Tolak`, tombol tutup saat disematkan di `xl+`, serta indikator perhatian di tombol maskot.
+  - Dialog `<dialog>` `ModalSesuaikanHarga` menggantikan `window.prompt`/`window.alert`/`window.confirm` sambil tetap memakai validasi `bacaHarga`.
+
+### Redesign UI halaman Laporan
+
+- `src/components/DasborShell.tsx`: menambahkan `/dasbor/laporan` ke `hasCustomMobileHeader` untuk header sticky mobile terpadu tanpa header ganda (`print:hidden`).
+- `src/app/dasbor/laporan/Cetak.tsx`: tombol `Cetak` diselaraskan dengan CTA pil gelap `#121315` dan ikon cetak bulat hijau `#57A530` (varian ringkas di mobile, `print:hidden`).
+- `src/components/LaporanPanel.tsx` & `src/app/dasbor/laporan/page.tsx`:
+  - Seluruh kueri dan rumus data asli dipertahankan (penambahan hitungan murni `volume` dan `jumlah` per komoditas serta `kode` `#OFF-XXXX` tautan ke `/dasbor/penawaran?lihat=…`).
+  - Header responsif (mobile sticky `60px` + desktop dengan tanggal WIB & `Cetak`), 4 kartu KPI responsif (di mobile: banner gelap horizontal `Nilai kesepakatan` dengan `Belum tentu lunas`, 2 kartu ringkas sejajar `Volume` & `Kesepakatan` berangka kiri–badge kanan, serta banner putih horizontal `Biaya kirim`; `sm+` 2×2 dan `xl+` 4 kolom).
+  - Baris analitik 2 panel berbasis SVG murni tanpa dependensi baru: **`Nilai per komoditas`** (bagan batang horizontal interaktif pada `< sm` agar teks tetap terbaca, grafik batang vertikal SVG dengan garis grid putus-putus, sumbu Y `Rp…rb/jt/M`, label `%`, dan sorotan hover/klik pada `sm+`/cetak; pengelompokan `Lainnya` bila `> 8` komoditas) dan **`Status barang`** (bagan donat/cincin SVG interaktif `144px` mobile / `160px` `sm+` dengan angka tengah dan legenda klik/sorot per status nyata).
+  - Panel `Daftar Kesepakatan` dengan filter status pil kustom satu-mount (ditumpuk penuh lebar di mobile `< sm` agar judul tidak bertabrakan dengan dropdown pada layar sempit `~310px`), pencarian, tabel 8 kolom (`@[720px]+`), kartu mobile 2×2 (`< 720px`), footer ringkasan volume (tanpa pill nilai total ganda), paginasi 6 baris/halaman, empty state + CTA `Buka Penawaran`, serta tabel lengkap khusus cetak (`print:block`, tanpa paginasi).
+
+### Responsif & template mobile halaman Penawaran
+
+- `src/components/penawaran/` (`Penawaran.tsx`, `Ringkasan.tsx`, `TabKategori.tsx`, `KartuPenawaran.tsx`, `TabelPenawaran.tsx`, `DetailPenawaran.tsx`):
+  - Header sticky mobile (`60px`) diselaraskan dengan token template mobile (`border-[#EFEFEF]`, pill tanggal `bg-[#F7F8F7]/70`, lingkaran ikon `#57A530/10 text-[#3F7F20]`), judul/subjudul mobile sesuai template, dan tombol ringkas `Buat` ke `/dasbor/jaringan-pembeli`.
+  - KPI mobile `grid-cols-2`: 4 kartu ringkas dengan ikon `24px`, angka kiri & badge kanan (`Total`, `Persetujuan`, `Disetujui`, `Balasan`), plus kartu gelap horizontal `Kesepakatan` (`col-span-2`) yang otomatis kembali ke vertikal pada `sm+` (`xl:grid-cols-5`).
+  - Header panel `Daftar Penawaran` memakai CSS grid dengan **satu mount** `DropdownKategori` (tanpa duplikasi `id`): judul + dropdown sebaris di mobile (`right-0`), legenda status, dan pencarian penuh lebar; berpindah rapi pada `sm` (`left-0`) dan `xl+` (`right-0`).
+  - Kartu mobile diselaraskan dengan template dan dirapikan: wadah `rounded-2xl border-[#EFEFEF] bg-[#F7F8F7]/50 p-3.5`, `#OFF-XXXX` + status pill + tombol `⋮` (`28px`, rata atas), nama pembeli + lokasi, kotak putih 2×2 seimbang (`Komoditas` / `Nilai Total` di atas, `Volume & Harga` / `Dibutuhkan` atau `Diterima` di bawah) tanpa teks terpotong, plus baris tanggal/harga tawar utuh bila tersedia.
+  - Header panel `Daftar Penawaran`: judul tidak lagi terbungkus dua baris di mobile (hitungan tampil rapi di bawah judul pada `< sm`, sebaris dengan `·` pada `sm+`), dan titik legenda `Menunggu Balasan` dibuat cincin hijau berlubang agar jelas berbeda dari `Sepakat`.
+  - Modal `DetailPenawaran` menjadi **bottom sheet** di mobile (`items-end rounded-t-[20px] max-h-[92dvh]`), alur 4 tahap berupa baris horizontal ringkas di `< sm` dengan pill putus-putus `Belum` (kembali ke kartu grid pada `sm+`), pemisah seksi tipis di mobile lalu kartu 2 kolom pada `md+`.
+  - Menghapus pill/ubin agregat `nilai total` di footer bawah tabel dan daftar kartu penawaran; ringkasan `volume` dan paginasi tetap ditampilkan.
+  - Toast `#offer-toast` tampil di bawah-tengah pada mobile dan kanan-atas pada `sm+`.
+
+### Redesign UI halaman Penawaran
+
+- `src/app/globals.css`: menghapus direktif duplikat `@source not "../components/penawaran";` agar utilitas Tailwind v4 dibuat langsung untuk komponen Penawaran (selaras Data Panen & Jaringan Pembeli).
+- `src/components/DasborShell.tsx`: menambahkan `/dasbor/penawaran` ke `hasCustomMobileHeader` untuk menghindari header mobile ganda.
+- `src/components/penawaran/` (`data.ts`, `ikon.tsx`, `Ringkasan.tsx`, `TabKategori.tsx`, `KartuPenawaran.tsx`, `TabelPenawaran.tsx`, `DetailPenawaran.tsx`, `Penawaran.tsx`):
+  - Redesign mengikuti template referensi (palet `#121315`, `#57A530`, `#3F7F20`, `#252C24`, `#F7F8F7`, `#EFEFEF`, `#C62828`, font Rubik, `tabular-nums`) dengan **data dan alur asli** (tanpa status/label dummy).
+  - Header responsif (`MobileMenuButton`, `MobileBrand`, badge tanggal WIB, tombol `Buat Penawaran` ke `/dasbor/jaringan-pembeli`).
+  - 5 kartu KPI (`Total Penawaran`, `Persetujuan`, `Disetujui`, `Menunggu Balasan`, dan kartu gelap `Kesepakatan`) dengan grid `grid-cols-2 sm:grid-cols-3 xl:grid-cols-5`.
+  - Panel terpadu `Daftar Penawaran` dengan legenda titik status nyata, dropdown filter kategori pil kustom (termasuk `Ditolak`) berhitung nyata, pencarian pil, tabel 9 kolom (`@[720px]+`), kartu responsif mobile (`< 720px`) berprogres 4 tahap, menu aksi melayang `⋮` via portal (`Setujui`, `Tandai Sudah Dikirim`, `WhatsApp`/`Email`/`Isi kontak dulu`, `Sepakat`, `Jadwal & Pengiriman`, `Lihat Detail`, `Tolak`/`Batalkan Kesepakatan`), empty state + `Reset filter`, ringkasan volume & nilai total di footer, serta paginasi 6 baris/halaman.
+  - Modal `DetailPenawaran` editorial putih bersifat baca-saja (alur 4 tahap dengan badge status sejajar di kanan atas setiap kartu — `Selesai`, `Aktif`/`Final`, `Ditolak`, dan pill putus-putus `Belum` yang lebih lembut, garis progres penuh, kartu `Informasi Pembeli` & `Rincian Penawaran`, `Isi Pesan Penawaran`, `Status & Jejak Tanggal` dari tanggal tersimpan di DB, dukungan tutup via `✕`, klik latar, atau `Escape`); seluruh tindakan dipusatkan di dropdown aksi `⋮` pada tabel/kartu (dengan catatan footer `Kontrol Mutlak Petani · Kelola tindakan melalui menu Aksi di tabel`).
+  - Dialog `FormSepakat` bergaya editorial putih (`counter_price`, `need_date`), `ModalKonfirmasi` `<dialog>` menggantikan `window.confirm` (termasuk peringatan stok `ditawarkanKg`), dan toast notifikasi `#offer-toast`.
+  - Menghapus `src/components/penawaran/penawaran.css` yang sudah tidak dipakai.
+
 ### Ganti diorama peta 3D di AI Agent
 
 - `src/components/ai-agent/dunia.ts` dan `dataPulau.ts`: adegan diganti dengan diorama `Nusantara_3D_Zyvoplan` (daratan, sawah, kebun, pohon, desa, kota, candi, pura, bandara). Sumber data garis pantainya NEEDS VERIFICATION.

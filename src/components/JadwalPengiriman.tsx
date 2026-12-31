@@ -1,24 +1,25 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   NAMA_BULAN,
   buatDetail,
   geserBulan,
   hitungKpi,
   kirimPesanan,
+  perbaruiTahapanPersiapan,
   selesaikanPengiriman,
   tandaiTiba,
-  perbaruiTahapanPersiapan,
-  ubahBuktiPengiriman,
   terimaPembeli,
-  type Rute,
+  ubahBuktiPengiriman,
   type DataJadwal,
+  type DetailJadwal,
   type JenisKalender,
+  type Rute,
 } from "@/lib/jadwal";
 import { perkiraanOngkir, TARIF_PER_KM } from "@/lib/matching";
 import { simpanJadwalPetani } from "@/app/dasbor/jadwal-pengiriman/actions";
+import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 
 type Props = {
   tabAwal?: string;
@@ -36,28 +37,166 @@ type Props = {
 type TabId = "kalender" | "persiapan" | "pengiriman" | "riwayat";
 type FilterKalender = "all" | JenisKalender;
 
+const BULAN_PENDEK = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+];
+
+const TABS: [TabId, string, string][] = [
+  ["kalender", "Kalender", "Kalender — Semua jadwal"],
+  ["persiapan", "Persiapan Pesanan", "Persiapan Pesanan — Kesiapan pesanan"],
+  ["pengiriman", "Pengiriman", "Pengiriman — Distribusi pesanan"],
+  ["riwayat", "Riwayat Pengiriman", "Riwayat Pengiriman — Catatan pengiriman"],
+];
+
+const FILTER_KALENDER: FilterKalender[] = [
+  "all",
+  "Panen",
+  "Kesiapan",
+  "Persiapan",
+  "Pengambilan",
+  "Pengiriman",
+  "Penerimaan",
+];
+
+const ANGKUT = [
+  "Diantar sendiri",
+  "Sewa pikap",
+  "Ekspedisi",
+  "Diambil pembeli",
+];
+
 const IKON: Record<string, ReactNode> = {
-  menu: <><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></>,
-  clock: <><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></>,
-  cloud: <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />,
-  calendar: <><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></>,
-  box: <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />,
-  truck: <><rect x="1" y="3" width="15" height="13" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /></>,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="12 7 12 12 15 14" />
+    </>
+  ),
+  cloud: (
+    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </>
+  ),
+  box: (
+    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+  ),
+  truck: (
+    <>
+      <rect x="1" y="3" width="15" height="13" />
+      <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+      <circle cx="5.5" cy="18.5" r="2.5" />
+      <circle cx="18.5" cy="18.5" r="2.5" />
+    </>
+  ),
   check: <polyline points="20 6 9 17 4 12" />,
-  alert: <><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></>,
-  search: <><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>,
-  plus: <><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>,
-  x: <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>,
-  info: <><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></>,
-  chevron: <polyline points="9 18 15 12 9 6" />,
-  pulse: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />,
-  file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></>,
+  filter: <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />,
+  send: (
+    <>
+      <line x1="22" y1="2" x2="11" y2="13" />
+      <polygon points="22 2 15 22 11 13 2 9 22 2" />
+    </>
+  ),
+  x: (
+    <>
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="16" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12.01" y2="8" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <polyline points="9 12 11 14 15 10" />
+    </>
+  ),
+  chevronRight: <polyline points="9 18 15 12 9 6" />,
+  chevronLeft: <polyline points="15 18 9 12 15 6" />,
+  file: (
+    <>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </>
+  ),
 };
 
-function I({ n, size = 14, className = "" }: { n: string; size?: number; className?: string }) {
+function I({
+  n,
+  size = 14,
+  className = "",
+  strokeWidth = 2,
+}: {
+  n: keyof typeof IKON;
+  size?: number;
+  className?: string;
+  strokeWidth?: number;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
       {IKON[n]}
+    </svg>
+  );
+}
+
+function ChevronDown({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path
+        fillRule="evenodd"
+        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+        clipRule="evenodd"
+      />
     </svg>
   );
 }
@@ -67,40 +206,52 @@ function rapikan(s: string) {
 }
 
 function badgeClass(status: string) {
-  const dasar = "rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap";
+  const dasar =
+    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap";
   if (["Siap dipanen", "Siap dikirim", "Diterima pembeli"].includes(status)) {
     return `${dasar} bg-[#57A530]/5 border border-[#57A530]/25 text-[#3F7F20]`;
   }
-  if (["Dalam perjalanan", "Sedang dipanen", "Dalam persiapan"].includes(status)) {
+  if (
+    ["Dalam perjalanan", "Sedang dipanen", "Dalam persiapan"].includes(status)
+  ) {
     return `${dasar} bg-[#121315] text-white border border-[#121315]`;
   }
-  if (status === "Bermasalah") {
+  if (status === "Bermasalah" || status === "Dibatalkan") {
     return `${dasar} bg-[#C62828]/10 border border-[#C62828]/25 text-[#C62828]`;
   }
   return `${dasar} bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142]`;
 }
 
-const TABS: [TabId, string, string][] = [
-  ["kalender", "Kalender", "Kalender — Semua jadwal"],
-  ["persiapan", "Persiapan Pesanan", "Persiapan Pesanan — Kesiapan pesanan"],
-  ["pengiriman", "Pengiriman", "Pengiriman — Distribusi pesanan"],
-  ["riwayat", "Riwayat Pengiriman", "Riwayat Pengiriman — Catatan pengiriman"],
-];
-
-const FILTER_KALENDER: FilterKalender[] = ["all", "Panen", "Kesiapan", "Persiapan", "Pengambilan", "Pengiriman", "Penerimaan"];
-
-const KARTU = "rounded-[20px] bg-white border border-[#EFEFEF] p-4 flex flex-col justify-between gap-3 shadow-[0_2px_12px_rgba(18,19,21,0.04)]";
-const PIL_FILTER = "inline-flex items-center gap-1.5 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] pl-3 pr-2 py-1";
-const SELECT = "border-0 bg-transparent p-0 pr-6 text-xs font-semibold text-[#121315] focus:ring-0 outline-none cursor-pointer";
-const INPUT = "rounded-[16px] bg-white/90 border border-[#EFEFEF]/90 px-3 py-2 text-xs font-normal text-[#121315] focus:border-[#57A530] focus:ring-2 focus:ring-[#57A530]/20 outline-none transition-all";
-const TH = "py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]";
-const TD = "py-3 px-3 text-xs";
-
-function tanggalJakarta() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+function dotAcara(type: JenisKalender, status: string) {
+  if (status === "Bermasalah" || status === "Dibatalkan") return "bg-[#C62828]";
+  if (type === "Penerimaan" || status === "Diterima pembeli" || status === "Selesai dipanen") {
+    return "bg-[#858585]";
+  }
+  if (type === "Persiapan" || type === "Kesiapan") return "bg-[#121315]";
+  if (type === "Pengambilan") return "bg-[#57A530]";
+  return "bg-[#3F7F20]";
 }
 
-function Jam() {
+function tanggalJakarta() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
+    new Date(),
+  );
+}
+
+function tanggalHeaderId(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return `${d} ${BULAN_PENDEK[m - 1]} ${y}`;
+}
+
+function labelJumlahPanel(tab: TabId, count: number) {
+  if (tab === "kalender") return `${count} agenda`;
+  if (tab === "persiapan") return `${count} pesanan`;
+  if (tab === "pengiriman") return `${count} pengiriman`;
+  return `${count} arsip`;
+}
+
+function JamPill({ hariIni }: { hariIni: string }) {
   const [waktu, setWaktu] = useState<[string, string] | null>(null);
   useEffect(() => {
     const tik = () => {
@@ -126,77 +277,1259 @@ function Jam() {
     const t = setInterval(tik, 1000);
     return () => clearInterval(t);
   }, []);
+
   return (
-    <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#EFEFEF] p-1.5 pr-4 shadow-[0_2px_12px_rgba(18,19,21,0.04)] shrink-0">
-      <span className="w-8 h-8 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] inline-flex items-center justify-center shrink-0" aria-hidden="true">
-        <I n="clock" size={14} className="stroke-[2.1]" />
+    <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 p-1.5 pr-4 text-xs text-[#121315]">
+      <span
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-white text-[#3F7F20]"
+        aria-hidden="true"
+      >
+        <I n="calendar" size={14} strokeWidth={2.1} />
       </span>
       <div className="flex flex-col leading-tight">
-        <span className="font-bold text-[#121315] tabular-nums text-xs">{waktu?.[0] ?? "--:--:--"}</span>
-        <span className="text-[11px] text-[#3F4142]">{waktu?.[1] ?? ""}</span>
-      </div>
-    </div>
-  );
-}
-
-type BarisDetail = [label: string, nilai: string, hijau?: boolean];
-
-function DaftarDetail({ items }: { items: BarisDetail[] }) {
-  return (
-    <dl className="flex flex-col gap-1.5 m-0">
-      {items.map(([label, nilai, hijau]) => (
-        <div key={label} className="flex items-baseline justify-between gap-2">
-          <dt className="text-[#3F4142] shrink-0">{label}</dt>
-          <dd className={`font-semibold text-right m-0 ${hijau ? "text-[#3F7F20]" : "text-[#121315]"}`}>{nilai}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function BagianDetail({ judul, ikon, children }: { judul: string; ikon: string; children: ReactNode }) {
-  return (
-    <div className="rounded-[16px] bg-white/75 backdrop-blur-md border border-white/90 shadow-[0_2px_12px_rgba(18,19,21,0.03)] p-3 flex flex-col gap-2">
-      <div className="flex items-center gap-2 pb-1 border-b border-[#EFEFEF]/60">
-        <span className={`w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 bg-[#57A530]/15 text-[#3F7F20]`} aria-hidden="true">
-          <I n={ikon} size={13} />
+        <span className="font-semibold tabular-nums text-[#121315]">
+          {waktu?.[1] ?? tanggalHeaderId(hariIni)}
         </span>
-        <h3 className="font-rubik font-bold text-xs text-[#121315] m-0">{judul}</h3>
+        <span className="text-[10.5px] font-medium tabular-nums text-[#3F4142]">
+          {waktu ? `${waktu[0]} WIB` : "WIB"}
+        </span>
       </div>
-      {children}
     </div>
   );
 }
 
-export function JadwalPengiriman({ awal, rute, profil, cuaca, tabAwal }: Props) {
-  const [tab, setTab] = useState<TabId>(() => TABS.find(([id]) => id === tabAwal)?.[0] ?? "kalender");
+type OpsiDropdown = {
+  value: string;
+  label: string;
+  dot?: string;
+  count?: number;
+};
+
+function PillDropdown({
+  idPrefix,
+  ariaLabel,
+  title,
+  badgeText,
+  options,
+  value,
+  onChange,
+  icon = "filter",
+  align = "right",
+  fullWidthMobile = false,
+  showTriggerCount = true,
+  className = "",
+}: {
+  idPrefix: string;
+  ariaLabel: string;
+  title: string;
+  badgeText: string;
+  options: OpsiDropdown[];
+  value: string;
+  onChange: (val: string) => void;
+  icon?: keyof typeof IKON;
+  align?: "left" | "right";
+  fullWidthMobile?: boolean;
+  showTriggerCount?: boolean;
+  className?: string;
+}) {
+  const [buka, setBuka] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!buka) return;
+    const onOutside = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setBuka(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setBuka(false);
+        btnRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [buka]);
+
+  const terpilih = options.find((o) => o.value === value) ?? options[0];
+
+  return (
+    <div
+      ref={rootRef}
+      id={`${idPrefix}-dropdown`}
+      className={`relative min-w-0 shrink-0 ${fullWidthMobile ? "w-full sm:w-auto" : ""} ${className}`}
+    >
+      <button
+        ref={btnRef}
+        type="button"
+        id={`${idPrefix}-btn`}
+        aria-haspopup="listbox"
+        aria-expanded={buka}
+        aria-controls={`${idPrefix}-popover`}
+        aria-label={ariaLabel}
+        onClick={() => setBuka((v) => !v)}
+        className={`group inline-flex cursor-pointer items-center justify-between gap-1.5 rounded-full border bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all ${
+          buka
+            ? "border-[#121315]/40"
+            : "border-[#EFEFEF] hover:border-[#121315]/35"
+        } ${fullWidthMobile ? "w-full sm:w-auto" : ""}`}
+      >
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span
+            className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+              buka
+                ? "border-[#121315] bg-[#121315] text-white"
+                : "border-[#EFEFEF]/80 bg-[#F7F8F7] text-[#121315] group-hover:border-[#121315] group-hover:bg-[#121315] group-hover:text-white"
+            }`}
+            aria-hidden="true"
+          >
+            <I n={icon} size={10} strokeWidth={2.2} />
+          </span>
+          <span className="max-w-[140px] truncate whitespace-nowrap">
+            {terpilih?.label ?? ariaLabel}
+          </span>
+          {showTriggerCount && terpilih?.count !== undefined && (
+            <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-[#121315]">
+              {terpilih.count}
+            </span>
+          )}
+        </span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 text-[#3F4142] transition-transform duration-200 group-hover:text-[#121315] ${buka ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {buka && (
+        <div
+          id={`${idPrefix}-popover`}
+          role="listbox"
+          aria-label={ariaLabel}
+          className={`dasbor-drawer-enter absolute top-full z-40 mt-1.5 w-60 max-w-[calc(100vw-2.5rem)] rounded-[20px] border border-[#EFEFEF] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)] ${
+            fullWidthMobile
+              ? "left-0 w-full sm:left-auto sm:right-0 sm:w-60"
+              : align === "left"
+                ? "left-0"
+                : "right-0"
+          }`}
+        >
+          <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#EFEFEF] px-1 pb-1.5">
+            <span className="font-rubik text-[11px] font-bold text-[#121315]">
+              {title}
+            </span>
+            <span className="inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#3F4142]">
+              {badgeText}
+            </span>
+          </div>
+          <div className="stock-scroll flex max-h-60 flex-col gap-0.5 overflow-y-auto">
+            {options.map((opsi) => {
+              const isSel = opsi.value === value;
+              return (
+                <button
+                  key={opsi.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSel}
+                  onClick={() => {
+                    onChange(opsi.value);
+                    setBuka(false);
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                    isSel
+                      ? "bg-[#121315] font-semibold text-white"
+                      : "font-medium text-[#121315] hover:bg-[#F7F8F7]"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#57A530]" : (opsi.dot ?? "bg-[#858585]")}`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{opsi.label}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {opsi.count !== undefined && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
+                          isSel
+                            ? "bg-white/15 text-white"
+                            : "border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
+                        }`}
+                      >
+                        {opsi.count}
+                      </span>
+                    )}
+                    {isSel && (
+                      <I
+                        n="check"
+                        size={13}
+                        strokeWidth={2.6}
+                        className="shrink-0 text-[#57A530]"
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BulanTahunPicker({
+  tahun,
+  bulan,
+  agendaBulanAda,
+  tahunOpsi,
+  tahunAdaAgenda,
+  onGeser,
+  onPilihBulan,
+  onPilihTahun,
+}: {
+  tahun: number;
+  bulan: number;
+  agendaBulanAda: Set<number>;
+  tahunOpsi: number[];
+  tahunAdaAgenda: Set<number>;
+  onGeser: (langkah: number) => void;
+  onPilihBulan: (idxBulan: number) => void;
+  onPilihTahun: (thn: number) => void;
+}) {
+  const [bukaBulan, setBukaBulan] = useState(false);
+  const [bukaTahun, setBukaTahun] = useState(false);
+  const bulanRef = useRef<HTMLDivElement>(null);
+  const tahunRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!bukaBulan && !bukaTahun) return;
+    const onOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (bukaBulan && !bulanRef.current?.contains(target)) setBukaBulan(false);
+      if (bukaTahun && !tahunRef.current?.contains(target)) setBukaTahun(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setBukaBulan(false);
+        setBukaTahun(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [bukaBulan, bukaTahun]);
+
+  return (
+    <div className="inline-flex items-center gap-0.5 rounded-full border border-[#EFEFEF] bg-white p-1 shadow-[0_1px_2px_rgba(22,25,23,0.04)]">
+      <button
+        type="button"
+        id="cal-prev-month"
+        aria-label="Bulan sebelumnya"
+        onClick={() => onGeser(-1)}
+        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#3F4142] transition-colors hover:bg-[#F7F8F7] hover:text-[#121315]"
+      >
+        <I n="chevronLeft" size={12} strokeWidth={2.2} />
+      </button>
+
+      {/* Bulan */}
+      <div ref={bulanRef} id="cal-month-dropdown" className="relative">
+        <button
+          type="button"
+          id="cal-month-btn"
+          aria-haspopup="listbox"
+          aria-expanded={bukaBulan}
+          aria-controls="cal-month-popover"
+          onClick={() => {
+            setBukaTahun(false);
+            setBukaBulan((v) => !v);
+          }}
+          className="group inline-flex cursor-pointer items-center gap-1 rounded-full py-0.5 pl-2 pr-1.5 text-xs font-bold text-[#121315] transition-colors hover:bg-[#F7F8F7]"
+        >
+          <span id="cal-month-label">{NAMA_BULAN[bulan - 1]}</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 text-[#3F4142] transition-transform duration-200 group-hover:text-[#121315] ${bukaBulan ? "rotate-180" : ""}`}
+          />
+        </button>
+        {bukaBulan && (
+          <div
+            id="cal-month-popover"
+            role="listbox"
+            aria-label="Pilih bulan"
+            className="dasbor-drawer-enter absolute left-0 top-full z-40 mt-2 w-60 max-w-[calc(100vw-2.5rem)] rounded-[20px] border border-[#EFEFEF] bg-white p-2.5 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)]"
+          >
+            <div className="mb-1.5 flex items-center justify-between border-b border-[#EFEFEF] px-1.5 pb-1.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                Pilih Bulan
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] text-[#3F4142]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#57A530]" />
+                Ada agenda
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {BULAN_PENDEK.map((label, idx) => {
+                const isSel = idx + 1 === bulan;
+                const ada = agendaBulanAda.has(idx + 1);
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    role="option"
+                    aria-selected={isSel}
+                    onClick={() => {
+                      onPilihBulan(idx + 1);
+                      setBukaBulan(false);
+                    }}
+                    className={`relative flex cursor-pointer items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-xs transition-colors ${
+                      isSel
+                        ? "bg-[#121315] font-semibold text-white"
+                        : "font-medium text-[#121315] hover:bg-[#F7F8F7]"
+                    }`}
+                  >
+                    <span>{label}</span>
+                    {ada && (
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <span className="h-3.5 w-px bg-[#EFEFEF]" aria-hidden="true" />
+
+      {/* Tahun */}
+      <div ref={tahunRef} id="cal-year-dropdown" className="relative">
+        <button
+          type="button"
+          id="cal-year-btn"
+          aria-haspopup="listbox"
+          aria-expanded={bukaTahun}
+          aria-controls="cal-year-popover"
+          onClick={() => {
+            setBukaBulan(false);
+            setBukaTahun((v) => !v);
+          }}
+          className="group inline-flex cursor-pointer items-center gap-0.5 rounded-full py-0.5 pl-2 pr-1.5 text-xs font-bold tabular-nums text-[#121315] transition-colors hover:bg-[#F7F8F7]"
+        >
+          <span id="cal-year-label">{tahun}</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 text-[#3F4142] transition-transform duration-200 group-hover:text-[#121315] ${bukaTahun ? "rotate-180" : ""}`}
+          />
+        </button>
+        {bukaTahun && (
+          <div
+            id="cal-year-popover"
+            role="listbox"
+            aria-label="Pilih tahun"
+            className="dasbor-drawer-enter absolute left-0 top-full z-40 mt-2 w-32 rounded-[20px] border border-[#EFEFEF] bg-white p-1.5 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)]"
+          >
+            <div className="flex flex-col gap-0.5">
+              {tahunOpsi.map((t) => {
+                const isSel = t === tahun;
+                const ada = tahunAdaAgenda.has(t);
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    role="option"
+                    aria-selected={isSel}
+                    onClick={() => {
+                      onPilihTahun(t);
+                      setBukaTahun(false);
+                    }}
+                    className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs tabular-nums transition-colors ${
+                      isSel
+                        ? "bg-[#121315] font-semibold text-white"
+                        : "font-medium text-[#121315] hover:bg-[#F7F8F7]"
+                    }`}
+                  >
+                    <span>{t}</span>
+                    {ada && (
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        id="cal-next-month"
+        aria-label="Bulan berikutnya"
+        onClick={() => onGeser(1)}
+        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#3F4142] transition-colors hover:bg-[#F7F8F7] hover:text-[#121315]"
+      >
+        <I n="chevronRight" size={12} strokeWidth={2.2} />
+      </button>
+    </div>
+  );
+}
+
+type TahapStepper = {
+  label: string;
+  state: "done" | "active" | "pending";
+  note: string;
+};
+
+const adaNilai = (v?: string | null): v is string => {
+  if (!v) return false;
+  const t = v.trim();
+  return t !== "" && t !== "-" && t !== "—" && t !== "Batas -";
+};
+
+function susunTahapDetail(detail: DetailJadwal): TahapStepper[] {
+  const sudah = (v: string) =>
+    v.toLowerCase().includes("selesai") ||
+    (adaNilai(v) &&
+      !v.toLowerCase().includes("menunggu") &&
+      !v.toLowerCase().includes("menyusul") &&
+      !v.toLowerCase().includes("terjadwal"));
+
+  const statusLower = detail.eyebrow.toLowerCase();
+  const panenDone = sudah(detail.jadwal.panen);
+  const persiapanDone =
+    sudah(detail.jadwal.persiapan) &&
+    !statusLower.includes("belum dimulai") &&
+    !statusLower.includes("dalam persiapan") &&
+    !statusLower.includes("sebagian siap");
+  const ambilDone =
+    adaNilai(detail.jadwal.pengambilan) &&
+    !detail.jadwal.pengambilan.toLowerCase().includes("menunggu");
+  const kirimDone =
+    statusLower.includes("diterima pembeli") ||
+    statusLower.includes("selesai dipanen");
+  const kirimAktif =
+    !kirimDone &&
+    (statusLower.includes("dalam perjalanan") ||
+      statusLower.includes("tiba di tujuan") ||
+      statusLower.includes("bermasalah"));
+
+  const semua: TahapStepper[] = [
+    {
+      label: "Panen",
+      state: panenDone
+        ? "done"
+        : statusLower.includes("panen")
+          ? "active"
+          : "pending",
+      note: detail.jadwal.panen,
+    },
+    {
+      label: "Persiapan",
+      state: persiapanDone
+        ? "done"
+        : panenDone && !ambilDone
+          ? "active"
+          : "pending",
+      note: detail.jadwal.persiapan,
+    },
+    {
+      label: "Pengambilan",
+      state: ambilDone
+        ? "done"
+        : persiapanDone && !kirimDone && !kirimAktif
+          ? "active"
+          : "pending",
+      note: detail.jadwal.pengambilan,
+    },
+    {
+      label: "Pengiriman",
+      state: kirimDone ? "done" : kirimAktif ? "active" : "pending",
+      note: detail.jadwal.pengiriman,
+    },
+  ];
+  // Buang tahap yang belum punya data maupun status aktif/selesai.
+  return semua.filter((st) => st.state !== "pending" || adaNilai(st.note));
+}
+
+function ModalDetail({
+  detail,
+  refId,
+  ruteRencana,
+  onTutup,
+}: {
+  detail: DetailJadwal;
+  refId: string;
+  ruteRencana?: Rute;
+  onTutup: () => void;
+}) {
+  const idKode = refId.split(":")[1] ?? "";
+  const statusBersih = detail.eyebrow.replace(/^Status( Akhir)?:\s*/i, "");
+  const asal = ruteRencana?.asal || detail.distribusi.asal;
+  const tujuan = ruteRencana?.tujuan || detail.distribusi.tujuan;
+  const adaAsal = adaNilai(asal);
+  const adaTujuan = adaNilai(tujuan);
+  const ruteTeks =
+    adaAsal && adaTujuan
+      ? `${asal} → ${tujuan}`
+      : adaAsal
+        ? asal
+        : adaTujuan
+          ? tujuan
+          : null;
+  const adaBiaya =
+    adaNilai(detail.distribusi.biaya) &&
+    detail.distribusi.biaya !== "Diisi saat kirim";
+
+  const tahapList = susunTahapDetail(detail);
+  const totalTahap = tahapList.length;
+  const jumlahSelesai = tahapList.filter((t) => t.state === "done").length;
+  const idxAktif = tahapList.findIndex((t) => t.state === "active");
+  const tahapTampil =
+    totalTahap > 0 && jumlahSelesai === totalTahap
+      ? totalTahap
+      : idxAktif >= 0
+        ? idxAktif + 1
+        : Math.max(1, jumlahSelesai);
+
+  const subHeader = [
+    adaNilai(detail.pesanan.volume) ? detail.pesanan.volume : null,
+    ruteTeks,
+  ].filter(Boolean) as string[];
+
+  const komoditasVol = [
+    adaNilai(detail.pesanan.komoditas) ? detail.pesanan.komoditas : null,
+    adaNilai(detail.pesanan.volume) ? detail.pesanan.volume : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const highlightPesanan = [
+    adaNilai(detail.pesanan.pembeli)
+      ? { label: "Pembeli", nilai: detail.pesanan.pembeli }
+      : null,
+    komoditasVol ? { label: "Komoditas & Volume", nilai: komoditasVol } : null,
+  ].filter(Boolean) as { label: string; nilai: string }[];
+
+  const jadwalItems = [
+    adaNilai(detail.pesanan.kesepakatan)
+      ? { label: "Kesepakatan", nilai: detail.pesanan.kesepakatan, tabular: true }
+      : null,
+    adaNilai(detail.jadwal.panen)
+      ? { label: "Jadwal Panen", nilai: detail.jadwal.panen, tabular: false }
+      : null,
+    adaNilai(detail.jadwal.persiapan)
+      ? { label: "Persiapan", nilai: detail.jadwal.persiapan, tabular: false }
+      : null,
+    adaNilai(detail.jadwal.pengambilan)
+      ? { label: "Pengambilan", nilai: detail.jadwal.pengambilan, tabular: true }
+      : null,
+  ].filter(Boolean) as { label: string; nilai: string; tabular: boolean }[];
+
+  const distItems = [
+    adaNilai(detail.distribusi.transport)
+      ? { label: "Transportasi", nilai: detail.distribusi.transport }
+      : null,
+    adaNilai(statusBersih) ? { label: "Status", nilai: statusBersih } : null,
+    adaAsal ? { label: "Lokasi Asal", nilai: asal } : null,
+    adaTujuan ? { label: "Lokasi Tujuan", nilai: tujuan } : null,
+  ].filter(Boolean) as { label: string; nilai: string }[];
+
+  const adaDistribusi = Boolean(ruteTeks || adaBiaya || distItems.length > 0);
+  const gridTahap =
+    totalTahap <= 1
+      ? "grid-cols-1"
+      : totalTahap === 2
+        ? "grid-cols-1 sm:grid-cols-2"
+        : totalTahap === 3
+          ? "grid-cols-1 sm:grid-cols-3"
+          : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+
+  return (
+    <div
+      id="detail-modal"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-[#121315]/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onTutup();
+      }}
+    >
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        className="dasbor-drawer-enter flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[24px] border border-[#EFEFEF] bg-white shadow-[0_24px_60px_rgba(18,19,21,0.16)] sm:my-auto sm:max-h-[90vh] sm:rounded-[20px]"
+      >
+        {/* Header */}
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-4 py-3.5 sm:px-5 sm:py-4">
+          <div className="min-w-0">
+            <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+              {idKode && (
+                <span className="inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#121315]">
+                  #{idKode}
+                </span>
+              )}
+              {adaNilai(statusBersih) && (
+                <span id="modal-eyebrow" className={badgeClass(statusBersih)}>
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                      statusBersih === "Bermasalah" ||
+                      statusBersih === "Dibatalkan"
+                        ? "bg-[#C62828]"
+                        : ["Dalam perjalanan", "Dalam persiapan"].includes(
+                              statusBersih,
+                            )
+                          ? "bg-[#57A530] ring-2 ring-[#57A530]/30"
+                          : "bg-[#3F7F20]"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{statusBersih}</span>
+                </span>
+              )}
+              {adaNilai(detail.pesanan.kesepakatan) && (
+                <span className="inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-medium text-[#3F4142]">
+                  {detail.pesanan.kesepakatan}
+                </span>
+              )}
+            </div>
+            <h2
+              id="modal-title"
+              className="m-0 truncate font-rubik text-lg font-bold text-[#121315] sm:text-xl"
+            >
+              {adaNilai(detail.pesanan.komoditas) &&
+              adaNilai(detail.pesanan.pembeli)
+                ? `${detail.pesanan.komoditas} — ${detail.pesanan.pembeli}`
+                : detail.title}
+            </h2>
+            {subHeader.length > 0 && (
+              <p className="m-0 mt-0.5 truncate text-xs text-[#3F4142]">
+                {subHeader.join(" · ")}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            id="close-detail-modal"
+            aria-label="Tutup detail"
+            onClick={onTutup}
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] transition-colors hover:border-[#121315] hover:bg-[#121315] hover:text-white"
+          >
+            <I n="x" size={14} strokeWidth={2.2} />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div
+          id="modal-body"
+          className="flex-1 divide-y divide-[#EFEFEF] overflow-y-auto bg-white px-4 py-3.5 text-xs sm:px-5 sm:py-4"
+        >
+          {/* Section 1: Alur & Status */}
+          {totalTahap > 0 && (
+            <section className="pb-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+                    aria-hidden="true"
+                  >
+                    <I n="shield" size={13} strokeWidth={2.1} />
+                  </span>
+                  <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                    Alur &amp; Status Jadwal
+                  </h3>
+                </div>
+                <span className="inline-flex items-center rounded-full bg-[#121315] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+                  {`Tahap ${tahapTampil} dari ${totalTahap}`}
+                </span>
+              </div>
+
+              <div className="rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/60 p-2">
+                <div className={`grid gap-2 ${gridTahap}`}>
+                  {tahapList.map((st, idx) => {
+                    const isDone = st.state === "done";
+                    const isActive = st.state === "active";
+                    return (
+                      <div
+                        key={st.label}
+                        className={`flex flex-col gap-2 rounded-xl border p-3 ${
+                          isActive
+                            ? "border-[#57A530]/40 bg-white shadow-[0_2px_8px_rgba(18,19,21,0.05)]"
+                            : isDone
+                              ? "border-[#EFEFEF] bg-white"
+                              : "border-[#EFEFEF]/80 bg-white/60"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                              isDone
+                                ? "bg-[#121315] text-white"
+                                : isActive
+                                  ? "bg-[#3F7F20] text-white ring-4 ring-[#57A530]/15"
+                                  : "border border-[#EFEFEF] bg-[#F7F8F7] text-[#858585]"
+                            }`}
+                          >
+                            {isDone ? (
+                              <I n="check" size={11} strokeWidth={2.8} />
+                            ) : (
+                              idx + 1
+                            )}
+                          </span>
+                          <span
+                            className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              isDone
+                                ? "border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
+                                : isActive
+                                  ? "bg-[#57A530]/10 text-[#3F7F20] ring-1 ring-inset ring-[#57A530]/25"
+                                  : "border border-dashed border-[#CBD2C9] bg-transparent text-[#858585]"
+                            }`}
+                          >
+                            {isDone ? "Selesai" : isActive ? "Aktif" : "Belum"}
+                          </span>
+                        </div>
+
+                        <div className="h-1 w-full overflow-hidden rounded-full bg-[#EFEFEF]">
+                          <div
+                            className={`h-full rounded-full ${
+                              isDone
+                                ? "w-full bg-[#57A530]"
+                                : isActive
+                                  ? "w-1/2 bg-[#57A530]"
+                                  : "w-0"
+                            }`}
+                          />
+                        </div>
+
+                        <div>
+                          <span
+                            className={`text-xs font-bold ${
+                              isDone || isActive
+                                ? "text-[#121315]"
+                                : "text-[#858585]"
+                            }`}
+                          >
+                            {st.label}
+                          </span>
+                          {adaNilai(st.note) && (
+                            <p
+                              className={`m-0 mt-0.5 line-clamp-2 text-[11px] leading-snug ${
+                                isDone || isActive
+                                  ? "text-[#3F4142]"
+                                  : "text-[#858585]"
+                              }`}
+                            >
+                              {st.note}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Section 2: Pesanan & Jadwal + Detail Distribusi */}
+          <div
+            className={`grid grid-cols-1 items-stretch gap-3 py-4 ${
+              adaDistribusi ? "md:grid-cols-2" : ""
+            }`}
+          >
+            <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+                    aria-hidden="true"
+                  >
+                    <I n="file" size={13} strokeWidth={2.1} />
+                  </span>
+                  <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                    Pesanan &amp; Jadwal
+                  </h3>
+                </div>
+
+                {highlightPesanan.length > 0 && (
+                  <div
+                    className={`grid items-start gap-3 rounded-xl bg-[#F7F8F7]/65 px-3 py-2.5 ${
+                      highlightPesanan.length > 1
+                        ? "grid-cols-2"
+                        : "grid-cols-1"
+                    }`}
+                  >
+                    {highlightPesanan.map((h) => (
+                      <div key={h.label} className="flex min-w-0 flex-col gap-0.5">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                          {h.label}
+                        </span>
+                        <span className="text-[13px] font-bold leading-snug tabular-nums text-[#121315]">
+                          {h.nilai}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {jadwalItems.length > 0 && (
+                  <dl
+                    className={`m-0 grid gap-x-3 gap-y-2.5 px-1 ${
+                      jadwalItems.length > 1 ? "grid-cols-2" : "grid-cols-1"
+                    }`}
+                  >
+                    {jadwalItems.map((item) => (
+                      <div
+                        key={item.label}
+                        className="flex min-w-0 flex-col gap-0.5"
+                      >
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                          {item.label}
+                        </dt>
+                        <dd
+                          className={`m-0 text-xs font-semibold text-[#121315] ${
+                            item.tabular ? "tabular-nums" : ""
+                          }`}
+                        >
+                          {item.nilai}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+
+              {adaNilai(detail.jadwal.pengiriman) && (
+                <div className="flex items-center gap-2 border-t border-[#EFEFEF]/70 pt-2.5 text-[11px] text-[#3F4142]">
+                  <I n="info" size={13} className="shrink-0 text-[#858585]" />
+                  <span className="truncate">{`Pengiriman: ${detail.jadwal.pengiriman}`}</span>
+                </div>
+              )}
+            </section>
+
+            {adaDistribusi && (
+              <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3F7F20] text-white"
+                      aria-hidden="true"
+                    >
+                      <I n="truck" size={13} strokeWidth={2.1} />
+                    </span>
+                    <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                      Detail Distribusi
+                    </h3>
+                  </div>
+
+                  {(ruteTeks || adaBiaya) && (
+                    <div
+                      className={`grid items-start gap-3 rounded-xl border border-[#57A530]/20 bg-[#57A530]/5 px-3 py-2.5 ${
+                        ruteTeks && adaBiaya ? "grid-cols-2" : "grid-cols-1"
+                      }`}
+                    >
+                      {ruteTeks && (
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                            {adaAsal && adaTujuan ? "Rute Pengiriman" : "Lokasi"}
+                          </span>
+                          <span className="text-[13px] font-bold leading-snug text-[#121315]">
+                            {ruteTeks}
+                          </span>
+                        </div>
+                      )}
+                      {adaBiaya && (
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#374631]">
+                            Biaya Distribusi
+                          </span>
+                          <span className="text-[13px] font-bold leading-snug tabular-nums text-[#3F7F20]">
+                            {detail.distribusi.biaya}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {distItems.length > 0 && (
+                    <dl
+                      className={`m-0 grid gap-x-3 gap-y-2.5 px-1 ${
+                        distItems.length > 1 ? "grid-cols-2" : "grid-cols-1"
+                      }`}
+                    >
+                      {distItems.map((item) => (
+                        <div
+                          key={item.label}
+                          className="flex min-w-0 flex-col gap-0.5"
+                        >
+                          <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                            {item.label}
+                          </dt>
+                          <dd className="m-0 text-xs font-semibold text-[#121315]">
+                            {item.nilai}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 border-t border-[#EFEFEF]/70 pt-2.5 text-[11px] text-[#3F4142]">
+                  <I n="pin" size={13} className="shrink-0 text-[#858585]" />
+                  <span className="truncate">
+                    {ruteRencana
+                      ? "Rute rencana dari data lokasi petani & pembeli"
+                      : "Pengawasan distribusi dicatat oleh petani"}
+                  </span>
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* Section 3: Riwayat Perubahan Status */}
+          {detail.timeline && detail.timeline.length > 0 && (
+            <section className="flex flex-col gap-3 pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315]"
+                    aria-hidden="true"
+                  >
+                    <I n="clock" size={13} strokeWidth={2.1} />
+                  </span>
+                  <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                    Riwayat Perubahan Status
+                  </h3>
+                </div>
+                <span className="inline-flex items-center rounded-full bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#3F4142] ring-1 ring-inset ring-[#EFEFEF]">
+                  {`${detail.timeline.length} catatan`}
+                </span>
+              </div>
+              <ul className="m-0 list-none divide-y divide-[#EFEFEF] overflow-hidden rounded-[16px] border border-[#EFEFEF] bg-white p-0">
+                {detail.timeline.map((t, i) => (
+                  <li
+                    key={`${t.time}-${t.text}-${i}`}
+                    className="flex items-start justify-between gap-3 px-4 py-3 text-xs"
+                  >
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      <span
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
+                        aria-hidden="true"
+                      />
+                      <span className="break-words leading-snug text-[#121315]">
+                        {t.text}
+                      </span>
+                    </div>
+                    {adaNilai(t.time) && (
+                      <span className="shrink-0 whitespace-nowrap text-[11px] font-medium tabular-nums text-[#3F4142]">
+                        {t.time}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-[#57A530]"
+              aria-hidden="true"
+            />
+            <span className="truncate text-xs text-[#3F4142]">
+              Kontrol Mutlak Petani · Pantau jadwal &amp; detail pengiriman
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onTutup}
+            className="shrink-0 cursor-pointer rounded-full bg-[#121315] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#57A530]"
+          >
+            Tutup
+          </button>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function ModalKonfirmasiSelesai({
+  shipmentId,
+  onBatal,
+  onKonfirmasi,
+}: {
+  shipmentId: string;
+  onBatal: () => void;
+  onKonfirmasi: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#121315]/40 p-4 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onBatal();
+      }}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="konfirm-selesai-title"
+        className="dasbor-drawer-enter w-full max-w-md overflow-hidden rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_24px_60px_rgba(18,19,21,0.18)]"
+      >
+        <div className="flex items-start gap-3 border-b border-[#EFEFEF] px-5 py-4">
+          <span
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#57A530]/10 text-[#3F7F20]"
+            aria-hidden="true"
+          >
+            <I n="check" size={16} strokeWidth={2.4} />
+          </span>
+          <div className="min-w-0">
+            <h2
+              id="konfirm-selesai-title"
+              className="m-0 font-rubik text-base font-bold text-[#121315]"
+            >
+              Arsipkan pengiriman #{shipmentId}?
+            </h2>
+            <p className="m-0 mt-1 text-xs leading-relaxed text-[#3F4142]">
+              Pengiriman akan dipindahkan ke Riwayat Pengiriman sebagai selesai.
+              Tindakan ini tidak bisa dibatalkan.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center justify-end gap-2 bg-[#F7F8F7]/40 px-5 py-3">
+          <button
+            type="button"
+            onClick={onBatal}
+            className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-4 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={onKonfirmasi}
+            className="cursor-pointer rounded-full bg-[#3F7F20] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
+          >
+            Ya, Selesaikan
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FormKirim({
+  rute,
+  kirim,
+}: {
+  rute?: Rute;
+  kirim: (a: {
+    transport: string;
+    biaya: number;
+    asal?: string;
+    tujuan?: string;
+  }) => void;
+}) {
+  const perkiraan = perkiraanOngkir(rute?.jarakKm ?? null);
+  const [transport, setTransport] = useState("");
+  const [biaya, setBiaya] = useState(String(perkiraan ?? ""));
+  return (
+    <form
+      className="grid grid-cols-1 items-end gap-3 rounded-[16px] border border-[#57A530]/25 bg-[#57A530]/5 p-3.5 sm:grid-cols-12"
+      onSubmit={(e) => {
+        e.preventDefault();
+        kirim({
+          transport,
+          biaya: Number(biaya),
+          asal: rute?.asal,
+          tujuan: rute?.tujuan,
+        });
+      }}
+    >
+      <label className="flex flex-col gap-1 sm:col-span-5">
+        <span className="text-[11px] font-semibold text-[#121315]">
+          Pilih Angkutan
+        </span>
+        <select
+          required
+          value={transport}
+          aria-label="Angkutan"
+          onChange={(e) => {
+            setTransport(e.target.value);
+            setBiaya(
+              e.target.value === "Diambil pembeli"
+                ? "0"
+                : String(perkiraan ?? ""),
+            );
+          }}
+          className="w-full cursor-pointer rounded-xl border border-[#EFEFEF] bg-white px-3 py-2 text-xs font-medium text-[#121315] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#57A530]"
+        >
+          <option value="" disabled>
+            Pilih angkutan
+          </option>
+          {ANGKUT.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="flex flex-col gap-1 sm:col-span-4">
+        <span className="text-[11px] font-semibold text-[#121315]">
+          Biaya Kirim
+        </span>
+        <div className="relative flex items-center">
+          <span className="pointer-events-none absolute left-3 text-[11px] font-semibold text-[#3F4142]">
+            Rp
+          </span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            value={biaya}
+            onChange={(e) => setBiaya(e.target.value)}
+            placeholder="50000"
+            aria-label="Biaya kirim dalam rupiah"
+            className="w-full rounded-xl border border-[#EFEFEF] bg-white py-2 pl-9 pr-3 text-xs font-semibold tabular-nums text-[#121315] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#57A530]"
+          />
+        </div>
+      </label>
+
+      <div className="sm:col-span-3">
+        <button
+          type="submit"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#3F7F20] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
+        >
+          <I n="send" size={13} strokeWidth={2.2} />
+          <span>Kirim Sekarang</span>
+        </button>
+      </div>
+
+      <p className="m-0 text-[10.5px] leading-snug text-[#3F4142] sm:col-span-12">
+        {perkiraan == null
+          ? "Jarak belum diketahui; isi biaya sendiri."
+          : `Perkiraan (ASUMSI): ±${rute!.jarakKm} km garis lurus × Rp${TARIF_PER_KM.toLocaleString("id-ID")}/km. Ubah sesuai ongkos asli.`}
+      </p>
+    </form>
+  );
+}
+
+function FormTerima({
+  terima,
+}: {
+  terima: (nama: string, catatan: string) => void;
+}) {
+  return (
+    <form
+      className="grid grid-cols-1 items-end gap-3 rounded-[16px] border border-[#57A530]/25 bg-[#57A530]/5 p-3.5 sm:grid-cols-12"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        terima(String(f.get("nama")), String(f.get("catatan")));
+      }}
+    >
+      <label className="flex flex-col gap-1 sm:col-span-4">
+        <span className="text-[11px] font-semibold text-[#121315]">
+          Nama Penerima
+        </span>
+        <input
+          name="nama"
+          required
+          maxLength={80}
+          pattern=".*\S.*"
+          placeholder="Contoh: Pak Budi"
+          aria-label="Nama penerima"
+          className="w-full rounded-xl border border-[#EFEFEF] bg-white px-3 py-2 text-xs text-[#121315] placeholder:text-[#858585] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#57A530]"
+        />
+      </label>
+
+      <label className="flex flex-col gap-1 sm:col-span-5">
+        <span className="text-[11px] font-semibold text-[#121315]">
+          Catatan Penerimaan
+        </span>
+        <input
+          name="catatan"
+          required
+          maxLength={300}
+          pattern=".*\S.*"
+          placeholder="Contoh: 100 kg lengkap dan segar"
+          aria-label="Catatan penerimaan"
+          className="w-full rounded-xl border border-[#EFEFEF] bg-white px-3 py-2 text-xs text-[#121315] placeholder:text-[#858585] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#57A530]"
+        />
+      </label>
+
+      <div className="sm:col-span-3">
+        <button
+          type="submit"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#3F7F20] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
+        >
+          <I n="check" size={13} strokeWidth={2.5} />
+          <span>Catat Diterima</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function JadwalPengiriman({
+  awal,
+  rute,
+  profil,
+  cuaca,
+  tabAwal,
+}: Props) {
+  const [tab, setTab] = useState<TabId>(
+    () => TABS.find(([id]) => id === tabAwal)?.[0] ?? "kalender",
+  );
   const [data, setData] = useState<DataJadwal>(awal);
   const [gagalSimpan, setGagalSimpan] = useState(false);
 
   const [hariIni] = useState(tanggalJakarta);
   const [bulanTahun, setBulanTahun] = useState(() => hariIni.slice(0, 7));
-  const [selectedDay, setSelectedDay] = useState(() => Number(hariIni.slice(8, 10)));
+  const [selectedDay, setSelectedDay] = useState(() =>
+    Number(hariIni.slice(8, 10)),
+  );
   const [jenisKalender, setJenisKalender] = useState<FilterKalender>("all");
   const [persiapanStatus, setPersiapanStatus] = useState("all");
   const [pengirimanStatus, setPengirimanStatus] = useState("all");
-  const [riwayatFilter, setRiwayatFilter] = useState({ periode: "all", komoditas: "all", pembeli: "all" });
+  const [riwayatFilter, setRiwayatFilter] = useState({
+    periode: "all",
+    komoditas: "all",
+    pembeli: "all",
+  });
   const [detailRef, setDetailRef] = useState<string | null>(null);
+  const [konfirmSelesaiId, setKonfirmSelesaiId] = useState<string | null>(null);
+
   const versi = useRef(awal.versi ?? null);
   const antrean = useRef(Promise.resolve());
   useEffect(() => {
-    if (data === awal) return; // belum ada perubahan dari petani
-    // Berurutan: tiap simpan memakai versi hasil simpan sebelumnya.
-    antrean.current = antrean.current.then(() => simpanJadwalPetani(data, versi.current)).then(
-      (r) => { if (r.ok) versi.current = r.versi; setGagalSimpan(!r.ok); },
-      () => setGagalSimpan(true),
-    );
-    // Hanya perubahan `data` yang disimpan: `awal` ikut berganti setelah revalidatePath dan akan memicu simpan berulang.
+    if (data === awal) return;
+    antrean.current = antrean.current
+      .then(() => simpanJadwalPetani(data, versi.current))
+      .then(
+        (r) => {
+          if (r.ok) versi.current = r.versi;
+          setGagalSimpan(!r.ok);
+        },
+        () => setGagalSimpan(true),
+      );
+    // Hanya perubahan `data` yang disimpan: `awal` ikut berganti setelah revalidatePath.
   }, [data]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setDetailRef(null);
+        setKonfirmSelesaiId(null);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -205,10 +1538,17 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca, tabAwal }: Props) 
 
   const kpi = hitungKpi(data);
   const detail = detailRef ? buatDetail(data, detailRef) : null;
-  const shipmentId = detail?.shipmentId ?? null;
-  // Sebelum dikirim, asal dan tujuan belum tersimpan di pesanan: pakai yang akan dipakai tombol Kirim.
-  const ruteRencana = detail && detailRef?.startsWith("persiapan:") ? rute[detail.pesanan.kesepakatan] : undefined;
-  const lokasi = cuaca.kota ? rapikan(cuaca.kota) : profil?.admin2 ? rapikan(profil.admin2) : profil?.admin1 ? rapikan(profil.admin1) : "Lokasi";
+  const ruteRencana =
+    detail && detailRef?.startsWith("persiapan:")
+      ? rute[detail.pesanan.kesepakatan]
+      : undefined;
+  const lokasi = cuaca.kota
+    ? rapikan(cuaca.kota)
+    : profil?.admin2
+      ? rapikan(profil.admin2)
+      : profil?.admin1
+        ? rapikan(profil.admin1)
+        : "Lokasi";
 
   const jumlahTab: Record<TabId, number> = {
     kalender: data.calendarEvents.length,
@@ -217,20 +1557,12 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca, tabAwal }: Props) 
     riwayat: data.historyShipments.length,
   };
 
-  const daftarKpi: {
-    label: string;
-    nilai: number;
-    satuan: string;
-    ikon: string;
-    radial: string;
-    dot?: boolean;
-    hijau?: boolean;
-    gelap?: boolean;
-  }[] = [
-    { label: "Dalam Persiapan", nilai: kpi.dalamPersiapan, satuan: "sortir", ikon: "box", radial: "radial-gradient(120px circle at 92% 8%, rgba(87,165,48,0.08), transparent 72%)" },
-    { label: "Sedang Berjalan", nilai: kpi.sedangBerjalan, satuan: "jalan", ikon: "truck", hijau: true, dot: true, radial: "radial-gradient(120px circle at 92% 8%, rgba(87,165,48,0.12), transparent 72%)" },
-    { label: "Tunggu Konfirmasi", nilai: kpi.tungguKonfirmasi, satuan: "bukti", ikon: "check", radial: "radial-gradient(120px circle at 92% 8%, rgba(37,44,36,0.06), transparent 72%)" },
-  ];
+  const volDalamPersiapan = data.prepOrders
+    .filter((o) => ["Dalam persiapan", "Sebagian siap"].includes(o.status))
+    .reduce((sum, o) => sum + o.totalVol, 0);
+  const ruteAktifPertama = data.activeShipments.find(
+    (s) => s.status === "Dalam perjalanan",
+  );
 
   const [tahun, bulan] = bulanTahun.split("-").map(Number);
   const namaBulan = `${NAMA_BULAN[bulan - 1]} ${tahun}`;
@@ -240,47 +1572,337 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca, tabAwal }: Props) 
   };
   const hariPertama = (new Date(Date.UTC(tahun, bulan - 1, 1)).getUTCDay() + 6) % 7;
   const jumlahHari = new Date(Date.UTC(tahun, bulan, 0)).getUTCDate();
-  const acaraBulanIni = data.calendarEvents.filter(
-    (e) => e.dateLabel.endsWith(` ${namaBulan}`) && (jenisKalender === "all" || e.type === jenisKalender),
+
+  const { agendaBulanAda, tahunOpsi, tahunAdaAgenda } = useMemo(() => {
+    const bulanSet = new Set<number>();
+    const tahunSet = new Set<number>();
+    const nowYear = Number(hariIni.slice(0, 4));
+    const listTahun = new Set<number>([
+      nowYear - 1,
+      nowYear,
+      nowYear + 1,
+      tahun,
+    ]);
+    for (const e of data.calendarEvents) {
+      const m = e.dateLabel.match(/([A-Za-z]+)\s+(\d{4})$/);
+      if (!m) continue;
+      const idxB = NAMA_BULAN.indexOf(m[1]) + 1;
+      const thn = Number(m[2]);
+      if (thn) {
+        tahunSet.add(thn);
+        listTahun.add(thn);
+      }
+      if (thn === tahun && idxB > 0) bulanSet.add(idxB);
+    }
+    return {
+      agendaBulanAda: bulanSet,
+      tahunOpsi: [...listTahun].sort((a, b) => a - b),
+      tahunAdaAgenda: tahunSet,
+    };
+  }, [data.calendarEvents, hariIni, tahun]);
+
+  const acaraSemuaBulanIni = data.calendarEvents.filter((e) =>
+    e.dateLabel.endsWith(` ${namaBulan}`),
+  );
+  const jenisKalenderAda = new Set<string>(
+    acaraSemuaBulanIni.map((e) => e.type),
+  );
+  const jenisKalenderUrut = [
+    ...FILTER_KALENDER.filter(
+      (j): j is JenisKalender => j !== "all" && jenisKalenderAda.has(j),
+    ),
+    ...[...jenisKalenderAda].filter(
+      (j): j is JenisKalender =>
+        !FILTER_KALENDER.includes(j as FilterKalender),
+    ),
+  ];
+  const jenisKalenderAktif: FilterKalender =
+    jenisKalender === "all" || jenisKalenderAda.has(jenisKalender)
+      ? jenisKalender
+      : "all";
+  const acaraBulanIni = acaraSemuaBulanIni.filter(
+    (e) => jenisKalenderAktif === "all" || e.type === jenisKalenderAktif,
   );
   const acaraHariIni = acaraBulanIni.filter((e) => e.day === selectedDay);
 
-  const persiapanItems = data.prepOrders.filter((o) => persiapanStatus === "all" || o.status === persiapanStatus);
-  const pengirimanItems = data.activeShipments.filter((s) => pengirimanStatus === "all" || s.status === pengirimanStatus);
+  const urutanStatusPersiapan = [
+    "Belum dimulai",
+    "Sebagian siap",
+    "Dalam persiapan",
+    "Siap dikirim",
+  ];
+  const dotStatusPersiapan = (status: string) =>
+    status === "Siap dikirim"
+      ? "bg-[#3F7F20]"
+      : status === "Dalam persiapan"
+        ? "bg-[#121315]"
+        : status === "Sebagian siap"
+          ? "bg-[#858585]"
+          : status === "Belum dimulai"
+            ? "bg-[#ACB3AB]"
+            : "bg-[#858585]";
+  const persiapanStatusAda = new Set(data.prepOrders.map((o) => o.status));
+  const statusPersiapanUrut = [
+    ...urutanStatusPersiapan.filter((s) => persiapanStatusAda.has(s)),
+    ...[...persiapanStatusAda].filter(
+      (s) => !urutanStatusPersiapan.includes(s),
+    ),
+  ];
+  const persiapanStatusAktif =
+    persiapanStatus === "all" || persiapanStatusAda.has(persiapanStatus)
+      ? persiapanStatus
+      : "all";
+  const persiapanItems = data.prepOrders.filter(
+    (o) => persiapanStatusAktif === "all" || o.status === persiapanStatusAktif,
+  );
+
+  const urutanStatusPengiriman = [
+    "Dalam perjalanan",
+    "Tiba di tujuan",
+    "Diterima pembeli",
+    "Bermasalah",
+  ];
+  const dotStatusPengiriman = (status: string) =>
+    status === "Diterima pembeli"
+      ? "bg-[#3F7F20]"
+      : status === "Dalam perjalanan"
+        ? "bg-[#121315]"
+        : status === "Bermasalah"
+          ? "bg-[#C62828]"
+          : "bg-[#858585]";
+  const pengirimanStatusAda = new Set(
+    data.activeShipments.map((s) => s.status),
+  );
+  const statusPengirimanUrut = [
+    ...urutanStatusPengiriman.filter((s) => pengirimanStatusAda.has(s)),
+    ...[...pengirimanStatusAda].filter(
+      (s) => !urutanStatusPengiriman.includes(s),
+    ),
+  ];
+  const pengirimanStatusAktif =
+    pengirimanStatus === "all" || pengirimanStatusAda.has(pengirimanStatus)
+      ? pengirimanStatus
+      : "all";
+  const pengirimanItems = data.activeShipments.filter(
+    (s) =>
+      pengirimanStatusAktif === "all" || s.status === pengirimanStatusAktif,
+  );
+
+  const periodeUnik = [...new Set(data.historyShipments.map((r) => r.period))];
+  const komoditasUnik = [
+    ...new Set(data.historyShipments.map((r) => r.commodity)),
+  ];
+  const pembeliUnik = [...new Set(data.historyShipments.map((r) => r.buyer))];
+
+  const periodeAktif =
+    riwayatFilter.periode === "all" ||
+    periodeUnik.includes(riwayatFilter.periode)
+      ? riwayatFilter.periode
+      : "all";
+  const komoditasAktif =
+    riwayatFilter.komoditas === "all" ||
+    komoditasUnik.includes(riwayatFilter.komoditas)
+      ? riwayatFilter.komoditas
+      : "all";
+  const pembeliAktif =
+    riwayatFilter.pembeli === "all" ||
+    pembeliUnik.includes(riwayatFilter.pembeli)
+      ? riwayatFilter.pembeli
+      : "all";
+
   const riwayatRows = data.historyShipments.filter(
     (r) =>
-      (riwayatFilter.periode === "all" || r.period === riwayatFilter.periode) &&
-      (riwayatFilter.komoditas === "all" || r.commodity === riwayatFilter.komoditas) &&
-      (riwayatFilter.pembeli === "all" || r.buyer === riwayatFilter.pembeli),
+      (periodeAktif === "all" || r.period === periodeAktif) &&
+      (komoditasAktif === "all" || r.commodity === komoditasAktif) &&
+      (pembeliAktif === "all" || r.buyer === pembeliAktif),
   );
   const totalBiaya = riwayatRows.reduce((sum, r) => sum + r.cost, 0);
 
-  const ubahFilterRiwayat = (kunci: keyof typeof riwayatFilter, nilai: string) => {
+  const opsiKalender: OpsiDropdown[] = [
+    {
+      value: "all",
+      label: "Semua Aktivitas",
+      dot: "bg-[#57A530]",
+      count: acaraSemuaBulanIni.length,
+    },
+    ...jenisKalenderUrut.map((jenis) => ({
+      value: jenis,
+      label: jenis,
+      dot:
+        jenis === "Panen" || jenis === "Pengiriman"
+          ? "bg-[#3F7F20]"
+          : jenis === "Pengambilan"
+            ? "bg-[#57A530]"
+            : jenis === "Penerimaan"
+              ? "bg-[#858585]"
+              : "bg-[#121315]",
+      count: acaraSemuaBulanIni.filter((e) => e.type === jenis).length,
+    })),
+  ];
+
+  const opsiPersiapan: OpsiDropdown[] = [
+    {
+      value: "all",
+      label: "Semua Status",
+      dot: "bg-[#57A530]",
+      count: data.prepOrders.length,
+    },
+    ...statusPersiapanUrut.map((val) => ({
+      value: val,
+      label: val,
+      dot: dotStatusPersiapan(val),
+      count: data.prepOrders.filter((o) => o.status === val).length,
+    })),
+  ];
+
+  const opsiPengiriman: OpsiDropdown[] = [
+    {
+      value: "all",
+      label: "Semua Status",
+      dot: "bg-[#57A530]",
+      count: data.activeShipments.length,
+    },
+    ...statusPengirimanUrut.map((val) => ({
+      value: val,
+      label: val,
+      dot: dotStatusPengiriman(val),
+      count: data.activeShipments.filter((s) => s.status === val).length,
+    })),
+  ];
+
+  const opsiPeriode: OpsiDropdown[] = [
+    {
+      value: "all",
+      label: "Semua Periode",
+      dot: "bg-[#57A530]",
+      count: data.historyShipments.length,
+    },
+    ...periodeUnik.map((v) => ({
+      value: v,
+      label: v,
+      dot: "bg-[#3F7F20]",
+      count: data.historyShipments.filter((r) => r.period === v).length,
+    })),
+  ];
+  const opsiKomoditas: OpsiDropdown[] = [
+    {
+      value: "all",
+      label: "Semua Komoditas",
+      dot: "bg-[#57A530]",
+      count: data.historyShipments.length,
+    },
+    ...komoditasUnik.map((v) => ({
+      value: v,
+      label: v,
+      dot: "bg-[#57A530]",
+      count: data.historyShipments.filter((r) => r.commodity === v).length,
+    })),
+  ];
+  const opsiPembeli: OpsiDropdown[] = [
+    {
+      value: "all",
+      label: "Semua Pembeli",
+      dot: "bg-[#57A530]",
+      count: data.historyShipments.length,
+    },
+    ...pembeliUnik.map((v) => ({
+      value: v,
+      label: v,
+      dot: "bg-[#121315]",
+      count: data.historyShipments.filter((r) => r.buyer === v).length,
+    })),
+  ];
+
+  const ubahFilterRiwayat = (
+    kunci: keyof typeof riwayatFilter,
+    nilai: string,
+  ) => {
     setRiwayatFilter((f) => ({ ...f, [kunci]: nilai }));
   };
 
+  const tabAktifMeta = TABS.find(([id]) => id === tab) ?? TABS[0];
+  const isToday = (d: number) =>
+    hariIni === `${tahun}-${String(bulan).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
   return (
-    <div className="flex-1 min-w-0 bg-white flex flex-col">
-      <div className="flex-1 px-4 sm:px-6 py-5 flex flex-col gap-4 max-w-[1440px] w-full mx-auto">
-        <header id="workspace-header" className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-4 pb-4 border-b border-[#EFEFEF]">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex flex-col gap-1 min-w-0">
-              <h1 className="font-rubik text-[26px] leading-[34px] font-bold text-[#121315] m-0 xl:whitespace-nowrap">Jadwal &amp; Pengiriman</h1>
-              <p className="text-[14px] leading-5 text-[#3F4142] m-0 text-balance">
-                Siapkan pesanan, kirim, dan pantau sampai diterima pembeli.
-              </p>
+    <div className="flex min-h-dvh flex-1 flex-col bg-white font-rubik text-[#121315]">
+      <MobileNavDrawer />
+
+      {/* Sticky Compact Mobile Top Bar (< lg) */}
+      <header className="sticky top-0 z-40 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#EFEFEF] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <MobileMenuButton />
+          <MobileBrand />
+        </div>
+        <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#121315]">
+          <span
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530]/10 text-[#3F7F20]"
+            aria-hidden="true"
+          >
+            <I n="calendar" size={12} strokeWidth={2.1} />
+          </span>
+          <span className="whitespace-nowrap tabular-nums">
+            {tanggalHeaderId(hariIni)}
+          </span>
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
+        {/* Mobile Title + Weather Strip (< lg) */}
+        <section className="flex flex-col gap-2 lg:hidden">
+          <div>
+            <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#121315] sm:text-[22px]">
+              Jadwal &amp; Pengiriman
+            </h1>
+            <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] sm:text-[13px]">
+              Siapkan pesanan, kirim, dan pantau sampai diterima pembeli.
+            </p>
+          </div>
+          {cuaca.aktif && (
+            <div className="flex items-center gap-2 rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/70 px-3 py-1.5 text-[11px]">
+              <span
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white"
+                aria-hidden="true"
+              >
+                <I n="cloud" size={12} />
+              </span>
+              <span className="min-w-0 truncate">
+                <strong className="font-bold text-[#121315]">{lokasi}</strong>
+                <span className="mx-1.5 text-[#ACB3AB]">·</span>
+                <span className="font-medium tabular-nums text-[#3F7F20]">
+                  {cuaca.suhu ? `${cuaca.suhu} · ${cuaca.desc}` : cuaca.desc}
+                </span>
+              </span>
             </div>
+          )}
+        </section>
+
+        {/* Desktop Header (lg+) */}
+        <header
+          id="workspace-header"
+          className="hidden items-center justify-between gap-4 border-b border-[#EFEFEF] pb-4 lg:flex"
+        >
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] text-[#121315]">
+              Jadwal &amp; Pengiriman
+            </h1>
+            <p className="m-0 text-[14px] leading-5 text-[#3F4142]">
+              Siapkan pesanan, kirim, dan pantau sampai diterima pembeli.
+            </p>
           </div>
 
-          <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
-            <Jam />
-            <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#EFEFEF] p-1.5 pr-4 shadow-[0_2px_12px_rgba(18,19,21,0.04)] shrink-0">
-              <span className="w-8 h-8 rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.25)] inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                <I n="cloud" size={14} className="stroke-[2.1]" />
+          <div className="flex shrink-0 items-center gap-2.5">
+            <JamPill hariIni={hariIni} />
+            <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#EFEFEF] bg-white p-1.5 pr-4 shadow-[0_1px_2px_rgba(18,19,21,0.04)]">
+              <span
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
+                aria-hidden="true"
+              >
+                <I n="cloud" size={14} strokeWidth={2.1} />
               </span>
               <div className="flex flex-col leading-tight">
-                <span className="font-semibold text-[#121315] text-xs">{lokasi}</span>
-                <span className="font-semibold text-[#3F7F20] tabular-nums text-[11px]">
+                <span className="text-xs font-bold text-[#121315]">{lokasi}</span>
+                <span className="max-w-[200px] truncate text-[11px] font-medium tabular-nums text-[#3F7F20]">
                   {cuaca.suhu ? `${cuaca.suhu} · ${cuaca.desc}` : cuaca.desc}
                 </span>
               </div>
@@ -288,627 +1910,1251 @@ export function JadwalPengiriman({ awal, rute, profil, cuaca, tabAwal }: Props) 
           </div>
         </header>
 
-        <section id="jadwal-ringkasan" aria-label="Ringkasan Jadwal dan Pengiriman" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          {daftarKpi.map((k) => (
-            <article
-              key={k.label}
-              className={
-                k.gelap
-                  ? "relative rounded-[16px] bg-gradient-to-br from-[#121315] via-[#252C24] to-[#374631] border border-[#121315] text-white px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden shadow-[0_8px_22px_rgba(18,19,21,0.18)] hover:-translate-y-0.5 transition-all"
-                  : `group relative rounded-[16px] px-4 py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden hover:-translate-y-0.5 hover:border-[#57A530]/45 hover:shadow-[0_8px_20px_rgba(18,19,21,0.06)] transition-all ${
-                      k.hijau
-                        ? "bg-gradient-to-b from-white to-[#57A530]/[0.03] border border-[#57A530]/25 shadow-[0_2px_12px_rgba(87,165,48,0.06)] hover:border-[#57A530]/55 hover:shadow-[0_8px_20px_rgba(87,165,48,0.12)]"
-                        : "bg-gradient-to-b from-white to-[#F7F8F7]/40 border border-[#EFEFEF] shadow-[0_2px_10px_rgba(18,19,21,0.03)]"
-                    }`
-              }
-            >
-              <div className="pointer-events-none absolute inset-0" style={{ background: k.radial }} aria-hidden="true" />
-              {k.gelap && <div className="pointer-events-none absolute -bottom-8 -right-8 w-24 h-24 rounded-full border border-white/10" aria-hidden="true" />}
-              <div className="relative z-10 flex items-center justify-between gap-1">
-                <span className={`text-[11px] font-semibold uppercase tracking-wider ${k.gelap ? "text-white/85" : k.hijau ? "text-[#3F7F20]" : "text-[#3F4142]"}`}>
-                  {k.label}
+        {/* 1. Ringkasan 3 Metrik Utama */}
+        <section
+          id="jadwal-ringkasan"
+          aria-label="Ringkasan Jadwal dan Pengiriman"
+          className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"
+        >
+          {/* KPI 1: Dalam Persiapan */}
+          <article className="group relative flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142] sm:text-xs">
+                Dalam Persiapan
+              </span>
+              <span
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white transition-colors group-hover:bg-[#57A530] sm:h-8 sm:w-8"
+                aria-hidden="true"
+              >
+                <I n="box" size={13} />
+              </span>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <p
+                id="kpi-persiapan"
+                className="m-0 font-rubik text-lg font-bold leading-none tabular-nums text-[#121315] sm:text-[22px]"
+              >
+                {kpi.dalamPersiapan}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5 text-[10px] font-semibold text-[#3F4142] sm:px-2.5 sm:text-xs">
+                  Sortir &amp; kemas
                 </span>
-                <span
-                  className={`w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 ${
-                    k.gelap
-                      ? "bg-[#C62828] text-white shadow-[0_3px_10px_rgba(198,40,40,0.35)]"
-                      : k.hijau
-                        ? "bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
-                        : "bg-[#F7F8F7] border border-[#EFEFEF] text-[#121315] group-hover:bg-[#57A530] group-hover:border-[#57A530] group-hover:text-white transition-colors"
-                  }`}
-                  aria-hidden="true"
-                >
-                  <I n={k.ikon} size={13} />
+                <span className="hidden text-xs tabular-nums text-[#3F4142] sm:inline">
+                  {`${volDalamPersiapan.toLocaleString("id-ID")} kg total`}
                 </span>
               </div>
-              <div className="relative z-10 flex items-baseline justify-between gap-1">
-                <p className={`font-rubik font-bold text-2xl tabular-nums leading-none m-0 ${k.gelap ? "text-white" : "text-[#121315]"}`}>{k.nilai}</p>
-                {k.dot ? (
-                  <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${k.gelap ? "text-white/80" : "text-[#3F7F20]"}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${k.gelap ? "bg-white/80" : "bg-[#57A530]"}`} aria-hidden="true" />
-                    {k.satuan}
-                  </span>
-                ) : (
-                  <span className={`text-[11px] font-medium ${k.gelap ? "text-white/80" : "text-[#3F4142]"}`}>{k.satuan}</span>
-                )}
-              </div>
-            </article>
-          ))}
-        </section>
+            </div>
+          </article>
 
-        <section aria-label="Kategori Jadwal dan Pengiriman" className="rounded-[20px] xl:rounded-full bg-[#F7F8F7]/90 border border-[#EFEFEF] p-1 shadow-[0_8px_24px_-10px_rgba(37,44,36,0.10)] flex flex-col xl:flex-row xl:items-center justify-between gap-1">
-          <div id="sched-tabs" role="tablist" aria-label="Submenu Jadwal dan Pengiriman" className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
-            {TABS.map(([id, label, title]) => {
-              const aktif = tab === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={aktif}
-                  title={title}
-                  onClick={() => setTab(id)}
-                  className={`rounded-full border px-3 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold transition-all ${
-                    aktif
-                      ? "bg-[linear-gradient(135deg,#121315_0%,#252C24_60%,#374631_100%)] text-white border-transparent shadow-[0_6px_16px_rgba(18,19,21,0.16)]"
-                      : "border-transparent text-[#3F4142] hover:bg-white hover:text-[#121315] hover:shadow-[0_2px_8px_rgba(18,19,21,0.05)]"
-                  }`}
-                >
-                  <span>{label}</span>
+          {/* KPI 2: Sedang Berjalan */}
+          <article className="group relative flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F7F20] sm:text-xs">
+                Sedang Berjalan
+              </span>
+              <span
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white sm:h-8 sm:w-8"
+                aria-hidden="true"
+              >
+                <I n="truck" size={13} />
+              </span>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <p
+                id="kpi-kirim-jalan"
+                className="m-0 font-rubik text-lg font-bold leading-none tabular-nums text-[#121315] sm:text-[22px]"
+              >
+                {kpi.sedangBerjalan}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#57A530]/25 bg-[#57A530]/5 px-2 py-0.5 text-[10px] font-semibold text-[#3F7F20] sm:gap-1.5 sm:px-2.5 sm:text-xs">
                   <span
-                    className={`rounded-full border px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none ${
-                      aktif ? "bg-[#3F7F20] border-transparent text-white" : "bg-white border-[#EFEFEF]"
-                    }`}
-                  >
-                    {jumlahTab[id]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                    className="h-1.5 w-1.5 rounded-full bg-[#57A530]"
+                    aria-hidden="true"
+                  />
+                  Dalam Rute
+                </span>
+                <span className="hidden max-w-[140px] truncate text-xs text-[#3F4142] sm:inline">
+                  {ruteAktifPertama
+                    ? `${ruteAktifPertama.origin} → ${ruteAktifPertama.destination}`
+                    : "Belum ada rute"}
+                </span>
+              </div>
+            </div>
+          </article>
 
-          <div className="flex items-center gap-2 shrink-0 pl-1">
-            {gagalSimpan && <span role="alert" className="text-[11px] font-semibold text-red-700">Gagal menyimpan. Muat ulang halaman.</span>}
-          </div>
+          {/* KPI 3: Tunggu Konfirmasi (Dark Obsidian-Forest Highlight Card) */}
+          <article className="relative col-span-2 flex items-center justify-between gap-3 overflow-hidden rounded-[16px] bg-gradient-to-br from-[#121315] via-[#121315] to-[#252C24] p-3.5 shadow-[0_10px_24px_rgba(18,19,21,0.16)] sm:col-span-1 sm:flex-col sm:items-stretch sm:justify-between sm:rounded-[20px] sm:p-4">
+            <div
+              className="pointer-events-none absolute -bottom-6 -right-6 h-24 w-24 rounded-full border border-white/10 sm:h-28 sm:w-28"
+              aria-hidden="true"
+            />
+            <div className="relative z-10 flex items-center gap-3 sm:flex-row-reverse sm:justify-between sm:gap-2">
+              <span
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.4)]"
+                aria-hidden="true"
+              >
+                <I n="check" size={14} strokeWidth={2.4} />
+              </span>
+              <div className="min-w-0">
+                <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/75 sm:text-xs">
+                  Tunggu Konfirmasi
+                </span>
+                <p
+                  id="kpi-tunggu-konfirmasi"
+                  className="m-0 mt-0.5 font-rubik text-lg font-bold leading-none tabular-nums text-white sm:hidden"
+                >
+                  {kpi.tungguKonfirmasi}
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 flex items-center gap-2 sm:flex-col sm:items-stretch sm:gap-1.5">
+              <p className="m-0 hidden font-rubik text-[22px] font-bold leading-none tabular-nums text-white sm:block">
+                {kpi.tungguKonfirmasi}
+              </p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-white sm:text-xs">
+                  Menunggu bukti
+                </span>
+                <span className="hidden whitespace-nowrap text-xs text-white/70 sm:inline">
+                  Tiba di tujuan
+                </span>
+              </div>
+            </div>
+          </article>
         </section>
 
+        {/* 2. Unified Operational Workspace Panel */}
         <main className="flex flex-col gap-4">
-          {tab === "kalender" && (
-            <section id="panel-kalender" role="tabpanel" className="flex flex-col gap-4">
-              <div className="rounded-[20px] lg:rounded-full bg-white border border-[#EFEFEF] p-1.5 px-4 flex flex-wrap items-center justify-between gap-3 shadow-[0_2px_12px_rgba(18,19,21,0.04)]">
-                <div className="flex flex-wrap items-center gap-1" id="cal-type-filters">
-                  {FILTER_KALENDER.map((jenis) => {
-                    const aktif = jenisKalender === jenis;
-                    return (
-                      <button
-                        key={jenis}
-                        type="button"
-                        onClick={() => setJenisKalender(jenis)}
-                        className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors border ${
+          <section className="flex flex-col rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)]">
+            {/* Panel Header with Segmented Pill Switcher */}
+            <div className="flex flex-col gap-3 rounded-t-[20px] border-b border-[#EFEFEF] bg-white px-4 py-3.5 sm:px-5 sm:py-4 xl:flex-row xl:items-center xl:justify-between">
+              <div className="flex shrink-0 flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2
+                    id="panel-active-title"
+                    className="m-0 font-rubik text-[15px] font-bold text-[#121315] sm:text-base"
+                  >
+                    {tabAktifMeta[1]}
+                  </h2>
+                  <span
+                    id="panel-active-count"
+                    className="text-xs font-medium tabular-nums text-[#3F4142]"
+                  >
+                    {`· ${labelJumlahPanel(tab, jumlahTab[tab])}`}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#3F4142]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
+                      aria-hidden="true"
+                    />
+                    <span>Siap</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#121315]"
+                      aria-hidden="true"
+                    />
+                    <span>Proses</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#858585]"
+                      aria-hidden="true"
+                    />
+                    <span>Rencana</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C62828]"
+                      aria-hidden="true"
+                    />
+                    <span>Kendala</span>
+                  </span>
+                </div>
+              </div>
+
+              <div
+                id="sched-tabs"
+                role="tablist"
+                aria-label="Submenu Jadwal dan Pengiriman"
+                className="flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-[#EFEFEF] bg-[#F7F8F7] p-1 xl:rounded-full"
+              >
+                {TABS.map(([id, label, title]) => {
+                  const aktif = tab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={aktif}
+                      title={title}
+                      onClick={() => setTab(id)}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                        aktif
+                          ? "bg-[#121315] text-white"
+                          : "text-[#3F4142] hover:text-[#121315]"
+                      }`}
+                    >
+                      <span>{label}</span>
+                      <span
+                        className={`rounded-full border px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
                           aktif
-                            ? "bg-[#121315] text-white border-transparent"
-                            : "bg-[#F7F8F7] hover:bg-white border-[#EFEFEF] text-[#3F4142]"
+                            ? "border-white/20 bg-white/15 text-white"
+                            : "border-[#EFEFEF] bg-white text-[#121315]"
                         }`}
                       >
-                        {jenis === "all" ? "Semua Aktivitas" : jenis}
-                      </button>
-                    );
-                  })}
+                        {jumlahTab[id]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {gagalSimpan && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 border-b border-[#C62828]/20 bg-[#C62828]/5 px-4 py-2 text-xs font-semibold text-[#C62828] sm:px-5"
+              >
+                <I n="alert" size={14} className="shrink-0" />
+                <span>Gagal menyimpan perubahan. Muat ulang halaman lalu coba kembali.</span>
+              </div>
+            )}
+
+            {/* PANEL A: KALENDER */}
+            {tab === "kalender" && (
+              <div
+                id="panel-kalender"
+                role="tabpanel"
+                className="grid grid-cols-1 items-stretch gap-4 p-3.5 sm:p-5 lg:grid-cols-2"
+              >
+                {/* Left Zone: Mini-Calendar */}
+                <div className="flex flex-col rounded-[20px] border border-[#EFEFEF] bg-white lg:h-[498px]">
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-t-[20px] border-b border-[#EFEFEF] bg-[#F7F8F7]/35 px-3 py-2">
+                    <BulanTahunPicker
+                      tahun={tahun}
+                      bulan={bulan}
+                      agendaBulanAda={agendaBulanAda}
+                      tahunOpsi={tahunOpsi}
+                      tahunAdaAgenda={tahunAdaAgenda}
+                      onGeser={pindahBulan}
+                      onPilihBulan={(b) => {
+                        setBulanTahun(
+                          `${tahun}-${String(b).padStart(2, "0")}`,
+                        );
+                        setSelectedDay(1);
+                      }}
+                      onPilihTahun={(t) => {
+                        setBulanTahun(
+                          `${t}-${String(bulan).padStart(2, "0")}`,
+                        );
+                        setSelectedDay(1);
+                      }}
+                    />
+
+                    {jenisKalenderUrut.length > 0 && (
+                      <PillDropdown
+                        idPrefix="cal-type-filter"
+                        ariaLabel="Filter jenis aktivitas kalender"
+                        title="Jenis Aktivitas"
+                        badgeText={`${jenisKalenderUrut.length} Jenis`}
+                        options={opsiKalender}
+                        value={jenisKalenderAktif}
+                        onChange={(v) => setJenisKalender(v as FilterKalender)}
+                      />
+                    )}
+                  </div>
+
+                  {/* 7-Column Calendar Grid */}
+                  <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
+                    <div className="mb-1.5 grid shrink-0 grid-cols-7 gap-1 border-b border-[#EFEFEF]/70 pb-2 text-center text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142] sm:gap-1.5 sm:text-[11px]">
+                      <span>Sen</span>
+                      <span>Sel</span>
+                      <span>Rab</span>
+                      <span>Kam</span>
+                      <span>Jum</span>
+                      <span className="text-[#858585]">Sab</span>
+                      <span className="text-[#858585]">Min</span>
+                    </div>
+                    <div
+                      id="calendar-grid"
+                      className="grid grid-cols-7 gap-1 sm:gap-1.5 lg:min-h-0 lg:flex-1 lg:auto-rows-fr"
+                    >
+                      {Array.from({ length: hariPertama }, (_, i) => (
+                        <div
+                          key={`kosong-${i}`}
+                          className="h-10 sm:h-11 lg:h-full lg:min-h-[44px]"
+                        />
+                      ))}
+                      {Array.from({ length: jumlahHari }, (_, i) => i + 1).map(
+                        (d) => {
+                          const acaraTgl = acaraBulanIni.filter(
+                            (e) => e.day === d,
+                          );
+                          const dipilih = d === selectedDay;
+                          const hariIniTgl = isToday(d);
+                          return (
+                            <button
+                              key={d}
+                              type="button"
+                              aria-pressed={dipilih}
+                              aria-label={`${d} ${namaBulan}${acaraTgl.length > 0 ? `, ${acaraTgl.length} agenda` : ""}`}
+                              onClick={() => setSelectedDay(d)}
+                              className={`flex h-10 cursor-pointer flex-col items-center justify-between rounded-2xl px-1 py-1.5 transition-all sm:h-11 lg:h-full lg:min-h-[44px] lg:justify-center lg:gap-1.5 ${
+                                dipilih
+                                  ? "bg-[#121315] text-white shadow-[0_4px_12px_rgba(18,19,21,0.16)]"
+                                  : hariIniTgl
+                                    ? "bg-[#57A530]/10 text-[#3F7F20] ring-1 ring-inset ring-[#57A530]/40 hover:bg-[#57A530]/15"
+                                    : "bg-transparent text-[#3F4142] hover:bg-[#F7F8F7]"
+                              }`}
+                            >
+                              <span
+                                className={`mt-0.5 text-xs leading-none tabular-nums lg:mt-0 ${
+                                  dipilih
+                                    ? "font-bold text-white"
+                                    : acaraTgl.length > 0 || hariIniTgl
+                                      ? "font-bold text-[#121315]"
+                                      : "font-medium"
+                                }`}
+                              >
+                                {d}
+                              </span>
+                              <div className="flex h-1.5 items-center justify-center gap-0.5">
+                                {acaraTgl.slice(0, 3).map((ev, idx) => (
+                                  <span
+                                    key={`${ev.id}-${idx}`}
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                      dipilih
+                                        ? idx === 1
+                                          ? "bg-white/80"
+                                          : "bg-[#57A530]"
+                                        : dotAcara(ev.type, ev.status)
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                ))}
+                              </div>
+                            </button>
+                          );
+                        },
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Legend Footer */}
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-b-[20px] border-t border-[#EFEFEF] bg-[#F7F8F7]/25 px-3 py-2.5 text-[10px] text-[#3F4142]">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#3F7F20]" />
+                        Panen / Kirim
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#121315]" />
+                        Persiapan
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#858585]" />
+                        Selesai
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#3F7F20]">
+                      <span className="h-2 w-2 rounded-full bg-[#3F7F20]" />
+                      Hari ini
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#121315]">
-                  <button type="button" aria-label="Bulan sebelumnya" onClick={() => pindahBulan(-1)} className="w-6 h-6 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] hover:border-[#57A530]">‹</button>
-                  <span id="cal-month-label">{namaBulan}</span>
-                  <button type="button" aria-label="Bulan berikutnya" onClick={() => pindahBulan(1)} className="w-6 h-6 rounded-full bg-[#F7F8F7] border border-[#EFEFEF] hover:border-[#57A530]">›</button>
+
+                {/* Right Zone: Selected Date Agenda */}
+                <div className="flex flex-col rounded-[20px] border border-[#EFEFEF] bg-white lg:h-[498px]">
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#EFEFEF] px-4 py-3">
+                    <div className="flex min-w-0 items-baseline gap-2">
+                      <h3
+                        id="selected-date-label"
+                        className="m-0 truncate font-rubik text-sm font-bold text-[#121315] sm:text-base"
+                      >
+                        {`${selectedDay} ${namaBulan}`}
+                      </h3>
+                      <span className="shrink-0 text-xs text-[#3F4142]">
+                        Agenda
+                      </span>
+                    </div>
+                    <span
+                      id="selected-date-count"
+                      className="shrink-0 text-xs font-semibold tabular-nums text-[#3F4142]"
+                    >
+                      {`${acaraHariIni.length} aktivitas`}
+                    </span>
+                  </div>
+
+                  <div
+                    id="selected-date-events"
+                    className="stock-scroll flex max-h-[452px] min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3.5 py-3 lg:max-h-none"
+                  >
+                    {acaraHariIni.length === 0 ? (
+                      <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed border-[#E5E8E3] bg-[#F7F8F7]/60 px-4 py-8 text-center">
+                        <span
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#858585] ring-1 ring-inset ring-[#EFEFEF]"
+                          aria-hidden="true"
+                        >
+                          <I n="calendar" size={16} />
+                        </span>
+                        <p className="m-0 text-xs text-[#3F4142]">
+                          Tidak ada aktivitas terjadwal pada tanggal ini.
+                        </p>
+                      </div>
+                    ) : (
+                      acaraHariIni.map((ev) => (
+                        <article
+                          key={ev.id}
+                          className="flex shrink-0 items-center justify-between gap-3 rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/30 px-3 py-2.5 transition-colors hover:border-[#121315]/20 hover:bg-[#F7F8F7]/60"
+                        >
+                          <div className="flex min-w-0 flex-1 flex-col gap-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`h-2 w-2 shrink-0 rounded-full ${dotAcara(ev.type, ev.status)}`}
+                                aria-hidden="true"
+                              />
+                              <h4 className="m-0 font-rubik text-xs font-bold text-[#121315] sm:text-sm">
+                                {ev.title}
+                              </h4>
+                              <span className={badgeClass(ev.status)}>
+                                {ev.status}
+                              </span>
+                            </div>
+                            <p className="m-0 pl-3.5 text-xs text-[#3F4142]">
+                              {ev.type} ·{" "}
+                              <span className="font-medium text-[#121315]">
+                                {ev.commodity}
+                              </span>{" "}
+                              ·{" "}
+                              <span className="font-semibold tabular-nums text-[#121315]">
+                                {ev.volume}
+                              </span>{" "}
+                              · {ev.location}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDetailRef(`${ev.refType}:${ev.refId}`)
+                            }
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 text-xs font-semibold text-[#3F7F20] hover:text-[#4A9128]"
+                          >
+                            <span>Detail</span>
+                            <I n="chevronRight" size={13} strokeWidth={2.2} />
+                          </button>
+                        </article>
+                      ))
+                    )}
+                  </div>
                 </div>
               </div>
+            )}
 
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-                <div className="xl:col-span-8 rounded-[20px] bg-white border border-[#EFEFEF] p-4 shadow-[0_2px_12px_rgba(18,19,21,0.04)] flex flex-col gap-3">
-                  <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-[#3F4142] pb-1 border-b border-[#EFEFEF]">
-                    <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
-                  </div>
-                  <div id="calendar-grid" className="grid grid-cols-7 gap-1">
-                    {Array.from({ length: hariPertama }, (_, i) => (
-                      <div key={`kosong-${i}`} className="h-14" />
-                    ))}
-                    {Array.from({ length: jumlahHari }, (_, i) => i + 1).map((d) => {
-                      const jumlah = acaraBulanIni.filter((e) => e.day === d).length;
-                      const dipilih = d === selectedDay;
-                      return (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={() => setSelectedDay(d)}
-                          aria-pressed={dipilih}
-                          className={`border rounded-[16px] p-1.5 min-h-[58px] flex flex-col justify-between items-start text-left transition-all ${
-                            dipilih
-                              ? "bg-[linear-gradient(135deg,#121315_0%,#252C24_65%,#374631_100%)] text-white border-[#121315] shadow-[0_8px_18px_rgba(18,19,21,0.16)]"
-                              : "bg-[#F7F8F7]/45 hover:bg-[#F7F8F7] border-[#EFEFEF] text-[#121315]"
-                          }`}
-                        >
-                          <span className="text-xs font-bold tabular-nums">{d}</span>
-                          {jumlah > 0 ? (
-                            <span className={`inline-flex items-center gap-1 text-[10px] font-semibold ${dipilih ? "text-white/80" : "text-[#3F7F20]"}`}>
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#57A530]" aria-hidden="true" />
-                              {jumlah}
-                            </span>
-                          ) : (
-                            <span className="text-[10px] opacity-0">0</span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+            {/* PANEL B: PERSIAPAN PESANAN */}
+            {tab === "persiapan" && (
+              <div id="panel-persiapan" role="tabpanel" className="flex flex-col">
+                <div className="flex flex-col gap-2.5 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                  <p className="m-0 text-xs text-[#3F4142]">
+                    Pantau progres sortir, timbang, pengemasan, dan kesiapan
+                    stok sebelum pesanan dikirim.
+                  </p>
+                  {statusPersiapanUrut.length > 0 && (
+                    <PillDropdown
+                      idPrefix="persiapan-status"
+                      ariaLabel="Filter status persiapan"
+                      title="Status Persiapan"
+                      badgeText={`${statusPersiapanUrut.length} Status`}
+                      options={opsiPersiapan}
+                      value={persiapanStatusAktif}
+                      onChange={setPersiapanStatus}
+                      fullWidthMobile
+                    />
+                  )}
                 </div>
 
-                <div className="xl:col-span-4 rounded-[20px] bg-[#F7F8F7]/70 border border-[#EFEFEF] p-4 flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EFEFEF]">
-                    <div className="flex flex-col">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F7F20]">Agenda Tanggal Terpilih</span>
-                      <h2 id="selected-date-label" className="font-rubik font-bold text-lg text-[#121315] m-0">{selectedDay} {namaBulan}</h2>
+                <div
+                  id="persiapan-grid"
+                  className="flex flex-col gap-3 rounded-b-[20px] bg-[#F7F8F7]/30 p-3.5 sm:p-5"
+                >
+                  {persiapanItems.length === 0 ? (
+                    <div className="rounded-[20px] border border-[#EFEFEF] bg-white p-6 text-center text-xs text-[#3F4142]">
+                      Tidak ada pesanan dengan status tersebut.
                     </div>
-                    <span id="selected-date-count" className="rounded-full bg-white border border-[#EFEFEF] px-2.5 py-1 text-xs font-bold text-[#121315] tabular-nums">{acaraHariIni.length} aktivitas</span>
-                  </div>
-
-                  {acaraHariIni.length === 0 ? (
-                    <div className="rounded-[16px] bg-white border border-[#EFEFEF] p-3 text-xs text-[#3F4142]">Tidak ada aktivitas terjadwal pada tanggal ini.</div>
                   ) : (
-                    <div id="selected-date-events" className="flex flex-col gap-2">
-                      {acaraHariIni.map((ev) => (
-                        <article key={ev.id} className="rounded-[16px] bg-white border border-[#EFEFEF] p-3 flex flex-col gap-2 shadow-[0_2px_8px_rgba(18,19,21,0.03)]">
-                          <div className="flex items-start justify-between gap-1">
-                            <span className="rounded-full bg-[#57A530]/5 border border-[#57A530]/25 px-2 py-0.5 text-[10px] font-semibold text-[#3F7F20]">{ev.type}</span>
-                            <span className={badgeClass(ev.status)}>{ev.status}</span>
+                    persiapanItems.map((o) => {
+                      const pct =
+                        o.totalVol > 0
+                          ? Math.round((o.readyVol / o.totalVol) * 100)
+                          : 0;
+                      const jmlSelesai = o.steps.filter((s) => s.done).length;
+                      return (
+                        <article
+                          key={o.id}
+                          className="flex flex-col gap-3 rounded-[20px] border border-[#EFEFEF] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-colors hover:border-[#121315]/20 sm:p-5"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="flex min-w-0 flex-col gap-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#121315]">
+                                  #{o.id}
+                                </span>
+                                <span className={badgeClass(o.status)}>
+                                  {o.status}
+                                </span>
+                                {o.grade && o.grade !== "-" && (
+                                  <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-medium text-[#3F4142]">
+                                    {o.grade}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                                <h3 className="m-0 font-rubik text-base font-bold text-[#121315] sm:text-lg">
+                                  {o.commodity}
+                                </h3>
+                                <span className="text-xs text-[#3F4142]">
+                                  {o.buyer}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 items-center gap-3">
+                              {(o.storage !== "-" || o.packing !== "-") && (
+                                <div className="hidden flex-col gap-0.5 text-right sm:flex">
+                                  {o.storage && o.storage !== "-" && (
+                                    <span className="text-[11px] font-semibold text-[#121315]">
+                                      {o.storage}
+                                    </span>
+                                  )}
+                                  {o.packing && o.packing !== "-" && (
+                                    <span className="text-[11px] text-[#3F4142]">
+                                      {o.packing}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setDetailRef(`persiapan:${o.id}`)}
+                                className="shrink-0 cursor-pointer rounded-full bg-[#121315] px-4 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#57A530]"
+                              >
+                                Detail
+                              </button>
+                            </div>
                           </div>
-                          <h3 className="font-rubik font-bold text-xs text-[#121315] m-0">{ev.title}</h3>
-                          <dl className="grid grid-cols-2 gap-1 text-[11px] m-0">
-                            <div><dt className="text-[#3F4142]">Komoditas</dt><dd className="font-semibold text-[#121315] m-0">{ev.commodity}</dd></div>
-                            <div><dt className="text-[#3F4142]">Volume</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{ev.volume}</dd></div>
-                            <div className="col-span-2"><dt className="text-[#3F4142]">Lokasi</dt><dd className="font-semibold text-[#121315] m-0">{ev.location}</dd></div>
-                          </dl>
-                          <div className="pt-1 border-t border-[#EFEFEF] flex justify-end">
-                            <button
-                              type="button"
-                              onClick={() => setDetailRef(`${ev.refType}:${ev.refId}`)}
-                              className="text-[11px] font-semibold text-[#3F7F20] hover:underline"
-                            >
-                              Lihat Detail &gt;
-                            </button>
+
+                          <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
+                            {/* Volume & Progress */}
+                            <div className="flex flex-col justify-between gap-2.5 rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/65 p-3 lg:col-span-4">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                  Kesiapan Stok
+                                </span>
+                                <div className="flex items-baseline gap-1.5 tabular-nums">
+                                  <span className="text-sm font-bold text-[#3F7F20]">
+                                    {pct}%
+                                  </span>
+                                  <span className="text-[11px] text-[#3F4142]">
+                                    {`(${o.readyVol}/${o.totalVol} kg)`}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="h-2 w-full overflow-hidden rounded-full border border-[#EFEFEF]/60 bg-white">
+                                <div
+                                  className="h-full rounded-full bg-[#57A530] transition-all duration-300"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3F4142]">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-[#57A530]" />
+                                  Siap{" "}
+                                  <strong className="tabular-nums text-[#121315]">
+                                    {o.readyVol} kg
+                                  </strong>
+                                </span>
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-[#858585]" />
+                                  Sisa{" "}
+                                  <strong className="tabular-nums text-[#121315]">
+                                    {o.pendingVol} kg
+                                  </strong>
+                                </span>
+                                <span className="tabular-nums">
+                                  Batas{" "}
+                                  <strong className="text-[#121315]">
+                                    {o.deadline}
+                                  </strong>
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Interactive 4-Step Checklist */}
+                            <div className="flex flex-col justify-between gap-2.5 rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/35 p-3 lg:col-span-8">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                  Tahapan Persiapan
+                                </span>
+                                <span className="text-[11px] font-semibold tabular-nums text-[#121315]">
+                                  {`${jmlSelesai}/${o.steps.length} selesai`}
+                                </span>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+                                {o.steps.map((s, idx) => (
+                                  <label
+                                    key={s.label}
+                                    className={`flex cursor-pointer items-center gap-2 rounded-xl border bg-white px-2.5 py-2 transition-colors ${
+                                      s.done
+                                        ? "border-[#57A530]/35 text-[#3F4142]"
+                                        : "border-[#EFEFEF] text-[#121315] hover:border-[#57A530]/45"
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={s.done}
+                                      onChange={(e) =>
+                                        setData((d) =>
+                                          perbaruiTahapanPersiapan(
+                                            d,
+                                            o.id,
+                                            idx,
+                                            e.target.checked,
+                                          ),
+                                        )
+                                      }
+                                      className="sr-only"
+                                    />
+                                    <span
+                                      className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                                        s.done
+                                          ? "bg-[#3F7F20] text-white"
+                                          : "border border-[#D3D9C8] bg-white"
+                                      }`}
+                                      aria-hidden="true"
+                                    >
+                                      {s.done && (
+                                        <I n="check" size={10} strokeWidth={3} />
+                                      )}
+                                    </span>
+                                    <span
+                                      className={`text-[11px] font-medium leading-tight ${
+                                        s.done ? "line-through" : ""
+                                      }`}
+                                    >
+                                      {s.label}
+                                    </span>
+                                  </label>
+                                ))}
+                              </div>
+                            </div>
                           </div>
+
+                          {o.steps.every((s) => s.done) && (
+                            <FormKirim
+                              rute={rute[o.dealId]}
+                              kirim={(angkut) =>
+                                setData((d) =>
+                                  kirimPesanan(
+                                    d,
+                                    o.id,
+                                    tanggalJakarta(),
+                                    angkut,
+                                  ),
+                                )
+                              }
+                            />
+                          )}
                         </article>
-                      ))}
-                    </div>
+                      );
+                    })
                   )}
                 </div>
               </div>
-            </section>
-          )}
+            )}
 
-          {tab === "persiapan" && (
-            <section id="panel-persiapan" role="tabpanel" className="flex flex-col gap-3">
-              <div className="rounded-[20px] lg:rounded-full bg-white border border-[#EFEFEF] p-1.5 px-4 flex flex-wrap items-center justify-between gap-3 shadow-[0_2px_12px_rgba(18,19,21,0.04)]">
-                <p className="text-xs text-[#3F4142] m-0">Kelola pemeriksaan kualitas, sortir, pengemasan, dan penyimpanan sementara sebelum pesanan dikirim.</p>
-                <div className={PIL_FILTER}>
-                  <span className="text-[11px] font-semibold text-[#3F4142]">Status:</span>
-                  <select id="persiapan-status-filter" aria-label="Filter status persiapan" value={persiapanStatus} onChange={(e) => setPersiapanStatus(e.target.value)} className={SELECT}>
-                    <option value="all">Semua Status</option>
-                    <option value="Belum dimulai">Belum dimulai</option>
-                    <option value="Dalam persiapan">Dalam persiapan</option>
-                    <option value="Sebagian siap">Sebagian siap</option>
-                    <option value="Siap dikirim">Siap dikirim</option>
-                  </select>
+            {/* PANEL C: PENGIRIMAN */}
+            {tab === "pengiriman" && (
+              <div
+                id="panel-pengiriman"
+                role="tabpanel"
+                className="flex flex-col"
+              >
+                <div className="flex flex-col gap-2.5 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                  <p className="m-0 text-xs text-[#3F4142]">
+                    Pengiriman dibuat dari kesepakatan penjualan tercatat.
+                    Status <strong>Diterima pembeli</strong> mensyaratkan nama
+                    penerima dan catatan penerimaan.
+                  </p>
+                  {statusPengirimanUrut.length > 0 && (
+                    <PillDropdown
+                      idPrefix="pengiriman-status"
+                      ariaLabel="Filter status pengiriman"
+                      title="Status Pengiriman"
+                      badgeText={`${statusPengirimanUrut.length} Status`}
+                      options={opsiPengiriman}
+                      value={pengirimanStatusAktif}
+                      onChange={setPengirimanStatus}
+                      fullWidthMobile
+                    />
+                  )}
                 </div>
-              </div>
 
-              {persiapanItems.length === 0 ? (
-                <div className="rounded-[20px] bg-white border border-[#EFEFEF] p-4 text-xs text-[#3F4142]">Tidak ada pesanan dengan status tersebut.</div>
-              ) : (
-                <div id="persiapan-grid" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                  {persiapanItems.map((o) => {
-                    const pct = o.totalVol > 0 ? Math.round((o.readyVol / o.totalVol) * 100) : 0;
-                    return (
-                      <article key={o.id} className={KARTU}>
-                        <div className="flex flex-col gap-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="rounded-full bg-[#57A530]/5 border border-[#57A530]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#3F7F20] tabular-nums">#{o.id}</span>
-                            <span className={badgeClass(o.status)}>{o.status}</span>
+                <div
+                  id="pengiriman-grid"
+                  className="flex flex-col gap-3 rounded-b-[20px] bg-[#F7F8F7]/30 p-3.5 sm:p-5"
+                >
+                  {pengirimanItems.length === 0 ? (
+                    <div className="rounded-[20px] border border-[#EFEFEF] bg-white p-6 text-center text-xs text-[#3F4142]">
+                      Tidak ada pengiriman dengan status tersebut.
+                    </div>
+                  ) : (
+                    pengirimanItems.map((s) => (
+                      <article
+                        key={s.id}
+                        className="flex flex-col gap-3 rounded-[20px] border border-[#EFEFEF] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-colors hover:border-[#121315]/20 sm:p-5"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="flex min-w-0 flex-col gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#121315]">
+                                #{s.id}
+                              </span>
+                              <span className="rounded-full bg-[#F7F8F7]/80 px-2.5 py-0.5 text-[11px] font-medium text-[#3F4142]">
+                                {`Kesepakatan ${s.dealId}`}
+                              </span>
+                              <span className={badgeClass(s.status)}>
+                                {s.status}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="m-0 font-rubik text-base font-bold text-[#121315]">
+                                {s.commodity}
+                              </h3>
+                              <span className="rounded-full border border-[#57A530]/20 bg-[#57A530]/5 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#3F7F20]">
+                                {s.volume}
+                              </span>
+                              <span className="text-xs text-[#3F4142]">
+                                · {s.buyer}
+                              </span>
+                            </div>
                           </div>
-                          <div>
-                            <h3 className="font-rubik font-bold text-base text-[#121315] m-0">{o.commodity}</h3>
-                            <p className="text-xs text-[#3F4142] m-0 mt-0.5">
-                              {o.grade && o.grade !== "-" ? `${o.buyer} · ${o.grade}` : o.buyer}
-                            </p>
-                          </div>
-                          <div className="grid grid-cols-3 gap-1 rounded-[16px] bg-[#F7F8F7] p-2 text-center">
-                            <div><div className="text-[10px] text-[#3F4142]">Pesanan</div><div className="text-xs font-bold tabular-nums">{o.totalVol} kg</div></div>
-                            <div><div className="text-[10px] text-[#3F7F20]">Sudah Siap</div><div className="text-xs font-bold text-[#3F7F20] tabular-nums">{o.readyVol} kg</div></div>
-                            <div><div className="text-[10px] text-[#3F4142]">Belum</div><div className="text-xs font-bold tabular-nums">{o.pendingVol} kg</div></div>
-                          </div>
-                          <div className="w-full h-1.5 rounded-full bg-[#F7F8F7] overflow-hidden">
-                            <div className="h-full rounded-full bg-[#57A530]" style={{ width: `${pct}%` }} />
-                          </div>
-                          <div className="flex flex-col gap-1 text-[11px] text-[#3F4142]">
-                            {o.storage && o.storage !== "-" && (
-                              <span><strong>Penyimpanan:</strong> {o.storage}</span>
+
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            {s.status === "Dalam perjalanan" && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setData((d) =>
+                                    tandaiTiba(d, s.id, tanggalJakarta()),
+                                  )
+                                }
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/40"
+                              >
+                                <I n="pin" size={12} strokeWidth={2.2} />
+                                <span>Sudah Tiba</span>
+                              </button>
                             )}
-                            <span><strong>Batas Kesiapan:</strong> {o.deadline}</span>
-                          </div>
-                          <div className="flex flex-col gap-1 pt-1 border-t border-[#EFEFEF]">
-                            <span className="text-[11px] font-semibold text-[#121315]">Tahapan Persiapan:</span>
-                            {o.steps.map((s, idx) => (
-                              <label key={s.label} className="inline-flex items-center gap-2 text-xs cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={s.done}
-                                  onChange={(e) => setData((d) => perbaruiTahapanPersiapan(d, o.id, idx, e.target.checked))}
-                                  className="size-3.5 accent-[#57A530]"
-                                />
-                                <span className={s.done ? "line-through text-[#3F4142]" : "text-[#121315]"}>{s.label}</span>
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                        {o.steps.every((s) => s.done) && (
-                          <FormKirim rute={rute[o.dealId]} kirim={(angkut) => setData((d) => kirimPesanan(d, o.id, tanggalJakarta(), angkut))} />
-                        )}
-                        <div className="pt-2 border-t border-[#EFEFEF] flex items-center justify-between gap-2">
-                          {o.packing && o.packing !== "-" && (
-                            <span className="text-[11px] text-[#3F4142]">{o.packing}</span>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setDetailRef(`persiapan:${o.id}`)}
-                            className="ml-auto rounded-full bg-[#F7F8F7] border border-[#EFEFEF] hover:border-[#57A530] px-3 py-1 text-[11px] font-semibold text-[#121315]"
-                          >
-                            Detail &gt;
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          )}
-
-          {tab === "pengiriman" && (
-            <section id="panel-pengiriman" role="tabpanel" className="flex flex-col gap-3">
-              <div className="rounded-[20px] lg:rounded-full bg-white border border-[#EFEFEF] p-1.5 px-4 flex flex-wrap items-center justify-between gap-3 shadow-[0_2px_12px_rgba(18,19,21,0.04)]">
-                <p className="text-xs text-[#3F4142] m-0">
-                  Pengiriman dibuat dari kesepakatan penjualan tercatat. Status <strong>Diterima pembeli</strong> mensyaratkan nama penerima dan catatan penerimaan.
-                </p>
-                <div className={PIL_FILTER}>
-                  <span className="text-[11px] font-semibold text-[#3F4142]">Status:</span>
-                  <select id="pengiriman-status-filter" aria-label="Filter status pengiriman" value={pengirimanStatus} onChange={(e) => setPengirimanStatus(e.target.value)} className={SELECT}>
-                    <option value="all">Semua Status</option>
-                    <option value="Dalam perjalanan">Dalam perjalanan</option>
-                    <option value="Tiba di tujuan">Tiba di tujuan</option>
-                    <option value="Diterima pembeli">Diterima pembeli</option>
-                  </select>
-                </div>
-              </div>
-
-              {pengirimanItems.length === 0 ? (
-                <div className="rounded-[20px] bg-white border border-[#EFEFEF] p-4 text-xs text-[#3F4142]">Tidak ada pengiriman dengan status tersebut.</div>
-              ) : (
-                <div id="pengiriman-grid" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {pengirimanItems.map((s) => (
-                    <article key={s.id} className={KARTU}>
-                      <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="rounded-full bg-[#57A530]/5 border border-[#57A530]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#3F7F20] tabular-nums">#{s.id}</span>
-                          <span className={badgeClass(s.status)}>{s.status}</span>
-                        </div>
-                        <div>
-                          <h3 className="font-rubik font-bold text-base text-[#121315] m-0">{s.commodity} — {s.volume}</h3>
-                          <p className="text-xs text-[#3F4142] m-0 mt-0.5">{s.buyer}</p>
-                        </div>
-                        <dl className="grid grid-cols-2 gap-2 rounded-[16px] bg-[#F7F8F7]/70 p-3 text-xs m-0">
-                          {s.origin && s.origin !== "-" && (
-                            <div><dt className="text-[11px] text-[#3F4142]">Lokasi Asal</dt><dd className="font-semibold text-[#121315] m-0">{s.origin}</dd></div>
-                          )}
-                          <div><dt className="text-[11px] text-[#3F4142]">Tujuan</dt><dd className="font-semibold text-[#121315] m-0">{s.destination}</dd></div>
-                          <div><dt className="text-[11px] text-[#3F4142]">Berangkat</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{s.departDate}</dd></div>
-                          {s.etaDate && s.etaDate !== "-" && (
-                            <div><dt className="text-[11px] text-[#3F4142]">Estimasi Tiba</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{s.etaDate}</dd></div>
-                          )}
-                          <div><dt className="text-[11px] text-[#3F4142]">Transportasi</dt><dd className="font-semibold text-[#121315] m-0">{s.transport}</dd></div>
-                          <div><dt className="text-[11px] text-[#3F4142]">Biaya Kirim</dt><dd className="font-semibold text-[#121315] tabular-nums m-0">{s.cost}</dd></div>
-                        </dl>
-                        {s.status === "Tiba di tujuan" && (
-                          <FormTerima terima={(nama, catatan) => setData((d) => terimaPembeli(d, s.id, tanggalJakarta(), nama, catatan))} />
-                        )}
-                        {s.status === "Diterima pembeli" && (
-                          <p className="m-0 text-[11px] text-[#3F7F20] font-semibold">
-                            {[...s.timeline].reverse().find((t) => t.text.startsWith("Diterima "))?.text ?? "Penerimaan tercatat"}{" "}
+                            {s.status === "Diterima pembeli" && (
+                              <button
+                                type="button"
+                                onClick={() => setKonfirmSelesaiId(s.id)}
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#3F7F20] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
+                              >
+                                <I n="check" size={12} strokeWidth={2.6} />
+                                <span>Selesai</span>
+                              </button>
+                            )}
                             <button
                               type="button"
-                              className="underline text-[#3F4142]"
-                              onClick={() => setData((d) => ubahBuktiPengiriman(d, s.id, "buyerConfirm", false))}
+                              onClick={() => setDetailRef(`pengiriman:${s.id}`)}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#121315] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#57A530]"
+                            >
+                              <span>Detail</span>
+                              <I n="chevronRight" size={12} strokeWidth={2.4} />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+                          {/* Route & Schedule */}
+                          <div className="flex flex-col justify-between gap-3 rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/45 p-3 lg:col-span-7">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex min-w-0 items-center gap-2">
+                                <span
+                                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#121315]"
+                                  aria-hidden="true"
+                                />
+                                <div className="flex min-w-0 flex-col">
+                                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                    Asal
+                                  </span>
+                                  <span className="truncate text-xs font-bold text-[#121315]">
+                                    {s.origin && s.origin !== "-"
+                                      ? s.origin
+                                      : "—"}
+                                  </span>
+                                </div>
+                              </div>
+                              <div
+                                className="flex min-w-[36px] flex-1 items-center gap-1 px-1"
+                                aria-hidden="true"
+                              >
+                                <span className="h-px flex-1 bg-[#EFEFEF]" />
+                                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-white text-[#3F4142]">
+                                  <I
+                                    n="chevronRight"
+                                    size={10}
+                                    strokeWidth={2.4}
+                                  />
+                                </span>
+                                <span className="h-px flex-1 bg-[#EFEFEF]" />
+                              </div>
+                              <div className="flex min-w-0 items-center gap-2 text-right">
+                                <div className="flex min-w-0 flex-col">
+                                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                    Tujuan
+                                  </span>
+                                  <span className="truncate text-xs font-bold text-[#121315]">
+                                    {s.destination}
+                                  </span>
+                                </div>
+                                <span
+                                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#57A530] ring-4 ring-[#57A530]/15"
+                                  aria-hidden="true"
+                                />
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3 border-t border-[#EFEFEF]/70 pt-2.5 text-xs">
+                              <div className="flex min-w-0 flex-col gap-0.5">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                  Berangkat
+                                </span>
+                                <span className="font-semibold tabular-nums text-[#121315]">
+                                  {s.departDate}
+                                </span>
+                              </div>
+                              <div className="flex min-w-0 flex-col gap-0.5">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                  Estimasi Tiba
+                                </span>
+                                <span className="font-semibold tabular-nums text-[#121315]">
+                                  {s.etaDate && s.etaDate !== "-"
+                                    ? s.etaDate
+                                    : "—"}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Transport & Cost */}
+                          <div className="flex flex-col justify-between gap-3 rounded-[16px] border border-[#57A530]/20 bg-[#57A530]/5 p-3 lg:col-span-5">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <span
+                                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#57A530]/20 bg-white text-[#3F7F20]"
+                                  aria-hidden="true"
+                                >
+                                  <I n="truck" size={14} />
+                                </span>
+                                <div className="flex min-w-0 flex-col gap-0.5">
+                                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                    Transportasi
+                                  </span>
+                                  <span className="truncate text-xs font-bold text-[#121315]">
+                                    {s.transport}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex shrink-0 flex-col items-end gap-0.5">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#374631]">
+                                  Biaya Kirim
+                                </span>
+                                <span className="text-sm font-bold tabular-nums text-[#3F7F20]">
+                                  {s.cost}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between gap-2 border-t border-[#57A530]/15 pt-2.5 text-[11px] text-[#3F4142]">
+                              <span className="truncate">
+                                {s.status === "Dalam perjalanan"
+                                  ? "Menunggu barang tiba di tujuan"
+                                  : s.status === "Tiba di tujuan"
+                                    ? "Menunggu pencatatan penerimaan"
+                                    : "Siap diarsipkan ke riwayat"}
+                              </span>
+                              <span className="shrink-0 font-semibold text-[#374631]">
+                                {s.dealId}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {s.status === "Tiba di tujuan" && (
+                          <FormTerima
+                            terima={(nama, catatan) =>
+                              setData((d) =>
+                                terimaPembeli(
+                                  d,
+                                  s.id,
+                                  tanggalJakarta(),
+                                  nama,
+                                  catatan,
+                                ),
+                              )
+                            }
+                          />
+                        )}
+
+                        {s.status === "Diterima pembeli" && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-[#57A530]/25 bg-[#57A530]/5 px-3.5 py-2.5 text-xs">
+                            <span className="min-w-0 font-medium text-[#3F7F20]">
+                              {[...s.timeline]
+                                .reverse()
+                                .find((t) => t.text.startsWith("Diterima "))
+                                ?.text ?? "Penerimaan tercatat"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setData((d) =>
+                                  ubahBuktiPengiriman(
+                                    d,
+                                    s.id,
+                                    "buyerConfirm",
+                                    false,
+                                  ),
+                                )
+                              }
+                              className="shrink-0 cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-3 py-1 text-[11px] font-semibold text-[#3F4142] transition-colors hover:border-[#121315]/30 hover:text-[#121315]"
                             >
                               Koreksi
                             </button>
-                          </p>
+                          </div>
                         )}
-                      </div>
-                      <div className="pt-2 border-t border-[#EFEFEF] flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-[#3F4142]">Kesepakatan {s.dealId}</span>
-                        {s.status === "Dalam perjalanan" && (
-                          <button
-                            type="button"
-                            onClick={() => setData((d) => tandaiTiba(d, s.id, tanggalJakarta()))}
-                            className="ml-auto rounded-full border border-[#EFEFEF] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#121315]"
-                          >
-                            Sudah Tiba
-                          </button>
-                        )}
-                        {s.status === "Diterima pembeli" && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (window.confirm(`Arsipkan pengiriman ${s.id} sebagai selesai? Tindakan ini tidak bisa dibatalkan.`))
-                                setData((d) => selesaikanPengiriman(d, s.id, tanggalJakarta()));
-                            }}
-                            className="ml-auto rounded-full bg-[#57A530] hover:bg-[#3F7F20] text-white px-3.5 py-1.5 text-[11px] font-semibold"
-                          >
-                            Selesai
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setDetailRef(`pengiriman:${s.id}`)}
-                          className="rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3.5 py-1.5 text-[11px] font-semibold transition-colors"
-                        >
-                          Detail &gt;
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-
-          {tab === "riwayat" && (
-            <section id="panel-riwayat" role="tabpanel" className="flex flex-col gap-3">
-              <div className="rounded-[20px] bg-white border border-[#EFEFEF] p-3 flex flex-wrap items-center justify-between gap-3 shadow-[0_2px_12px_rgba(18,19,21,0.04)]">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className={PIL_FILTER}>
-                    <span className="text-[11px] font-semibold text-[#3F4142]">Periode:</span>
-                    <select aria-label="Filter periode" value={riwayatFilter.periode} onChange={(e) => ubahFilterRiwayat("periode", e.target.value)} className={SELECT}>
-                      <option value="all">Semua Periode</option>
-                      {[...new Set(data.historyShipments.map((r) => r.period))].map((v) => <option key={v} value={v}>{v}</option>)}
-                    </select>
-                  </div>
-                  <div className={PIL_FILTER}>
-                    <span className="text-[11px] font-semibold text-[#3F4142]">Komoditas:</span>
-                    <select aria-label="Filter komoditas" value={riwayatFilter.komoditas} onChange={(e) => ubahFilterRiwayat("komoditas", e.target.value)} className={SELECT}>
-                      <option value="all">Semua Komoditas</option>
-                      {[...new Set(data.historyShipments.map((r) => r.commodity))].map((v) => <option key={v} value={v}>{v}</option>)}
-                    </select>
-                  </div>
-                  <div className={PIL_FILTER}>
-                    <span className="text-[11px] font-semibold text-[#3F4142]">Pembeli:</span>
-                    <select aria-label="Filter pembeli" value={riwayatFilter.pembeli} onChange={(e) => ubahFilterRiwayat("pembeli", e.target.value)} className={SELECT}>
-                      <option value="all">Semua Pembeli</option>
-                      {[...new Set(data.historyShipments.map((r) => r.buyer))].map((v) => <option key={v} value={v}>{v}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-xs">
-                  <span className="text-[#3F4142]">
-                    Total Biaya Distribusi: <strong id="riwayat-total-biaya" className="text-[#121315] tabular-nums">Rp{totalBiaya.toLocaleString("id-ID")}</strong>
-                  </span>
+                      </article>
+                    ))
+                  )}
                 </div>
               </div>
+            )}
 
-              <div className="rounded-[20px] bg-white border border-[#EFEFEF] overflow-hidden shadow-[0_2px_12px_rgba(18,19,21,0.04)]">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[940px]">
-                    <thead>
-                      <tr className="bg-[#F7F8F7]/70 border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                        <th className="py-3 px-4">ID Pengiriman</th>
-                        <th className="py-3 px-3">Pembeli</th>
-                        <th className="py-3 px-3">Komoditas</th>
-                        <th className="py-3 px-3">Volume</th>
-                        <th className="py-3 px-3">Tgl Kirim</th>
-                        <th className="py-3 px-3">Tgl Terima</th>
-                        <th className="py-3 px-3">Biaya Kirim</th>
-                        <th className="py-3 px-3">Status Akhir</th>
-                        <th className="py-3 px-3">Bukti</th>
-                        <th className="py-3 px-4 text-right">Tindakan</th>
-                      </tr>
-                    </thead>
-                    <tbody id="riwayat-tbody" className="divide-y divide-[#EFEFEF] text-xs">
+            {/* PANEL D: RIWAYAT PENGIRIMAN */}
+            {tab === "riwayat" && (
+              <div id="panel-riwayat" role="tabpanel" className="flex flex-col">
+                <div className="flex flex-col gap-2.5 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:px-5 xl:flex-row xl:items-center xl:justify-between">
+                  <p className="m-0 shrink-0 text-xs text-[#3F4142]">
+                    Arsip selesai &amp; rincian biaya kirim.
+                  </p>
+
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:flex-nowrap xl:shrink-0">
+                    {periodeUnik.length > 0 && (
+                      <PillDropdown
+                        idPrefix="riwayat-periode"
+                        ariaLabel="Filter periode"
+                        title="Periode Pengiriman"
+                        badgeText={`${periodeUnik.length} Periode`}
+                        options={opsiPeriode}
+                        value={periodeAktif}
+                        onChange={(v) => ubahFilterRiwayat("periode", v)}
+                        icon="calendar"
+                        showTriggerCount={false}
+                        fullWidthMobile
+                      />
+                    )}
+                    {komoditasUnik.length > 0 && (
+                      <PillDropdown
+                        idPrefix="riwayat-komoditas"
+                        ariaLabel="Filter komoditas"
+                        title="Filter Komoditas"
+                        badgeText={`${komoditasUnik.length} Komoditas`}
+                        options={opsiKomoditas}
+                        value={komoditasAktif}
+                        onChange={(v) => ubahFilterRiwayat("komoditas", v)}
+                        showTriggerCount={false}
+                        fullWidthMobile
+                      />
+                    )}
+                    {pembeliUnik.length > 0 && (
+                      <PillDropdown
+                        idPrefix="riwayat-pembeli"
+                        ariaLabel="Filter pembeli"
+                        title="Filter Pembeli"
+                        badgeText={`${pembeliUnik.length} Pembeli`}
+                        options={opsiPembeli}
+                        value={pembeliAktif}
+                        onChange={(v) => ubahFilterRiwayat("pembeli", v)}
+                        showTriggerCount={false}
+                        fullWidthMobile
+                      />
+                    )}
+                    {(periodeAktif !== "all" ||
+                      komoditasAktif !== "all" ||
+                      pembeliAktif !== "all") && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRiwayatFilter({
+                            periode: "all",
+                            komoditas: "all",
+                            pembeli: "all",
+                          })
+                        }
+                        className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#C62828] transition-colors hover:border-[#C62828]/40 hover:bg-[#C62828]/5"
+                      >
+                        Reset
+                      </button>
+                    )}
+
+                    <div className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-3 py-1.5 text-xs sm:justify-start">
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
+                        aria-hidden="true"
+                      />
+                      <span className="whitespace-nowrap text-[#3F4142]">
+                        Total Biaya:
+                      </span>
+                      <strong
+                        id="riwayat-total-biaya"
+                        className="whitespace-nowrap font-bold tabular-nums text-[#3F7F20]"
+                      >
+                        {`Rp${totalBiaya.toLocaleString("id-ID")}`}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-b-[20px] bg-[#F7F8F7]/30 p-3.5 sm:p-5">
+                  <div className="overflow-hidden rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
+                    {/* Mobile Cards (< md) */}
+                    <div className="flex flex-col gap-2.5 p-3 md:hidden">
                       {riwayatRows.length === 0 ? (
-                        <tr>
-                          <td colSpan={10} className="py-6 px-4 text-center text-xs text-[#3F4142]">Tidak ada riwayat pengiriman yang cocok.</td>
-                        </tr>
+                        <p className="m-0 py-6 text-center text-xs text-[#3F4142]">
+                          Tidak ada riwayat pengiriman yang cocok.
+                        </p>
                       ) : (
                         riwayatRows.map((r) => (
-                          <tr key={r.id} className="hover:bg-[#F7F8F7]/45 transition-colors">
-                            <td className={`${TD} px-4`}><span className="rounded-full bg-[#57A530]/5 border border-[#57A530]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#3F7F20] tabular-nums">#{r.id}</span></td>
-                            <td className={`${TD} font-semibold text-[#121315]`}>{r.buyer}</td>
-                            <td className={`${TD} text-[#121315]`}>{r.commodity}</td>
-                            <td className={`${TD} font-semibold tabular-nums`}>{r.volume}</td>
-                            <td className={`${TD} tabular-nums text-[#3F4142]`}>{r.shipDate}</td>
-                            <td className={`${TD} tabular-nums text-[#3F4142]`}>{r.recvDate}</td>
-                            <td className={`${TD} font-semibold tabular-nums`}>{r.cost ? `Rp${r.cost.toLocaleString("id-ID")}` : "-"}</td>
-                            <td className={TD}><span className={badgeClass(r.status)}>{r.status}</span></td>
-                            <td className={`${TD} text-[#3F4142]`}>{r.proof}</td>
-                            <td className={`${TD} px-4 text-right`}>
+                          <article
+                            key={r.id}
+                            className="flex flex-col gap-2.5 rounded-2xl bg-[#F7F8F7]/55 p-3 ring-1 ring-inset ring-[#EFEFEF]"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                                <span className="inline-flex shrink-0 items-center rounded-full border border-[#EFEFEF] bg-white px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#121315]">
+                                  #{r.id}
+                                </span>
+                                <span className={badgeClass(r.status)}>
+                                  {r.status}
+                                </span>
+                              </div>
                               <button
                                 type="button"
                                 onClick={() => setDetailRef(`riwayat:${r.id}`)}
-                                className="rounded-full bg-[#F7F8F7] border border-[#EFEFEF] hover:border-[#57A530] px-3 py-1 text-[11px] font-semibold text-[#121315]"
+                                className="shrink-0 cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#121315] hover:border-[#121315]/35"
                               >
-                                Detail &gt;
+                                Detail
                               </button>
-                            </td>
-                          </tr>
+                            </div>
+                            <div>
+                              <p className="m-0 text-[13px] font-semibold leading-snug text-[#121315]">
+                                {r.buyer}
+                              </p>
+                              <p className="m-0 mt-0.5 text-[11px] text-[#3F4142]">
+                                {r.proof}
+                              </p>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#EFEFEF]/80 bg-white px-2.5 py-2 text-[11px] tabular-nums">
+                              <div className="min-w-0">
+                                <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                  Komoditas
+                                </span>
+                                <span className="mt-0.5 block font-semibold text-[#121315]">
+                                  {r.commodity}
+                                </span>
+                              </div>
+                              <div className="min-w-0 text-right">
+                                <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                  Biaya Kirim
+                                </span>
+                                <span className="mt-0.5 block font-bold text-[#3F7F20]">
+                                  {r.cost
+                                    ? `Rp${r.cost.toLocaleString("id-ID")}`
+                                    : "-"}
+                                </span>
+                              </div>
+                              <div className="min-w-0">
+                                <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                  Volume
+                                </span>
+                                <span className="mt-0.5 block font-semibold text-[#121315]">
+                                  {r.volume}
+                                </span>
+                              </div>
+                              <div className="min-w-0 text-right">
+                                <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                  Kirim → Terima
+                                </span>
+                                <span className="mt-0.5 block text-[#121315]">
+                                  {`${r.shipDate} → ${r.recvDate}`}
+                                </span>
+                              </div>
+                            </div>
+                          </article>
                         ))
                       )}
-                    </tbody>
-                  </table>
+                    </div>
+
+                    {/* Desktop/Tablet Table (md+) */}
+                    <div className="hidden overflow-x-auto md:block">
+                      <table className="w-full min-w-[960px] border-collapse text-left">
+                        <thead>
+                          <tr className="border-b border-[#EFEFEF] bg-[#F7F8F7]/50 text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                            <th className="whitespace-nowrap px-4 py-3">
+                              ID Pengiriman
+                            </th>
+                            <th className="whitespace-nowrap px-3 py-3">
+                              Pembeli
+                            </th>
+                            <th className="whitespace-nowrap px-3 py-3">
+                              Komoditas
+                            </th>
+                            <th className="whitespace-nowrap px-3 py-3 text-right">
+                              Volume
+                            </th>
+                            <th className="whitespace-nowrap px-3 py-3">
+                              Tanggal Kirim
+                            </th>
+                            <th className="whitespace-nowrap px-3 py-3">
+                              Tanggal Terima
+                            </th>
+                            <th className="whitespace-nowrap px-3 py-3 text-right">
+                              Biaya Kirim
+                            </th>
+                            <th className="whitespace-nowrap px-3 py-3">
+                              Status
+                            </th>
+                            <th className="whitespace-nowrap px-3 py-3">
+                              Bukti
+                            </th>
+                            <th className="px-4 py-3 text-right">
+                              <span className="sr-only">Detail</span>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody
+                          id="riwayat-tbody"
+                          className="divide-y divide-[#EFEFEF] text-xs"
+                        >
+                          {riwayatRows.length === 0 ? (
+                            <tr>
+                              <td
+                                colSpan={10}
+                                className="px-4 py-8 text-center text-xs text-[#3F4142]"
+                              >
+                                Tidak ada riwayat pengiriman yang cocok.
+                              </td>
+                            </tr>
+                          ) : (
+                            riwayatRows.map((r) => (
+                              <tr
+                                key={r.id}
+                                className="transition-colors hover:bg-[#F7F8F7]/50"
+                              >
+                                <td className="whitespace-nowrap px-4 py-3.5">
+                                  <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[#121315]">
+                                    #{r.id}
+                                  </span>
+                                </td>
+                                <td className="px-3 py-3.5 font-semibold text-[#121315]">
+                                  {r.buyer}
+                                </td>
+                                <td className="px-3 py-3.5 text-[#121315]">
+                                  {r.commodity}
+                                </td>
+                                <td className="whitespace-nowrap px-3 py-3.5 text-right font-semibold tabular-nums">
+                                  {r.volume}
+                                </td>
+                                <td className="whitespace-nowrap px-3 py-3.5 tabular-nums text-[#3F4142]">
+                                  {r.shipDate}
+                                </td>
+                                <td className="whitespace-nowrap px-3 py-3.5 tabular-nums text-[#3F4142]">
+                                  {r.recvDate}
+                                </td>
+                                <td className="whitespace-nowrap px-3 py-3.5 text-right font-semibold tabular-nums">
+                                  {r.cost
+                                    ? `Rp${r.cost.toLocaleString("id-ID")}`
+                                    : "-"}
+                                </td>
+                                <td className="whitespace-nowrap px-3 py-3.5">
+                                  <span className={badgeClass(r.status)}>
+                                    {r.status}
+                                  </span>
+                                </td>
+                                <td className="max-w-[200px] px-3 py-3.5 text-[#3F4142]">
+                                  <span className="line-clamp-2">{r.proof}</span>
+                                </td>
+                                <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setDetailRef(`riwayat:${r.id}`)
+                                    }
+                                    className="cursor-pointer whitespace-nowrap rounded-full border border-[#EFEFEF] bg-white px-3 py-1 text-[11px] font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7]"
+                                  >
+                                    Detail &gt;
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFEFEF] bg-[#F7F8F7]/30 px-4 py-3 text-[11px] text-[#3F4142]">
+                      <span>
+                        Menampilkan{" "}
+                        <strong
+                          id="riwayat-visible-count"
+                          className="font-semibold tabular-nums text-[#121315]"
+                        >
+                          {`${riwayatRows.length} riwayat pengiriman`}
+                        </strong>
+                      </span>
+                      <span>Semua catatan penerimaan tersimpan</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </section>
-          )}
-
+            )}
+          </section>
         </main>
       </div>
 
-      {detail && (
-        <div
-          id="detail-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label={detail.title}
-          className="fixed inset-0 z-50 bg-[#252C24]/45 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setDetailRef(null);
-          }}
-        >
-          <div className="relative w-full max-w-2xl max-h-[90vh] rounded-[20px] bg-white/88 backdrop-blur-2xl border border-white/80 ring-1 ring-[#57A530]/15 shadow-[0_24px_64px_rgba(18,19,21,0.28)] overflow-hidden flex flex-col my-auto">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(360px_circle_at_94%_4%,rgba(87,165,48,0.12),transparent_68%),radial-gradient(280px_circle_at_6%_96%,rgba(87,165,48,0.08),transparent_70%)]" />
-            <div className="relative z-10 px-4 sm:px-5 py-3 border-b border-[#EFEFEF]/80 bg-white/75 backdrop-blur-md flex items-start justify-between gap-3 shrink-0">
-              <div className="flex flex-col gap-1 min-w-0">
-                <span id="modal-eyebrow" className="inline-flex items-center gap-1.5 w-fit rounded-full bg-[#252C24] text-white px-2.5 py-0.5 text-[11px] font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#57A530]" aria-hidden="true" />
-                  {detail.eyebrow}
-                </span>
-                <h2 id="modal-title" className="font-rubik font-bold text-base sm:text-lg text-[#121315] m-0 truncate">{detail.title}</h2>
-              </div>
-              <button
-                type="button"
-                aria-label="Tutup detail"
-                onClick={() => setDetailRef(null)}
-                className="w-8 h-8 rounded-full bg-white/90 border border-[#EFEFEF]/90 text-[#121315] inline-flex items-center justify-center hover:bg-[#F7F8F7] transition-colors shrink-0 shadow-sm"
-              >
-                <I n="x" size={16} className="stroke-[2.2]" />
-              </button>
-            </div>
-            <div id="modal-body" className="relative z-10 p-4 sm:p-5 flex flex-col gap-3 overflow-y-auto text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <BagianDetail judul="1. Informasi Pesanan" ikon="file">
-                  <DaftarDetail
-                    items={[
-                      ["Kesepakatan", detail.pesanan.kesepakatan],
-                      ["Pembeli", detail.pesanan.pembeli],
-                      ["Komoditas", detail.pesanan.komoditas],
-                      ["Volume", detail.pesanan.volume],
-                    ]}
-                  />
-                </BagianDetail>
-                <BagianDetail judul="2. Jadwal" ikon="calendar">
-                  <DaftarDetail
-                    items={[
-                      ["Panen", detail.jadwal.panen],
-                      ["Persiapan", detail.jadwal.persiapan],
-                      ["Pengambilan", detail.jadwal.pengambilan],
-                      ["Pengiriman", detail.jadwal.pengiriman],
-                    ]}
-                  />
-                </BagianDetail>
-                <BagianDetail judul="3. Distribusi" ikon="truck">
-                  <DaftarDetail
-                    items={[
-                      ["Asal", ruteRencana?.asal || detail.distribusi.asal],
-                      ["Tujuan", ruteRencana?.tujuan || detail.distribusi.tujuan],
-                      ["Transportasi", detail.distribusi.transport],
-                      ["Biaya", detail.distribusi.biaya, true],
-                    ]}
-                  />
-                </BagianDetail>
-                {detail.timeline && (
-                  <BagianDetail judul="4. Riwayat Perubahan Status" ikon="clock">
-                    <ul className="flex flex-col gap-2 m-0 p-0 list-none">
-                      {detail.timeline.map((t) => (
-                        <li key={`${t.time}-${t.text}`} className="flex items-start gap-2 text-xs">
-                          <span className="w-2 h-2 mt-1 rounded-full bg-[#57A530] shrink-0" aria-hidden="true" />
-                          <div className="flex flex-col min-w-0">
-                            <span className="text-[#121315] font-semibold break-words">{t.text}</span>
-                            <span className="text-[11px] text-[#3F4142] tabular-nums">{t.time}</span>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </BagianDetail>
-                )}
-              </div>
-            </div>
-            <div className="relative z-10 px-4 sm:px-5 py-2 border-t border-[#EFEFEF]/80 bg-white/70 backdrop-blur-md flex items-center justify-end shrink-0">
-              <button
-                type="button"
-                onClick={() => setDetailRef(null)}
-                className="rounded-full bg-[#252C24] hover:bg-[#374631] text-white px-4 py-1.5 text-xs font-semibold transition-colors"
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
+      {detail && detailRef && (
+        <ModalDetail
+          detail={detail}
+          refId={detailRef}
+          ruteRencana={ruteRencana}
+          onTutup={() => setDetailRef(null)}
+        />
       )}
 
+      {konfirmSelesaiId && (
+        <ModalKonfirmasiSelesai
+          shipmentId={konfirmSelesaiId}
+          onBatal={() => setKonfirmSelesaiId(null)}
+          onKonfirmasi={() => {
+            const id = konfirmSelesaiId;
+            setKonfirmSelesaiId(null);
+            setData((d) => selesaikanPengiriman(d, id, tanggalJakarta()));
+          }}
+        />
+      )}
     </div>
-  );
-}
-
-const ANGKUT = ["Diantar sendiri", "Sewa pikap", "Ekspedisi", "Diambil pembeli"];
-const ISIAN = "min-w-0 flex-1 rounded-full border border-[#EFEFEF] bg-white px-3 py-1 text-[11px]";
-const TOMBOL = "rounded-full bg-[#121315] hover:bg-[#252C24] text-white px-3.5 py-1 text-[11px] font-semibold";
-
-function FormKirim({ rute, kirim }: { rute?: Rute; kirim: (a: { transport: string; biaya: number; asal?: string; tujuan?: string }) => void }) {
-  const perkiraan = perkiraanOngkir(rute?.jarakKm ?? null);
-  const [transport, setTransport] = useState("");
-  const [biaya, setBiaya] = useState(String(perkiraan ?? ""));
-  return (
-    <form
-      className="pt-2 border-t border-[#EFEFEF] flex flex-wrap items-center gap-1.5"
-      onSubmit={(e) => {
-        e.preventDefault();
-        kirim({ transport, biaya: Number(biaya), asal: rute?.asal, tujuan: rute?.tujuan });
-      }}
-    >
-      <select
-        required
-        value={transport}
-        aria-label="Angkutan"
-        className={ISIAN}
-        onChange={(e) => {
-          setTransport(e.target.value);
-          setBiaya(e.target.value === "Diambil pembeli" ? "0" : String(perkiraan ?? ""));
-        }}
-      >
-        <option value="" disabled>Pilih angkutan</option>
-        {ANGKUT.map((a) => (
-          <option key={a}>{a}</option>
-        ))}
-      </select>
-      <input type="number" min="0" step="1" value={biaya} onChange={(e) => setBiaya(e.target.value)} placeholder="Biaya kirim, contoh: 50000" aria-label="Biaya kirim dalam rupiah" className={ISIAN} />
-      <button type="submit" className={TOMBOL}>Kirim</button>
-      <p className="m-0 w-full text-[10px] text-[#3F4142]">
-        {perkiraan == null
-          ? "Jarak belum diketahui; isi biaya sendiri."
-          : `Perkiraan (ASUMSI): ±${rute!.jarakKm} km garis lurus × Rp${TARIF_PER_KM.toLocaleString("id-ID")}/km. Ubah sesuai ongkos asli.`}
-      </p>
-    </form>
-  );
-}
-
-function FormTerima({ terima }: { terima: (nama: string, catatan: string) => void }) {
-  return (
-    <form
-      className="flex flex-wrap items-center gap-1.5"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        terima(String(f.get("nama")), String(f.get("catatan")));
-      }}
-    >
-      <input name="nama" required maxLength={80} pattern=".*\S.*" placeholder="Nama penerima, contoh: Pak Budi" aria-label="Nama penerima" className={ISIAN} />
-      <input name="catatan" required maxLength={300} pattern=".*\S.*" placeholder="Catatan, contoh: 100 kg lengkap dan segar" aria-label="Catatan penerimaan" className={ISIAN} />
-      <button type="submit" className={TOMBOL}>Catat Diterima</button>
-    </form>
   );
 }

@@ -1,9 +1,9 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { formatRp, metaPenawaran, type Offer, type Status } from "./data";
-import { tabKirim } from "@/lib/jadwal";
 import { tautanEmail, tautanWa } from "@/lib/kontak";
-import { IkonCentangTombol, IkonPanah } from "./ikon";
+import { formatRp, metaPenawaran, type Offer, type Status } from "./data";
+import { IkonEmail, IkonTitikTiga, IkonWa } from "./ikon";
 
 export type Aksi = {
   onDetail: (id: string) => void;
@@ -11,149 +11,200 @@ export type Aksi = {
   sibuk?: boolean;
 };
 
-const KARTU = "relative rounded-card bg-white border border-line p-md flex flex-col justify-between gap-sm overflow-hidden shadow-[0_3px_14px_rgba(18,19,21,0.04)]";
-const UTAMA = "rounded-full bg-light-primary hover:bg-green-hover text-white px-3 py-1 text-[11px] font-semibold shadow-[0_3px_10px_rgba(63,127,32,0.20)] transition-colors disabled:opacity-50";
-const UTAMA_IKON = `inline-flex items-center gap-1 ${UTAMA}`;
-const TOLAK = "rounded-full border border-price-down/40 bg-white text-price-down px-2.5 py-1 text-[11px] font-semibold hover:bg-price-down/5 transition-colors disabled:opacity-50";
-const KOTAK4 = "relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-sm rounded-caption bg-light-surface-variant/75 border border-line p-sm text-[11px]";
-const KAKI = "relative z-10 flex items-center justify-between gap-xs pt-xs border-t border-line";
-const KAKI_LIPAT = "relative z-10 flex flex-wrap items-center justify-between gap-xs pt-xs border-t border-line";
-
-const Hias = () => (
-  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(140px_circle_at_95%_8%,rgba(87,165,48,0.06),transparent_72%)]" aria-hidden="true" />
-);
-
-function Kepala({ id, info, judul, lencana }: { id: string; info: string; judul: string; lencana: ReactNode }) {
-  return (
-    <div className="relative z-10 flex items-start justify-between gap-sm">
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center rounded-full bg-green-primary/5 border border-green-primary/25 px-2 py-0.5 text-[10px] font-bold text-light-primary tabular-nums">{id}</span>
-          <span className="text-[10px] font-medium text-light-on-surface-variant truncate">{info}</span>
-        </div>
-        <h3 className="font-headline text-sm font-bold text-light-on-surface m-0 leading-snug">{judul}</h3>
-      </div>
-      {lencana}
-    </div>
-  );
-}
-
-const Lencana = ({ teks }: { teks: string }) => (
-  <span className="inline-flex items-center gap-1 rounded-full bg-green-forest text-white px-2.5 py-0.5 text-[10px] font-semibold shrink-0">
-    <span className="w-1.5 h-1.5 rounded-full bg-green-primary" aria-hidden="true" />
-    {teks}
-  </span>
-);
-
-function Nilai({ label, nilai, warna = "text-light-on-surface", kelas = "tabular-nums", judul }: {
-  label: string; nilai: string; warna?: string; kelas?: string; judul?: string;
+export function TombolKirim({
+  o,
+  ringkas = false,
+}: {
+  o: Offer;
+  ringkas?: boolean;
 }) {
-  return (
-    <div>
-      <span className="text-[10px] font-medium text-light-on-surface-variant block">{label}</span>
-      <strong className={`text-xs font-bold ${warna} ${kelas}`} title={judul}>{nilai}</strong>
-    </div>
-  );
-}
-
-function TombolDetail({ onClick, teks = "Detail" }: { onClick: () => void; teks?: string }) {
-  return (
-    <button type="button" onClick={onClick} className="inline-flex items-center gap-1 rounded-full border border-line bg-white hover:bg-light-on-surface hover:border-light-on-surface hover:text-white px-2.5 py-1 text-[11px] font-semibold text-light-on-surface transition-all">
-      <span>{teks}</span>
-      <IkonPanah />
-    </button>
-  );
-}
-
-export function TombolKirim({ o }: { o: Offer }) {
   const wa = tautanWa(o.phone, o.pesan);
   const surel = tautanEmail(o.email, o.pesan);
-  if (!wa && !surel)
-    return <Link href="/dasbor/jaringan-pembeli" className="text-[11px] font-semibold text-light-primary">Isi kontak dulu</Link>;
+
+  if (!wa && !surel) {
+    return (
+      <Link
+        href="/dasbor/jaringan-pembeli"
+        className="inline-flex items-center gap-1 rounded-full border border-[#57A530]/35 bg-[#57A530]/5 px-3 py-1.5 text-xs font-semibold text-[#3F7F20] transition-colors hover:bg-[#57A530]/10"
+      >
+        Isi kontak dulu
+      </Link>
+    );
+  }
+
+  const cls = ringkas
+    ? "inline-flex items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7]"
+    : "inline-flex items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7]";
+
   return (
     <>
-      {wa && <a className={UTAMA} href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
-      {surel && <a className={UTAMA} href={surel} target="_blank" rel="noreferrer">Email</a>}
+      {wa && (
+        <a className={cls} href={wa} target="_blank" rel="noreferrer">
+          <IkonWa />
+          <span>WhatsApp</span>
+        </a>
+      )}
+      {surel && (
+        <a className={cls} href={surel} target="_blank" rel="noreferrer">
+          <IkonEmail />
+          <span>Email</span>
+        </a>
+      )}
     </>
   );
 }
 
-const Angka = ({ o }: { o: Offer }) => (
-  <div className={KOTAK4}>
-    <Nilai label="Volume" nilai={`${o.volume} kg`} />
-    <Nilai label="Harga" nilai={`${formatRp(o.harga)}/kg`} />
-    <Nilai label="Nilai Total" nilai={formatRp(o.harga * o.volume)} warna="text-light-primary" />
-    <Nilai label="Dibutuhkan" nilai={o.tanggalButuh} />
-  </div>
-);
+export function KartuPenawaranMobile({
+  o,
+  onDetail,
+  onBukaMenu,
+  menuTerbuka,
+}: {
+  o: Offer;
+  onDetail: (id: string) => void;
+  onBukaMenu: (trigger: HTMLButtonElement, o: Offer) => void;
+  menuTerbuka: boolean;
+}) {
+  const st = metaPenawaran(o);
+  const jejakRingkas: string[] = [];
+  if (o.hargaTawar !== null && o.status !== "kesepakatan") {
+    jejakRingkas.push(`Tawar ${formatRp(o.hargaTawar)}/kg`);
+  }
+  if (o.dikirim) {
+    jejakRingkas.push(`Dikirim ${o.dikirim}`);
+  } else if (o.disetujui) {
+    jejakRingkas.push(`Disetujui ${o.disetujui}`);
+  }
 
-const Pesan = ({ o }: { o: Offer }) => (
-  <p className="relative z-10 m-0 truncate text-[11px] text-light-on-surface-variant" title={o.pesan}>{o.pesan}</p>
-);
-
-export function KartuPersetujuan({ o, onDetail, onPindah, sibuk }: { o: Offer } & Aksi) {
   return (
-    <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
-      <Hias />
-      <Kepala id={o.id} info={o.komoditas} judul={o.pembeli} lencana={<Lencana teks="Menunggu Persetujuan" />} />
-      <Angka o={o} />
-      <Pesan o={o} />
-      <div className={KAKI}>
-        <TombolDetail onClick={() => onDetail(o.id)} />
-        <div className="flex items-center gap-1.5">
-          <button type="button" disabled={sibuk} onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
-          <button type="button" disabled={sibuk} onClick={() => onPindah(o, "disetujui")} className={UTAMA_IKON}>
-            <span>{sibuk ? "Memproses…" : "Setujui"}</span>
-            <IkonCentangTombol />
+    <article className="flex flex-col gap-3 rounded-2xl border border-[#EFEFEF] bg-[#F7F8F7]/50 p-3.5">
+      {/* Baris 1: ID + Status + menu aksi ⋮ */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onDetail(o.id)}
+            className="inline-flex shrink-0 cursor-pointer items-center rounded-full border border-[#EFEFEF] bg-white px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#121315] transition-colors hover:border-[#57A530]/45 hover:text-[#3F7F20]"
+          >
+            {o.id}
           </button>
+          <span
+            className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${st.cls}`}
+          >
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${st.dot}`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{st.label}</span>
+          </span>
+        </div>
+
+        <button
+          type="button"
+          data-row-menu-btn=""
+          aria-haspopup="menu"
+          aria-expanded={menuTerbuka}
+          aria-label={`Menu aksi untuk ${o.pembeli}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onBukaMenu(e.currentTarget, o);
+          }}
+          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center self-start rounded-full border border-[#EFEFEF] bg-white text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.03)] transition-colors hover:border-[#121315]/35"
+        >
+          <IkonTitikTiga />
+        </button>
+      </div>
+
+      {/* Baris 2: Pembeli & lokasi */}
+      <div className="min-w-0">
+        <button
+          type="button"
+          onClick={() => onDetail(o.id)}
+          className="m-0 block max-w-full cursor-pointer truncate text-left font-rubik text-[14px] font-bold leading-snug text-[#121315] transition-colors hover:text-[#3F7F20]"
+        >
+          {o.pembeli}
+        </button>
+        <p className="m-0 mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] text-[#3F4142]">
+          <span
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+              o.status === "kesepakatan" || o.status === "terkirim"
+                ? "bg-[#57A530]"
+                : o.status === "ditolak"
+                  ? "bg-[#C62828]"
+                  : "bg-[#121315]"
+            }`}
+            aria-hidden="true"
+          />
+          <span className="truncate">{o.lokasiPembeli}</span>
+        </p>
+      </div>
+
+      {/* Baris 3: Kotak putih 2x2 seimbang (tanpa teks terpotong) */}
+      <div className="rounded-xl border border-[#EFEFEF] bg-white px-3 py-2.5 tabular-nums">
+        <div className="grid grid-cols-2 gap-3 pb-2.5">
+          <div className="min-w-0">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
+              Komoditas
+            </span>
+            <span className="mt-0.5 block truncate text-[13px] font-bold leading-tight text-[#121315]">
+              {o.komoditas}
+            </span>
+          </div>
+          <div className="min-w-0 text-right">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
+              Nilai Total
+            </span>
+            <span
+              className={`mt-0.5 block text-[13px] font-bold leading-tight ${
+                o.status === "kesepakatan"
+                  ? "text-[#3F7F20]"
+                  : "text-[#121315]"
+              }`}
+            >
+              {formatRp(o.harga * o.volume)}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 border-t border-[#EFEFEF] pt-2.5">
+          <div className="min-w-0">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
+              Volume &amp; Harga
+            </span>
+            <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#121315]">
+              {`${o.volume.toLocaleString("id-ID")} kg`}
+              <span className="font-normal text-[#858585]"> · </span>
+              <span className="font-medium text-[#3F4142]">
+                {`${formatRp(o.harga)}/kg`}
+              </span>
+            </span>
+          </div>
+          <div className="min-w-0 text-right">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
+              {o.diterima ? "Diterima" : "Dibutuhkan"}
+            </span>
+            <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#121315]">
+              {o.diterima ?? o.tanggalButuh}
+            </span>
+          </div>
         </div>
       </div>
-    </article>
-  );
-}
 
-export function KartuTerkirim({ o, onDetail, onPindah, sibuk }: { o: Offer } & Aksi) {
-  return (
-    <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
-      <Hias />
-      <Kepala id={o.id} info={`Disetujui ${o.disetujui ?? "-"}`} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={o.status === "terkirim" ? "Menunggu Balasan" : "Belum Dikirim"} />} />
-      <Angka o={o} />
-      <Pesan o={o} />
-      <div className={KAKI_LIPAT}>
-        <TombolDetail onClick={() => onDetail(o.id)} />
-        <div className="flex flex-wrap items-center gap-1.5">
-          <TombolKirim o={o} />
-          {o.status === "disetujui" && (
-            <button type="button" disabled={sibuk} onClick={() => onPindah(o, "terkirim")} className="rounded-full border border-line bg-white text-light-on-surface px-2.5 py-1 text-[11px] font-semibold hover:border-light-on-surface transition-colors disabled:opacity-50">{sibuk ? "Memproses…" : "Tandai Sudah Dikirim"}</button>
-          )}
-          {o.status === "terkirim" && (
-            <>
-              <button type="button" disabled={sibuk} onClick={() => onPindah(o, "ditolak")} className={TOLAK}>Tolak</button>
-              <button type="button" onClick={() => onPindah(o, "kesepakatan")} className={UTAMA_IKON}>
-                <span>Sepakat</span>
-                <IkonCentangTombol />
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export function KartuKesepakatan({ o, onDetail }: { o: Offer } & Aksi) {
-  return (
-    <article className={`${KARTU} hover:border-green-primary/40 transition-all`}>
-      <Hias />
-      <Kepala id={o.id} info={o.diterima ? `Diterima ${o.diterima}` : "Disepakati"} judul={`${o.pembeli} — ${o.komoditas}`} lencana={<Lencana teks={metaPenawaran(o).label} />} />
-      <Angka o={o} />
-      <div className={KAKI_LIPAT}>
-        <TombolDetail onClick={() => onDetail(o.id)} />
-        <Link href={`/dasbor/jadwal-pengiriman?tab=${tabKirim(o.pengiriman)}`} className={UTAMA_IKON}>
-          <span>Jadwal &amp; Pengiriman</span>
-          <IkonPanah />
-        </Link>
-      </div>
+      {/* Baris 4 (opsional): catatan tanggal / harga tawar utuh tanpa terpotong */}
+      {jejakRingkas.length > 0 && (
+        <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-0.5 text-[11px] font-medium tabular-nums text-[#3F4142]">
+          {jejakRingkas.map((teks, i) => (
+            <span key={teks} className="inline-flex items-center gap-2">
+              {i > 0 && (
+                <span className="text-[#ACB3AB]" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              <span>{teks}</span>
+            </span>
+          ))}
+        </p>
+      )}
     </article>
   );
 }
