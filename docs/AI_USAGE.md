@@ -135,6 +135,7 @@
 | 2026-12-29 | Antigravity (Gemini Helium) | Penggabungan Pengaturan ke Profil Petani: `src/app/profil/`, `src/components/profil/ProfilPetani.tsx`, `src/components/MenuDasbor.tsx`, `src/app/dasbor/pengaturan/page.tsx`, hapus `src/components/Pengaturan.tsx` & `src/app/dasbor/pengaturan/actions.ts` | Refactoring, pembuatan kode, dokumentasi | (isi nama) |
 | 2026-12-30 | Claude (Claude Sonnet 5.6) | Tahap pembeli, verifikasi, konfirmasi permintaan, pencocokan volume/jarak: migrasi 0043, `matching.ts`, `prospek.ts`, `offers.ts`, Jaringan Pembeli, uji | Pembuatan kode | (isi nama) |
 | 2026-12-30 | Claude (Claude Sonnet 5.6) | Menghapus Riwayat Analisis Pasar: `AnalisisPasar.tsx`, `lib/analisis.ts` dan ujinya, `analisis-pasar/actions.ts`, `CHANGELOG.md` | Pembuatan kode, dokumentasi | (isi nama) |
+| 2026-12-31 | Claude (Claude Sonnet 5.6) | Ganti diorama peta 3D AI Agent dengan Nusantara_3D_Zyvoplan: `dunia.ts`, `dataPulau.ts`, `Peta.tsx`, `efek.ts`, `tempat.ts`, `peniti.ts`, `ai-agent.css`, `public/peta.webp`, `CHANGELOG.md` | Pembuatan kode, refactoring | (isi nama) |
 
 ## Cara mengisi
 

@@ -2,6 +2,20 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2026-12-31
+
+### Ganti diorama peta 3D di AI Agent
+
+- `src/components/ai-agent/dunia.ts` dan `dataPulau.ts`: adegan diganti dengan diorama `Nusantara_3D_Zyvoplan` (daratan, sawah, kebun, pohon, desa, kota, candi, pura, bandara). Sumber data garis pantainya NEEDS VERIFICATION.
+- Ikut dipindah: label nama tempat (`tempat.ts`), tombol lompat wilayah, dan gaya pin 3D (warna tahap tetap; lahan ungu). Rute dan pin contoh dari Jakarta tidak dipindah karena bukan data akun.
+- Sebelum agen bekerja, peta hanya menampilkan pin lahan. Saat agen bekerja, pin pembeli muncul satu per satu dan kilatan rute berjalan dari lahan (paling banyak 12 rute). Garis putus-putus SVG diganti rute 3D.
+- Perbaikan: pin lahan tidak lagi tergeser dari koordinatnya.
+- Pin menempel di koordinatnya saat peta digeser atau diputar: tidak lagi digeser menjauh, dirata-rata, atau naik-turun.
+- Animasi peta: asap gunung, mobil, kapal, pesawat, dan burung bergerak (mati bila perangkat meminta gerak dikurangi).
+- Label nama tempat dirapikan: lebih kecil, bertitik di koordinatnya, tidak menimpa pin, dan hanya kota utama saat peta jauh.
+- Label nama ungu kini menandai kabupaten/kota petani di titik lahannya, bukan selalu Jakarta.
+- `public/peta.webp` dibuat ulang.
+
 ## [Belum dirilis] — 2026-12-30
 
 ### Responsif halaman Jaringan Pembeli (selaras Dasbor & Data Panen)

@@ -7,6 +7,7 @@ import { DIAM, type Aktivitas } from "./aktivitas";
 import { buatDunia, X, Z } from "./dunia";
 import { buatEfek } from "./efek";
 import { huruf, kg, rp } from "./sambung";
+import { buatNama, WILAYAH } from "./tempat";
 import { buatPeniti, WARNA, type Penanda } from "./peniti";
 import { masukTab, TAB_PEMBELI, type Tahap } from "@/lib/matching";
 
@@ -27,6 +28,7 @@ export type DataPeta = {
   lahan: { lat: number; lng: number; desa: string; dariProfil?: boolean }[];
   titik: TitikPeta[];
   tanpaLokasi: number;
+  tempat: string; // kabupaten/kota petani
   kota: Record<string, { lat: number; lng: number }>;
 };
 
@@ -36,13 +38,17 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
   const kini = useRef(kegiatan);
   const wadah = useRef<HTMLDivElement>(null);
   const peniti = useRef<HTMLDivElement>(null);
-  const atur = useRef<{ tab: (t: string) => void; zoom: (f: number) => void; putar: (sudut: number) => void; ulang: () => void } | null>(null);
+  const nama = useRef<HTMLDivElement>(null);
+  const [pakaiNama, setPakaiNama] = useState(true);
+  const atur = useRef<{ tab: (t: string) => void; zoom: (f: number) => void; putar: (sudut: number) => void; ulang: () => void; ke: (lng: number, lat: number, jarak: number, sisi?: number) => void } | null>(null);
   const [tab, setTab] = useState("all");
   const [info, setInfo] = useState<string[] | null>(null);
   const [galat, setGalat] = useState("");
   const [siap, setSiap] = useState(false);
   // data jadi objek baru tiap router.refresh(); bandingkan isinya supaya peta tidak disusun ulang.
   const isi = JSON.stringify(data);
+  // sebelum agen bekerja peta hanya menampilkan lahan petani
+  const jalan = kegiatan !== DIAM;
 
   // Menyusun peta 3D membekukan browser beberapa detik: baru disusun saat diminta atau saat agen mulai bekerja.
   useEffect(() => {
@@ -67,32 +73,17 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
     r.shadowMap.needsUpdate = true;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1;
+    r.outputColorSpace = T.LinearSRGBColorSpace;
     el.prepend(r.domElement);
     const dunia = new T.Scene(),
-      kamera = new T.PerspectiveCamera(30, 1, 0.5, 200);
+      kamera = new T.PerspectiveCamera(30, 1, 0.5, 400);
     const kendali = new OrbitControls(kamera, el);
     kendali.screenSpacePanning = false;
     kendali.zoomToCursor = true;
     kendali.enableDamping = true;
     kendali.minPolarAngle = 0.15;
     kendali.maxPolarAngle = 1.2;
-    const matahari = new T.DirectionalLight("#fff0d8", 3);
-    matahari.position.set(-11, 11, 5);
-    matahari.castShadow = true;
-    Object.assign(matahari.shadow.camera, {
-      left: -15,
-      right: 15,
-      top: 11,
-      bottom: -11,
-    });
-    matahari.shadow.mapSize.set(4096, 4096);
-    matahari.shadow.bias = -0.0004;
-    matahari.shadow.normalBias = 0.012;
-    dunia.add(
-      matahari,
-      new T.HemisphereLight("#eef5ff", "#6b6250", 1.5),
-    );
-    const { permukaan, batas, teks, waktu, layarKapal } = buatDunia(dunia);
+    const { permukaan, batas, gerak } = buatDunia(dunia);
 
     const lahan = data.lahan;
     const posisi = (t: { lat: number; lng: number }) =>
@@ -127,7 +118,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
       if ("kota" in k) return data.kota[k.kota] ? posisi(data.kota[k.kota]) : null;
       const t = data.titik.find((x) => x.id === k.prospek);
       return t ? posisi(t) : null;
-    });
+    }, data.titik.map(posisi));
     efek.current.atur(kini.current);
 
     const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -153,10 +144,10 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
         const v = new T.Vector3(i & 1 ? batas.max.x : batas.min.x, i & 2 ? batas.max.y : batas.min.y, i & 4 ? batas.max.z : batas.min.z)
           .sub(pusat)
           .applyQuaternion(q);
-        jauh = Math.max(jauh, v.z + Math.max(Math.abs(v.x) / th, Math.abs(v.y) / tv) * (kamera.aspect < 1 ? 1.03 : 0.93));
+        jauh = Math.max(jauh, v.z + Math.max(Math.abs(v.x) / th, Math.abs(v.y) / tv) * (kamera.aspect < 1 ? 1.08 : 1.0));
       }
       jauhUtuh = jauh;
-      kendali.minDistance = jauh * 0.18;
+      kendali.minDistance = 2;
       kendali.maxDistance = jauh * 1.3;
       if (disentuh) return;
       kendali.target.copy(pusat);
@@ -171,6 +162,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
       kamera.position.add(geser).lerp(kendali.target, 0.45);
       kendali.update();
     });
+    const lapisNama = buatNama(nama.current!, kamera, permukaan, lahan[0] && [data.tempat, lahan[0].lng, lahan[0].lat]);
     const zoom = (f: number) => {
       disentuh = true;
       kamera.position.lerp(kendali.target, 1 - f);
@@ -178,13 +170,20 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
     };
     atur.current = {
       tab: (t) => {
-        lapisPeniti.saring((p) => p.jenis === "lahan" || masukTab({ tahap: p.jenis, riwayat: !!p.riwayat }, t));
+        lapisPeniti.saring((p) => p.jenis === "lahan" || (kini.current !== DIAM && masukTab({ tahap: p.jenis, riwayat: !!p.riwayat }, t)));
         berubah = true;
       },
       zoom,
       putar: (sudut) => {
         disentuh = true;
         kamera.position.sub(kendali.target).applyAxisAngle(kamera.up, sudut).add(kendali.target);
+        kendali.update();
+      },
+      ke: (lng, lat, jarak, sisi = 1) => {
+        disentuh = true;
+        const d = jarak * Math.max(1, 1.4 / kamera.aspect); // layar sempit: mundur supaya wilayah muat
+        kendali.target.set(X(lng), 0, Z(lat));
+        kamera.position.set(X(lng), d * 0.68, Z(lat) + sisi * d * 0.74);
         kendali.update();
       },
       ulang: () => {
@@ -209,10 +208,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
     r.setAnimationLoop((ms) => {
       if (!terlihat || ms - terakhir < 32) return;
       terakhir = ms;
-      if (!diam) {
-        waktu.value = ms / 1000;
-        layarKapal(ms / 1000);
-      }
+      if (!diam) gerak(ms / 1000);
       efek.current?.gambar(ms / 1000, kamera, !diam);
       if (!disentuh && awal > 1.001) {
         awal = 1 + (awal - 1) * 0.9;
@@ -230,12 +226,14 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
       if (berubah) {
         berubah = false;
         lapisPeniti.gambar(el.clientWidth, el.clientHeight);
+        lapisNama.gambar(el.clientWidth, el.clientHeight, kamera.position.distanceTo(kendali.target) > jauhUtuh * 0.5);
       }
     });
     return () => {
       r.setAnimationLoop(null);
       atur.current = null;
       lapisPeniti.buang();
+      lapisNama.buang();
       efek.current?.buang();
       efek.current = null;
       ukur.disconnect();
@@ -249,9 +247,8 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
           x.dispose();
         });
         if (o instanceof T.InstancedMesh) o.dispose();
+        if (o instanceof T.DirectionalLight) o.dispose(); // membebaskan shadow map
       });
-      teks.dispose();
-      matahari.dispose(); // membebaskan shadow map
       r.dispose();
       r.domElement.remove();
     };
@@ -264,7 +261,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
 
   useEffect(() => {
     atur.current?.tab(tab);
-  }, [tab, isi, siap]);
+  }, [tab, isi, siap, jalan]);
 
   return (
     <div className="flex flex-col gap-2">
@@ -272,6 +269,18 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
         <p role="alert" className="m-0 text-xs text-[#C62828]">
           {galat}
         </p>
+      )}
+      {siap && (
+        <div role="group" aria-label="Lompat ke wilayah" className="flex gap-1.5 overflow-x-auto py-0.5 text-[11px] text-[#121315]">
+          {[["Semua"] as const, ...WILAYAH].map(([w, lng, lat, jarak, sisi]) => (
+            <button key={w} type="button" onClick={() => (lng === undefined ? atur.current?.ulang() : atur.current?.ke(lng, lat!, jarak!, sisi))} className="shrink-0 rounded-full border border-[#EFEFEF] bg-white px-3 py-1 font-semibold shadow-sm hover:border-[#121315]">
+              {w}
+            </button>
+          ))}
+          <button type="button" aria-pressed={pakaiNama} onClick={() => setPakaiNama(!pakaiNama)} className={`shrink-0 rounded-full border px-3 py-1 font-semibold shadow-sm ${pakaiNama ? "border-[#121315] bg-[#121315] text-white" : "border-[#EFEFEF] bg-white"}`}>
+            Nama tempat
+          </button>
+        </div>
       )}
       <div className="relative">
         <div
@@ -282,6 +291,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
           // inline: tinggi peta tidak boleh bergantung pada CSS yang baru dibuat ulang
           style={{ height: "max(520px, min(780px, 88vh))" }}
         >
+          <div ref={nama} aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${pakaiNama ? "" : "hidden"}`} />
           <div ref={peniti} className="peniti pointer-events-none absolute inset-0 overflow-hidden" />
         </div>
         {!siap && (
@@ -315,7 +325,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
             ))}
           </button>
         )}
-        <div role="tablist" aria-label="Filter pembeli di peta" className="absolute left-3 right-14 top-3 flex flex-wrap gap-1.5 text-[11px] text-[#121315]">
+        {jalan && <div role="tablist" aria-label="Filter pembeli di peta" className="absolute left-3 right-14 top-3 flex flex-wrap gap-1.5 text-[11px] text-[#121315]">
           {TAB_PEMBELI.map(([id, nama]) => (
             <button
               key={id}
@@ -329,7 +339,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
               {nama} ({data.titik.filter((t) => masukTab(t, id)).length})
             </button>
           ))}
-        </div>
+        </div>}
         {siap && (
           <div className="absolute right-3 top-3 flex flex-col gap-1">
             {([["+", "Perbesar", () => atur.current?.zoom(0.75)], ["−", "Perkecil", () => atur.current?.zoom(1.3)], ["↺", "Putar kiri", () => atur.current?.putar(-0.5)], ["↻", "Putar kanan", () => atur.current?.putar(0.5)], ["⌂", "Tampilan awal", () => atur.current?.ulang()]] as const).map(([ikon, nama, aksi]) => (

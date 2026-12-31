@@ -5,20 +5,31 @@ import type { Aktivitas, Kunci } from "./aktivitas";
 const WARNA = { bekerja: "#57A530", menunggu: "#D98E04", selesai: "#57A530", gagal: "#C62828", diam: "#57A530" };
 const LAMA_SELESAI = 8; // detik sebelum sorotan sukses memudar
 
-export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) => T.Vector3 | null) {
+export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) => T.Vector3 | null, tujuan: T.Vector3[]) {
   const grup = new T.Group();
   dunia.add(grup);
-  const cincinGeo = new T.RingGeometry(0.3, 0.4, 40).rotateX(-Math.PI / 2);
-  const butirGeo = new T.SphereGeometry(0.05, 8, 8);
-  let gerak: ((t: number, umur: number, bergerak: boolean) => void)[] = [];
+  const cincinGeo = new T.RingGeometry(0.35, 0.45, 40).rotateX(-Math.PI / 2);
+  const butirGeo = new T.SphereGeometry(0.06, 8, 8);
+  let gerak: ((t: number, umur: number, bergerak: boolean, kamera: T.Camera) => void)[] = [];
   let label: { el: HTMLElement; di: T.Vector3 }[] = [];
+  // kilatan: sinar di tengah, ekor memudar
+  const sinar = (stops: [number, string][]) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const k = c.getContext("2d")!, g = k.createRadialGradient(32, 32, 0, 32, 32, 32);
+    stops.forEach(([p, w]) => g.addColorStop(p, w));
+    k.fillStyle = g;
+    k.fillRect(0, 0, 64, 64);
+    return new T.CanvasTexture(c);
+  };
+  const inti = sinar([[0, "#fff"], [0.18, "#bff6ff"], [0.4, "rgba(0,183,255,.95)"], [0.7, "rgba(99,60,255,.2)"], [1, "rgba(99,60,255,0)"]]);
   let mulai: number | null = null;
   let fase: Aktivitas["fase"] = "diam";
 
   const bersihkan = () => {
     grup.traverse((o) => {
       const m = o as T.Mesh;
-      if (m.geometry && m.geometry !== cincinGeo && m.geometry !== butirGeo) m.geometry.dispose();
+      if (m.geometry && !(o as T.Sprite).isSprite && m.geometry !== cincinGeo && m.geometry !== butirGeo) m.geometry.dispose();
       [m.material ?? []].flat().forEach((x) => x.dispose());
     });
     grup.clear();
@@ -36,6 +47,7 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
     grup.visible = true;
     const lahan = cari({ lahan: true });
     const sudah = new Set<string>();
+    if (a.fase === "bekerja" && lahan) jelajahi(lahan);
     a.sorot.forEach((s) => {
       const di = cari(s.kunci);
       const id = JSON.stringify(s.kunci);
@@ -102,6 +114,36 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
     });
   }
 
+  // Rute pencarian dari lahan ke calon pembeli, hanya selama agen bekerja.
+  function jelajahi(lahan: T.Vector3) {
+    // shortcut: paling banyak 12 rute ke titik yang berjauhan; kelompokkan per wilayah bila perlu semuanya
+    const pilih: T.Vector3[] = [];
+    for (const p of tujuan)
+      if (pilih.length < 12 && p.distanceTo(lahan) > 0.3 && pilih.every((q) => q.distanceTo(p) > 0.8)) pilih.push(p);
+    pilih.forEach((di, i) => {
+      const tengah = lahan.clone().lerp(di, 0.5);
+      tengah.y += 0.8 + lahan.distanceTo(di) * 0.2;
+      const kurva = new T.QuadraticBezierCurve3(lahan, tengah, di);
+      const garis = new T.Line(
+        new T.BufferGeometry().setFromPoints(kurva.getPoints(60)),
+        new T.LineBasicMaterial({ color: "#1e9bff", transparent: true, opacity: 0.45, toneMapped: false }),
+      );
+      const ekor = Array.from({ length: 30 }, () => new T.Sprite(new T.SpriteMaterial({ map: inti, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })));
+      grup.add(garis, ...ekor);
+      gerak.push((t, _u, bergerak, kamera) => {
+        const u = (t * 0.35 + i * 0.37) % 1, besar = kamera.position.distanceTo(di) * 0.022;
+        ekor.forEach((s, j) => {
+          const w = u - j * 0.008, f = 1 - j / ekor.length;
+          s.visible = bergerak && w > 0;
+          if (!s.visible) return;
+          kurva.getPoint(w, s.position);
+          s.scale.setScalar(besar * (j ? 0.5 * f : 1));
+          s.material.opacity = j ? f * f : 1;
+        });
+      });
+    });
+  }
+
   const v = new T.Vector3();
   return {
     atur,
@@ -114,7 +156,7 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
         label = [];
         return;
       }
-      gerak.forEach((f) => f(t, bergerak ? umur : 9, bergerak));
+      gerak.forEach((f) => f(t, bergerak ? umur : 9, bergerak, kamera));
       // label yang bertabrakan dinaikkan, dari yang paling bawah
       const taruh = label
         .map(({ el, di }) => {
@@ -135,6 +177,7 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
       bersihkan();
       cincinGeo.dispose();
       butirGeo.dispose();
+      inti.dispose();
       dunia.remove(grup);
     },
   };

@@ -92,5 +92,5 @@ export default async function Halaman() {
     return t ? [{ ...t, desa: l.name, dariProfil: true }] : [];
   });
   const lahan = petak.length ? petak : cuaca?.point ? [cuaca.point] : [];
-  return <AiAgent riwayat={obrolan} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} cuaca={ringkasCuaca(cuaca)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, kota: kotaPasar }} />;
+  return <AiAgent riwayat={obrolan} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} cuaca={ringkasCuaca(cuaca)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, tempat: huruf(petani.admin2), kota: kotaPasar }} />;
 }
