@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   NAMA_BULAN,
   buatDetail,
@@ -83,9 +90,7 @@ const IKON: Record<string, ReactNode> = {
       <polyline points="12 7 12 12 15 14" />
     </>
   ),
-  cloud: (
-    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-  ),
+  cloud: <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />,
   calendar: (
     <>
       <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -224,7 +229,11 @@ function badgeClass(status: string) {
 
 function dotAcara(type: JenisKalender, status: string) {
   if (status === "Bermasalah" || status === "Dibatalkan") return "bg-[#C62828]";
-  if (type === "Penerimaan" || status === "Diterima pembeli" || status === "Selesai dipanen") {
+  if (
+    type === "Penerimaan" ||
+    status === "Diterima pembeli" ||
+    status === "Selesai dipanen"
+  ) {
     return "bg-[#858585]";
   }
   if (type === "Persiapan" || type === "Kesiapan") return "bg-[#121315]";
@@ -761,15 +770,40 @@ function susunTahapDetail(detail: DetailJadwal): TahapStepper[] {
   return semua.filter((st) => st.state !== "pending" || adaNilai(st.note));
 }
 
+function pisahBuktiPenerimaan(bukti: string): {
+  penerima?: string;
+  catatan: string;
+} {
+  const m = bukti.match(/^Diterima\s+([^:]+):\s*(.+)$/s);
+  if (m) {
+    return { penerima: m[1].trim(), catatan: m[2].trim() };
+  }
+  return { catatan: bukti.trim() };
+}
+
+function ringkasLokasi(teks: string): string {
+  const bersih = teks.trim();
+  if (bersih.length <= 32) return bersih;
+  const kab = bersih.match(/\b(Kabupaten|Kab\.|Kota)\s+[^,]+/i);
+  if (kab) return kab[0].trim();
+  const bagian = bersih
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return bagian.slice(0, 2).join(", ");
+}
+
 function ModalDetail({
   detail,
   refId,
   ruteRencana,
+  bukti,
   onTutup,
 }: {
   detail: DetailJadwal;
   refId: string;
   ruteRencana?: Rute;
+  bukti?: string;
   onTutup: () => void;
 }) {
   const idKode = refId.split(":")[1] ?? "";
@@ -786,6 +820,16 @@ function ModalDetail({
         : adaTujuan
           ? tujuan
           : null;
+  const ruteRingkas =
+    adaAsal && adaTujuan
+      ? `${ringkasLokasi(asal)} → ${ringkasLokasi(tujuan)}`
+      : adaAsal
+        ? ringkasLokasi(asal)
+        : adaTujuan
+          ? ringkasLokasi(tujuan)
+          : null;
+  const adaAlamatPanjang =
+    (adaAsal && asal.length > 36) || (adaTujuan && tujuan.length > 36);
   const adaBiaya =
     adaNilai(detail.distribusi.biaya) &&
     detail.distribusi.biaya !== "Diisi saat kirim";
@@ -803,7 +847,7 @@ function ModalDetail({
 
   const subHeader = [
     adaNilai(detail.pesanan.volume) ? detail.pesanan.volume : null,
-    ruteTeks,
+    ruteRingkas,
   ].filter(Boolean) as string[];
 
   const komoditasVol = [
@@ -821,7 +865,11 @@ function ModalDetail({
 
   const jadwalItems = [
     adaNilai(detail.pesanan.kesepakatan)
-      ? { label: "Kesepakatan", nilai: detail.pesanan.kesepakatan, tabular: true }
+      ? {
+          label: "Kesepakatan",
+          nilai: detail.pesanan.kesepakatan,
+          tabular: true,
+        }
       : null,
     adaNilai(detail.jadwal.panen)
       ? { label: "Jadwal Panen", nilai: detail.jadwal.panen, tabular: false }
@@ -830,33 +878,47 @@ function ModalDetail({
       ? { label: "Persiapan", nilai: detail.jadwal.persiapan, tabular: false }
       : null,
     adaNilai(detail.jadwal.pengambilan)
-      ? { label: "Pengambilan", nilai: detail.jadwal.pengambilan, tabular: true }
+      ? {
+          label: "Pengambilan",
+          nilai: detail.jadwal.pengambilan,
+          tabular: true,
+        }
       : null,
   ].filter(Boolean) as { label: string; nilai: string; tabular: boolean }[];
 
   const distItems = [
     adaNilai(detail.distribusi.transport)
-      ? { label: "Transportasi", nilai: detail.distribusi.transport }
+      ? {
+          label: "Transportasi",
+          nilai: detail.distribusi.transport,
+          wide: false,
+        }
       : null,
-    adaNilai(statusBersih) ? { label: "Status", nilai: statusBersih } : null,
-    adaAsal ? { label: "Lokasi Asal", nilai: asal } : null,
-    adaTujuan ? { label: "Lokasi Tujuan", nilai: tujuan } : null,
-  ].filter(Boolean) as { label: string; nilai: string }[];
+    adaNilai(statusBersih)
+      ? { label: "Status", nilai: statusBersih, wide: false }
+      : null,
+    adaAsal
+      ? { label: "Lokasi Asal", nilai: asal, wide: adaAlamatPanjang }
+      : null,
+    adaTujuan
+      ? { label: "Lokasi Tujuan", nilai: tujuan, wide: adaAlamatPanjang }
+      : null,
+  ].filter(Boolean) as { label: string; nilai: string; wide: boolean }[];
 
   const adaDistribusi = Boolean(ruteTeks || adaBiaya || distItems.length > 0);
   const gridTahap =
     totalTahap <= 1
       ? "grid-cols-1"
       : totalTahap === 2
-        ? "grid-cols-1 sm:grid-cols-2"
+        ? "grid-cols-2"
         : totalTahap === 3
-          ? "grid-cols-1 sm:grid-cols-3"
-          : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+          ? "grid-cols-2 sm:grid-cols-3"
+          : "grid-cols-2 lg:grid-cols-4";
 
   return (
     <div
       id="detail-modal"
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-[#121315]/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[#121315]/45 p-2.5 backdrop-blur-sm sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onTutup();
       }}
@@ -865,12 +927,12 @@ function ModalDetail({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className="dasbor-drawer-enter flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[24px] border border-[#EFEFEF] bg-white shadow-[0_24px_60px_rgba(18,19,21,0.16)] sm:my-auto sm:max-h-[90vh] sm:rounded-[20px]"
+        className="dasbor-drawer-enter flex max-h-[88dvh] w-full max-w-4xl flex-col overflow-hidden rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_24px_60px_rgba(18,19,21,0.18)]"
       >
         {/* Header */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-4 py-3.5 sm:px-5 sm:py-4">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:px-5 sm:py-4">
           <div className="min-w-0">
-            <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+            <div className="mb-1.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
               {idKode && (
                 <span className="inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#121315]">
                   #{idKode}
@@ -902,7 +964,7 @@ function ModalDetail({
             </div>
             <h2
               id="modal-title"
-              className="m-0 truncate font-rubik text-lg font-bold text-[#121315] sm:text-xl"
+              className="m-0 truncate font-rubik text-base font-bold leading-snug text-[#121315] sm:text-xl"
             >
               {adaNilai(detail.pesanan.komoditas) &&
               adaNilai(detail.pesanan.pembeli)
@@ -910,7 +972,7 @@ function ModalDetail({
                 : detail.title}
             </h2>
             {subHeader.length > 0 && (
-              <p className="m-0 mt-0.5 truncate text-xs text-[#3F4142]">
+              <p className="m-0 mt-1 truncate text-xs text-[#3F4142]">
                 {subHeader.join(" · ")}
               </p>
             )}
@@ -920,7 +982,7 @@ function ModalDetail({
             id="close-detail-modal"
             aria-label="Tutup detail"
             onClick={onTutup}
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] transition-colors hover:border-[#121315] hover:bg-[#121315] hover:text-white"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] transition-colors hover:border-[#121315] hover:bg-[#121315] hover:text-white sm:h-9 sm:w-9"
           >
             <I n="x" size={14} strokeWidth={2.2} />
           </button>
@@ -929,7 +991,7 @@ function ModalDetail({
         {/* Body */}
         <div
           id="modal-body"
-          className="flex-1 divide-y divide-[#EFEFEF] overflow-y-auto bg-white px-4 py-3.5 text-xs sm:px-5 sm:py-4"
+          className="stock-scroll flex-1 divide-y divide-[#EFEFEF] overflow-y-auto bg-white px-4 py-3 text-xs sm:px-5"
         >
           {/* Section 1: Alur & Status */}
           {totalTahap > 0 && (
@@ -937,12 +999,12 @@ function ModalDetail({
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white sm:h-7 sm:w-7"
                     aria-hidden="true"
                   >
                     <I n="shield" size={13} strokeWidth={2.1} />
                   </span>
-                  <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                  <h3 className="m-0 font-rubik text-[11px] font-bold uppercase tracking-wider text-[#121315] sm:text-xs">
                     Alur &amp; Status Jadwal
                   </h3>
                 </div>
@@ -952,29 +1014,35 @@ function ModalDetail({
               </div>
 
               <div className="rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/60 p-2">
-                <div className={`grid gap-2 ${gridTahap}`}>
+                <ol
+                  className={`m-0 grid list-none gap-1.5 p-0 sm:gap-2 ${gridTahap}`}
+                >
                   {tahapList.map((st, idx) => {
                     const isDone = st.state === "done";
                     const isActive = st.state === "active";
+                    const spanLast =
+                      totalTahap === 3 && idx === 2
+                        ? "col-span-2 sm:col-span-1"
+                        : "";
                     return (
-                      <div
+                      <li
                         key={st.label}
-                        className={`flex flex-col gap-2 rounded-xl border p-3 ${
+                        className={`flex flex-col gap-2 rounded-xl p-2 sm:p-3 ${spanLast} ${
                           isActive
-                            ? "border-[#57A530]/40 bg-white shadow-[0_2px_8px_rgba(18,19,21,0.05)]"
+                            ? "border border-[#57A530]/30 bg-white shadow-[0_2px_8px_rgba(18,19,21,0.05)]"
                             : isDone
-                              ? "border-[#EFEFEF] bg-white"
-                              : "border-[#EFEFEF]/80 bg-white/60"
+                              ? "border border-[#EFEFEF] bg-white/80"
+                              : ""
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
                           <span
-                            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                            className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
                               isDone
                                 ? "bg-[#121315] text-white"
                                 : isActive
                                   ? "bg-[#3F7F20] text-white ring-4 ring-[#57A530]/15"
-                                  : "border border-[#EFEFEF] bg-[#F7F8F7] text-[#858585]"
+                                  : "border border-[#EFEFEF] bg-white text-[#3F4142] shadow-[0_1px_2px_rgba(18,19,21,0.04)]"
                             }`}
                           >
                             {isDone ? (
@@ -983,44 +1051,50 @@ function ModalDetail({
                               idx + 1
                             )}
                           </span>
-                          <span
-                            className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                              isDone
-                                ? "border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
-                                : isActive
-                                  ? "bg-[#57A530]/10 text-[#3F7F20] ring-1 ring-inset ring-[#57A530]/25"
-                                  : "border border-dashed border-[#CBD2C9] bg-transparent text-[#858585]"
-                            }`}
-                          >
-                            {isDone ? "Selesai" : isActive ? "Aktif" : "Belum"}
-                          </span>
-                        </div>
-
-                        <div className="h-1 w-full overflow-hidden rounded-full bg-[#EFEFEF]">
-                          <div
-                            className={`h-full rounded-full ${
-                              isDone
-                                ? "w-full bg-[#57A530]"
-                                : isActive
-                                  ? "w-1/2 bg-[#57A530]"
-                                  : "w-0"
-                            }`}
-                          />
+                          {idx < totalTahap - 1 && (
+                            <span
+                              aria-hidden="true"
+                              className={`hidden h-1 flex-1 rounded-full lg:block ${
+                                isDone
+                                  ? "bg-[#57A530]"
+                                  : isActive
+                                    ? "bg-[#57A530]/35"
+                                    : "bg-[#EFEFEF]"
+                              }`}
+                            />
+                          )}
                         </div>
 
                         <div>
-                          <span
-                            className={`text-xs font-bold ${
-                              isDone || isActive
-                                ? "text-[#121315]"
-                                : "text-[#858585]"
-                            }`}
-                          >
-                            {st.label}
-                          </span>
+                          <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2">
+                            <span
+                              className={`text-xs font-bold leading-snug ${
+                                isDone || isActive
+                                  ? "text-[#121315]"
+                                  : "text-[#636863]"
+                              }`}
+                            >
+                              {st.label}
+                            </span>
+                            <span
+                              className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                isDone
+                                  ? "border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
+                                  : isActive
+                                    ? "bg-[#57A530]/10 text-[#3F7F20] ring-1 ring-inset ring-[#57A530]/25"
+                                    : "border border-dashed border-[#CBD2C9] bg-white/70 text-[#858585]"
+                              }`}
+                            >
+                              {isDone
+                                ? "Selesai"
+                                : isActive
+                                  ? "Aktif"
+                                  : "Belum"}
+                            </span>
+                          </div>
                           {adaNilai(st.note) && (
                             <p
-                              className={`m-0 mt-0.5 line-clamp-2 text-[11px] leading-snug ${
+                              className={`m-0 mt-1 break-words text-[11px] leading-snug ${
                                 isDone || isActive
                                   ? "text-[#3F4142]"
                                   : "text-[#858585]"
@@ -1030,10 +1104,10 @@ function ModalDetail({
                             </p>
                           )}
                         </div>
-                      </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ol>
               </div>
             </section>
           )}
@@ -1044,34 +1118,35 @@ function ModalDetail({
               adaDistribusi ? "md:grid-cols-2" : ""
             }`}
           >
-            <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
-              <div className="flex flex-col gap-3">
+            <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:p-4">
+              <div className="flex flex-col gap-3.5">
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white sm:h-7 sm:w-7"
                     aria-hidden="true"
                   >
                     <I n="file" size={13} strokeWidth={2.1} />
                   </span>
-                  <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                  <h3 className="m-0 font-rubik text-[11px] font-bold uppercase tracking-wider text-[#121315] sm:text-xs">
                     Pesanan &amp; Jadwal
                   </h3>
                 </div>
 
                 {highlightPesanan.length > 0 && (
                   <div
-                    className={`grid items-start gap-3 rounded-xl bg-[#F7F8F7]/65 px-3 py-2.5 ${
-                      highlightPesanan.length > 1
-                        ? "grid-cols-2"
-                        : "grid-cols-1"
+                    className={`grid grid-cols-1 rounded-xl bg-[#F7F8F7]/60 px-3 py-2 max-sm:divide-y max-sm:divide-[#EFEFEF] sm:gap-3 sm:px-3.5 sm:py-2.5 ${
+                      highlightPesanan.length > 1 ? "sm:grid-cols-2" : ""
                     }`}
                   >
                     {highlightPesanan.map((h) => (
-                      <div key={h.label} className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                      <div
+                        key={h.label}
+                        className="flex min-w-0 flex-col gap-0.5 max-sm:py-1.5"
+                      >
+                        <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                           {h.label}
                         </span>
-                        <span className="text-[13px] font-bold leading-snug tabular-nums text-[#121315]">
+                        <span className="min-w-0 break-words text-[13px] font-bold leading-snug tabular-nums text-[#121315] sm:text-[13.5px]">
                           {h.nilai}
                         </span>
                       </div>
@@ -1081,8 +1156,10 @@ function ModalDetail({
 
                 {jadwalItems.length > 0 && (
                   <dl
-                    className={`m-0 grid gap-x-3 gap-y-2.5 px-1 ${
-                      jadwalItems.length > 1 ? "grid-cols-2" : "grid-cols-1"
+                    className={`m-0 grid grid-cols-1 px-0.5 max-sm:divide-y max-sm:divide-[#EFEFEF] sm:gap-x-4 sm:gap-y-3 sm:px-1 max-sm:[&>div]:flex-row max-sm:[&>div]:items-center max-sm:[&>div]:justify-between max-sm:[&>div]:gap-3 max-sm:[&>div]:py-1.5 max-sm:[&_dd]:text-right ${
+                      jadwalItems.length > 1
+                        ? "sm:grid-cols-2"
+                        : "sm:grid-cols-1"
                     }`}
                   >
                     {jadwalItems.map((item) => (
@@ -1090,11 +1167,11 @@ function ModalDetail({
                         key={item.label}
                         className="flex min-w-0 flex-col gap-0.5"
                       >
-                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                        <dt className="shrink-0 text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                           {item.label}
                         </dt>
                         <dd
-                          className={`m-0 text-xs font-semibold text-[#121315] ${
+                          className={`m-0 min-w-0 break-words text-xs font-semibold text-[#121315] ${
                             item.tabular ? "tabular-nums" : ""
                           }`}
                         >
@@ -1107,7 +1184,7 @@ function ModalDetail({
               </div>
 
               {adaNilai(detail.jadwal.pengiriman) && (
-                <div className="flex items-center gap-2 border-t border-[#EFEFEF]/70 pt-2.5 text-[11px] text-[#3F4142]">
+                <div className="flex items-center gap-2 border-t border-[#EFEFEF]/70 pt-2.5 text-[11px] leading-relaxed text-[#3F4142]">
                   <I n="info" size={13} className="shrink-0 text-[#858585]" />
                   <span className="truncate">{`Pengiriman: ${detail.jadwal.pengiriman}`}</span>
                 </div>
@@ -1115,42 +1192,49 @@ function ModalDetail({
             </section>
 
             {adaDistribusi && (
-              <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
-                <div className="flex flex-col gap-3">
+              <section className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:p-4">
+                <div className="flex flex-col gap-3.5">
                   <div className="flex items-center gap-2.5">
                     <span
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3F7F20] text-white"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3F7F20] text-white sm:h-7 sm:w-7"
                       aria-hidden="true"
                     >
                       <I n="truck" size={13} strokeWidth={2.1} />
                     </span>
-                    <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                    <h3 className="m-0 font-rubik text-[11px] font-bold uppercase tracking-wider text-[#121315] sm:text-xs">
                       Detail Distribusi
                     </h3>
                   </div>
 
                   {(ruteTeks || adaBiaya) && (
                     <div
-                      className={`grid items-start gap-3 rounded-xl border border-[#57A530]/20 bg-[#57A530]/5 px-3 py-2.5 ${
-                        ruteTeks && adaBiaya ? "grid-cols-2" : "grid-cols-1"
+                      className={`grid grid-cols-1 rounded-xl border border-[#57A530]/20 bg-[#57A530]/5 px-3 py-2 max-sm:divide-y max-sm:divide-[#57A530]/15 sm:px-3.5 sm:py-2.5 ${
+                        ruteTeks && adaBiaya
+                          ? "sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-4"
+                          : ""
                       }`}
                     >
                       {ruteTeks && (
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                            {adaAsal && adaTujuan ? "Rute Pengiriman" : "Lokasi"}
+                        <div className="flex min-w-0 flex-col gap-0.5 max-sm:py-1.5">
+                          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                            {adaAsal && adaTujuan
+                              ? "Rute Pengiriman"
+                              : "Lokasi"}
                           </span>
-                          <span className="text-[13px] font-bold leading-snug text-[#121315]">
-                            {ruteTeks}
+                          <span
+                            title={ruteTeks}
+                            className="min-w-0 break-words text-[13px] font-bold leading-snug text-[#121315] sm:text-[13.5px]"
+                          >
+                            {ruteRingkas}
                           </span>
                         </div>
                       )}
                       {adaBiaya && (
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#374631]">
+                        <div className="flex min-w-0 flex-col gap-0.5 max-sm:flex-row max-sm:items-center max-sm:justify-between max-sm:gap-3 max-sm:py-1.5 sm:shrink-0 sm:text-right">
+                          <span className="shrink-0 text-[10.5px] font-semibold uppercase tracking-wider text-[#374631]">
                             Biaya Distribusi
                           </span>
-                          <span className="text-[13px] font-bold leading-snug tabular-nums text-[#3F7F20]">
+                          <span className="whitespace-nowrap text-[13px] font-bold leading-snug tabular-nums text-[#3F7F20] sm:text-[13.5px]">
                             {detail.distribusi.biaya}
                           </span>
                         </div>
@@ -1160,19 +1244,29 @@ function ModalDetail({
 
                   {distItems.length > 0 && (
                     <dl
-                      className={`m-0 grid gap-x-3 gap-y-2.5 px-1 ${
-                        distItems.length > 1 ? "grid-cols-2" : "grid-cols-1"
+                      className={`m-0 grid grid-cols-1 px-0.5 max-sm:divide-y max-sm:divide-[#EFEFEF] sm:gap-x-4 sm:gap-y-3 sm:px-1 max-sm:[&>div]:flex-row max-sm:[&>div]:items-center max-sm:[&>div]:justify-between max-sm:[&>div]:gap-3 max-sm:[&>div]:py-1.5 max-sm:[&_dd]:text-right ${
+                        distItems.length > 1
+                          ? "sm:grid-cols-2"
+                          : "sm:grid-cols-1"
                       }`}
                     >
                       {distItems.map((item) => (
                         <div
                           key={item.label}
-                          className="flex min-w-0 flex-col gap-0.5"
+                          className={`flex min-w-0 flex-col gap-0.5 ${
+                            item.wide
+                              ? "sm:col-span-2 max-sm:!flex-col max-sm:!items-start max-sm:!gap-0.5"
+                              : ""
+                          }`}
                         >
-                          <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                          <dt className="shrink-0 text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                             {item.label}
                           </dt>
-                          <dd className="m-0 text-xs font-semibold text-[#121315]">
+                          <dd
+                            className={`m-0 min-w-0 break-words text-xs font-semibold leading-snug text-[#121315] ${
+                              item.wide ? "max-sm:!text-left" : ""
+                            }`}
+                          >
                             {item.nilai}
                           </dd>
                         </div>
@@ -1181,7 +1275,7 @@ function ModalDetail({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 border-t border-[#EFEFEF]/70 pt-2.5 text-[11px] text-[#3F4142]">
+                <div className="flex items-center gap-2 border-t border-[#EFEFEF]/70 pt-2.5 text-[11px] leading-relaxed text-[#3F4142]">
                   <I n="pin" size={13} className="shrink-0 text-[#858585]" />
                   <span className="truncate">
                     {ruteRencana
@@ -1193,18 +1287,78 @@ function ModalDetail({
             )}
           </div>
 
-          {/* Section 3: Riwayat Perubahan Status */}
+          {/* Section 3: Penerima & Catatan */}
+          {adaNilai(bukti) &&
+            (() => {
+              const parsed = pisahBuktiPenerimaan(bukti!);
+              return (
+                <div className="py-4">
+                  <section className="flex flex-col gap-3 rounded-[16px] border border-[#EFEFEF] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:p-4">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] sm:h-7 sm:w-7"
+                        aria-hidden="true"
+                      >
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                      </span>
+                      <h3 className="m-0 font-rubik text-[11px] font-bold uppercase tracking-wider text-[#121315] sm:text-xs">
+                        Penerima &amp; Catatan
+                      </h3>
+                    </div>
+
+                    <div
+                      className={`grid grid-cols-1 gap-3 rounded-xl border border-[#EFEFEF]/80 bg-[#F7F8F7]/65 px-3 py-2.5 sm:px-4 sm:py-3 ${
+                        parsed.penerima ? "sm:grid-cols-2 sm:gap-6" : ""
+                      }`}
+                    >
+                      {parsed.penerima && (
+                        <div className="flex min-w-0 flex-col gap-1">
+                          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                            Nama Penerima
+                          </span>
+                          <span className="break-words text-xs font-bold leading-snug text-[#121315] sm:text-[13px]">
+                            {parsed.penerima}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                          Catatan Penerimaan
+                        </span>
+                        <p className="m-0 whitespace-pre-wrap break-words text-xs font-bold leading-snug text-[#121315] sm:text-[13px]">
+                          {parsed.catatan}
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              );
+            })()}
+
+          {/* Section 4: Riwayat Perubahan Status */}
           {detail.timeline && detail.timeline.length > 0 && (
-            <section className="flex flex-col gap-3 pt-4">
+            <section className="flex flex-col gap-3 py-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315]"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] sm:h-7 sm:w-7"
                     aria-hidden="true"
                   >
                     <I n="clock" size={13} strokeWidth={2.1} />
                   </span>
-                  <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                  <h3 className="m-0 font-rubik text-[11px] font-bold uppercase tracking-wider text-[#121315] sm:text-xs">
                     Riwayat Perubahan Status
                   </h3>
                 </div>
@@ -1213,34 +1367,48 @@ function ModalDetail({
                 </span>
               </div>
               <ul className="m-0 list-none divide-y divide-[#EFEFEF] overflow-hidden rounded-[16px] border border-[#EFEFEF] bg-white p-0">
-                {detail.timeline.map((t, i) => (
-                  <li
-                    key={`${t.time}-${t.text}-${i}`}
-                    className="flex items-start justify-between gap-3 px-4 py-3 text-xs"
-                  >
-                    <div className="flex min-w-0 items-start gap-2.5">
-                      <span
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
-                        aria-hidden="true"
-                      />
-                      <span className="break-words leading-snug text-[#121315]">
-                        {t.text}
-                      </span>
-                    </div>
-                    {adaNilai(t.time) && (
-                      <span className="shrink-0 whitespace-nowrap text-[11px] font-medium tabular-nums text-[#3F4142]">
-                        {t.time}
-                      </span>
-                    )}
-                  </li>
-                ))}
+                {detail.timeline.map((t, i) => {
+                  const parsed = pisahBuktiPenerimaan(t.text);
+                  return (
+                    <li
+                      key={`${t.time}-${t.text}-${i}`}
+                      className="flex flex-col justify-between gap-1 px-3.5 py-2.5 text-xs sm:flex-row sm:items-start sm:gap-3 sm:px-4 sm:py-3"
+                    >
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <span
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
+                          aria-hidden="true"
+                        />
+                        {parsed.penerima ? (
+                          <div className="flex min-w-0 flex-col gap-0.5">
+                            <span className="break-words font-semibold leading-snug text-[#121315]">
+                              {`Diterima oleh ${parsed.penerima}`}
+                            </span>
+                            <span className="whitespace-pre-wrap break-words text-[11px] leading-snug text-[#3F4142]">
+                              {`Catatan: ${parsed.catatan}`}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="break-words leading-snug text-[#121315]">
+                            {t.text}
+                          </span>
+                        )}
+                      </div>
+                      {adaNilai(t.time) && (
+                        <span className="shrink-0 whitespace-nowrap pl-4 text-[11px] font-medium tabular-nums text-[#3F4142] sm:pl-0">
+                          {t.time}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 sm:px-5">
+        <div className="flex shrink-0 items-center justify-between gap-2.5 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
             <span
               className="h-2 w-2 shrink-0 rounded-full bg-[#57A530]"
@@ -1253,7 +1421,7 @@ function ModalDetail({
           <button
             type="button"
             onClick={onTutup}
-            className="shrink-0 cursor-pointer rounded-full bg-[#121315] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#57A530]"
+            className="shrink-0 cursor-pointer rounded-full bg-[#121315] px-3.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#57A530] sm:px-4 sm:py-2 sm:text-xs"
           >
             Tutup
           </button>
@@ -1326,6 +1494,149 @@ function ModalKonfirmasiSelesai({
   );
 }
 
+function AngkutanDropdown({
+  idPrefix,
+  value,
+  onChange,
+  invalid = false,
+}: {
+  idPrefix: string;
+  value: string;
+  onChange: (val: string) => void;
+  invalid?: boolean;
+}) {
+  const [buka, setBuka] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!buka) return;
+    const onOutside = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setBuka(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setBuka(false);
+        btnRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [buka]);
+
+  return (
+    <div
+      ref={rootRef}
+      className={`relative w-full min-w-0 ${buka ? "z-40" : ""}`}
+    >
+      <button
+        ref={btnRef}
+        type="button"
+        id={`${idPrefix}-btn`}
+        aria-haspopup="listbox"
+        aria-expanded={buka}
+        aria-controls={`${idPrefix}-popover`}
+        aria-label="Angkutan"
+        aria-invalid={invalid || undefined}
+        onClick={() => setBuka((v) => !v)}
+        className={`group inline-flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-full border bg-white pl-2 pr-3 text-left text-[11px] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#57A530] sm:h-10 sm:text-xs ${
+          invalid
+            ? "border-[#C62828]/60"
+            : buka
+              ? "border-[#121315]/40"
+              : "border-[#EFEFEF] hover:border-[#121315]/35"
+        }`}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span
+            className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+              buka
+                ? "border-[#121315] bg-[#121315] text-white"
+                : "border-[#EFEFEF]/80 bg-[#F7F8F7] text-[#121315] group-hover:border-[#121315] group-hover:bg-[#121315] group-hover:text-white"
+            }`}
+            aria-hidden="true"
+          >
+            <I n="truck" size={10} strokeWidth={2.2} />
+          </span>
+          <span
+            className={`truncate whitespace-nowrap ${
+              value
+                ? "font-semibold text-[#121315]"
+                : "font-medium text-[#858585]"
+            }`}
+          >
+            {value || "Pilih angkutan"}
+          </span>
+        </span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 text-[#3F4142] transition-transform duration-200 group-hover:text-[#121315] ${buka ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {buka && (
+        <div
+          id={`${idPrefix}-popover`}
+          role="listbox"
+          aria-label="Pilih angkutan"
+          className="dasbor-drawer-enter absolute left-0 top-full z-50 mt-1.5 w-[230px] max-w-[calc(100vw-3rem)] rounded-[20px] border border-[#EFEFEF] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)] sm:w-full sm:min-w-[240px]"
+        >
+          <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#EFEFEF] px-1 pb-1.5">
+            <span className="font-rubik text-[11px] font-bold text-[#121315]">
+              Pilih Angkutan
+            </span>
+            <span className="inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#3F4142]">
+              {`${ANGKUT.length} Opsi`}
+            </span>
+          </div>
+          <div className="stock-scroll flex max-h-60 flex-col gap-0.5 overflow-y-auto">
+            {ANGKUT.map((a) => {
+              const isSel = a === value;
+              return (
+                <button
+                  key={a}
+                  type="button"
+                  role="option"
+                  aria-selected={isSel}
+                  onClick={() => {
+                    onChange(a);
+                    setBuka(false);
+                    btnRef.current?.focus();
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                    isSel
+                      ? "bg-[#121315] font-semibold text-white"
+                      : "font-medium text-[#121315] hover:bg-[#F7F8F7]"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#57A530]" : "bg-[#858585]"}`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{a}</span>
+                  </span>
+                  {isSel && (
+                    <I
+                      n="check"
+                      size={13}
+                      strokeWidth={2.6}
+                      className="shrink-0 text-[#57A530]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FormKirim({
   rute,
   kirim,
@@ -1338,14 +1649,23 @@ function FormKirim({
     tujuan?: string;
   }) => void;
 }) {
+  const idPrefix = `angkutan-${useId().replace(/:/g, "")}`;
   const perkiraan = perkiraanOngkir(rute?.jarakKm ?? null);
   const [transport, setTransport] = useState("");
   const [biaya, setBiaya] = useState(String(perkiraan ?? ""));
+  const [galatAngkut, setGalatAngkut] = useState(false);
+
   return (
     <form
-      className="grid grid-cols-1 items-end gap-3 rounded-[16px] border border-[#57A530]/25 bg-[#57A530]/5 p-3.5 sm:grid-cols-12"
+      className="grid grid-cols-2 items-end gap-2.5 rounded-[16px] border border-[#57A530]/25 bg-[#57A530]/5 p-3 sm:grid-cols-12 sm:gap-3 sm:p-3.5"
       onSubmit={(e) => {
         e.preventDefault();
+        if (!transport) {
+          setGalatAngkut(true);
+          document.getElementById(`${idPrefix}-btn`)?.focus();
+          return;
+        }
+        setGalatAngkut(false);
         kirim({
           transport,
           biaya: Number(biaya),
@@ -1354,41 +1674,31 @@ function FormKirim({
         });
       }}
     >
-      <label className="flex flex-col gap-1 sm:col-span-5">
-        <span className="text-[11px] font-semibold text-[#121315]">
-          Pilih Angkutan
-        </span>
-        <select
-          required
-          value={transport}
-          aria-label="Angkutan"
-          onChange={(e) => {
-            setTransport(e.target.value);
-            setBiaya(
-              e.target.value === "Diambil pembeli"
-                ? "0"
-                : String(perkiraan ?? ""),
-            );
-          }}
-          className="w-full cursor-pointer rounded-xl border border-[#EFEFEF] bg-white px-3 py-2 text-xs font-medium text-[#121315] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#57A530]"
+      <div className="col-span-1 flex min-w-0 flex-col gap-1.5 sm:col-span-5">
+        <label
+          htmlFor={`${idPrefix}-btn`}
+          className="text-[10.5px] font-semibold leading-none text-[#121315] sm:text-[11px]"
         >
-          <option value="" disabled>
-            Pilih angkutan
-          </option>
-          {ANGKUT.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
-      </label>
+          Pilih Angkutan
+        </label>
+        <AngkutanDropdown
+          idPrefix={idPrefix}
+          value={transport}
+          invalid={galatAngkut}
+          onChange={(val) => {
+            setTransport(val);
+            setGalatAngkut(false);
+            setBiaya(val === "Diambil pembeli" ? "0" : String(perkiraan ?? ""));
+          }}
+        />
+      </div>
 
-      <label className="flex flex-col gap-1 sm:col-span-4">
-        <span className="text-[11px] font-semibold text-[#121315]">
+      <label className="col-span-1 flex min-w-0 flex-col gap-1.5 sm:col-span-4">
+        <span className="text-[10.5px] font-semibold leading-none text-[#121315] sm:text-[11px]">
           Biaya Kirim
         </span>
         <div className="relative flex items-center">
-          <span className="pointer-events-none absolute left-3 text-[11px] font-semibold text-[#3F4142]">
+          <span className="pointer-events-none absolute left-3 text-[10.5px] font-semibold text-[#3F4142] sm:text-[11px]">
             Rp
           </span>
           <input
@@ -1399,22 +1709,31 @@ function FormKirim({
             onChange={(e) => setBiaya(e.target.value)}
             placeholder="50000"
             aria-label="Biaya kirim dalam rupiah"
-            className="w-full rounded-xl border border-[#EFEFEF] bg-white py-2 pl-9 pr-3 text-xs font-semibold tabular-nums text-[#121315] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#57A530]"
+            className="h-9 w-full rounded-full border border-[#EFEFEF] bg-white pl-8 pr-3 text-[11px] font-semibold tabular-nums text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] [appearance:textfield] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#57A530] sm:h-10 sm:pl-9 sm:text-xs [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
       </label>
 
-      <div className="sm:col-span-3">
+      <div className="col-span-2 sm:col-span-3">
         <button
           type="submit"
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#3F7F20] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
+          className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#3F7F20] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128] sm:h-10"
         >
           <I n="send" size={13} strokeWidth={2.2} />
           <span>Kirim Sekarang</span>
         </button>
       </div>
 
-      <p className="m-0 text-[10.5px] leading-snug text-[#3F4142] sm:col-span-12">
+      {galatAngkut && (
+        <p
+          role="alert"
+          className="col-span-2 m-0 text-[10.5px] font-semibold leading-snug text-[#C62828] sm:col-span-12"
+        >
+          Pilih jenis angkutan terlebih dahulu.
+        </p>
+      )}
+
+      <p className="col-span-2 m-0 text-[10.5px] leading-snug text-[#3F4142] sm:col-span-12">
         {perkiraan == null
           ? "Jarak belum diketahui; isi biaya sendiri."
           : `Perkiraan (ASUMSI): ±${rute!.jarakKm} km garis lurus × Rp${TARIF_PER_KM.toLocaleString("id-ID")}/km. Ubah sesuai ongkos asli.`}
@@ -1538,6 +1857,12 @@ export function JadwalPengiriman({
 
   const kpi = hitungKpi(data);
   const detail = detailRef ? buatDetail(data, detailRef) : null;
+  const buktiDetail =
+    detail && detailRef?.startsWith("riwayat:")
+      ? data.historyShipments.find(
+          (r) => r.id === detailRef.slice("riwayat:".length),
+        )?.proof
+      : undefined;
   const ruteRencana =
     detail && detailRef?.startsWith("persiapan:")
       ? rute[detail.pesanan.kesepakatan]
@@ -1570,7 +1895,8 @@ export function JadwalPengiriman({
     setBulanTahun((b) => geserBulan(b, langkah));
     setSelectedDay(1);
   };
-  const hariPertama = (new Date(Date.UTC(tahun, bulan - 1, 1)).getUTCDay() + 6) % 7;
+  const hariPertama =
+    (new Date(Date.UTC(tahun, bulan - 1, 1)).getUTCDay() + 6) % 7;
   const jumlahHari = new Date(Date.UTC(tahun, bulan, 0)).getUTCDate();
 
   const { agendaBulanAda, tahunOpsi, tahunAdaAgenda } = useMemo(() => {
@@ -1612,8 +1938,7 @@ export function JadwalPengiriman({
       (j): j is JenisKalender => j !== "all" && jenisKalenderAda.has(j),
     ),
     ...[...jenisKalenderAda].filter(
-      (j): j is JenisKalender =>
-        !FILTER_KALENDER.includes(j as FilterKalender),
+      (j): j is JenisKalender => !FILTER_KALENDER.includes(j as FilterKalender),
     ),
   ];
   const jenisKalenderAktif: FilterKalender =
@@ -1822,7 +2147,8 @@ export function JadwalPengiriman({
 
   const tabAktifMeta = TABS.find(([id]) => id === tab) ?? TABS[0];
   const isToday = (d: number) =>
-    hariIni === `${tahun}-${String(bulan).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    hariIni ===
+    `${tahun}-${String(bulan).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
   return (
     <div className="flex min-h-dvh flex-1 flex-col bg-white font-rubik text-[#121315]">
@@ -1901,7 +2227,9 @@ export function JadwalPengiriman({
                 <I n="cloud" size={14} strokeWidth={2.1} />
               </span>
               <div className="flex flex-col leading-tight">
-                <span className="text-xs font-bold text-[#121315]">{lokasi}</span>
+                <span className="text-xs font-bold text-[#121315]">
+                  {lokasi}
+                </span>
                 <span className="max-w-[200px] truncate text-[11px] font-medium tabular-nums text-[#3F7F20]">
                   {cuaca.suhu ? `${cuaca.suhu} · ${cuaca.desc}` : cuaca.desc}
                 </span>
@@ -1920,23 +2248,24 @@ export function JadwalPengiriman({
           <article className="group relative flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142] sm:text-xs">
-                Dalam Persiapan
+                <span className="sm:hidden">Persiapan</span>
+                <span className="hidden sm:inline">Dalam Persiapan</span>
               </span>
               <span
                 className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white transition-colors group-hover:bg-[#57A530] sm:h-8 sm:w-8"
                 aria-hidden="true"
               >
-                <I n="box" size={13} />
+                <I n="box" size={12} />
               </span>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex items-end justify-between gap-1 sm:flex-col sm:items-stretch sm:gap-1.5">
               <p
                 id="kpi-persiapan"
                 className="m-0 font-rubik text-lg font-bold leading-none tabular-nums text-[#121315] sm:text-[22px]"
               >
                 {kpi.dalamPersiapan}
               </p>
-              <div className="flex flex-wrap items-center justify-between gap-1">
+              <div className="flex flex-wrap items-center justify-end gap-1 sm:justify-between">
                 <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5 text-[10px] font-semibold text-[#3F4142] sm:px-2.5 sm:text-xs">
                   Sortir &amp; kemas
                 </span>
@@ -1951,23 +2280,24 @@ export function JadwalPengiriman({
           <article className="group relative flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F7F20] sm:text-xs">
-                Sedang Berjalan
+                <span className="sm:hidden">Berjalan</span>
+                <span className="hidden sm:inline">Sedang Berjalan</span>
               </span>
               <span
                 className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white sm:h-8 sm:w-8"
                 aria-hidden="true"
               >
-                <I n="truck" size={13} />
+                <I n="truck" size={12} />
               </span>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex items-end justify-between gap-1 sm:flex-col sm:items-stretch sm:gap-1.5">
               <p
                 id="kpi-kirim-jalan"
                 className="m-0 font-rubik text-lg font-bold leading-none tabular-nums text-[#121315] sm:text-[22px]"
               >
                 {kpi.sedangBerjalan}
               </p>
-              <div className="flex flex-wrap items-center justify-between gap-1">
+              <div className="flex flex-wrap items-center justify-end gap-1 sm:justify-between">
                 <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#57A530]/25 bg-[#57A530]/5 px-2 py-0.5 text-[10px] font-semibold text-[#3F7F20] sm:gap-1.5 sm:px-2.5 sm:text-xs">
                   <span
                     className="h-1.5 w-1.5 rounded-full bg-[#57A530]"
@@ -2082,10 +2412,16 @@ export function JadwalPengiriman({
                 id="sched-tabs"
                 role="tablist"
                 aria-label="Submenu Jadwal dan Pengiriman"
-                className="flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-[#EFEFEF] bg-[#F7F8F7] p-1 xl:rounded-full"
+                className="grid grid-cols-2 gap-1 rounded-2xl border border-[#EFEFEF] bg-[#F7F8F7] p-1 sm:flex sm:flex-wrap sm:items-center xl:flex-nowrap xl:rounded-full"
               >
                 {TABS.map(([id, label, title]) => {
                   const aktif = tab === id;
+                  const labelSingkat =
+                    id === "persiapan"
+                      ? "Persiapan"
+                      : id === "riwayat"
+                        ? "Riwayat"
+                        : label;
                   return (
                     <button
                       key={id}
@@ -2094,13 +2430,16 @@ export function JadwalPengiriman({
                       aria-selected={aktif}
                       title={title}
                       onClick={() => setTab(id)}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      className={`inline-flex cursor-pointer items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:justify-center sm:py-1 ${
                         aktif
                           ? "bg-[#121315] text-white"
                           : "text-[#3F4142] hover:text-[#121315]"
                       }`}
                     >
-                      <span>{label}</span>
+                      <span>
+                        <span className="sm:hidden">{labelSingkat}</span>
+                        <span className="hidden sm:inline">{label}</span>
+                      </span>
                       <span
                         className={`rounded-full border px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
                           aktif
@@ -2122,7 +2461,10 @@ export function JadwalPengiriman({
                 className="flex items-center gap-2 border-b border-[#C62828]/20 bg-[#C62828]/5 px-4 py-2 text-xs font-semibold text-[#C62828] sm:px-5"
               >
                 <I n="alert" size={14} className="shrink-0" />
-                <span>Gagal menyimpan perubahan. Muat ulang halaman lalu coba kembali.</span>
+                <span>
+                  Gagal menyimpan perubahan. Muat ulang halaman lalu coba
+                  kembali.
+                </span>
               </div>
             )}
 
@@ -2135,38 +2477,58 @@ export function JadwalPengiriman({
               >
                 {/* Left Zone: Mini-Calendar */}
                 <div className="flex flex-col rounded-[20px] border border-[#EFEFEF] bg-white lg:h-[498px]">
-                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-t-[20px] border-b border-[#EFEFEF] bg-[#F7F8F7]/35 px-3 py-2">
-                    <BulanTahunPicker
-                      tahun={tahun}
-                      bulan={bulan}
-                      agendaBulanAda={agendaBulanAda}
-                      tahunOpsi={tahunOpsi}
-                      tahunAdaAgenda={tahunAdaAgenda}
-                      onGeser={pindahBulan}
-                      onPilihBulan={(b) => {
-                        setBulanTahun(
-                          `${tahun}-${String(b).padStart(2, "0")}`,
-                        );
-                        setSelectedDay(1);
-                      }}
-                      onPilihTahun={(t) => {
-                        setBulanTahun(
-                          `${t}-${String(bulan).padStart(2, "0")}`,
-                        );
-                        setSelectedDay(1);
-                      }}
-                    />
+                  <div className="flex shrink-0 flex-col gap-2 rounded-t-[20px] border-b border-[#EFEFEF] bg-[#F7F8F7]/35 p-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-3 sm:py-2">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <BulanTahunPicker
+                        tahun={tahun}
+                        bulan={bulan}
+                        agendaBulanAda={agendaBulanAda}
+                        tahunOpsi={tahunOpsi}
+                        tahunAdaAgenda={tahunAdaAgenda}
+                        onGeser={pindahBulan}
+                        onPilihBulan={(b) => {
+                          setBulanTahun(
+                            `${tahun}-${String(b).padStart(2, "0")}`,
+                          );
+                          setSelectedDay(1);
+                        }}
+                        onPilihTahun={(t) => {
+                          setBulanTahun(
+                            `${t}-${String(bulan).padStart(2, "0")}`,
+                          );
+                          setSelectedDay(1);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        id="cal-today-btn"
+                        onClick={() => {
+                          setBulanTahun(hariIni.slice(0, 7));
+                          setSelectedDay(Number(hariIni.slice(8, 10)));
+                        }}
+                        className="shrink-0 cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#121315] transition-colors hover:border-[#121315]/30 hover:bg-[#F7F8F7] sm:hidden"
+                      >
+                        Hari Ini
+                      </button>
+                    </div>
 
                     {jenisKalenderUrut.length > 0 && (
-                      <PillDropdown
-                        idPrefix="cal-type-filter"
-                        ariaLabel="Filter jenis aktivitas kalender"
-                        title="Jenis Aktivitas"
-                        badgeText={`${jenisKalenderUrut.length} Jenis`}
-                        options={opsiKalender}
-                        value={jenisKalenderAktif}
-                        onChange={(v) => setJenisKalender(v as FilterKalender)}
-                      />
+                      <div className="flex items-center justify-between gap-2 sm:justify-end">
+                        <span className="text-[10.5px] font-medium text-[#3F4142] sm:hidden">
+                          Filter aktivitas
+                        </span>
+                        <PillDropdown
+                          idPrefix="cal-type-filter"
+                          ariaLabel="Filter jenis aktivitas kalender"
+                          title="Jenis Aktivitas"
+                          badgeText={`${jenisKalenderUrut.length} Jenis`}
+                          options={opsiKalender}
+                          value={jenisKalenderAktif}
+                          onChange={(v) =>
+                            setJenisKalender(v as FilterKalender)
+                          }
+                        />
+                      </div>
                     )}
                   </div>
 
@@ -2311,39 +2673,61 @@ export function JadwalPengiriman({
                       acaraHariIni.map((ev) => (
                         <article
                           key={ev.id}
-                          className="flex shrink-0 items-center justify-between gap-3 rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/30 px-3 py-2.5 transition-colors hover:border-[#121315]/20 hover:bg-[#F7F8F7]/60"
+                          className="flex shrink-0 flex-col gap-2 rounded-xl border border-[#EFEFEF] bg-[#F7F8F7]/35 p-3 transition-colors hover:border-[#121315]/20 hover:bg-[#F7F8F7]/60 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:rounded-[16px] sm:py-2.5"
                         >
-                          <div className="flex min-w-0 flex-1 flex-col gap-1">
-                            <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-1">
+                            <div className="flex items-start justify-between gap-2 sm:flex-wrap sm:items-center sm:justify-start sm:gap-1.5">
+                              <div className="flex min-w-0 items-center gap-1.5">
+                                <span
+                                  className={`h-2 w-2 shrink-0 rounded-full ${dotAcara(ev.type, ev.status)}`}
+                                  aria-hidden="true"
+                                />
+                                <h4 className="m-0 font-rubik text-[12.5px] font-bold leading-snug text-[#121315] sm:text-sm">
+                                  {ev.title}
+                                </h4>
+                              </div>
                               <span
-                                className={`h-2 w-2 shrink-0 rounded-full ${dotAcara(ev.type, ev.status)}`}
-                                aria-hidden="true"
-                              />
-                              <h4 className="m-0 font-rubik text-xs font-bold text-[#121315] sm:text-sm">
-                                {ev.title}
-                              </h4>
-                              <span className={badgeClass(ev.status)}>
+                                className={`${badgeClass(ev.status)} shrink-0`}
+                              >
                                 {ev.status}
                               </span>
                             </div>
-                            <p className="m-0 pl-3.5 text-xs text-[#3F4142]">
-                              {ev.type} ·{" "}
-                              <span className="font-medium text-[#121315]">
-                                {ev.commodity}
-                              </span>{" "}
-                              ·{" "}
-                              <span className="font-semibold tabular-nums text-[#121315]">
-                                {ev.volume}
-                              </span>{" "}
-                              · {ev.location}
-                            </p>
+                            <div className="flex items-center justify-between gap-2 pl-3.5 sm:block">
+                              <p className="m-0 min-w-0 text-[11px] leading-snug text-[#3F4142] sm:text-xs">
+                                <span className="hidden sm:inline">
+                                  {ev.type} ·{" "}
+                                </span>
+                                <span className="font-medium text-[#121315]">
+                                  {ev.commodity}
+                                </span>{" "}
+                                ·{" "}
+                                <span className="font-semibold tabular-nums text-[#121315]">
+                                  {ev.volume}
+                                </span>{" "}
+                                · {ev.location}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDetailRef(`${ev.refType}:${ev.refId}`)
+                                }
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 text-[11px] font-semibold text-[#3F7F20] hover:text-[#4A9128] sm:hidden"
+                              >
+                                <span>Detail</span>
+                                <I
+                                  n="chevronRight"
+                                  size={12}
+                                  strokeWidth={2.2}
+                                />
+                              </button>
+                            </div>
                           </div>
                           <button
                             type="button"
                             onClick={() =>
                               setDetailRef(`${ev.refType}:${ev.refId}`)
                             }
-                            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 text-xs font-semibold text-[#3F7F20] hover:text-[#4A9128]"
+                            className="hidden shrink-0 cursor-pointer items-center gap-0.5 text-xs font-semibold text-[#3F7F20] hover:text-[#4A9128] sm:inline-flex"
                           >
                             <span>Detail</span>
                             <I n="chevronRight" size={13} strokeWidth={2.2} />
@@ -2358,9 +2742,13 @@ export function JadwalPengiriman({
 
             {/* PANEL B: PERSIAPAN PESANAN */}
             {tab === "persiapan" && (
-              <div id="panel-persiapan" role="tabpanel" className="flex flex-col">
-                <div className="flex flex-col gap-2.5 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                  <p className="m-0 text-xs text-[#3F4142]">
+              <div
+                id="panel-persiapan"
+                role="tabpanel"
+                className="flex flex-col"
+              >
+                <div className="flex items-center justify-between gap-2.5 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:px-5">
+                  <p className="m-0 min-w-0 flex-1 text-[11px] leading-snug text-[#3F4142] sm:text-xs">
                     Pantau progres sortir, timbang, pengemasan, dan kesiapan
                     stok sebelum pesanan dikirim.
                   </p>
@@ -2373,7 +2761,7 @@ export function JadwalPengiriman({
                       options={opsiPersiapan}
                       value={persiapanStatusAktif}
                       onChange={setPersiapanStatus}
-                      fullWidthMobile
+                      showTriggerCount={false}
                     />
                   )}
                 </div>
@@ -2398,23 +2786,23 @@ export function JadwalPengiriman({
                           key={o.id}
                           className="flex flex-col gap-3 rounded-[20px] border border-[#EFEFEF] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-colors hover:border-[#121315]/20 sm:p-5"
                         >
-                          <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="flex items-start justify-between gap-2 sm:flex-wrap sm:gap-3">
                             <div className="flex min-w-0 flex-col gap-1.5">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#121315]">
+                                <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#121315] sm:px-2.5 sm:text-[11px]">
                                   #{o.id}
                                 </span>
                                 <span className={badgeClass(o.status)}>
                                   {o.status}
                                 </span>
                                 {o.grade && o.grade !== "-" && (
-                                  <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-medium text-[#3F4142]">
+                                  <span className="hidden rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-medium text-[#3F4142] sm:inline-flex">
                                     {o.grade}
                                   </span>
                                 )}
                               </div>
-                              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                                <h3 className="m-0 font-rubik text-base font-bold text-[#121315] sm:text-lg">
+                              <div className="hidden flex-wrap items-baseline gap-x-2.5 gap-y-0.5 sm:flex">
+                                <h3 className="m-0 font-rubik text-lg font-bold text-[#121315]">
                                   {o.commodity}
                                 </h3>
                                 <span className="text-xs text-[#3F4142]">
@@ -2440,12 +2828,25 @@ export function JadwalPengiriman({
                               )}
                               <button
                                 type="button"
-                                onClick={() => setDetailRef(`persiapan:${o.id}`)}
-                                className="shrink-0 cursor-pointer rounded-full bg-[#121315] px-4 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#57A530]"
+                                onClick={() =>
+                                  setDetailRef(`persiapan:${o.id}`)
+                                }
+                                className="shrink-0 cursor-pointer rounded-full bg-[#121315] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#57A530] sm:px-4 sm:py-1.5"
                               >
                                 Detail
                               </button>
                             </div>
+                          </div>
+
+                          <div className="min-w-0 sm:hidden">
+                            <h3 className="m-0 font-rubik text-[14px] font-bold leading-snug text-[#121315]">
+                              {o.commodity}
+                            </h3>
+                            <p className="m-0 mt-0.5 text-[11px] text-[#3F4142]">
+                              {o.grade && o.grade !== "-"
+                                ? `${o.buyer} · ${o.grade}`
+                                : o.buyer}
+                            </p>
                           </div>
 
                           <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
@@ -2538,7 +2939,11 @@ export function JadwalPengiriman({
                                       aria-hidden="true"
                                     >
                                       {s.done && (
-                                        <I n="check" size={10} strokeWidth={3} />
+                                        <I
+                                          n="check"
+                                          size={10}
+                                          strokeWidth={3}
+                                        />
                                       )}
                                     </span>
                                     <span
@@ -2584,11 +2989,17 @@ export function JadwalPengiriman({
                 role="tabpanel"
                 className="flex flex-col"
               >
-                <div className="flex flex-col gap-2.5 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                  <p className="m-0 text-xs text-[#3F4142]">
-                    Pengiriman dibuat dari kesepakatan penjualan tercatat.
-                    Status <strong>Diterima pembeli</strong> mensyaratkan nama
-                    penerima dan catatan penerimaan.
+                <div className="flex items-center justify-between gap-2.5 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:px-5">
+                  <p className="m-0 min-w-0 flex-1 text-[11px] leading-snug text-[#3F4142] sm:text-xs">
+                    <span className="sm:hidden">
+                      Status <strong>Diterima</strong> wajib nama &amp; catatan
+                      penerima.
+                    </span>
+                    <span className="hidden sm:inline">
+                      Pengiriman dibuat dari kesepakatan penjualan tercatat.
+                      Status <strong>Diterima pembeli</strong> mensyaratkan nama
+                      penerima dan catatan penerimaan.
+                    </span>
                   </p>
                   {statusPengirimanUrut.length > 0 && (
                     <PillDropdown
@@ -2599,7 +3010,7 @@ export function JadwalPengiriman({
                       options={opsiPengiriman}
                       value={pengirimanStatusAktif}
                       onChange={setPengirimanStatus}
-                      fullWidthMobile
+                      showTriggerCount={false}
                     />
                   )}
                 </div>
@@ -2644,7 +3055,7 @@ export function JadwalPengiriman({
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
                             {s.status === "Dalam perjalanan" && (
                               <button
                                 type="button"
@@ -2653,7 +3064,7 @@ export function JadwalPengiriman({
                                     tandaiTiba(d, s.id, tanggalJakarta()),
                                   )
                                 }
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/40"
+                                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-3.5 py-2 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/40 sm:flex-none sm:py-1.5"
                               >
                                 <I n="pin" size={12} strokeWidth={2.2} />
                                 <span>Sudah Tiba</span>
@@ -2663,7 +3074,7 @@ export function JadwalPengiriman({
                               <button
                                 type="button"
                                 onClick={() => setKonfirmSelesaiId(s.id)}
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#3F7F20] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
+                                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#3F7F20] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128] sm:flex-none sm:py-1.5"
                               >
                                 <I n="check" size={12} strokeWidth={2.6} />
                                 <span>Selesai</span>
@@ -2672,7 +3083,7 @@ export function JadwalPengiriman({
                             <button
                               type="button"
                               onClick={() => setDetailRef(`pengiriman:${s.id}`)}
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#121315] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#57A530]"
+                              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-[#121315] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#57A530] sm:py-1.5"
                             >
                               <span>Detail</span>
                               <I n="chevronRight" size={12} strokeWidth={2.4} />
@@ -2683,7 +3094,7 @@ export function JadwalPengiriman({
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
                           {/* Route & Schedule */}
                           <div className="flex flex-col justify-between gap-3 rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/45 p-3 lg:col-span-7">
-                            <div className="flex items-center justify-between gap-2">
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
                               <div className="flex min-w-0 items-center gap-2">
                                 <span
                                   className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#121315]"
@@ -2701,20 +3112,20 @@ export function JadwalPengiriman({
                                 </div>
                               </div>
                               <div
-                                className="flex min-w-[36px] flex-1 items-center gap-1 px-1"
+                                className="flex w-7 shrink-0 items-center gap-1 sm:w-14"
                                 aria-hidden="true"
                               >
-                                <span className="h-px flex-1 bg-[#EFEFEF]" />
-                                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-white text-[#3F4142]">
+                                <span className="hidden h-px flex-1 bg-[#EFEFEF] sm:block" />
+                                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-white text-[#3F4142] mx-auto">
                                   <I
                                     n="chevronRight"
                                     size={10}
                                     strokeWidth={2.4}
                                   />
                                 </span>
-                                <span className="h-px flex-1 bg-[#EFEFEF]" />
+                                <span className="hidden h-px flex-1 bg-[#EFEFEF] sm:block" />
                               </div>
-                              <div className="flex min-w-0 items-center gap-2 text-right">
+                              <div className="flex min-w-0 items-center justify-end gap-2 text-right">
                                 <div className="flex min-w-0 flex-col">
                                   <span className="text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
                                     Tujuan
@@ -2847,11 +3258,29 @@ export function JadwalPengiriman({
             {tab === "riwayat" && (
               <div id="panel-riwayat" role="tabpanel" className="flex flex-col">
                 <div className="flex flex-col gap-2.5 border-b border-[#EFEFEF] bg-white px-4 py-3 sm:px-5 xl:flex-row xl:items-center xl:justify-between">
-                  <p className="m-0 shrink-0 text-xs text-[#3F4142]">
-                    Arsip selesai &amp; rincian biaya kirim.
-                  </p>
+                  <div className="flex items-center justify-between gap-2.5 xl:contents">
+                    <p className="m-0 min-w-0 flex-1 text-[11px] leading-snug text-[#3F4142] sm:text-xs xl:order-1 xl:flex-none">
+                      Arsip selesai &amp; rincian biaya kirim.
+                    </p>
 
-                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:flex-nowrap xl:shrink-0">
+                    <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-1 text-[11px] sm:px-3 sm:py-1.5 sm:text-xs xl:order-3">
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#3F4142]">
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
+                          aria-hidden="true"
+                        />
+                        Total Biaya:
+                      </span>
+                      <strong
+                        id="riwayat-total-biaya"
+                        className="whitespace-nowrap font-bold tabular-nums text-[#3F7F20]"
+                      >
+                        {`Rp${totalBiaya.toLocaleString("id-ID")}`}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2 xl:order-2 xl:ml-auto xl:shrink-0 xl:flex-nowrap">
                     {periodeUnik.length > 0 && (
                       <PillDropdown
                         idPrefix="riwayat-periode"
@@ -2890,6 +3319,11 @@ export function JadwalPengiriman({
                         onChange={(v) => ubahFilterRiwayat("pembeli", v)}
                         showTriggerCount={false}
                         fullWidthMobile
+                        className={
+                          periodeUnik.length > 0 && komoditasUnik.length > 0
+                            ? "col-span-2 sm:col-span-1"
+                            : ""
+                        }
                       />
                     )}
                     {(periodeAktif !== "all" ||
@@ -2904,27 +3338,11 @@ export function JadwalPengiriman({
                             pembeli: "all",
                           })
                         }
-                        className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#C62828] transition-colors hover:border-[#C62828]/40 hover:bg-[#C62828]/5"
+                        className="col-span-2 shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#C62828] transition-colors hover:border-[#C62828]/40 hover:bg-[#C62828]/5 sm:w-auto"
                       >
                         Reset
                       </button>
                     )}
-
-                    <div className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-3 py-1.5 text-xs sm:justify-start">
-                      <span
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
-                        aria-hidden="true"
-                      />
-                      <span className="whitespace-nowrap text-[#3F4142]">
-                        Total Biaya:
-                      </span>
-                      <strong
-                        id="riwayat-total-biaya"
-                        className="whitespace-nowrap font-bold tabular-nums text-[#3F7F20]"
-                      >
-                        {`Rp${totalBiaya.toLocaleString("id-ID")}`}
-                      </strong>
-                    </div>
                   </div>
                 </div>
 
@@ -2940,11 +3358,11 @@ export function JadwalPengiriman({
                         riwayatRows.map((r) => (
                           <article
                             key={r.id}
-                            className="flex flex-col gap-2.5 rounded-2xl bg-[#F7F8F7]/55 p-3 ring-1 ring-inset ring-[#EFEFEF]"
+                            className="flex flex-col gap-2.5 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)]"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                                <span className="inline-flex shrink-0 items-center rounded-full border border-[#EFEFEF] bg-white px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#121315]">
+                                <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#121315]">
                                   #{r.id}
                                 </span>
                                 <span className={badgeClass(r.status)}>
@@ -2954,52 +3372,47 @@ export function JadwalPengiriman({
                               <button
                                 type="button"
                                 onClick={() => setDetailRef(`riwayat:${r.id}`)}
-                                className="shrink-0 cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#121315] hover:border-[#121315]/35"
+                                className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[#EFEFEF] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#121315] transition-colors hover:border-[#121315]/35"
                               >
-                                Detail
+                                Detail &gt;
                               </button>
                             </div>
-                            <div>
+                            <div className="min-w-0">
                               <p className="m-0 text-[13px] font-semibold leading-snug text-[#121315]">
                                 {r.buyer}
                               </p>
                               <p className="m-0 mt-0.5 text-[11px] text-[#3F4142]">
-                                {r.proof}
+                                {r.commodity} ·{" "}
+                                <strong className="tabular-nums text-[#121315]">
+                                  {r.volume}
+                                </strong>
                               </p>
                             </div>
-                            <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#EFEFEF]/80 bg-white px-2.5 py-2 text-[11px] tabular-nums">
+                            <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#EFEFEF]/80 bg-[#F7F8F7]/55 px-2.5 py-2 tabular-nums">
                               <div className="min-w-0">
                                 <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                                  Komoditas
+                                  Kirim
                                 </span>
-                                <span className="mt-0.5 block font-semibold text-[#121315]">
-                                  {r.commodity}
+                                <span className="mt-0.5 block whitespace-nowrap text-[10.5px] font-semibold text-[#121315]">
+                                  {r.shipDate}
+                                </span>
+                              </div>
+                              <div className="min-w-0">
+                                <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                                  Terima
+                                </span>
+                                <span className="mt-0.5 block whitespace-nowrap text-[10.5px] font-semibold text-[#121315]">
+                                  {r.recvDate}
                                 </span>
                               </div>
                               <div className="min-w-0 text-right">
                                 <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                                   Biaya Kirim
                                 </span>
-                                <span className="mt-0.5 block font-bold text-[#3F7F20]">
+                                <span className="mt-0.5 block whitespace-nowrap text-[10.5px] font-bold text-[#3F7F20]">
                                   {r.cost
                                     ? `Rp${r.cost.toLocaleString("id-ID")}`
-                                    : "-"}
-                                </span>
-                              </div>
-                              <div className="min-w-0">
-                                <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                                  Volume
-                                </span>
-                                <span className="mt-0.5 block font-semibold text-[#121315]">
-                                  {r.volume}
-                                </span>
-                              </div>
-                              <div className="min-w-0 text-right">
-                                <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                                  Kirim → Terima
-                                </span>
-                                <span className="mt-0.5 block text-[#121315]">
-                                  {`${r.shipDate} → ${r.recvDate}`}
+                                    : "—"}
                                 </span>
                               </div>
                             </div>
@@ -3010,7 +3423,7 @@ export function JadwalPengiriman({
 
                     {/* Desktop/Tablet Table (md+) */}
                     <div className="hidden overflow-x-auto md:block">
-                      <table className="w-full min-w-[960px] border-collapse text-left">
+                      <table className="w-full min-w-[820px] border-collapse text-left">
                         <thead>
                           <tr className="border-b border-[#EFEFEF] bg-[#F7F8F7]/50 text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
                             <th className="whitespace-nowrap px-4 py-3">
@@ -3037,9 +3450,6 @@ export function JadwalPengiriman({
                             <th className="whitespace-nowrap px-3 py-3">
                               Status
                             </th>
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Bukti
-                            </th>
                             <th className="px-4 py-3 text-right">
                               <span className="sr-only">Detail</span>
                             </th>
@@ -3052,7 +3462,7 @@ export function JadwalPengiriman({
                           {riwayatRows.length === 0 ? (
                             <tr>
                               <td
-                                colSpan={10}
+                                colSpan={9}
                                 className="px-4 py-8 text-center text-xs text-[#3F4142]"
                               >
                                 Tidak ada riwayat pengiriman yang cocok.
@@ -3094,9 +3504,6 @@ export function JadwalPengiriman({
                                     {r.status}
                                   </span>
                                 </td>
-                                <td className="max-w-[200px] px-3 py-3.5 text-[#3F4142]">
-                                  <span className="line-clamp-2">{r.proof}</span>
-                                </td>
                                 <td className="whitespace-nowrap px-4 py-3.5 text-right">
                                   <button
                                     type="button"
@@ -3115,7 +3522,7 @@ export function JadwalPengiriman({
                       </table>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFEFEF] bg-[#F7F8F7]/30 px-4 py-3 text-[11px] text-[#3F4142]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFEFEF] bg-[#F7F8F7]/30 px-3.5 py-2.5 text-[11px] text-[#3F4142] sm:px-4 sm:py-3">
                       <span>
                         Menampilkan{" "}
                         <strong
@@ -3125,7 +3532,10 @@ export function JadwalPengiriman({
                           {`${riwayatRows.length} riwayat pengiriman`}
                         </strong>
                       </span>
-                      <span>Semua catatan penerimaan tersimpan</span>
+                      <span className="sm:hidden">Catatan tersimpan</span>
+                      <span className="hidden sm:inline">
+                        Semua catatan penerimaan tersimpan
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -3140,6 +3550,7 @@ export function JadwalPengiriman({
           detail={detail}
           refId={detailRef}
           ruteRencana={ruteRencana}
+          bukti={buktiDetail}
           onTutup={() => setDetailRef(null)}
         />
       )}
