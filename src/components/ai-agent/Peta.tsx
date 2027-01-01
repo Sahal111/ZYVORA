@@ -10,6 +10,7 @@ import { huruf, kg, rp } from "./sambung";
 import { buatNama, WILAYAH } from "./tempat";
 import { buatPeniti, WARNA, type Penanda } from "./peniti";
 import { masukTab, TAB_PEMBELI, type Tahap } from "@/lib/matching";
+import { BannerNotif } from "../Notifikasi";
 
 export type TitikPeta = {
   id: number;
@@ -507,9 +508,11 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
   return (
     <div className="flex flex-col gap-2 xl:min-h-0 xl:flex-1">
       {galat && (
-        <p role="alert" className="m-0 shrink-0 text-xs text-[#C62828]">
-          {galat}
-        </p>
+        <div className="shrink-0">
+          <BannerNotif varian="galat" ringkas>
+            {galat}
+          </BannerNotif>
+        </div>
       )}
       {siap && (
         <div role="group" aria-label="Lompat ke wilayah" className="flex shrink-0 gap-1.5 overflow-x-auto py-0.5 text-[11px] text-[#121315]">
@@ -546,9 +549,32 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
         {kegiatan.teks && (
           <p
             role="status"
-            className={`pointer-events-none absolute right-14 top-14 z-20 m-0 max-w-[260px] rounded-2xl border-l-4 bg-white/90 px-3 py-2 text-[11px] font-medium text-[#121315] shadow-lg ${kegiatan.fase === "gagal" ? "border-[#C62828]" : kegiatan.fase === "menunggu" ? "border-[#D98E04]" : "border-[#57A530]"}`}
+            className={`toast-enter pointer-events-none absolute right-14 top-14 z-20 m-0 inline-flex max-w-[270px] items-center gap-2 rounded-2xl border bg-[#161917] px-3.5 py-2 text-[11px] font-medium leading-snug text-white shadow-[0_14px_34px_rgba(22,25,23,0.28)] sm:rounded-full ${
+              kegiatan.fase === "gagal"
+                ? "border-[#E04F47]/45"
+                : kegiatan.fase === "menunggu"
+                  ? "border-[#F2A413]/40"
+                  : "border-white/10"
+            }`}
           >
-            {kegiatan.teks}
+            {kegiatan.fase === "bekerja" ? (
+              <span
+                className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-white/25 border-t-[#9BE08A]"
+                aria-hidden="true"
+              />
+            ) : (
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  kegiatan.fase === "gagal"
+                    ? "bg-[#E04F47]"
+                    : kegiatan.fase === "menunggu"
+                      ? "bg-[#F2A413]"
+                      : "bg-[#57A530]"
+                }`}
+                aria-hidden="true"
+              />
+            )}
+            <span className="min-w-0 break-words">{kegiatan.teks}</span>
           </p>
         )}
         {info && (

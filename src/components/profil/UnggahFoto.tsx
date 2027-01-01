@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent } from "react";
 import { simpanFoto } from "@/app/profil/actions";
 import { Inisial } from "@/components/Inisial";
+import { BannerNotif, useToast } from "@/components/Notifikasi";
 
 // Foto dipotong persegi dan dikecilkan di browser, jadi foto kamera HP yang besar tetap bisa dipakai.
 async function kecilkan(file: File): Promise<Blob> {
@@ -35,6 +36,7 @@ export function UnggahFoto({
   nama: string;
   variant?: "hero" | "bar";
 }) {
+  const toast = useToast();
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState("");
 
@@ -50,8 +52,11 @@ export function UnggahFoto({
       const hasil = await simpanFoto(data);
       if (!hasil.galat) return window.location.reload(); // muat ulang agar foto di sidebar ikut berganti
       setGalat(hasil.galat);
+      toast.galat(hasil.galat);
     } catch {
-      setGalat("Foto tidak bisa diproses. Pakai JPG atau PNG.");
+      const msg = "Foto tidak bisa diproses. Pakai JPG atau PNG.";
+      setGalat(msg);
+      toast.galat(msg);
     }
     setSibuk(false);
   }
@@ -126,11 +131,6 @@ export function UnggahFoto({
             />
           </label>
         </div>
-        {galat && (
-          <p role="alert" className="m-0 text-[11px] text-[#B3261E]">
-            {galat}
-          </p>
-        )}
       </div>
     );
   }
@@ -170,12 +170,11 @@ export function UnggahFoto({
         />
       </label>
       {galat && (
-        <p
-          role="alert"
-          className="m-0 max-w-[140px] text-center text-[11px] text-[#B3261E]"
-        >
-          {galat}
-        </p>
+        <div className="max-w-[180px]">
+          <BannerNotif varian="galat" ringkas>
+            {galat}
+          </BannerNotif>
+        </div>
       )}
     </div>
   );

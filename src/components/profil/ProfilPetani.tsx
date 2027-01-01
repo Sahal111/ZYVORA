@@ -27,6 +27,7 @@ import {
   type CuacaHeader,
 } from "@/components/KapsulWaktuCuaca";
 import { MenuDasbor } from "@/components/MenuDasbor";
+import { BannerNotif, useToast } from "@/components/Notifikasi";
 import { DropdownProfil, DropdownTanggalProfil } from "./DropdownProfil";
 import { PilihDesa } from "./PilihDesa";
 import { UnggahFoto } from "./UnggahFoto";
@@ -323,6 +324,7 @@ export function ProfilPetani({
   cuaca,
 }: Props) {
   const router = useRouter();
+  const toast = useToast();
   const [tab, setTab] = useState<
     "identitas" | "lahan" | "komoditas" | "akun"
   >("identitas");
@@ -412,17 +414,23 @@ export function ProfilPetani({
     try {
       const r = await simpanPengaturan({ privasi: { lokasi: next } });
       if (!r.ok) {
+        const msg = r.errors.join(". ");
         setIzinLokasi(sebelum);
-        setGalatLokasi(r.errors.join(". "));
+        setGalatLokasi(msg);
         setSimpanLokasi("gagal");
+        toast.galat(msg);
         return;
       }
       setSimpanLokasi("tersimpan");
+      toast.sukses(
+        next ? "Izin lokasi diaktifkan." : "Izin lokasi dinonaktifkan.",
+      );
       router.refresh();
     } catch {
       setIzinLokasi(sebelum);
       setGalatLokasi("Gagal menyimpan izin lokasi.");
       setSimpanLokasi("gagal");
+      toast.galat("Gagal menyimpan izin lokasi.");
     }
   };
 
@@ -431,9 +439,14 @@ export function ProfilPetani({
     setGalatAktif("");
     try {
       await ubahAktifKomoditas(c.name, !c.active);
+      toast.sukses(
+        `${c.name} ${!c.active ? "diaktifkan" : "dinonaktifkan"}.`,
+      );
       router.refresh();
     } catch {
-      setGalatAktif(`Status ${c.name} gagal diubah. Coba lagi.`);
+      const msg = `Status ${c.name} gagal diubah. Coba lagi.`;
+      setGalatAktif(msg);
+      toast.galat(msg);
     } finally {
       setMengubah("");
     }
@@ -1722,12 +1735,9 @@ export function ProfilPetani({
               </div>
 
               {galatAktif && (
-                <p
-                  role="alert"
-                  className="m-0 rounded-xl border border-[#B3261E]/25 bg-[#B3261E]/5 px-3 py-2 text-xs text-[#B3261E]"
-                >
+                <BannerNotif varian="galat" onTutup={() => setGalatAktif("")}>
                   {galatAktif}
-                </p>
+                </BannerNotif>
               )}
             </section>
           )}
@@ -1967,12 +1977,9 @@ export function ProfilPetani({
                     </div>
 
                     {simpanLokasi === "tersimpan" && (
-                      <p
-                        role="status"
-                        className="m-0 text-[11px] font-semibold text-[#9BE08A]"
-                      >
+                      <BannerNotif varian="sukses" gelap ringkas role="status">
                         Izin lokasi tersimpan.
-                      </p>
+                      </BannerNotif>
                     )}
                     {!profil && (
                       <p className="m-0 text-[11px] text-white/75">
@@ -1981,12 +1988,14 @@ export function ProfilPetani({
                       </p>
                     )}
                     {galatLokasi && (
-                      <p
-                        role="alert"
-                        className="m-0 rounded-xl bg-[#B3261E]/20 px-3 py-2 text-[11px] text-white"
+                      <BannerNotif
+                        varian="galat"
+                        gelap
+                        ringkas
+                        onTutup={() => setGalatLokasi("")}
                       >
                         {galatLokasi}
-                      </p>
+                      </BannerNotif>
                     )}
                   </div>
                 </div>
@@ -2102,6 +2111,7 @@ export function ProfilPetani({
                   onConfirm={async () => {
                     const ok = await hapusLahan(modal.lahan.id);
                     if (!ok) throw new Error("Gagal menghapus lahan.");
+                    toast.sukses(`Lahan ${modal.lahan.name} dihapus.`);
                     tutup();
                     router.refresh();
                   }}
@@ -2127,6 +2137,7 @@ export function ProfilPetani({
                   onConfirm={async () => {
                     const ok = await hapusTanaman(modal.name, modal.tanamId);
                     if (!ok) throw new Error("Gagal menghapus komoditas.");
+                    toast.sukses(`${modal.name} dihapus dari profil.`);
                     tutup();
                     router.refresh();
                   }}
@@ -2154,17 +2165,18 @@ function KonfirmasiHapusModal({
   onClose: () => void;
   onConfirm: () => Promise<void>;
 }) {
+  const toast = useToast();
   const [sibuk, setSibuk] = useState(false);
-  const [galat, setGalat] = useState("");
 
   async function jalankan(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setGalat("");
     setSibuk(true);
     try {
       await onConfirm();
     } catch (err) {
-      setGalat(err instanceof Error ? err.message : "Gagal menghapus data.");
+      toast.galat(
+        err instanceof Error ? err.message : "Gagal menghapus data.",
+      );
       setSibuk(false);
     }
   }
@@ -2175,14 +2187,6 @@ function KonfirmasiHapusModal({
         <span className="font-bold text-[#161917]">{judul}</span>
         <span className="text-[#525652]">{ket}</span>
       </div>
-      {galat && (
-        <p
-          role="alert"
-          className="m-0 rounded-xl border border-[#B3261E]/25 bg-[#B3261E]/5 px-3 py-2 text-xs text-[#B3261E]"
-        >
-          {galat}
-        </p>
-      )}
       <div className="flex items-center justify-end gap-2 pt-1">
         <button
           type="button"
@@ -2218,7 +2222,7 @@ function FormProfilModal({
   onClose: () => void;
   onDone: () => void;
 }) {
-  const [galat, setGalat] = useState<string[]>([]);
+  const toast = useToast();
   const [menunggu, setMenunggu] = useState(false);
   const [provinsi, setProvinsi] = useState(profil?.admin1 ?? "");
   const [kota, setKota] = useState(profil?.admin2 ?? "");
@@ -2234,20 +2238,20 @@ function FormProfilModal({
   async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!provinsi || !kota) {
-      setGalat(["Pilih provinsi dan kabupaten/kota terlebih dahulu."]);
+      toast.peringatan("Pilih provinsi dan kabupaten/kota terlebih dahulu.");
       return;
     }
-    setGalat([]);
     setMenunggu(true);
     try {
       const hasil = await simpanProfil({}, new FormData(e.currentTarget));
       if (hasil.galat) {
-        setGalat(hasil.galat);
+        toast.galat(hasil.galat.join(" · "));
         return;
       }
+      toast.sukses("Profil berhasil disimpan.");
       onDone();
     } catch {
-      setGalat(["Gagal menyimpan profil. Coba lagi nanti."]);
+      toast.galat("Gagal menyimpan profil. Coba lagi nanti.");
     } finally {
       setMenunggu(false);
     }
@@ -2334,17 +2338,6 @@ function FormProfilModal({
         </label>
       )}
 
-      {galat.length > 0 && (
-        <ul
-          role="alert"
-          className="m-0 list-disc rounded-xl border border-[#B3261E]/25 bg-[#B3261E]/5 py-2.5 pl-6 pr-3 text-xs text-[#B3261E]"
-        >
-          {galat.map((g) => (
-            <li key={g}>{g}</li>
-          ))}
-        </ul>
-      )}
-
       <div className="flex items-center justify-end gap-2 pt-1">
         <button
           type="button"
@@ -2373,7 +2366,7 @@ function FormUsahaModal({
   onDone: () => void;
   onClose: () => void;
 }) {
-  const [galat, setGalat] = useState<string[]>([]);
+  const toast = useToast();
   const [menunggu, setMenunggu] = useState(false);
   const [utama, setUtama] = useState(farm.mainCommodity ?? "");
   const tahunIni = new Date().getFullYear();
@@ -2386,17 +2379,17 @@ function FormUsahaModal({
 
   async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setGalat([]);
     setMenunggu(true);
     try {
       const hasil = await simpanUsaha({}, new FormData(e.currentTarget));
       if (hasil.galat) {
-        setGalat(hasil.galat);
+        toast.galat(hasil.galat.join(" · "));
         return;
       }
+      toast.sukses("Informasi usaha tani disimpan.");
       onDone();
     } catch {
-      setGalat(["Gagal menyimpan Informasi Usaha Tani. Coba lagi nanti."]);
+      toast.galat("Gagal menyimpan Informasi Usaha Tani. Coba lagi nanti.");
     } finally {
       setMenunggu(false);
     }
@@ -2479,16 +2472,6 @@ function FormUsahaModal({
           />
         </label>
       </div>
-      {galat.length > 0 && (
-        <ul
-          role="alert"
-          className="m-0 list-disc rounded-xl border border-[#B3261E]/25 bg-[#B3261E]/5 py-2.5 pl-6 pr-3 text-xs text-[#B3261E]"
-        >
-          {galat.map((g) => (
-            <li key={g}>{g}</li>
-          ))}
-        </ul>
-      )}
       <div className="flex items-center justify-end gap-2 pt-1">
         <button
           type="button"
@@ -2517,22 +2500,22 @@ function FormLahanModal({
   onDone: () => void;
   onClose: () => void;
 }) {
-  const [galat, setGalat] = useState<string[]>([]);
+  const toast = useToast();
   const [menunggu, setMenunggu] = useState(false);
 
   async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setGalat([]);
     setMenunggu(true);
     try {
       const hasil = await simpanLahan({}, new FormData(e.currentTarget));
       if (hasil.galat) {
-        setGalat(hasil.galat);
+        toast.galat(hasil.galat.join(" · "));
         return;
       }
+      toast.sukses("Data lahan disimpan.");
       onDone();
     } catch {
-      setGalat(["Gagal menyimpan Data Lahan. Coba lagi nanti."]);
+      toast.galat("Gagal menyimpan Data Lahan. Coba lagi nanti.");
     } finally {
       setMenunggu(false);
     }
@@ -2614,16 +2597,6 @@ function FormLahanModal({
           />
         </label>
       </div>
-      {galat.length > 0 && (
-        <ul
-          role="alert"
-          className="m-0 list-disc rounded-xl border border-[#B3261E]/25 bg-[#B3261E]/5 py-2.5 pl-6 pr-3 text-xs text-[#B3261E]"
-        >
-          {galat.map((g) => (
-            <li key={g}>{g}</li>
-          ))}
-        </ul>
-      )}
       <div className="flex items-center justify-end gap-2 pt-1">
         <button
           type="button"
@@ -2652,7 +2625,7 @@ function FormKomoditasModal({
   onDone: () => void;
   onClose: () => void;
 }) {
-  const [galat, setGalat] = useState<string[]>([]);
+  const toast = useToast();
   const [menunggu, setMenunggu] = useState(false);
 
   const [nama, setNama] = useState("");
@@ -2678,20 +2651,20 @@ function FormKomoditasModal({
   async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!idLahan || !nama) {
-      setGalat(["Pilih lahan dan komoditas terlebih dahulu."]);
+      toast.peringatan("Pilih lahan dan komoditas terlebih dahulu.");
       return;
     }
-    setGalat([]);
     setMenunggu(true);
     try {
       const hasil = await simpanTanaman({}, new FormData(e.currentTarget));
       if (hasil.galat) {
-        setGalat(hasil.galat);
+        toast.galat(hasil.galat.join(" · "));
         return;
       }
+      toast.sukses("Komoditas berhasil disimpan.");
       onDone();
     } catch {
-      setGalat(["Gagal menyimpan komoditas. Coba lagi nanti."]);
+      toast.galat("Gagal menyimpan komoditas. Coba lagi nanti.");
     } finally {
       setMenunggu(false);
     }
@@ -2768,16 +2741,6 @@ function FormKomoditasModal({
           onChange={setTglTanam}
         />
       </div>
-      {galat.length > 0 && (
-        <ul
-          role="alert"
-          className="m-0 list-disc rounded-xl border border-[#B3261E]/25 bg-[#B3261E]/5 py-2.5 pl-6 pr-3 text-xs text-[#B3261E]"
-        >
-          {galat.map((g) => (
-            <li key={g}>{g}</li>
-          ))}
-        </ul>
-      )}
       <div className="flex items-center justify-end gap-2 pt-1">
         <button
           type="button"
@@ -2796,8 +2759,7 @@ function FormKomoditasModal({
 }
 
 function FormSandiModal({ onClose }: { onClose: () => void }) {
-  const [galat, setGalat] = useState("");
-  const [info, setInfo] = useState("");
+  const toast = useToast();
   const [menunggu, setMenunggu] = useState(false);
 
   async function kirim(e: FormEvent<HTMLFormElement>) {
@@ -2806,27 +2768,26 @@ function FormSandiModal({ onClose }: { onClose: () => void }) {
     const fd = new FormData(form);
     const baru = String(fd.get("baru") ?? "");
     const konfirmasi = String(fd.get("konfirmasi") ?? "");
-    setInfo("");
     if (baru.length < 8) {
-      setGalat("Kata sandi baru minimal 8 karakter.");
+      toast.peringatan("Kata sandi baru minimal 8 karakter.");
       return;
     }
     if (baru !== konfirmasi) {
-      setGalat("Konfirmasi kata sandi baru tidak cocok.");
+      toast.peringatan("Konfirmasi kata sandi baru tidak cocok.");
       return;
     }
-    setGalat("");
     setMenunggu(true);
     try {
       const hasil = await ubahSandi({}, fd);
       if (hasil.galat) {
-        setGalat(hasil.galat);
+        toast.galat(hasil.galat);
         return;
       }
       form.reset();
-      setInfo("Kata sandi berhasil diperbarui.");
+      toast.sukses("Kata sandi berhasil diperbarui.");
+      onClose();
     } catch {
-      setGalat("Gagal memperbarui kata sandi. Coba lagi nanti.");
+      toast.galat("Gagal memperbarui kata sandi. Coba lagi nanti.");
     } finally {
       setMenunggu(false);
     }
@@ -2868,22 +2829,6 @@ function FormSandiModal({ onClose }: { onClose: () => void }) {
           />
         </label>
       </div>
-      {galat && (
-        <p
-          role="alert"
-          className="m-0 rounded-xl border border-[#B3261E]/25 bg-[#B3261E]/5 px-3.5 py-2.5 text-xs text-[#B3261E]"
-        >
-          {galat}
-        </p>
-      )}
-      {info && (
-        <p
-          role="status"
-          className="m-0 rounded-xl border border-[#3D8B40]/25 bg-[#EBF5E9] px-3.5 py-2.5 text-xs font-medium text-[#27642A]"
-        >
-          {info}
-        </p>
-      )}
       <div className="flex items-center justify-end gap-2 pt-1">
         <button
           type="button"

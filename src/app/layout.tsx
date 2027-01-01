@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ToastProvider } from "@/components/Notifikasi";
 import { display, sans, rubik } from "./fonts";
 import "./globals.css";
 
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" />
           </filter>
         </svg>
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

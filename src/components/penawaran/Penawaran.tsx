@@ -9,6 +9,7 @@ import {
 } from "@/app/dasbor/jaringan-pembeli/actions";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "../DasborShell";
 import { KapsulWaktuCuaca } from "../KapsulWaktuCuaca";
+import { BannerNotif, useToast } from "../Notifikasi";
 import { type FilterKategori, type Offer, type Status } from "./data";
 import { DetailPenawaran } from "./DetailPenawaran";
 import { type Aksi } from "./KartuPenawaran";
@@ -54,8 +55,8 @@ function ModalKonfirmasi({
           <span
             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
               state.bahaya
-                ? "bg-[#C62828]/10 text-[#C62828]"
-                : "bg-[#57A530]/10 text-[#3F7F20]"
+                ? "bg-[#B3261E]/10 text-[#B3261E]"
+                : "bg-[#EBF5E9] text-[#27642A]"
             }`}
             aria-hidden="true"
           >
@@ -63,7 +64,7 @@ function ModalKonfirmasi({
           </span>
           <h2
             id="konfirmasi-title"
-            className="m-0 font-rubik text-base font-bold text-[#121315]"
+            className="m-0 font-rubik text-base font-bold text-[#161917]"
           >
             {state.judul}
           </h2>
@@ -72,23 +73,23 @@ function ModalKonfirmasi({
           type="button"
           onClick={tutup}
           aria-label="Tutup konfirmasi"
-          className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] transition-colors hover:border-[#121315] hover:bg-[#121315] hover:text-white"
+          className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917] transition-colors hover:border-[#161917] hover:bg-[#161917] hover:text-white"
         >
           <IkonTutup />
         </button>
       </div>
 
       <div className="px-5 py-4">
-        <p className="m-0 text-xs leading-relaxed text-[#3F4142] sm:text-sm">
+        <p className="m-0 text-xs leading-relaxed text-[#525652] sm:text-sm">
           {state.pesan}
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-5 py-3">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#E5E8E3] bg-[#F6F8F5]/40 px-5 py-3">
         <button
           type="button"
           onClick={tutup}
-          className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-4 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35"
+          className="cursor-pointer rounded-full border border-[#E5E8E3] bg-white px-4 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35"
         >
           Batal
         </button>
@@ -101,8 +102,8 @@ function ModalKonfirmasi({
           }}
           className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-colors ${
             state.bahaya
-              ? "bg-[#C62828] hover:bg-[#a61f1f]"
-              : "bg-[#121315] hover:bg-[#3F7F20]"
+              ? "bg-[#B3261E] hover:bg-[#B3261E]/90"
+              : "bg-[#161917] hover:bg-[#3D8B40]"
           }`}
         >
           {state.labelYa}
@@ -122,7 +123,7 @@ function FormSepakat({
   tutup: () => void;
   selesai: () => void;
 }) {
-  const [galat, setGalat] = useState("");
+  const toast = useToast();
   const [sibuk, mulai] = useTransition();
   const hariIni = new Date().toLocaleDateString("en-CA", {
     timeZone: "Asia/Jakarta",
@@ -151,7 +152,7 @@ function FormSepakat({
               selesai();
               tutup();
             } else {
-              setGalat(("galat" in r && r.galat) || "Gagal menyimpan.");
+              toast.galat(("galat" in r && r.galat) || "Gagal menyimpan.");
             }
           });
         }}
@@ -230,15 +231,6 @@ function FormSepakat({
               />
             </div>
           </div>
-
-          {galat && (
-            <p
-              role="alert"
-              className="m-0 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-3.5 py-2 text-xs font-medium text-[#C62828]"
-            >
-              {galat}
-            </p>
-          )}
         </div>
 
         {/* Footer */}
@@ -301,20 +293,10 @@ export function Penawaran({
   const [disepakati, setDisepakati] = useState<Offer | null>(null);
   const [konfirmasi, setKonfirmasi] = useState<KonfirmasiState | null>(null);
   const [sibuk, setSibuk] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+  const toastApi = useToast();
   const tampilkanToast = (pesan: string) => {
-    setToast(pesan);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 3000);
+    toastApi.sukses(pesan);
   };
-
-  useEffect(() => {
-    return () => {
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-    };
-  }, []);
 
   async function eksekusiPindah(o: Offer, status: Status) {
     if (sibuk) return;
@@ -338,14 +320,17 @@ export function Penawaran({
         tampilkanToast(teks);
         setGalat("");
       } else {
-        setGalat(
+        const msg =
           "galat" in r && typeof r.galat === "string"
             ? r.galat
-            : "Gagal menyimpan perubahan.",
-        );
+            : "Gagal menyimpan perubahan.";
+        setGalat(msg);
+        toastApi.galat(msg);
       }
     } catch {
-      setGalat("Gagal menyimpan perubahan. Periksa koneksi lalu coba lagi.");
+      const msg = "Gagal menyimpan perubahan. Periksa koneksi lalu coba lagi.";
+      setGalat(msg);
+      toastApi.galat(msg);
     } finally {
       setSibuk(false);
     }
@@ -469,20 +454,9 @@ export function Penawaran({
 
           {/* Error banner */}
           {galat && (
-            <div
-              role="alert"
-              className="flex items-center justify-between gap-3 rounded-[16px] border border-[#C62828]/25 bg-[#C62828]/5 px-4 py-2.5 text-xs font-medium text-[#C62828]"
-            >
-              <span>{galat}</span>
-              <button
-                type="button"
-                onClick={() => setGalat("")}
-                aria-label="Tutup pesan galat"
-                className="cursor-pointer rounded-full p-1 text-[#C62828] hover:bg-[#C62828]/10"
-              >
-                <IkonTutup />
-              </button>
-            </div>
+            <BannerNotif varian="galat" onTutup={() => setGalat("")}>
+              {galat}
+            </BannerNotif>
           )}
 
           {/* Panel Tabel & Kartu Penawaran */}
@@ -519,17 +493,6 @@ export function Penawaran({
         o={daftar.find((o) => o.id === idDetail)}
         onTutup={() => setIdDetail(null)}
       />
-
-      {toast && (
-        <div
-          id="offer-toast"
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-[80] max-w-[calc(100vw-2rem)] -translate-x-1/2 truncate rounded-full border border-white/15 bg-[#252C24] px-4 py-2 text-center text-xs font-semibold text-white shadow-xl sm:bottom-auto sm:left-auto sm:right-6 sm:top-6 sm:translate-x-0 sm:text-left"
-        >
-          {toast}
-        </div>
-      )}
     </>
   );
 }

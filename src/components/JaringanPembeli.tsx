@@ -9,6 +9,7 @@ import {
 } from "@/lib/matching";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 import { KapsulWaktuCuaca } from "./KapsulWaktuCuaca";
+import { BannerNotif, useToast } from "./Notifikasi";
 import { KakiTabel } from "./KontrolTabel";
 import {
   BarisProspek,
@@ -62,7 +63,7 @@ const OPSI_SUMBER: OpsiDropdown[] = [
   { value: "Rekomendasi Mitra", label: "Rekomendasi Mitra" },
 ];
 
-const PER_HALAMAN = 6;
+const PER_HALAMAN = 10;
 
 export function JaringanPembeli({
   prospek,
@@ -85,20 +86,13 @@ export function JaringanPembeli({
   const [komoditasBaru, setKomoditasBaru] = useState("");
   const [sumberBaru, setSumberBaru] = useState("Temuan Internet (Maps / Web)");
 
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 2800);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    };
-  }, []);
+  const toastApi = useToast();
+  const showToast = useCallback(
+    (msg: string) => {
+      toastApi.sukses(msg);
+    },
+    [toastApi],
+  );
 
   const tampil = (p: ItemProspek) =>
     masukTab(p, status) &&
@@ -776,7 +770,9 @@ export function JaringanPembeli({
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!komoditasBaru) {
-                    setGalat("Pilih komoditas dari daftar di profil Anda.");
+                    toastApi.peringatan(
+                      "Pilih komoditas dari daftar di profil Anda.",
+                    );
                     return;
                   }
                   const formData = new FormData(e.currentTarget);
@@ -786,7 +782,7 @@ export function JaringanPembeli({
                       setBuka(false);
                       showToast("Prospek baru ditambahkan ke daftar.");
                     } else {
-                      setGalat(r.galat);
+                      toastApi.galat(r.galat);
                     }
                   });
                 }}
@@ -964,21 +960,6 @@ export function JaringanPembeli({
                   </div>
                 </div>
 
-                {galat && (
-                  <p
-                    role="alert"
-                    className="m-0 flex items-center gap-2 rounded-2xl border border-[#C62828]/30 bg-[#C62828]/5 px-3 py-2 font-semibold text-[#C62828]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C62828] text-white"
-                    >
-                      !
-                    </span>
-                    <span>{galat}</span>
-                  </p>
-                )}
-
                 <div className="flex items-center justify-end gap-2 border-t border-[#EFEFEF] pt-3">
                   <button
                     type="button"
@@ -1020,21 +1001,6 @@ export function JaringanPembeli({
           </Modal>
         )}
 
-        {/* Toast Notification */}
-        {toast && (
-          <div
-            id="action-toast"
-            role="status"
-            aria-live="polite"
-            className="fixed inset-x-4 bottom-4 z-[90] flex items-center gap-2 rounded-full bg-[#121315] px-4 py-2.5 text-xs font-medium text-white shadow-lg sm:inset-x-auto sm:bottom-5 sm:right-5"
-          >
-            <span
-              className="h-2 w-2 shrink-0 rounded-full bg-[#57A530]"
-              aria-hidden="true"
-            />
-            <span className="truncate">{toast}</span>
-          </div>
-        )}
       </main>
     </>
   );

@@ -28,7 +28,7 @@ export type KomoditasLaporan = {
   jumlah: number;
 };
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 10;
 
 const rp = (n: number) => `Rp${Math.round(n).toLocaleString("id-ID")}`;
 

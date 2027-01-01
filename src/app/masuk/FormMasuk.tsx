@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { BannerNotif } from "@/components/Notifikasi";
 import { daftar, masuk, type MasukState } from "./actions";
 
 export const PIL =
@@ -115,21 +116,15 @@ export function FormMasuk({ baru }: { baru: boolean }) {
       )}
 
       {state.info && (
-        <p
-          role="status"
-          className="m-0 rounded-xl border border-white/30 bg-[#2E4A36]/80 px-3 py-2 text-center text-xs"
-        >
+        <BannerNotif varian="sukses" gelap ringkas role="status">
           {state.info}
-        </p>
+        </BannerNotif>
       )}
 
       {state.galat && (
-        <p
-          role="alert"
-          className="m-0 rounded-xl border border-white/30 bg-[#C62828]/70 px-3 py-2 text-center text-xs"
-        >
+        <BannerNotif varian="galat" gelap ringkas>
           {state.galat}
-        </p>
+        </BannerNotif>
       )}
 
       <button

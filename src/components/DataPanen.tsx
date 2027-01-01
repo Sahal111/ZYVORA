@@ -14,6 +14,7 @@ import {
 } from "@/lib/panen";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 import { KapsulWaktuCuaca } from "./KapsulWaktuCuaca";
+import { BannerNotif, useToast } from "./Notifikasi";
 
 type LahanPilihan = {
   id: string;
@@ -30,7 +31,7 @@ type MenuRowState = {
   left: number;
 };
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 10;
 
 const NAMA: Record<StatusLot, string> = {
   perencanaan: "Perencanaan",
@@ -695,12 +696,18 @@ export function DataPanen({
   lahan: LahanPilihan[];
 }) {
   const [status, setStatus] = useState("all");
+  const toast = useToast();
   const [cari, setCari] = useState("");
   const [page, setPage] = useState(1);
   const [buka, setBuka] = useState(false);
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState("");
   const [hapusTarget, setHapusTarget] = useState<BarisLot | null>(null);
+  const [panenTarget, setPanenTarget] = useState<{
+    lot: BarisLot;
+    status: StatusLot;
+    jumlah: string;
+  } | null>(null);
   const [menuRow, setMenuRow] = useState<MenuRowState | null>(null);
 
   // State form modal Catat Panen
@@ -846,6 +853,7 @@ export function DataPanen({
   async function kirim(
     kerja: () => Promise<{ ok: boolean; galat?: string }>,
     onOk?: () => void,
+    pesanSukses?: string,
   ) {
     setSibuk(true);
     setGalat("");
@@ -854,12 +862,17 @@ export function DataPanen({
       if (h.ok) {
         setBuka(false);
         setModalMenu(null);
+        if (pesanSukses) toast.sukses(pesanSukses);
         onOk?.();
       } else {
-        setGalat(h.galat ?? "Gagal menyimpan.");
+        const msg = h.galat ?? "Gagal menyimpan.";
+        setGalat(msg);
+        toast.galat(msg);
       }
     } catch {
-      setGalat("Gagal menyimpan. Periksa koneksi lalu coba lagi.");
+      const msg = "Gagal menyimpan. Periksa koneksi lalu coba lagi.";
+      setGalat(msg);
+      toast.galat(msg);
     } finally {
       setSibuk(false);
     }
@@ -892,17 +905,20 @@ export function DataPanen({
   function pilihStatusBaris(item: BarisLot, baru: StatusLot) {
     setMenuRow(null);
     if (baru === item.status) return;
-    let volume: number | undefined;
     if (!item.actual_date && (baru === "siap" || baru === "selesai")) {
-      const isi = window.prompt(
-        `Berapa kg ${item.commodity} yang dipanen?`,
-        item.volume_kg.toLocaleString("id-ID"),
-      );
-      if (isi === null) return;
-      volume = bacaKg(isi);
-      if (!(volume > 0)) return setGalat("Jumlah panen tidak sah.");
+      setGalat("");
+      setPanenTarget({
+        lot: item,
+        status: baru,
+        jumlah: item.volume_kg.toLocaleString("id-ID"),
+      });
+      return;
     }
-    void kirim(() => ubahStatus(item.id, baru, volume));
+    void kirim(
+      () => ubahStatus(item.id, baru),
+      undefined,
+      `Status ${item.commodity} diubah ke ${STATUS_STYLE[baru].label}.`,
+    );
   }
 
   const labelLahanTerpilih = dipilih
@@ -1232,13 +1248,12 @@ export function DataPanen({
             </div>
           </div>
 
-          {galat && !buka && !hapusTarget && (
-            <p
-              role="alert"
-              className="m-0 border-b border-[#B3261E]/15 bg-[#B3261E]/5 px-5 py-2.5 text-xs font-medium text-[#B3261E]"
-            >
-              {galat}
-            </p>
+          {galat && !buka && !hapusTarget && !panenTarget && (
+            <div className="border-b border-[#E5E8E3] px-4 py-2.5 sm:px-5">
+              <BannerNotif varian="galat" onTutup={() => setGalat("")}>
+                {galat}
+              </BannerNotif>
+            </div>
           )}
 
           {/* Mobile & Narrow Container Lot Cards List (< 720px, matches template) */}
@@ -1345,8 +1360,20 @@ export function DataPanen({
                   )}
 
                   {perluKonfirmasi && (
-                    <p className="m-0 inline-flex w-fit items-center rounded-full bg-[#FCEBC2] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#161917]">
-                      Waktunya panen · perlu konfirmasi
+                    <p
+                      title="Waktunya panen · perlu konfirmasi"
+                      className="m-0 inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-semibold leading-none text-white"
+                      style={{
+                        backgroundColor: "#161917",
+                        border: "1px solid rgba(242, 164, 19, 0.40)",
+                      }}
+                    >
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: "#F2A413" }}
+                        aria-hidden="true"
+                      />
+                      Perlu konfirmasi
                     </p>
                   )}
 
@@ -1471,10 +1498,10 @@ export function DataPanen({
                     >
                       <td className="py-4 pl-4 pr-2">
                         <div>
-                          <p className="m-0 text-[13px] font-semibold text-[#161917]">
+                          <p className="m-0 whitespace-nowrap text-[13px] font-semibold text-[#161917]">
                             {l.commodity}
                           </p>
-                          <p className="m-0 mt-0.5 text-[11px] tabular-nums text-[#525652]">
+                          <p className="m-0 mt-0.5 whitespace-nowrap text-[11px] tabular-nums text-[#525652]">
                             {kodeLot(l)}
                           </p>
                         </div>
@@ -1494,8 +1521,20 @@ export function DataPanen({
                             : "Aktual: Belum dipetik"}
                         </p>
                         {perluKonfirmasi && (
-                          <p className="mb-0 mt-1 inline-block rounded-full bg-[#FCEBC2] px-2.5 py-0.5 text-[11px] font-semibold text-[#161917]">
-                            Waktunya panen · perlu konfirmasi
+                          <p
+                            title="Waktunya panen · perlu konfirmasi"
+                            className="mb-0 mt-1.5 inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-semibold leading-none text-white"
+                            style={{
+                              backgroundColor: "#161917",
+                              border: "1px solid rgba(242, 164, 19, 0.40)",
+                            }}
+                          >
+                            <span
+                              className="h-1.5 w-1.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: "#F2A413" }}
+                              aria-hidden="true"
+                            />
+                            Perlu konfirmasi
                           </p>
                         )}
                       </td>
@@ -1960,7 +1999,9 @@ export function DataPanen({
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!dipilih) {
-                  setGalat("Pilih lahan dan komoditas terlebih dahulu.");
+                  toast.peringatan(
+                    "Pilih lahan dan komoditas terlebih dahulu.",
+                  );
                   return;
                 }
                 const isi = Object.fromEntries(new FormData(e.currentTarget));
@@ -2387,15 +2428,6 @@ export function DataPanen({
                 </div>
               </div>
 
-              {galat && (
-                <p
-                  role="alert"
-                  className="m-0 rounded-xl bg-[#B3261E]/8 px-3 py-2 text-xs font-medium text-[#B3261E]"
-                >
-                  {galat}
-                </p>
-              )}
-
               <div className="flex items-center justify-end gap-2 border-t border-[#E5E8E3] pt-3">
                 <button
                   type="button"
@@ -2433,6 +2465,162 @@ export function DataPanen({
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Modal: Konfirmasi Jumlah Panen (menggantikan window.prompt) */}
+      {panenTarget && (
+        <div
+          id="confirm-harvest-volume-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-harvest-volume-title"
+          onClick={() => {
+            if (!sibuk) setPanenTarget(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#161917]/50 p-4 backdrop-blur-[2px]"
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const volume = bacaKg(panenTarget.jumlah);
+              if (!(volume > 0)) {
+                toast.peringatan(
+                  "Masukkan jumlah panen dalam kg yang lebih dari 0.",
+                );
+                return;
+              }
+              const target = panenTarget;
+              void kirim(
+                () => ubahStatus(target.lot.id, target.status, volume),
+                () => setPanenTarget(null),
+                `${target.lot.commodity} (${volume.toLocaleString("id-ID")} kg) ditandai ${STATUS_STYLE[target.status].label}.`,
+              );
+            }}
+            className="dasbor-drawer-enter flex w-full max-w-md flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-5 shadow-[0_20px_50px_rgba(23,25,24,0.22)]"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <span
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#F2A413]/35 bg-[#FCEBC2]/75 text-[#5C3D00]"
+                  aria-hidden="true"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </span>
+                <div>
+                  <h2
+                    id="confirm-harvest-volume-title"
+                    className="m-0 font-rubik text-[16px] leading-[23px] font-bold tracking-normal text-[#161917]"
+                  >
+                    Konfirmasi Hasil Panen
+                  </h2>
+                  <p className="m-0 mt-0.5 text-xs font-medium text-[#525652]">
+                    {panenTarget.lot.commodity} ({kodeLot(panenTarget.lot)}) ·{" "}
+                    {panenTarget.lot.location}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup"
+                disabled={sibuk}
+                onClick={() => setPanenTarget(null)}
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F6F8F5] text-[#161917] transition-colors hover:bg-[#E5E8E3] disabled:opacity-50"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#161917]">
+              Berapa kg {panenTarget.lot.commodity} yang dipanen?
+              <div className="relative">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  autoFocus
+                  required
+                  value={panenTarget.jumlah}
+                  onChange={(e) => {
+                    if (galat) setGalat("");
+                    setPanenTarget({ ...panenTarget, jumlah: e.target.value });
+                  }}
+                  placeholder="cth. 250"
+                  className="w-full rounded-xl border border-[#E5E8E3] bg-white py-2.5 pl-3.5 pr-11 text-xs font-semibold tabular-nums text-[#161917] transition-colors focus:border-[#3D8B40] focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/20"
+                />
+                <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#525652]">
+                  kg
+                </span>
+              </div>
+            </label>
+
+            <BannerNotif varian="peringatan" ringkas>
+              Status lot akan berubah menjadi{" "}
+              <strong>{STATUS_STYLE[panenTarget.status].label}</strong> dengan tanggal
+              panen hari ini.
+            </BannerNotif>
+
+            <div className="flex items-center justify-end gap-2 border-t border-[#E5E8E3] pt-3">
+              <button
+                type="button"
+                disabled={sibuk}
+                onClick={() => setPanenTarget(null)}
+                className="cursor-pointer rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-4 py-2 text-xs font-semibold text-[#161917] transition-colors hover:bg-[#E5E8E3]/60 disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={sibuk}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#161917] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#3D8B40] disabled:opacity-60"
+              >
+                <span>{sibuk ? "Menyimpan..." : "Simpan & Konfirmasi"}</span>
+                <span
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white"
+                  aria-hidden="true"
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
@@ -2514,15 +2702,6 @@ export function DataPanen({
               maupun dihitung pada ringkasan tabel.
             </p>
 
-            {galat && (
-              <p
-                role="alert"
-                className="m-0 rounded-xl bg-[#B3261E]/8 px-3 py-2 text-xs font-medium text-[#B3261E]"
-              >
-                {galat}
-              </p>
-            )}
-
             <div className="flex items-center justify-end gap-2 border-t border-[#E5E8E3] pt-3">
               <button
                 type="button"
@@ -2539,6 +2718,7 @@ export function DataPanen({
                   void kirim(
                     () => hapus(hapusTarget.id),
                     () => setHapusTarget(null),
+                    `Lot ${hapusTarget.commodity} dihapus.`,
                   )
                 }
                 className="cursor-pointer rounded-full bg-[#B3261E] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#B3261E]/90 disabled:opacity-60"

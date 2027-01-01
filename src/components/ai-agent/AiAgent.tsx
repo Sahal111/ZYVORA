@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "../DasborShell";
 import { KapsulWaktuCuaca } from "../KapsulWaktuCuaca";
+import { BannerNotif, useToast } from "../Notifikasi";
 import { aktivitas, DIAM, type Kejadian } from "./aktivitas";
 import { PanelAnalitik } from "./PanelAnalitik";
 import { PanduanPetaDropdown, Peta, type DataPeta } from "./Peta";
@@ -82,6 +83,7 @@ function ModalSesuaikanHarga({
   onSimpan: (harga: number) => void;
   onTutup: () => void;
 }) {
+  const toast = useToast();
   const [input, setInput] = useState(String(Math.round(hargaAwal)));
   const [galat, setGalat] = useState("");
   const nilaiValid = bacaHarga(input);
@@ -103,7 +105,7 @@ function ModalSesuaikanHarga({
           e.preventDefault();
           const v = bacaHarga(input);
           if (v === null) {
-            setGalat(
+            toast.peringatan(
               "Harga harus angka bulat, contoh 12500 atau 12.500. Tidak ada yang diubah.",
             );
             return;
@@ -171,14 +173,6 @@ function ModalSesuaikanHarga({
                 {`${rp(nilaiValid)}/kg`}
               </strong>
               .
-            </p>
-          )}
-          {galat && (
-            <p
-              role="alert"
-              className="m-0 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-3 py-2 text-xs font-medium text-[#C62828]"
-            >
-              {galat}
             </p>
           )}
         </div>
@@ -713,17 +707,30 @@ export function AiAgent({
                         </div>
                       )}
 
-                      <div className="flex items-start gap-2 rounded-xl bg-[#F7F8F7] px-2.5 py-2 text-[11px] font-medium leading-snug text-[#3F4142]">
-                        <span
-                          className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${
-                            kegiatan.fase === "gagal"
-                              ? "bg-[#C62828]"
-                              : sibuk
-                                ? "animate-pulse bg-[#57A530]"
-                                : "bg-[#3F7F20]"
-                          }`}
-                          aria-hidden="true"
-                        />
+                      <div
+                        className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-[11px] font-medium leading-snug ${
+                          kegiatan.fase === "gagal"
+                            ? "border-[#B3261E]/25 bg-[#B3261E]/[0.06] text-[#B3261E]"
+                            : sibuk
+                              ? "border-[#E5E8E3] bg-[#F6F8F5] text-[#161917]"
+                              : "border-[#3D8B40]/20 bg-[#EBF5E9]/70 text-[#27642A]"
+                        }`}
+                      >
+                        {sibuk && kegiatan.fase !== "gagal" ? (
+                          <span
+                            className="mt-0.5 h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-[#E5E8E3] border-t-[#3D8B40]"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <span
+                            className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${
+                              kegiatan.fase === "gagal"
+                                ? "bg-[#B3261E]"
+                                : "bg-[#3D8B40]"
+                            }`}
+                            aria-hidden="true"
+                          />
+                        )}
                         <span className="min-w-0 break-words">{status}</span>
                       </div>
 

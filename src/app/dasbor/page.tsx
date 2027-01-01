@@ -444,10 +444,61 @@ export default async function Dasbor() {
         !petani ? (
           <Link
             href="/profil"
-            className="rounded-[20px] border border-[#3D8B40]/30 bg-[#EBF5E9] px-5 py-4 text-sm font-semibold text-[#27642A] transition-colors duration-[180ms] hover:border-[#3D8B40]/60"
+            className="group flex items-center justify-between gap-3 rounded-[16px] px-4 py-3 text-xs font-semibold text-white transition-all duration-[180ms] hover:brightness-110 sm:px-5 sm:py-3.5 sm:text-sm"
+            style={{
+              backgroundColor: "#161917",
+              border: "1px solid rgba(87, 165, 48, 0.35)",
+              boxShadow: "0 8px 22px rgba(22, 25, 23, 0.14)",
+            }}
           >
-            Lengkapi identitas dan hasil panen Anda agar AI Agent bisa membantu
-            →
+            <span className="flex min-w-0 items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                style={{ backgroundColor: "#57A530", color: "#FFFFFF" }}
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+              </span>
+              <span className="min-w-0 text-white">
+                Lengkapi identitas dan hasil panen Anda agar AI Agent bisa
+                membantu
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:translate-x-0.5"
+              style={{
+                backgroundColor: "rgba(255, 255, 255, 0.10)",
+                color: "#9BE08A",
+              }}
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </span>
           </Link>
         ) : undefined
       }

@@ -33,7 +33,7 @@ import {
 } from "./ikon";
 import { DropdownKategori } from "./TabKategori";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 10;
 
 const LEGENDA: { label: string; dot: string }[] = [
   { label: "Menunggu Persetujuan", dot: "bg-[#121315]" },

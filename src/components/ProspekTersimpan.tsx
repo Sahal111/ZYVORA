@@ -17,6 +17,7 @@ import {
   type Tahap,
 } from "@/lib/matching";
 import { perKg, rp, tgl } from "./format";
+import { BannerNotif, useToast } from "./Notifikasi";
 import {
   cariDiInternet,
   drafPenawaran,
@@ -900,18 +901,9 @@ export function CariProspek({
       )}
 
       {galat && (
-        <p
-          role="alert"
-          className="m-0 flex items-center gap-2 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-3 py-2 text-[11px] font-semibold text-[#C62828]"
-        >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#C62828] text-[10px] font-bold text-white"
-          >
-            !
-          </span>
-          <span>{galat}</span>
-        </p>
+        <BannerNotif varian="galat" ringkas>
+          {galat}
+        </BannerNotif>
       )}
     </section>
   );
@@ -1343,6 +1335,7 @@ function MenuAksiBaris({
 }
 
 function useAksiProspek(p: ItemProspek, onToast?: (msg: string) => void) {
+  const toast = useToast();
   const [sibuk, mulai] = useTransition();
   const [galat, setGalat] = useState("");
   const [detail, setDetail] = useState(false);
@@ -1378,6 +1371,7 @@ function useAksiProspek(p: ItemProspek, onToast?: (msg: string) => void) {
         );
       } else {
         setGalat("Gagal menyimpan.");
+        toast.galat("Gagal menyimpan perubahan status.");
       }
     });
 
@@ -1391,6 +1385,7 @@ function useAksiProspek(p: ItemProspek, onToast?: (msg: string) => void) {
         onToast?.(`${p.name} dihapus dari daftar.`);
       } else {
         setGalat(r.galat);
+        toast.galat(r.galat);
       }
     });
 
@@ -1798,11 +1793,6 @@ export function BarisProspek({
           namaPembeli={p.name}
           items={aksi.buatItemMenu()}
         />
-        {aksi.galat && !aksi.detail && (
-          <p role="alert" className="m-0 mt-1 text-[11px] text-[#C62828]">
-            {aksi.galat}
-          </p>
-        )}
         {aksi.renderModals(ditawarkanKg)}
       </td>
     </tr>
@@ -1891,11 +1881,6 @@ export function KartuProspek({
         </div>
       </div>
 
-      {aksi.galat && !aksi.detail && (
-        <p role="alert" className="m-0 text-[11px] text-[#C62828]">
-          {aksi.galat}
-        </p>
-      )}
       {aksi.renderModals(ditawarkanKg)}
     </article>
   );
@@ -2346,15 +2331,10 @@ function DetailProspek({
               </div>
 
               {p.kedaluwarsa ? (
-                <div
-                  role="status"
-                  className="flex items-center gap-2 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-3 py-2 text-xs font-semibold text-[#C62828]"
-                >
-                  <span>
-                    Jadwal lama sudah lewat. Catat ulang permintaan bila pembeli
-                    masih membutuhkan.
-                  </span>
-                </div>
+                <BannerNotif varian="peringatan" ringkas>
+                  Jadwal lama sudah lewat. Catat ulang permintaan bila pembeli
+                  masih membutuhkan.
+                </BannerNotif>
               ) : (
                 <div className="flex items-center gap-2 rounded-xl bg-[#F7F8F7]/60 px-3 py-2 text-xs text-[#121315]">
                   <span
@@ -2523,16 +2503,6 @@ function DetailProspek({
             </div>
           </section>
 
-          {galat && (
-            <div className="py-3">
-              <p
-                role="alert"
-                className="m-0 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-3 py-2 text-xs font-semibold text-[#C62828]"
-              >
-                {galat}
-              </p>
-            </div>
-          )}
         </div>
 
         {/* Footer */}
@@ -2683,54 +2653,20 @@ function ModalHapus({
         </header>
 
         <div className="flex flex-col gap-3 bg-white px-4 py-3 sm:px-5 sm:py-4">
-          <div className="flex items-start gap-3 rounded-[16px] border border-[#C62828]/20 bg-[#C62828]/5 px-4 py-3">
-            <span
-              className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C62828] text-white"
-              aria-hidden="true"
-            >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              </svg>
-            </span>
-            <div className="min-w-0">
-              <div className="mb-0.5 font-rubik text-xs font-bold uppercase tracking-wider text-[#C62828]">
-                Konfirmasi Penghapusan
-              </div>
-              <p className="m-0 text-xs leading-relaxed text-[#3F4142]">
-                Data prospek atau pembeli yang dihapus tidak akan lagi tampil
-                pada daftar maupun pencocokan penawaran.
-              </p>
-            </div>
-          </div>
-
-          {galat && (
-            <p
-              role="alert"
-              className="m-0 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-3 py-2 text-xs font-semibold text-[#C62828]"
-            >
-              {galat}
-            </p>
-          )}
+          <BannerNotif varian="galat" judul="Konfirmasi Penghapusan">
+            Data prospek atau pembeli yang dihapus tidak akan lagi tampil pada
+            daftar maupun pencocokan penawaran.
+          </BannerNotif>
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 sm:px-5">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E8E3] bg-[#F6F8F5]/40 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span
-              className="h-2 w-2 shrink-0 rounded-full bg-[#C62828]"
+              className="h-2 w-2 shrink-0 rounded-full bg-[#B3261E]"
               aria-hidden="true"
             />
             <span
-              className="truncate text-xs text-[#3F4142]"
+              className="truncate text-xs text-[#525652]"
               title="Tindakan ini bersifat permanen"
             >
               Tindakan ini bersifat permanen
@@ -2740,7 +2676,7 @@ function ModalHapus({
             <button
               type="button"
               onClick={tutup}
-              className="cursor-pointer rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#121315] ring-1 ring-inset ring-[#EFEFEF] transition-colors hover:ring-[#121315]/40"
+              className="cursor-pointer rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#161917] ring-1 ring-inset ring-[#E5E8E3] transition-colors hover:ring-[#161917]/40"
             >
               Batal
             </button>
@@ -2748,7 +2684,7 @@ function ModalHapus({
               type="button"
               disabled={sibuk}
               onClick={onHapus}
-              className="cursor-pointer rounded-full bg-[#C62828] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#C62828]/90 disabled:opacity-50"
+              className="cursor-pointer rounded-full bg-[#B3261E] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#B3261E]/90 disabled:opacity-50"
             >
               {sibuk ? "Menghapus…" : "Hapus Entitas"}
             </button>
@@ -2770,6 +2706,7 @@ function FormPenawaran({
   onToast?: (msg: string) => void;
   tutup: () => void;
 }) {
+  const toast = useToast();
   const [pesan, setPesan] = useState(p.offer_message ?? "");
   const [nilai, setNilai] = useState({
     volume_kg: String(
@@ -2802,6 +2739,7 @@ function FormPenawaran({
               tutup();
             } else {
               setGalat(r.galat);
+              toast.galat(r.galat);
             }
           });
         }}
@@ -2840,30 +2778,11 @@ function FormPenawaran({
         </header>
 
         {ditawarkanKg > 0 && (
-          <div
-            role="alert"
-            className="mx-4 mt-3 sm:mx-5 flex items-center gap-2.5 rounded-xl border border-amber-200/75 bg-amber-50/65 px-3.5 py-2.5"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="shrink-0 text-amber-700"
-              aria-hidden="true"
-            >
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-              <line x1="12" y1="9" x2="12" y2="13" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-            <span className="text-xs font-medium leading-snug text-amber-950">
+          <div className="mx-4 mt-3 sm:mx-5">
+            <BannerNotif varian="peringatan">
               Sedang ditawarkan {ditawarkanKg.toLocaleString("id-ID")} kg{" "}
               {p.commodity} ke pembeli lain (stok belum dikunci).
-            </span>
+            </BannerNotif>
           </div>
         )}
 
@@ -2966,8 +2885,12 @@ function FormPenawaran({
                 onClick={() =>
                   mulai(async () => {
                     const r = await drafPenawaran(p.id, nilai);
-                    if (r.ok) setPesan(r.draf);
-                    setGalat(r.ok ? (r.catatan ?? "") : r.galat);
+                    if (r.ok) {
+                      setPesan(r.draf);
+                      if (r.catatan) toast.peringatan(r.catatan);
+                    } else {
+                      toast.galat(r.galat);
+                    }
                   })
                 }
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#121315] ring-1 ring-inset ring-[#EFEFEF] transition-colors hover:bg-[#57A530]/5 hover:ring-[#57A530]/50 disabled:cursor-not-allowed disabled:opacity-50"
@@ -2990,15 +2913,6 @@ function FormPenawaran({
               placeholder="Tulis atau klik Susun Pesan untuk membuat draf penawaran..."
               className="w-full resize-y rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 text-xs leading-relaxed text-[#121315] transition-colors placeholder:text-[#3F4142]/70 focus:border-[#3F7F20] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#57A530]/15 sm:text-sm"
             />
-
-            {galat && (
-              <p
-                role="alert"
-                className="m-0 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-3 py-2 text-xs font-semibold text-[#C62828]"
-              >
-                {galat}
-              </p>
-            )}
           </section>
         </div>
 
@@ -3041,6 +2955,7 @@ function FormPenawaran({
                     tutup();
                   } else {
                     setGalat(r.galat);
+                    toast.galat(r.galat);
                   }
                 })
               }
@@ -3071,7 +2986,7 @@ function FormKontak({
   onToast?: (msg: string) => void;
   tutup: () => void;
 }) {
-  const [galat, setGalat] = useState("");
+  const toast = useToast();
   const [sibuk, mulai] = useTransition();
 
   return (
@@ -3087,7 +3002,7 @@ function FormKontak({
               onToast?.(`Kontak ${p.name} disimpan.`);
               tutup();
             } else {
-              setGalat(r.galat);
+              toast.galat(r.galat);
             }
           });
         }}
@@ -3165,14 +3080,6 @@ function FormKontak({
               permintaan aktif.
             </p>
           )}
-          {galat && (
-            <p
-              role="alert"
-              className="m-0 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-3 py-2 text-xs font-semibold text-[#C62828]"
-            >
-              {galat}
-            </p>
-          )}
         </div>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 sm:px-5">
@@ -3220,8 +3127,8 @@ function FormTahap({
   onToast?: (msg: string) => void;
   tutup: () => void;
 }) {
+  const toast = useToast();
   const [metode, setMetode] = useState("telepon");
-  const [galat, setGalat] = useState("");
   const [sibuk, mulai] = useTransition();
 
   const footerHint =
@@ -3256,7 +3163,7 @@ function FormTahap({
             aksi === "permintaan" &&
             !String(f.get("demand_until") ?? "").trim()
           ) {
-            setGalat("Pilih tanggal berlaku sampai.");
+            toast.peringatan("Pilih tanggal berlaku sampai terlebih dahulu.");
             return;
           }
           mulai(async () => {
@@ -3265,7 +3172,7 @@ function FormTahap({
               onToast?.(`${judul} untuk ${p.name} tersimpan.`);
               tutup();
             } else {
-              setGalat(r.galat);
+              toast.galat(r.galat);
             }
           });
         }}
@@ -3486,14 +3393,6 @@ function FormTahap({
               placeholder={catatanPlaceholder}
               className="w-full resize-y rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/40 px-4 py-3 text-xs leading-relaxed text-[#121315] transition-colors placeholder:text-[#3F4142]/70 focus:border-[#3F7F20] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#57A530]/15 sm:text-sm"
             />
-            {galat && (
-              <p
-                role="alert"
-                className="m-0 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-3 py-2 text-xs font-semibold text-[#C62828]"
-              >
-                {galat}
-              </p>
-            )}
           </section>
         </div>
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+import { BannerNotif } from "@/components/Notifikasi";
 import { redirect } from "next/navigation";
 import { FormLupa } from "./FormLupa";
 import { masukGoogle } from "./actions";
@@ -72,16 +73,16 @@ export default async function Masuk({
           </div>
 
           {q.diubah && (
-            <p role="status" className="m-0 text-center text-xs">
+            <BannerNotif varian="sukses" gelap ringkas role="status">
               Sandi sudah diganti. Silakan masuk.
-            </p>
+            </BannerNotif>
           )}
           {reset ? <FormLupa /> : <FormMasuk key={String(baru)} baru={baru} />}
 
           {q.gagal && (
-            <p role="alert" className="m-0 text-center text-xs">
+            <BannerNotif varian="galat" gelap ringkas>
               Masuk dengan Google gagal. Coba lagi.
-            </p>
+            </BannerNotif>
           )}
           {!reset && (
             <form action={masukGoogle}>

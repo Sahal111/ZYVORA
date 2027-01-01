@@ -28,6 +28,7 @@ import { perkiraanOngkir, TARIF_PER_KM } from "@/lib/matching";
 import { simpanJadwalPetani } from "@/app/dasbor/jadwal-pengiriman/actions";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 import { KapsulWaktuCuaca } from "./KapsulWaktuCuaca";
+import { BannerNotif, useToast } from "./Notifikasi";
 
 type Props = {
   tabAwal?: string;
@@ -44,6 +45,8 @@ type Props = {
 
 type TabId = "kalender" | "persiapan" | "pengiriman" | "riwayat";
 type FilterKalender = "all" | JenisKalender;
+
+const PER_HALAMAN_RIWAYAT = 10;
 
 const BULAN_PENDEK = [
   "Jan",
@@ -1399,11 +1402,11 @@ function ModalKonfirmasiSelesai({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="konfirm-selesai-title"
-        className="dasbor-drawer-enter w-full max-w-md overflow-hidden rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_24px_60px_rgba(18,19,21,0.18)]"
+        className="dasbor-drawer-enter w-full max-w-md overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white shadow-[0_24px_60px_rgba(22,25,23,0.18)]"
       >
-        <div className="flex items-start gap-3 border-b border-[#EFEFEF] px-5 py-4">
+        <div className="flex items-start gap-3 border-b border-[#E5E8E3] px-5 py-4">
           <span
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#57A530]/10 text-[#3F7F20]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#27642A]"
             aria-hidden="true"
           >
             <I n="check" size={16} strokeWidth={2.4} />
@@ -1411,28 +1414,28 @@ function ModalKonfirmasiSelesai({
           <div className="min-w-0">
             <h2
               id="konfirm-selesai-title"
-              className="m-0 font-rubik text-base font-bold text-[#121315]"
+              className="m-0 font-rubik text-base font-bold text-[#161917]"
             >
               Arsipkan pengiriman #{shipmentId}?
             </h2>
-            <p className="m-0 mt-1 text-xs leading-relaxed text-[#3F4142]">
+            <p className="m-0 mt-1 text-xs leading-relaxed text-[#525652]">
               Pengiriman akan dipindahkan ke Riwayat Pengiriman sebagai selesai.
               Tindakan ini tidak bisa dibatalkan.
             </p>
           </div>
         </div>
-        <div className="flex items-center justify-end gap-2 bg-[#F7F8F7]/40 px-5 py-3">
+        <div className="flex items-center justify-end gap-2 bg-[#F6F8F5]/40 px-5 py-3">
           <button
             type="button"
             onClick={onBatal}
-            className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-4 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35"
+            className="cursor-pointer rounded-full border border-[#E5E8E3] bg-white px-4 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={onKonfirmasi}
-            className="cursor-pointer rounded-full bg-[#3F7F20] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
+            className="cursor-pointer rounded-full bg-[#3D8B40] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2E6E31]"
           >
             Ya, Selesaikan
           </button>
@@ -1673,12 +1676,11 @@ function FormKirim({
       </div>
 
       {galatAngkut && (
-        <p
-          role="alert"
-          className="col-span-2 m-0 text-[10.5px] font-semibold leading-snug text-[#C62828] sm:col-span-12"
-        >
-          Pilih jenis angkutan terlebih dahulu.
-        </p>
+        <div className="col-span-2 sm:col-span-12">
+          <BannerNotif varian="galat" ringkas>
+            Pilih jenis angkutan terlebih dahulu.
+          </BannerNotif>
+        </div>
       )}
 
       <p className="col-span-2 m-0 text-[10.5px] leading-snug text-[#3F4142] sm:col-span-12">
@@ -1757,6 +1759,7 @@ export function JadwalPengiriman({
   const [tab, setTab] = useState<TabId>(
     () => TABS.find(([id]) => id === tabAwal)?.[0] ?? "kalender",
   );
+  const toast = useToast();
   const [data, setData] = useState<DataJadwal>(awal);
   const [gagalSimpan, setGagalSimpan] = useState(false);
 
@@ -1773,6 +1776,7 @@ export function JadwalPengiriman({
     komoditas: "all",
     pembeli: "all",
   });
+  const [riwayatPage, setRiwayatPage] = useState(1);
   const [detailRef, setDetailRef] = useState<string | null>(null);
   const [konfirmSelesaiId, setKonfirmSelesaiId] = useState<string | null>(null);
 
@@ -1786,8 +1790,17 @@ export function JadwalPengiriman({
         (r) => {
           if (r.ok) versi.current = r.versi;
           setGagalSimpan(!r.ok);
+          if (!r.ok)
+            toast.galat(
+              "Gagal menyimpan perubahan jadwal. Muat ulang halaman lalu coba kembali.",
+            );
         },
-        () => setGagalSimpan(true),
+        () => {
+          setGagalSimpan(true);
+          toast.galat(
+            "Gagal menyimpan perubahan jadwal. Periksa koneksi lalu coba kembali.",
+          );
+        },
       );
     // Hanya perubahan `data` yang disimpan: `awal` ikut berganti setelah revalidatePath.
   }, [data]);
@@ -1990,6 +2003,17 @@ export function JadwalPengiriman({
       (pembeliAktif === "all" || r.buyer === pembeliAktif),
   );
   const totalBiaya = riwayatRows.reduce((sum, r) => sum + r.cost, 0);
+  const totalHalamanRiwayat = Math.max(
+    1,
+    Math.ceil(riwayatRows.length / PER_HALAMAN_RIWAYAT),
+  );
+  const halamanRiwayatAman = Math.min(riwayatPage, totalHalamanRiwayat);
+  const awalRiwayat = (halamanRiwayatAman - 1) * PER_HALAMAN_RIWAYAT;
+  const akhirRiwayat = Math.min(
+    awalRiwayat + PER_HALAMAN_RIWAYAT,
+    riwayatRows.length,
+  );
+  const riwayatHalaman = riwayatRows.slice(awalRiwayat, akhirRiwayat);
 
   const opsiKalender: OpsiDropdown[] = [
     {
@@ -2091,6 +2115,7 @@ export function JadwalPengiriman({
     nilai: string,
   ) => {
     setRiwayatFilter((f) => ({ ...f, [kunci]: nilai }));
+    setRiwayatPage(1);
   };
 
   const tabAktifMeta = TABS.find(([id]) => id === tab) ?? TABS[0];
@@ -2391,15 +2416,14 @@ export function JadwalPengiriman({
             </div>
 
             {gagalSimpan && (
-              <div
-                role="alert"
-                className="flex items-center gap-2 border-b border-[#C62828]/20 bg-[#C62828]/5 px-4 py-2 text-xs font-semibold text-[#C62828] sm:px-5"
-              >
-                <I n="alert" size={14} className="shrink-0" />
-                <span>
+              <div className="border-b border-[#E5E8E3] px-4 py-2.5 sm:px-5">
+                <BannerNotif
+                  varian="galat"
+                  onTutup={() => setGagalSimpan(false)}
+                >
                   Gagal menyimpan perubahan. Muat ulang halaman lalu coba
                   kembali.
-                </span>
+                </BannerNotif>
               </div>
             )}
 
@@ -3266,13 +3290,14 @@ export function JadwalPengiriman({
                       pembeliAktif !== "all") && (
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
                           setRiwayatFilter({
                             periode: "all",
                             komoditas: "all",
                             pembeli: "all",
-                          })
-                        }
+                          });
+                          setRiwayatPage(1);
+                        }}
                         className="col-span-2 shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#C62828] transition-colors hover:border-[#C62828]/40 hover:bg-[#C62828]/5 sm:w-auto"
                       >
                         Reset
@@ -3285,12 +3310,12 @@ export function JadwalPengiriman({
                   <div className="overflow-hidden rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_1px_2px_rgba(23,25,24,0.04)]">
                     {/* Mobile Cards (< md) */}
                     <div className="flex flex-col gap-2.5 p-3 md:hidden">
-                      {riwayatRows.length === 0 ? (
+                      {riwayatHalaman.length === 0 ? (
                         <p className="m-0 py-6 text-center text-xs text-[#3F4142]">
                           Tidak ada riwayat pengiriman yang cocok.
                         </p>
                       ) : (
-                        riwayatRows.map((r) => (
+                        riwayatHalaman.map((r) => (
                           <article
                             key={r.id}
                             className="flex flex-col gap-2.5 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)]"
@@ -3394,7 +3419,7 @@ export function JadwalPengiriman({
                           id="riwayat-tbody"
                           className="divide-y divide-[#EFEFEF] text-xs"
                         >
-                          {riwayatRows.length === 0 ? (
+                          {riwayatHalaman.length === 0 ? (
                             <tr>
                               <td
                                 colSpan={9}
@@ -3404,7 +3429,7 @@ export function JadwalPengiriman({
                               </td>
                             </tr>
                           ) : (
-                            riwayatRows.map((r) => (
+                            riwayatHalaman.map((r) => (
                               <tr
                                 key={r.id}
                                 className="transition-colors hover:bg-[#F7F8F7]/50"
@@ -3457,20 +3482,59 @@ export function JadwalPengiriman({
                       </table>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFEFEF] bg-[#F7F8F7]/30 px-3.5 py-2.5 text-[11px] text-[#3F4142] sm:px-4 sm:py-3">
-                      <span>
-                        Menampilkan{" "}
-                        <strong
-                          id="riwayat-visible-count"
-                          className="font-semibold tabular-nums text-[#121315]"
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#EFEFEF] bg-[#F7F8F7]/30 px-3.5 py-2.5 text-[11px] text-[#3F4142] sm:px-4 sm:py-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span>
+                          Menampilkan{" "}
+                          <strong
+                            id="riwayat-visible-count"
+                            className="font-semibold tabular-nums text-[#121315]"
+                          >
+                            {riwayatRows.length === 0
+                              ? "0 riwayat pengiriman"
+                              : `${awalRiwayat + 1}–${akhirRiwayat} dari ${riwayatRows.length} riwayat pengiriman`}
+                          </strong>
+                        </span>
+                        <span
+                          className="hidden h-3.5 w-px bg-[#EFEFEF] sm:block"
+                          aria-hidden="true"
+                        />
+                        <span className="hidden text-[#525652] sm:inline">
+                          Semua catatan penerimaan tersimpan
+                        </span>
+                      </div>
+                      <nav
+                        aria-label="Navigasi halaman riwayat pengiriman"
+                        className="inline-flex shrink-0 items-center rounded-full border border-[#EFEFEF] bg-white p-0.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+                      >
+                        <button
+                          type="button"
+                          aria-label="Halaman sebelumnya"
+                          disabled={halamanRiwayatAman <= 1}
+                          onClick={() =>
+                            setRiwayatPage((p) => Math.max(1, p - 1))
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#121315] transition-colors hover:bg-[#F7F8F7] disabled:pointer-events-none disabled:opacity-35"
                         >
-                          {`${riwayatRows.length} riwayat pengiriman`}
-                        </strong>
-                      </span>
-                      <span className="sm:hidden">Catatan tersimpan</span>
-                      <span className="hidden sm:inline">
-                        Semua catatan penerimaan tersimpan
-                      </span>
+                          <I n="chevronLeft" size={13} strokeWidth={2.2} />
+                        </button>
+                        <span className="border-x border-[#EFEFEF] px-2.5 py-1 text-[11px] font-semibold leading-none tabular-nums text-[#121315]">
+                          {halamanRiwayatAman} / {totalHalamanRiwayat}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Halaman berikutnya"
+                          disabled={halamanRiwayatAman >= totalHalamanRiwayat}
+                          onClick={() =>
+                            setRiwayatPage((p) =>
+                              Math.min(totalHalamanRiwayat, p + 1),
+                            )
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#121315] transition-colors hover:bg-[#F7F8F7] disabled:pointer-events-none disabled:opacity-35"
+                        >
+                          <I n="chevronRight" size={13} strokeWidth={2.2} />
+                        </button>
+                      </nav>
                     </div>
                   </div>
                 </div>

@@ -7,6 +7,7 @@ import { kota, perKg, sumberData, tgl, bulan } from "./format";
 import { dataUsang } from "@/lib/pricing";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 import { KapsulWaktuCuaca } from "./KapsulWaktuCuaca";
+import { BannerNotif } from "./Notifikasi";
 import { FilterDropdown, KakiTabel } from "./KontrolTabel";
 
 const persen = (n: number | null) =>
@@ -123,7 +124,17 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
       </span>
     );
   };
-  const usang = <span className={`${LENCANA} bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-300`}>Data lama</span>;
+  const usang = (
+    <span
+      className={`${LENCANA} inline-flex items-center gap-1 border border-[#F2A413]/40 bg-[#FCEBC2]/75 text-[#5C3D00]`}
+    >
+      <span
+        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D98E04]"
+        aria-hidden="true"
+      />
+      Data lama
+    </span>
+  );
 
   const kpi = [
     {
@@ -205,16 +216,13 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
           </header>
 
           {tanggalKini && dataUsang(tanggalKini) && (
-            <div
-              role="status"
-              className="rounded-[20px] border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900 sm:px-5"
+            <BannerNotif
+              varian="peringatan"
+              judul={`Data ${d.nama} sudah lama`}
             >
-              <p className="m-0 font-semibold">Data {d.nama} sudah lama</p>
-              <p className="m-0">
-                Harga terakhir: {tgl(tanggalKini)}. Jangan dipakai sebagai harga
-                saat ini.
-              </p>
-            </div>
+              Harga terakhir: {tgl(tanggalKini)}. Jangan dipakai sebagai harga
+              saat ini.
+            </BannerNotif>
           )}
 
           <section

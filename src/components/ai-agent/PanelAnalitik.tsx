@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { BannerNotif } from "../Notifikasi";
 import { huruf, kg, PILL, rp, WARNA, type Persetujuan } from "./sambung";
 
 function DaftarPeringkat({ p }: { p: any }) {
@@ -277,13 +278,10 @@ export function PanelAnalitik({
                 </p>
               )}
               {p?.usang && (
-                <p
-                  role="alert"
-                  className="m-0 rounded-xl border border-[#C62828]/25 bg-[#C62828]/5 px-2.5 py-1.5 text-[10.5px] font-semibold leading-snug text-[#C62828]"
-                >
+                <BannerNotif varian="peringatan" ringkas>
                   Sebagian kota memakai data harga LAMA (lebih dari 62 hari).
                   Jangan dipakai sebagai harga sekarang.
-                </p>
+                </BannerNotif>
               )}
               {p && (
                 <p className="m-0 rounded-xl border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-1.5 text-[10px] leading-snug text-[#3F4142]">
@@ -378,13 +376,12 @@ export function PanelAnalitik({
             </div>
 
             {ditawarkanKg > 0 && (
-              <p
-                role="status"
-                className="relative z-10 m-0 rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1.5 text-[10.5px] font-medium leading-snug text-amber-100"
-              >
-                Sedang ditawarkan {kg(ditawarkanKg)} ke pembeli lain (stok belum
-                dikunci).
-              </p>
+              <div className="relative z-10">
+                <BannerNotif varian="peringatan" gelap ringkas role="status">
+                  Sedang ditawarkan {kg(ditawarkanKg)} ke pembeli lain (stok
+                  belum dikunci).
+                </BannerNotif>
+              </div>
             )}
 
             {persetujuan.pesan && (

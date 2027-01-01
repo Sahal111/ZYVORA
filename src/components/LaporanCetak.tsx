@@ -874,23 +874,43 @@ export function LaporanCetak({
           {/* Ringkasan pratinjau live */}
           <div
             role="status"
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-[14px] border px-3.5 py-2.5 text-xs ${
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs ${
               terbalik
-                ? "border-[#C62828]/25 bg-[#C62828]/5 font-semibold text-[#C62828]"
-                : "border-[#EFEFEF] bg-[#F7F8F7]/65 text-[#3F4142]"
+                ? "border-[#B3261E]/25 bg-[#B3261E]/[0.06] font-semibold text-[#B3261E]"
+                : "border-[#E5E8E3] bg-[#F6F8F5]/75 text-[#525652]"
             }`}
           >
             {terbalik ? (
-              <span>Tanggal awal melewati tanggal akhir.</span>
+              <span className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#B3261E] text-white"
+                >
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="12" y1="8" x2="12" y2="13" />
+                    <line x1="12" y1="16.5" x2="12.01" y2="16.5" />
+                  </svg>
+                </span>
+                Tanggal awal melewati tanggal akhir.
+              </span>
             ) : (
               <>
                 <span>
-                  <strong className="font-bold tabular-nums text-[#121315]">
+                  <strong className="font-bold tabular-nums text-[#161917]">
                     {`${r.deals.length} kesepakatan`}
                   </strong>{" "}
                   masuk laporan
                 </span>
-                <span className="font-bold tabular-nums text-[#3F7F20]">
+                <span className="font-bold tabular-nums text-[#27642A]">
                   {`${rp(r.nilai)} · ${r.volume.toLocaleString("id-ID")} kg`}
                 </span>
               </>
