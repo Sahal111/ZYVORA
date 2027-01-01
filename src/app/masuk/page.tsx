@@ -9,33 +9,7 @@ import { masukGoogle } from "./actions";
 const inter = Inter({ subsets: ["latin"] });
 
 function Ikon({ ukuran }: { ukuran: number }) {
-  return (
-    <svg
-      width={ukuran}
-      height={ukuran}
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="14" cy="14" r="13" fill="#2E4A36" />
-      <path
-        d="M7.5 16.5C10.5 14 14 13.5 20.5 15.5"
-        stroke="#fff"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M8.5 19.8C11.5 17.8 14.8 17.5 19.5 19"
-        stroke="#B8C3C8"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M14 8.5c-2.5 2-3.5 3.7-3.5 5.3 2-.6 3.7-2 4.5-4 .8 1.8 2 3 3.5 3.6-.3-2.2-2-4-4.500-4.900z"
-        fill="#fff"
-      />
-    </svg>
-  );
+  return <Image src="/logo.png" alt="" width={ukuran} height={ukuran} className="rounded-full" />;
 }
 import { currentFarmer } from "../session";
 import { FormMasuk } from "./FormMasuk";

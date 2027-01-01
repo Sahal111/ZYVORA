@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Inisial } from "@/components/Inisial";
 import { UnggahFoto } from "./UnggahFoto";
 import Link from "next/link";
@@ -389,34 +390,22 @@ export function ProfilPetani({
         <div className="flex flex-col gap-5">
           <Link
             href="/"
-            className="mx-4 px-3 py-3 rounded-2xl bg-[#252C24]/75 border border-white/10 inline-flex items-center gap-3 text-white hover:bg-[#252C24] transition-colors"
+            className="mx-4 px-3 py-2.5 rounded-2xl bg-[#252C24]/75 border border-white/10 inline-flex items-center gap-3 text-white hover:bg-[#252C24] transition-colors"
           >
-            <span
-              className="w-10 h-10 rounded-full bg-[#57A530] text-white ring-4 ring-[#57A530]/20 inline-flex items-center justify-center shrink-0"
-              aria-hidden="true"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 10V4" />
-                <path d="M12 6c2.5-2 5-1.5 5 1-2.5 2-5 1.5-5-1z" />
-                <path d="M12 8c-2.5-2-5-1.5-5 1 2.5 2 5 1.5 5-1z" />
-                <path d="M4 15c4-2 12-2 16 0" />
-                <path d="M6 18.5c3.5-1.5 8.5-1.5 12 0" />
-              </svg>
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-[3px] ring-[#57A530]/20">
+              <Image
+                src="/logo.png"
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-full object-contain"
+              />
             </span>
             <span className="flex flex-col leading-none min-w-0">
-              <span className="font-rubik text-[14px] leading-5 font-bold text-white tracking-wide truncate">
+              <span className="font-rubik text-[14px] leading-tight font-bold text-white tracking-wide truncate">
                 Zyvoplan
               </span>
-              <span className="text-[12px] leading-4 text-white/70 mt-1 truncate">
+              <span className="text-[11px] leading-tight font-medium tracking-[0.02em] text-white/65 mt-0.5 truncate">
                 by ZYVORA
               </span>
             </span>

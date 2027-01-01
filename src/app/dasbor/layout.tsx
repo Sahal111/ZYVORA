@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Inisial } from "@/components/Inisial";
 import Link from "next/link";
 import { DasborShell } from "@/components/DasborShell";
@@ -23,26 +24,14 @@ export default async function DasborLayout({
     : "Profil belum diisi";
 
   const logoIcon = (
-    <span
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white"
-      aria-hidden="true"
-    >
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 10V4" />
-        <path d="M12 6c2.5-2 5-1.5 5 1-2.5 2-5 1.5-5-1z" />
-        <path d="M12 8c-2.5-2-5-1.5-5 1 2.5 2 5 1.5 5-1z" />
-        <path d="M4 15c4-2 12-2 16 0" />
-        <path d="M6 18.5c3.5-1.5 8.5-1.5 12 0" />
-      </svg>
+    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-[3px] ring-[#57A530]/20">
+      <Image
+        src="/logo.png"
+        alt=""
+        width={32}
+        height={32}
+        className="h-8 w-8 rounded-full object-contain"
+      />
     </span>
   );
 
@@ -54,14 +43,14 @@ export default async function DasborLayout({
       <div className="flex flex-col gap-5">
         <Link
           href="/"
-          className="mx-4 inline-flex items-center gap-3 rounded-[16px] border border-white/10 bg-white/[0.04] px-3 py-3 text-white transition-colors duration-[180ms] hover:bg-white/[0.08]"
+          className="mx-4 inline-flex items-center gap-3 rounded-[16px] border border-white/10 bg-white/[0.04] px-3 py-2.5 text-white transition-colors duration-[180ms] hover:bg-white/[0.08]"
         >
           {logoIcon}
           <span className="flex min-w-0 flex-col leading-none">
-            <span className="truncate font-rubik text-[14px] leading-5 font-bold tracking-wide text-white">
+            <span className="truncate font-rubik text-[14px] leading-tight font-bold tracking-wide text-white">
               Zyvoplan
             </span>
-            <span className="mt-1 truncate text-[12px] leading-4 font-semibold tracking-[0.01em] text-white/70">
+            <span className="mt-0.5 truncate text-[11px] leading-tight font-medium tracking-[0.02em] text-white/65">
               by ZYVORA
             </span>
           </span>
@@ -156,27 +145,13 @@ export default async function DasborLayout({
 
   const mobileBrand = (
     <>
-      <span
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white"
-        aria-hidden="true"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M12 10V4" />
-          <path d="M12 6c2.5-2 5-1.5 5 1-2.5 2-5 1.5-5-1z" />
-          <path d="M12 8c-2.5-2-5-1.5-5 1 2.5 2 5 1.5 5-1z" />
-          <path d="M4 15c4-2 12-2 16 0" />
-          <path d="M6 18.5c3.5-1.5 8.5-1.5 12 0" />
-        </svg>
-      </span>
+      <Image
+        src="/logo.png"
+        alt=""
+        width={28}
+        height={28}
+        className="h-7 w-7 shrink-0 rounded-full object-contain"
+      />
       <span className="flex min-w-0 flex-col leading-none">
         <span className="truncate font-rubik text-xs font-bold text-[#161917]">
           Zyvoplan

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -50,23 +51,7 @@ export function NavLanding() {
           }`}
         >
           <a href="#beranda" className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className={`flex size-9 items-center justify-center rounded-full border ${scrolled ? "border-transparent bg-[#252C24] text-white" : "border-white/30 bg-white/15"}`}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 10V4M12 6c2.5-2 5-1.5 5 1-2.5 2-5 1.5-5-1zM12 8c-2.5-2-5-1.5-5 1 2.5 2 5 1.5 5-1zM4 15c4-2 12-2 16 0M6 18.5c3.5-1.5 8.5-1.5 12 0" />
-              </svg>
-            </span>
+            <Image src="/logo.png" alt="" width={36} height={36} className="shrink-0 rounded-full" />
             <span className="flex flex-col leading-none">
               <span className="text-sm font-bold sm:text-base">
                 Zyvoplan

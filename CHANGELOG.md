@@ -2,6 +2,12 @@
 
 > Format: tanggal terbaru di atas. **Catatan verifikasi:** `git log --oneline` (20 Des 2026) menampilkan lima commit (`c22347e`, `1c15c59`, `49d5cb0`, `dd82f10`, `c2fbbdb`); empat yang pertama berjudul "first commit". Pemetaan entri di bawah ke commit tertentu **tidak dapat dipastikan**, jadi entri diturunkan dari pekerjaan yang terbukti pada hari itu (keluaran terminal dan tangkapan layar pemilik proyek). Tambahkan hash commit yang sesuai saat commit berikutnya dibuat.
 
+## [Belum dirilis] — 2027-01-01
+
+### Penyesuaian proporsi logo sidebar & header mobile
+
+- `src/app/dasbor/layout.tsx` & `src/components/profil/ProfilPetani.tsx`: menyesuaikan ukuran `public/logo.png` dari `40×40` menjadi `32×32` (`h-8 w-8`) dengan halo `ring-[3px] ring-[#57A530]/20` agar sebanding dengan tinggi optik wordmark `Zyvoplan` / `by ZYVORA` (`text-[14px] leading-tight` + `mt-0.5 text-[11px] leading-tight`, padding kartu `py-2.5`), serta memperkecil logo header mobile dari `32×32` menjadi `28×28` (`h-7 w-7`).
+
 ## [Belum dirilis] — 2026-12-31
 
 ### Redesign UI halaman Jadwal & Pengiriman

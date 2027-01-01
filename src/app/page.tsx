@@ -1123,12 +1123,7 @@ export default function Beranda() {
         <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px] md:w-[calc(100%-48px)]">
           <div className="flex flex-col justify-between gap-5 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
             <a href="#beranda" className="flex w-fit items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="flex size-10 items-center justify-center rounded-full bg-[#3F7F20]"
-              >
-                ⚘
-              </span>
+              <Image src="/logo.png" alt="" width={40} height={40} className="shrink-0 rounded-full" />
               <span className="flex flex-col leading-tight">
                 <b>Zyvoplan</b>
                 <span className="text-[11px] text-white/75">by ZYVORA</span>
