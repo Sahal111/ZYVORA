@@ -8,13 +8,13 @@ import {
   ubahPenawaran,
 } from "@/app/dasbor/jaringan-pembeli/actions";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "../DasborShell";
+import { KapsulWaktuCuaca } from "../KapsulWaktuCuaca";
 import { type FilterKategori, type Offer, type Status } from "./data";
 import { DetailPenawaran } from "./DetailPenawaran";
 import { type Aksi } from "./KartuPenawaran";
 import { Ringkasan } from "./Ringkasan";
 import { TabelPenawaran } from "./TabelPenawaran";
 import {
-  IkonKalender,
   IkonKotak,
   IkonPeringatan,
   IkonTambah,
@@ -401,15 +401,7 @@ export function Penawaran({
           <MobileMenuButton />
           <MobileBrand />
         </div>
-        <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#121315]">
-          <span
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530]/10 text-[#3F7F20]"
-            aria-hidden="true"
-          >
-            <IkonKalender className="h-3 w-3" />
-          </span>
-          <span className="whitespace-nowrap tabular-nums">{hariIni}</span>
-        </div>
+        <KapsulWaktuCuaca compact />
       </header>
 
       <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 font-rubik text-[#121315] sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
@@ -455,10 +447,7 @@ export function Penawaran({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 px-4 py-2 text-[14px] leading-5 text-[#121315]">
-                <IkonKalender className="text-[#3F7F20]" />
-                <span className="font-medium tabular-nums">{hariIni}</span>
-              </div>
+              <KapsulWaktuCuaca />
               <Link
                 href="/dasbor/jaringan-pembeli"
                 id="btn-new-draft"

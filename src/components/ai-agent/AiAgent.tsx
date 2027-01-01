@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "../DasborShell";
+import { KapsulWaktuCuaca } from "../KapsulWaktuCuaca";
 import { aktivitas, DIAM, type Kejadian } from "./aktivitas";
 import { PanelAnalitik } from "./PanelAnalitik";
 import { PanduanPetaDropdown, Peta, type DataPeta } from "./Peta";
@@ -218,7 +219,6 @@ export function AiAgent({
   runMenunggu: string | null;
   riwayat: { id: string; input_text: string }[];
 }) {
-  const [jam, setJam] = useState<[string, string] | null>(null);
   const [teks, setTeks] = useState("");
   const [dipilih, setDipilih] = useState<number | null>(null);
   const [disematkan, setDisematkan] = useState(false);
@@ -247,26 +247,8 @@ export function AiAgent({
 
   useEffect(() => {
     mati.current = false;
-    const tik = () => {
-      const kini = new Date();
-      setJam([
-        kini.toLocaleTimeString("id-ID", {
-          timeZone: "Asia/Jakarta",
-          hour12: false,
-        }),
-        kini.toLocaleDateString("id-ID", {
-          timeZone: "Asia/Jakarta",
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        }),
-      ]);
-    };
-    tik();
-    const t = window.setInterval(tik, 1000);
     return () => {
       mati.current = true;
-      clearInterval(t);
     };
   }, []);
 
@@ -439,29 +421,7 @@ export function AiAgent({
           <MobileMenuButton />
           <MobileBrand />
         </div>
-        <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#121315]">
-          <span
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530]/10 text-[#3F7F20]"
-            aria-hidden="true"
-          >
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <polyline points="12 7 12 12 15 14" />
-            </svg>
-          </span>
-          <span className="whitespace-nowrap tabular-nums">
-            {jam?.[0] ?? "WIB"}
-          </span>
-        </div>
+        <KapsulWaktuCuaca compact />
       </header>
 
       <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:gap-5 sm:px-6 lg:px-8 lg:py-6 xl:min-h-0 xl:gap-3 xl:py-4">
@@ -519,60 +479,7 @@ export function AiAgent({
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 p-1.5 pr-4">
-              <span
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-white text-[#121315]"
-                aria-hidden="true"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <polyline points="12 7 12 12 15 14" />
-                </svg>
-              </span>
-              <div className="flex flex-col leading-tight">
-                <span className="text-xs font-bold tabular-nums text-[#121315]">
-                  {jam?.[0] ?? "—"}
-                </span>
-                <span className="text-[11px] text-[#3F4142]">
-                  {jam?.[1] ?? "WIB"}
-                </span>
-              </div>
-            </div>
-
-            <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#EFEFEF] bg-white p-1.5 pr-4 shadow-[0_1px_2px_rgba(18,19,21,0.04)]">
-              <span
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
-                aria-hidden="true"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-                </svg>
-              </span>
-              <div className="flex flex-col leading-tight">
-                <span className="text-xs font-bold text-[#121315]">{kota}</span>
-                <span className="max-w-[260px] truncate text-[11px] font-medium tabular-nums text-[#3F7F20]">
-                  {cuaca}
-                </span>
-              </div>
-            </div>
+            <KapsulWaktuCuaca />
           </div>
         </header>
 

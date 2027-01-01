@@ -571,6 +571,7 @@ export function DasborPanel({
         </div>
         <div className="shrink-0">
           <DatePickerDasbor
+            compact
             todayIso={todayIso}
             selectedIso={selectedDate}
             latestDataIso={latestDataIso}

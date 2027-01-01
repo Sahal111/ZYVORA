@@ -6,6 +6,7 @@ import type { Analisis } from "@/lib/analisis";
 import { kota, perKg, sumberData, tgl, bulan } from "./format";
 import { dataUsang } from "@/lib/pricing";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
+import { KapsulWaktuCuaca } from "./KapsulWaktuCuaca";
 import { FilterDropdown, KakiTabel } from "./KontrolTabel";
 
 const persen = (n: number | null) =>
@@ -180,17 +181,7 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
           <MobileMenuButton />
           <MobileBrand />
         </div>
-        <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3]">
-          <span
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#3D8B40]"
-            aria-hidden="true"
-          >
-            <Ikon className="h-3 w-3">{IKON_KALENDER}</Ikon>
-          </span>
-          <span className="whitespace-nowrap tabular-nums">
-            {tgl(tanggalKini)}
-          </span>
-        </div>
+        <KapsulWaktuCuaca compact />
       </header>
 
       <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
@@ -205,18 +196,11 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
               </h1>
               <p className="m-0 text-[11px] leading-snug text-[#525652] sm:text-[13px] lg:text-[14px] lg:leading-5">
                 Referensi harga eceran, cuaca, dan biaya distribusi.
+                {tanggalKini ? ` · Data: ${tgl(tanggalKini)}` : ""}
               </p>
             </div>
-            <div className="hidden items-center gap-2.5 rounded-full border border-[#E5E8E3] bg-white py-1.5 pl-1.5 pr-3.5 text-[14px] leading-5 text-[#161917] shadow-[0_1px_3px_rgba(17,21,18,0.03)] lg:inline-flex">
-              <span
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#27642A]"
-                aria-hidden="true"
-              >
-                <Ikon className="h-3.5 w-3.5">{IKON_KALENDER}</Ikon>
-              </span>
-              <span className="whitespace-nowrap font-semibold tabular-nums">
-                Data: {tgl(tanggalKini)}
-              </span>
+            <div className="hidden lg:inline-flex">
+              <KapsulWaktuCuaca />
             </div>
           </header>
 

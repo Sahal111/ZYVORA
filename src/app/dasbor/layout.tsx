@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { Inisial } from "@/components/Inisial";
 import Link from "next/link";
+import { getWeatherForecast } from "@/agent/tools/weather";
+import { CuacaHeaderProvider, type CuacaHeader } from "@/components/KapsulWaktuCuaca";
 import { DasborShell } from "@/components/DasborShell";
 import { MenuDasbor } from "@/components/MenuDasbor";
 import { keluar } from "../masuk/actions";
@@ -22,6 +24,31 @@ export default async function DasborLayout({
   const daerah = petani?.admin2
     ? rapikan(petani.admin2)
     : "Profil belum diisi";
+
+  let cuacaHeader: CuacaHeader = {
+    kota: petani?.admin2 ? rapikan(petani.admin2) : "",
+    suhu: "",
+    desc: "",
+  };
+  if (petani) {
+    try {
+      // Batas 2 detik agar cache BMKG yang lambat/offline tidak menahan render halaman.
+      const f = await Promise.race([
+        getWeatherForecast({ days: 1 }, petani.id),
+        new Promise<null>((r) => setTimeout(() => r(null), 2000)),
+      ]);
+      const s = f?.days[0]?.slots[0];
+      if (s) {
+        cuacaHeader = {
+          kota: petani.admin2 ? rapikan(petani.admin2) : "",
+          suhu: `${Math.round(s.tempC)}°C`,
+          desc: s.desc,
+        };
+      }
+    } catch {
+      // Tanpa izin lokasi / BMKG tidak tersedia: kapsul tampil jujur tanpa suhu karangan.
+    }
+  }
 
   const logoIcon = (
     <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-[3px] ring-[#57A530]/20">
@@ -189,12 +216,14 @@ export default async function DasborLayout({
   );
 
   return (
-    <DasborShell
-      brand={mobileBrand}
-      sidebar={sidebar}
-      mobileFooter={mobileFooter}
-    >
-      {children}
-    </DasborShell>
+    <CuacaHeaderProvider cuaca={cuacaHeader}>
+      <DasborShell
+        brand={mobileBrand}
+        sidebar={sidebar}
+        mobileFooter={mobileFooter}
+      >
+        {children}
+      </DasborShell>
+    </CuacaHeaderProvider>
   );
 }

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LaporanCetak } from "./LaporanCetak";
 import { Cetak, UnduhExcel } from "@/app/dasbor/laporan/Cetak";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
+import { KapsulWaktuCuaca } from "./KapsulWaktuCuaca";
 
 export type DealLaporan = {
   id: number;
@@ -563,28 +564,6 @@ function BaganStatus({
   );
 }
 
-function IkonKalender({ className }: { className?: string }) {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-      <line x1="16" y1="2" x2="16" y2="6" />
-      <line x1="8" y1="2" x2="8" y2="6" />
-      <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-  );
-}
-
 function DropdownStatus({
   value,
   opsi,
@@ -848,15 +827,7 @@ export function LaporanPanel({
           <MobileMenuButton />
           <MobileBrand />
         </div>
-        <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#121315]">
-          <span
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530]/10 text-[#3F7F20]"
-            aria-hidden="true"
-          >
-            <IkonKalender className="h-3 w-3" />
-          </span>
-          <span className="whitespace-nowrap tabular-nums">{hariIni}</span>
-        </div>
+        <KapsulWaktuCuaca compact />
       </header>
 
       <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 font-rubik text-[#121315] sm:gap-5 sm:px-6 lg:px-8 lg:py-6 print:max-w-none print:p-0">
@@ -898,10 +869,7 @@ export function LaporanPanel({
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 px-4 py-2 text-[14px] leading-5 text-[#121315]">
-                <IkonKalender className="text-[#3F7F20]" />
-                <span className="font-medium tabular-nums">{hariIni}</span>
-              </div>
+              <KapsulWaktuCuaca />
               <UnduhExcel
                 deals={deals}
                 perKomoditas={perKomoditas}

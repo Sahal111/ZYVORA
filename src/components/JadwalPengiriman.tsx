@@ -27,6 +27,7 @@ import {
 import { perkiraanOngkir, TARIF_PER_KM } from "@/lib/matching";
 import { simpanJadwalPetani } from "@/app/dasbor/jadwal-pengiriman/actions";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
+import { KapsulWaktuCuaca } from "./KapsulWaktuCuaca";
 
 type Props = {
   tabAwal?: string;
@@ -247,64 +248,11 @@ function tanggalJakarta() {
   );
 }
 
-function tanggalHeaderId(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  if (!y || !m || !d) return iso;
-  return `${d} ${BULAN_PENDEK[m - 1]} ${y}`;
-}
-
 function labelJumlahPanel(tab: TabId, count: number) {
   if (tab === "kalender") return `${count} agenda`;
   if (tab === "persiapan") return `${count} pesanan`;
   if (tab === "pengiriman") return `${count} pengiriman`;
   return `${count} arsip`;
-}
-
-function JamPill({ hariIni }: { hariIni: string }) {
-  const [waktu, setWaktu] = useState<[string, string] | null>(null);
-  useEffect(() => {
-    const tik = () => {
-      const kini = new Date();
-      const jam = new Intl.DateTimeFormat("id-ID", {
-        timeZone: "Asia/Jakarta",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      })
-        .format(kini)
-        .replaceAll(".", ":");
-      const tanggal = kini.toLocaleDateString("id-ID", {
-        timeZone: "Asia/Jakarta",
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      });
-      setWaktu([jam, tanggal]);
-    };
-    tik();
-    const t = setInterval(tik, 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  return (
-    <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 p-1.5 pr-4 text-xs text-[#121315]">
-      <span
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-white text-[#3F7F20]"
-        aria-hidden="true"
-      >
-        <I n="calendar" size={14} strokeWidth={2.1} />
-      </span>
-      <div className="flex flex-col leading-tight">
-        <span className="font-semibold tabular-nums text-[#121315]">
-          {waktu?.[1] ?? tanggalHeaderId(hariIni)}
-        </span>
-        <span className="text-[10.5px] font-medium tabular-nums text-[#3F4142]">
-          {waktu ? `${waktu[0]} WIB` : "WIB"}
-        </span>
-      </div>
-    </div>
-  );
 }
 
 type OpsiDropdown = {
@@ -2160,17 +2108,14 @@ export function JadwalPengiriman({
           <MobileMenuButton />
           <MobileBrand />
         </div>
-        <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#121315]">
-          <span
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530]/10 text-[#3F7F20]"
-            aria-hidden="true"
-          >
-            <I n="calendar" size={12} strokeWidth={2.1} />
-          </span>
-          <span className="whitespace-nowrap tabular-nums">
-            {tanggalHeaderId(hariIni)}
-          </span>
-        </div>
+        <KapsulWaktuCuaca
+          compact
+          cuaca={{
+            kota: cuaca.kota ? rapikan(cuaca.kota) : "",
+            suhu: cuaca.suhu,
+            desc: cuaca.desc,
+          }}
+        />
       </header>
 
       <div className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
@@ -2218,23 +2163,13 @@ export function JadwalPengiriman({
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            <JamPill hariIni={hariIni} />
-            <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#EFEFEF] bg-white p-1.5 pr-4 shadow-[0_1px_2px_rgba(18,19,21,0.04)]">
-              <span
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
-                aria-hidden="true"
-              >
-                <I n="cloud" size={14} strokeWidth={2.1} />
-              </span>
-              <div className="flex flex-col leading-tight">
-                <span className="text-xs font-bold text-[#121315]">
-                  {lokasi}
-                </span>
-                <span className="max-w-[200px] truncate text-[11px] font-medium tabular-nums text-[#3F7F20]">
-                  {cuaca.suhu ? `${cuaca.suhu} · ${cuaca.desc}` : cuaca.desc}
-                </span>
-              </div>
-            </div>
+            <KapsulWaktuCuaca
+              cuaca={{
+                kota: cuaca.kota ? rapikan(cuaca.kota) : "",
+                suhu: cuaca.suhu,
+                desc: cuaca.desc,
+              }}
+            />
           </div>
         </header>
 
