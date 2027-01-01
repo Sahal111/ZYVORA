@@ -863,7 +863,7 @@ export function LaporanPanel({
         <div className="@container flex min-w-0 flex-col gap-4 sm:gap-5">
           {/* Mobile / Tablet Title & Primary CTA */}
           <section className="flex items-start justify-between gap-3 lg:hidden print:hidden">
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#121315] sm:text-[22px]">
                 Laporan
               </h1>
@@ -872,8 +872,15 @@ export function LaporanPanel({
                 sudah dibayar.
               </p>
             </div>
-            <div className="flex shrink-0 gap-2">
-              <UnduhExcel deals={deals} />
+            <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+              <UnduhExcel
+                deals={deals}
+                perKomoditas={perKomoditas}
+                ongkos={ongkos}
+                hariIni={hariIni}
+                petani={petani}
+                ringkas
+              />
               <Cetak ringkas />
             </div>
           </section>
@@ -890,12 +897,18 @@ export function LaporanPanel({
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 px-4 py-2 text-[14px] leading-5 text-[#121315]">
                 <IkonKalender className="text-[#3F7F20]" />
                 <span className="font-medium tabular-nums">{hariIni}</span>
               </div>
-              <UnduhExcel deals={deals} />
+              <UnduhExcel
+                deals={deals}
+                perKomoditas={perKomoditas}
+                ongkos={ongkos}
+                hariIni={hariIni}
+                petani={petani}
+              />
               <Cetak />
             </div>
           </header>
