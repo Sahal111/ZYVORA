@@ -1,5 +1,5 @@
 /**
- * ZYVORA · AgriTrade Agent
+ * ZYVORA · Zyvoplan
  * T-013 + T-012: uji function calling Gemini dengan registri tool asli dan Supabase sungguhan.
  *
  * Pemakaian:  npm run gemini

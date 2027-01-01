@@ -4,6 +4,11 @@
 
 ## [Belum dirilis] — 2027-01-01
 
+### Penyesuaian responsif landing page & navigasi mobile
+
+- `src/components/NavLanding.tsx`: menyelaraskan navigasi mobile dengan pola drawer gelap Obsidian `#121315` (`rounded-[20px]`, backdrop blur, penanda seksi aktif `#3F7F20` bertitik putih, penutup `Escape`, CTA `Mulai Sekarang` berlingkaran panah), ikon SVG hamburger/tutup menggantikan karakter `☰`/`×`, dan proporsi logo `h-8 w-8 sm:h-9 sm:w-9` dengan ring `#57A530/25`.
+- `src/app/page.tsx`: menyempurnakan tata letak responsif mobile/tablet di semua seksi tanpa mengubah konten maupun label `DEMO` — hero (`clamp(28px,8.5vw,40px)`, CTA grid 1 kolom sejajar di `< sm`, strip fitur 2 kolom dengan item ke-5 `col-span-2` tanpa celah kosong), `Tentang` (4 pilar 2×2 ringkas di mobile dengan padding lebih rapat), `Cara Kerja` (6 kartu langkah horizontal putih rapi di `< lg`, gelombang desktop tetap utuh), `Fitur` (tinggi & padding kartu mobile proporsional), `AI Agent` (grid 2 kolom + 1 penuh untuk ringkasan panel `Zyvoplan`), `FAQ` (jawaban selebar penuh di mobile tanpa margin `ml-11`), `CTA`, dan `Footer` (logo `36×36` ber-ring, tombol aksi lebar penuh + tombol kembali ke atas, teks rata tengah di `< sm`).
+
 ### Penyesuaian proporsi logo sidebar & header mobile
 
 - `src/app/dasbor/layout.tsx` & `src/components/profil/ProfilPetani.tsx`: menyesuaikan ukuran `public/logo.png` dari `40×40` menjadi `32×32` (`h-8 w-8`) dengan halo `ring-[3px] ring-[#57A530]/20` agar sebanding dengan tinggi optik wordmark `Zyvoplan` / `by ZYVORA` (`text-[14px] leading-tight` + `mt-0.5 text-[11px] leading-tight`, padding kartu `py-2.5`), serta memperkecil logo header mobile dari `32×32` menjadi `28×28` (`h-7 w-7`).

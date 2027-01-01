@@ -1,4 +1,4 @@
--- ZYVORA · AgriTrade Agent
+-- ZYVORA · Zyvoplan
 -- Migrasi awal. Simpan sebagai: supabase/migrations/0001_init.sql
 -- Jalankan di Supabase: SQL Editor -> tempel seluruh isi berkas ini -> Run.
 

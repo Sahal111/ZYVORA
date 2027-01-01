@@ -1,5 +1,5 @@
 /**
- * ZYVORA · AgriTrade Agent
+ * ZYVORA · Zyvoplan
  * T-016: server HTTP lokal tipis di atas src/api/handlers.ts, untuk mencoba endpoint dengan curl
  * sebelum Next.js dipasang (T-017). Hanya mendengarkan 127.0.0.1.
  *

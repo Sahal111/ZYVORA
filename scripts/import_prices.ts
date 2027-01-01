@@ -1,5 +1,5 @@
 /**
- * ZYVORA · AgriTrade Agent
+ * ZYVORA · Zyvoplan
  * Impor harga pangan (format WFP/HDX) ke Supabase.
  * Simpan sebagai: scripts/import_prices.ts
  *

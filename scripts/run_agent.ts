@@ -1,5 +1,5 @@
 /**
- * ZYVORA · AgriTrade Agent
+ * ZYVORA · Zyvoplan
  * T-014: jalankan agen sungguhan (Gemini + Supabase) dari terminal, termasuk gerbang persetujuan.
  *
  * Pemakaian:

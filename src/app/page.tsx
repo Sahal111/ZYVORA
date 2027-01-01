@@ -210,13 +210,13 @@ const LANGKAH = [
 
 function Judul({ judul, isi }: { judul: string; isi: string }) {
   return (
-    <div className="mx-auto mb-10 flex max-w-2xl flex-col items-center gap-3 text-center">
-      <h2 className="m-0 text-balance font-rubik text-3xl leading-tight md:text-4xl lg:text-[42px] whitespace-pre-line">
+    <div className="mx-auto mb-7 flex max-w-2xl flex-col items-center gap-2.5 text-center sm:mb-10 sm:gap-3">
+      <h2 className="m-0 whitespace-pre-line text-balance font-rubik text-[24px] leading-tight sm:text-3xl md:text-4xl lg:text-[42px]">
         {judul}
       </h2>
       <div
         aria-hidden="true"
-        className="flex w-full max-w-xs items-center gap-3 text-[#3F7F20]"
+        className="flex w-full max-w-[240px] items-center gap-3 text-[#3F7F20] sm:max-w-xs"
       >
         <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#3F7F20]/45" />
         <svg
@@ -231,7 +231,7 @@ function Judul({ judul, isi }: { judul: string; isi: string }) {
         </svg>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#3F7F20]/45" />
       </div>
-      <p className="m-0 max-w-lg text-balance text-base leading-relaxed text-[#3F4142] md:text-lg">
+      <p className="m-0 max-w-lg text-balance text-sm leading-relaxed text-[#3F4142] sm:text-base md:text-lg">
         {isi}
       </p>
     </div>
@@ -410,7 +410,7 @@ function Panel({
       </span>
       <div className="h-full rounded-[20px] border border-[#EFEFEF] bg-white p-1.5 shadow-md transition-transform group-hover:-translate-y-1">
         <div
-          className={`relative h-full overflow-hidden rounded-xl p-4 pb-10 ${warna}`}
+          className={`relative h-full overflow-hidden rounded-xl p-3.5 pb-10 sm:p-4 sm:pb-10 ${warna}`}
         >
           <span className="mb-1.5 mt-1.5 inline-block rounded-full border border-current/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider">
             ● {label}
@@ -470,30 +470,30 @@ export default function Beranda() {
             className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,22,10,.8),rgba(12,22,10,.5)_54%,rgba(12,22,10,.22)),linear-gradient(180deg,rgba(12,22,10,.26),rgba(12,22,10,.42))]"
           />
 
-          <div className="relative z-10 mx-auto my-auto flex w-[calc(100%-32px)] max-w-[1244px] flex-col items-start gap-6 pb-8 pt-[108px] md:w-[calc(100%-48px)] md:gap-7 md:pb-10 md:pt-[120px] lg:flex-row lg:items-center lg:justify-between min-[1200px]:gap-10">
-            <div className="max-w-[600px]">
-              <h1 className="m-0 font-rubik text-[clamp(32px,9vw,40px)] leading-[1.15] md:text-[46px] md:leading-[54px] lg:text-[52px] lg:leading-[60px] min-[1200px]:text-[64px] min-[1200px]:leading-[74px]">
+          <div className="relative z-10 mx-auto my-auto flex w-[calc(100%-24px)] max-w-[1244px] flex-col items-start gap-6 pb-6 pt-[92px] sm:w-[calc(100%-32px)] sm:pb-8 sm:pt-[108px] md:w-[calc(100%-48px)] md:gap-7 md:pb-10 md:pt-[120px] lg:flex-row lg:items-center lg:justify-between min-[1200px]:gap-10">
+            <div className="w-full max-w-[600px]">
+              <h1 className="m-0 font-rubik text-[clamp(28px,8.5vw,40px)] leading-[1.14] md:text-[46px] md:leading-[54px] lg:text-[52px] lg:leading-[60px] min-[1200px]:text-[64px] min-[1200px]:leading-[74px]">
                 Panen Lebih Terencana,
                 <br />
                 Penjualan Lebih Cerdas.
               </h1>
-              <p className="mb-0 mt-6 max-w-xl text-[17px] leading-[29px] text-white/90">
+              <p className="mb-0 mt-4 max-w-xl text-sm leading-relaxed text-white/90 sm:mt-6 sm:text-[16px] md:text-[17px] md:leading-[29px]">
                 Zyvoplan adalah AI Agent yang membantu petani
                 merencanakan penjualan hasil panen melalui analisis referensi
                 harga pasar, pencarian calon pembeli, serta perbandingan
                 estimasi biaya dan peluang penjualan. Setiap rekomendasi dapat
                 ditinjau dan disetujui petani sebelum ditindaklanjuti.
               </p>
-              <div className="mt-8 flex flex-wrap gap-4 text-sm font-semibold">
+              <div className="mt-6 grid grid-cols-1 gap-2.5 text-center text-sm font-semibold sm:mt-8 sm:flex sm:flex-wrap sm:gap-3.5">
                 <Link
                   href="/masuk"
-                  className="rounded-full bg-[#3F7F20] px-7 py-4 hover:bg-[#4A9128]"
+                  className="rounded-full bg-[#3F7F20] px-6 py-3 transition-colors hover:bg-[#4A9128] sm:px-7 sm:py-3.5"
                 >
                   Mulai Sekarang →
                 </Link>
                 <a
                   href="#cara-kerja"
-                  className="rounded-full border border-white/30 bg-white/15 px-7 py-4 hover:bg-white/25"
+                  className="rounded-full border border-white/30 bg-white/15 px-6 py-3 transition-colors hover:bg-white/25 sm:px-7 sm:py-3.5"
                 >
                   Pelajari Lebih Lanjut
                 </a>
@@ -502,52 +502,56 @@ export default function Beranda() {
 
             <article
               aria-label="Pratinjau AI Agent"
-              className="flex w-full max-w-[520px] shrink-0 flex-col gap-4 rounded-[20px] border border-white/20 bg-white/10 p-[18px] backdrop-blur-md md:p-6 lg:w-[320px] lg:p-5 min-[1200px]:w-[380px] min-[1200px]:p-6"
+              className="flex w-full max-w-[520px] shrink-0 flex-col gap-3 rounded-[20px] border border-white/20 bg-white/10 p-4 backdrop-blur-md sm:gap-4 sm:p-5 md:p-6 lg:w-[320px] lg:p-5 min-[1200px]:w-[380px] min-[1200px]:p-6"
             >
-              <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="flex items-center gap-2 uppercase tracking-wider">
-                  <span className="size-3 rounded-full bg-[#57A530]" />
-                  Contoh Rencana Agent
+              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold sm:text-xs">
+                <span className="flex min-w-0 items-center gap-2 uppercase tracking-wider">
+                  <span className="size-2.5 shrink-0 rounded-full bg-[#57A530] sm:size-3" />
+                  <span className="truncate">Contoh Rencana Agent</span>
                 </span>
-                <span className="rounded-full bg-white/15 px-3 py-1">DEMO</span>
+                <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1">DEMO</span>
               </div>
-              <div className="rounded-2xl border border-white/15 bg-black/35 p-4">
-                <p className="m-0 text-xs text-white/80">Instruksi Petani:</p>
-                <p className="m-0 mt-2 text-sm font-medium leading-snug">
+              <div className="rounded-2xl border border-white/15 bg-black/35 p-3.5 sm:p-4">
+                <p className="m-0 text-[11px] text-white/80 sm:text-xs">Instruksi Petani:</p>
+                <p className="m-0 mt-1.5 text-[13px] font-medium leading-snug sm:mt-2 sm:text-sm">
                   “Rencanakan penjualan 1,8 ton Cabai Rawit Merah di Garut
                   dengan perkiraan hasil bersih terbaik.”
                 </p>
               </div>
-              <ul className="m-0 list-none divide-y divide-white/10 p-0 text-xs">
-                <li className="flex justify-between gap-2 py-1.5">
-                  1. Cek Harga Pasar
-                  <span className="rounded-full bg-white/15 px-2 font-semibold">
+              <ul className="m-0 list-none divide-y divide-white/10 p-0 text-[11.5px] sm:text-xs">
+                <li className="flex items-center justify-between gap-2 py-1.5">
+                  <span>1. Cek Harga Pasar</span>
+                  <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 font-semibold">
                     Selesai
                   </span>
                 </li>
-                <li className="flex justify-between gap-2 py-1.5">
-                  2. Periksa Calon Pembeli
-                  <span className="rounded-full bg-white/15 px-2 font-semibold">
+                <li className="flex items-center justify-between gap-2 py-1.5">
+                  <span>2. Periksa Calon Pembeli</span>
+                  <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 font-semibold">
                     3 Calon
                   </span>
                 </li>
-                <li className="flex justify-between gap-2 py-1.5">
-                  3. Menunggu Persetujuan Petani
-                  <span className="text-white/85">Keputusan di Petani</span>
+                <li className="flex items-center justify-between gap-2 py-1.5">
+                  <span>3. Menunggu Persetujuan Petani</span>
+                  <span className="shrink-0 text-right text-white/85">Keputusan di Petani</span>
                 </li>
               </ul>
             </article>
           </div>
 
-          <div className="relative z-10 border-t border-white/15 bg-white/10 py-4 backdrop-blur-xl md:flex md:min-h-28 md:items-center md:py-6">
-            <ul className="mx-auto my-0 grid w-[calc(100%-32px)] max-w-[1244px] list-none grid-cols-2 gap-3 p-0 md:flex md:w-[calc(100%-48px)] md:flex-wrap md:justify-between md:gap-x-7">
-              {FITUR.map(([ikon, nama]) => (
+          <div className="relative z-10 border-t border-white/15 bg-white/10 py-3.5 backdrop-blur-xl sm:py-4 md:flex md:min-h-28 md:items-center md:py-6">
+            <ul className="mx-auto my-0 grid w-[calc(100%-24px)] max-w-[1244px] list-none grid-cols-2 gap-x-3 gap-y-2.5 p-0 sm:w-[calc(100%-32px)] md:flex md:w-[calc(100%-48px)] md:flex-wrap md:justify-between md:gap-x-7">
+              {FITUR.map(([ikon, nama], idx) => (
                 <li
                   key={nama}
-                  className="flex items-center gap-2.5 text-sm font-semibold text-white/80 md:text-base"
+                  className={`flex items-center gap-2 text-xs font-semibold text-white/85 sm:gap-2.5 sm:text-sm md:text-base ${
+                    idx === FITUR.length - 1
+                      ? "col-span-2 justify-center md:col-span-1 md:justify-start"
+                      : ""
+                  }`}
                 >
                   <span aria-hidden="true">{ikon}</span>
-                  {nama}
+                  <span>{nama}</span>
                 </li>
               ))}
             </ul>
@@ -556,7 +560,7 @@ export default function Beranda() {
 
         <section
           id="tentang"
-          className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-white py-24 font-rubik text-[#252C24] md:py-28 lg:min-h-[1024px] lg:py-32"
+          className="relative flex flex-col justify-center overflow-hidden bg-white py-14 font-rubik text-[#252C24] sm:py-20 md:py-24 lg:min-h-[1024px] lg:py-32"
         >
           <Image
             src="/landing/tentang.jpg"
@@ -570,14 +574,14 @@ export default function Beranda() {
             className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/80 to-white/15"
           />
 
-          <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px] md:w-[calc(100%-48px)]">
-            <div className="mx-auto mb-10 flex max-w-2xl flex-col items-center gap-3 text-center">
-              <h2 className="m-0 font-rubik text-3xl leading-tight md:text-4xl lg:text-[42px]">
+          <div className="relative z-10 mx-auto w-[calc(100%-24px)] max-w-[1244px] sm:w-[calc(100%-32px)] md:w-[calc(100%-48px)]">
+            <div className="mx-auto mb-7 flex max-w-2xl flex-col items-center gap-2.5 text-center sm:mb-10 sm:gap-3">
+              <h2 className="m-0 font-rubik text-[24px] leading-tight sm:text-3xl md:text-4xl lg:text-[42px]">
                 Keputusan Jual Panen yang Lebih Cerdas.
               </h2>
               <div
                 aria-hidden="true"
-                className="flex w-full max-w-xs items-center gap-3 text-[#3F7F20]"
+                className="flex w-full max-w-[240px] items-center gap-3 text-[#3F7F20] sm:max-w-xs"
               >
                 <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#3F7F20]/45" />
                 <svg
@@ -593,7 +597,7 @@ export default function Beranda() {
                 </svg>
                 <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#3F7F20]/45" />
               </div>
-              <p className="m-0 max-w-lg text-balance text-base leading-relaxed text-[#3F4142] md:text-lg">
+              <p className="m-0 max-w-lg text-balance text-sm leading-relaxed text-[#3F4142] sm:text-base md:text-lg">
                 Asisten AI dari{" "}
                 <strong className="font-semibold text-[#252C24]">ZYVORA</strong>{" "}
                 untuk memetakan peluang jual transparan dengan kendali penuh di
@@ -620,20 +624,19 @@ export default function Beranda() {
                 />
               </svg>
 
-              <div className="relative grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+              <div className="relative grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
                 {PILAR.map((p, i) => (
                   <article
                     key={p.judul}
-                    className={`flex flex-col items-center gap-3 text-center ${i % 2 ? "lg:pt-8" : ""}`}
+                    className={`flex flex-col items-center gap-2.5 text-center sm:gap-3 ${i % 2 ? "lg:pt-8" : ""}`}
                   >
                     <div className="flex flex-col items-center">
                       <div
-                        className={`flex size-20 items-center justify-center rounded-[20px] border shadow-md transition-transform hover:-translate-y-1 ${p.utama ? "border-[#3F7F20] bg-[#3F7F20] text-white" : "border-[#EFEFEF] bg-white text-[#3F7F20]"}`}
+                        className={`flex size-14 items-center justify-center rounded-[16px] border shadow-md transition-transform hover:-translate-y-1 sm:size-20 sm:rounded-[20px] ${p.utama ? "border-[#3F7F20] bg-[#3F7F20] text-white" : "border-[#EFEFEF] bg-white text-[#3F7F20]"}`}
                       >
                         <svg
                           aria-hidden="true"
-                          width="38"
-                          height="38"
+                          className="h-7 w-7 sm:h-[38px] sm:w-[38px]"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
@@ -644,15 +647,15 @@ export default function Beranda() {
                           <path d={p.ikon} />
                         </svg>
                       </div>
-                      <span className="relative -mt-4 flex size-11 items-center justify-center rounded-full bg-[#252C24] text-xs font-bold text-white ring-4 ring-white">
+                      <span className="relative -mt-3 flex size-8 items-center justify-center rounded-full bg-[#252C24] text-[10.5px] font-bold text-white ring-4 ring-white sm:-mt-4 sm:size-11 sm:text-xs">
                         0{i + 1}
                       </span>
                     </div>
-                    <div className="flex min-h-36 w-full flex-col items-center gap-1 rounded-[20px] border border-[#EFEFEF]/80 bg-white/90 p-5 shadow-md backdrop-blur-md">
-                      <h3 className="m-0 font-rubik text-base leading-[23px]">
+                    <div className="flex w-full flex-1 flex-col items-center gap-1 rounded-[16px] border border-[#EFEFEF]/80 bg-white/90 p-3.5 shadow-md backdrop-blur-md sm:min-h-36 sm:rounded-[20px] sm:p-5">
+                      <h3 className="m-0 font-rubik text-[13px] leading-snug sm:text-base sm:leading-[23px]">
                         {p.judul}
                       </h3>
-                      <p className="m-0 text-[13px] leading-[21px] text-[#3F4142]">
+                      <p className="m-0 text-[11.5px] leading-snug text-[#3F4142] sm:text-[13px] sm:leading-[21px]">
                         {p.isi}
                       </p>
                     </div>
@@ -665,18 +668,18 @@ export default function Beranda() {
 
         <section
           id="cara-kerja"
-          className="relative flex flex-col justify-center overflow-hidden border-y border-[#EFEFEF] bg-[#F7F8F7] py-[52px] font-rubik text-[#252C24] md:py-16 lg:min-h-dvh lg:py-24"
+          className="relative flex flex-col justify-center overflow-hidden border-y border-[#EFEFEF] bg-[#F7F8F7] py-14 font-rubik text-[#252C24] md:py-16 lg:min-h-dvh lg:py-24"
         >
           <Hiasan />
 
-          <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px] md:w-[calc(100%-48px)]">
-            <div className="mx-auto mb-10 flex max-w-2xl flex-col items-center gap-3 text-center">
-              <h2 className="m-0 font-rubik text-3xl leading-tight md:text-4xl lg:text-[42px]">
+          <div className="relative z-10 mx-auto w-[calc(100%-24px)] max-w-[1244px] sm:w-[calc(100%-32px)] md:w-[calc(100%-48px)]">
+            <div className="mx-auto mb-7 flex max-w-2xl flex-col items-center gap-2.5 text-center sm:mb-10 sm:gap-3">
+              <h2 className="m-0 font-rubik text-[24px] leading-tight sm:text-3xl md:text-4xl lg:text-[42px]">
                 Dari Informasi Panen Menjadi Strategi Penjualan.
               </h2>
               <div
                 aria-hidden="true"
-                className="flex w-full max-w-xs items-center gap-3 text-[#3F7F20]"
+                className="flex w-full max-w-[240px] items-center gap-3 text-[#3F7F20] sm:max-w-xs"
               >
                 <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#3F7F20]/45" />
                 <svg
@@ -691,7 +694,7 @@ export default function Beranda() {
                 </svg>
                 <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#3F7F20]/45" />
               </div>
-              <p className="m-0 max-w-xl text-balance text-base leading-relaxed text-[#3F4142] md:text-lg">
+              <p className="m-0 max-w-xl text-balance text-sm leading-relaxed text-[#3F4142] sm:text-base md:text-lg">
                 Enam langkah berurutan yang memisahkan peran otomatis AI Agent
                 dengan hak persetujuan penuh di tangan petani.
               </p>
@@ -714,22 +717,21 @@ export default function Beranda() {
                   strokeDasharray="6 6"
                 />
               </svg>
-              <div className="relative grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-6 lg:gap-4">
+              <div className="relative grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-6 lg:gap-4">
                 {LANGKAH.map((l, i) => {
                   const akhir = i === 5;
                   return (
                     <article
                       key={l.judul}
-                      className={`flex flex-col items-start gap-3 lg:items-center lg:text-center ${i % 2 ? "lg:pt-24" : ""}`}
+                      className={`flex flex-row items-start gap-3 rounded-[16px] border border-[#EFEFEF] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] lg:flex-col lg:items-center lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:text-center lg:shadow-none ${i % 2 ? "lg:pt-24" : ""}`}
                     >
-                      <div className="flex items-center gap-3 lg:flex-col lg:gap-0">
+                      <div className="flex shrink-0 flex-col items-center">
                         <div
-                          className={`flex size-20 items-center justify-center rounded-[20px] border shadow-md transition-transform hover:-translate-y-1 ${akhir ? "border-[#374631] bg-[#252C24]" : "border-[#EFEFEF] bg-white"}`}
+                          className={`flex size-14 items-center justify-center rounded-[16px] border shadow-sm transition-transform hover:-translate-y-1 lg:size-20 lg:rounded-[20px] lg:shadow-md ${akhir ? "border-[#374631] bg-[#252C24]" : "border-[#EFEFEF] bg-white"}`}
                         >
                           <svg
                             aria-hidden="true"
-                            width="44"
-                            height="44"
+                            className="h-8 w-8 lg:h-11 lg:w-11"
                             viewBox="0 0 48 48"
                             fill="none"
                           >
@@ -737,25 +739,27 @@ export default function Beranda() {
                           </svg>
                         </div>
                         <span
-                          className={`relative flex size-12 flex-col items-center justify-center rounded-full leading-none text-white ring-4 ring-[#F7F8F7] lg:-mt-4 ${akhir ? "bg-[#3F7F20]" : "bg-[#252C24]"}`}
+                          className={`relative -mt-3 flex size-9 flex-col items-center justify-center rounded-full leading-none text-white ring-4 ring-white lg:-mt-4 lg:size-12 lg:ring-[#F7F8F7] ${akhir ? "bg-[#3F7F20]" : "bg-[#252C24]"}`}
                         >
-                          <b className="text-sm">0{i + 1}</b>
-                          <span className="mt-0.5 text-[9px] uppercase tracking-wider">
+                          <b className="text-[11px] lg:text-sm">0{i + 1}</b>
+                          <span className="mt-0.5 text-[7.5px] uppercase tracking-wider lg:text-[9px]">
                             step
                           </span>
                         </span>
                       </div>
-                      <span
-                        className={`rounded-full border px-3 py-1 text-xs font-semibold ${akhir ? "border-[#252C24] bg-[#252C24] text-white" : i ? "border-[#3F7F20]/30 bg-white text-[#3F7F20]" : "border-[#EFEFEF] bg-white text-[#3F4142]"}`}
-                      >
-                        {l.tag}
-                      </span>
-                      <h3 className="m-0 font-rubik text-base leading-[23px]">
-                        {l.judul}
-                      </h3>
-                      <p className="m-0 text-[13px] leading-[21px] text-[#3F4142]">
-                        {l.isi}
-                      </p>
+                      <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 lg:items-center lg:gap-2">
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold lg:px-3 lg:py-1 lg:text-xs ${akhir ? "border-[#252C24] bg-[#252C24] text-white" : i ? "border-[#3F7F20]/30 bg-white text-[#3F7F20]" : "border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142] lg:bg-white"}`}
+                        >
+                          {l.tag}
+                        </span>
+                        <h3 className="m-0 font-rubik text-[14px] leading-snug lg:text-base lg:leading-[23px]">
+                          {l.judul}
+                        </h3>
+                        <p className="m-0 text-xs leading-relaxed text-[#3F4142] lg:text-[13px] lg:leading-[21px]">
+                          {l.isi}
+                        </p>
+                      </div>
                     </article>
                   );
                 })}
@@ -766,7 +770,7 @@ export default function Beranda() {
 
         <section
           id="fitur"
-          className="relative flex flex-col justify-center overflow-hidden bg-white py-[52px] font-rubik text-[#252C24] md:py-16 lg:min-h-dvh lg:py-24"
+          className="relative flex flex-col justify-center overflow-hidden bg-white py-14 font-rubik text-[#252C24] md:py-16 lg:min-h-dvh lg:py-24"
         >
           <Image
             src="/landing/fitur.png"
@@ -780,13 +784,13 @@ export default function Beranda() {
             className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/75 to-white/15"
           />
 
-          <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px] md:w-[calc(100%-48px)]">
+          <div className="relative z-10 mx-auto w-[calc(100%-24px)] max-w-[1244px] sm:w-[calc(100%-32px)] md:w-[calc(100%-48px)]">
             <Judul
               judul="Semua yang Dibutuhkan untuk Merencanakan Penjualan Panen."
               isi="Perangkat analisis agritech terpadu untuk membaca peluang pasar, mencocokkan pembeli, dan memperkirakan biaya penjualan."
             />
 
-            <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-5">
+            <div className="grid grid-cols-1 items-start gap-3.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-x-5">
               {KARTU.map(([kategori, judul, isi, ikon], i) => {
                 const k = i % 4;
                 const warna = [
@@ -804,15 +808,15 @@ export default function Beranda() {
                 return (
                   <article
                     key={judul}
-                    className={`group relative pl-3 pt-3 ${k % 2 ? "lg:mt-10" : ""}`}
+                    className={`group relative pl-2.5 pt-2.5 sm:pl-3 sm:pt-3 ${k % 2 ? "lg:mt-10" : ""}`}
                   >
                     <span
                       aria-hidden="true"
-                      className={`absolute left-0 top-0 z-20 flex size-10 items-center justify-center rounded-full text-white ring-4 ring-white ${bulat}`}
+                      className={`absolute left-0 top-0 z-20 flex size-9 items-center justify-center rounded-full text-white ring-4 ring-white sm:size-10 ${bulat}`}
                     >
                       <svg
-                        width="18"
-                        height="18"
+                        width="17"
+                        height="17"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -823,26 +827,26 @@ export default function Beranda() {
                         <path d={ikon} />
                       </svg>
                     </span>
-                    <div className="rounded-[20px] border border-[#EFEFEF] bg-white p-2 shadow-md transition-transform group-hover:-translate-y-1">
+                    <div className="rounded-[20px] border border-[#EFEFEF] bg-white p-1.5 shadow-md transition-transform group-hover:-translate-y-1 sm:p-2">
                       <div
-                        className={`relative min-h-[216px] overflow-hidden rounded-xl p-5 pb-12 ${warna}`}
+                        className={`relative min-h-[152px] overflow-hidden rounded-xl p-4 pb-11 sm:min-h-[196px] sm:p-5 sm:pb-12 lg:min-h-[216px] ${warna}`}
                       >
-                        <span className="mb-1.5 mt-3 block text-[11px] font-semibold uppercase tracking-wider opacity-85">
+                        <span className="mb-1.5 mt-2 block text-[10.5px] font-semibold uppercase tracking-wider opacity-85 sm:mt-3 sm:text-[11px]">
                           0{i + 1} · {kategori}
                         </span>
-                        <h3 className="m-0 mb-2 font-rubik text-lg leading-snug">
+                        <h3 className="m-0 mb-1.5 font-rubik text-base leading-snug sm:mb-2 sm:text-lg">
                           {judul}
                         </h3>
-                        <p className="m-0 text-[13px] leading-relaxed opacity-90">
+                        <p className="m-0 text-xs leading-relaxed opacity-90 sm:text-[13px]">
                           {isi}
                         </p>
                         <span
                           aria-hidden="true"
-                          className="absolute bottom-0 right-0 flex size-11 items-center justify-center rounded-tl-2xl bg-white text-[#3F7F20]"
+                          className="absolute bottom-0 right-0 flex size-10 items-center justify-center rounded-tl-2xl bg-white text-[#3F7F20] sm:size-11"
                         >
                           <svg
-                            width="20"
-                            height="20"
+                            width="18"
+                            height="18"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -880,7 +884,7 @@ export default function Beranda() {
         >
           <Hiasan />
 
-          <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px] md:w-[calc(100%-48px)]">
+          <div className="relative z-10 mx-auto w-[calc(100%-24px)] max-w-[1244px] sm:w-[calc(100%-32px)] md:w-[calc(100%-48px)]">
             <Judul
               judul="AI Agent untuk Perencanaan Penjualan Hasil Panen"
               isi="AI Agent menyusun tahapan analisis, mengakses sumber data, dan mengevaluasi alternatif penjualan sebagai bahan pertimbangan petani."
@@ -916,17 +920,19 @@ export default function Beranda() {
                 warna="bg-gradient-to-br from-[#252C24] via-[#252C24] to-[#374631] text-white"
                 isi="Menyusun analisis, mengambil data pasar dan pembeli, lalu menyajikan perbandingan opsi penjualan untuk ditinjau petani."
               >
-                <dl className="m-0 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <dl className="m-0 grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2">
                   {[
                     ["Tahapan Analisis", "Sesuai Skenario"],
                     ["Sumber Data", "Harga Pasar · Cuaca"],
                     ["Hasil Simulasi", "Estimasi Data Demo"],
-                  ].map(([t, d]) => (
+                  ].map(([t, d], idx) => (
                     <div
                       key={t}
-                      className="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5"
+                      className={`rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 sm:px-3 ${
+                        idx === 2 ? "col-span-2 sm:col-span-1" : ""
+                      }`}
                     >
-                      <dt className="uppercase opacity-75">{t}</dt>
+                      <dt className="text-[10px] uppercase opacity-75 sm:text-[11px]">{t}</dt>
                       <dd className="m-0 font-semibold">{d}</dd>
                     </div>
                   ))}
@@ -991,7 +997,7 @@ export default function Beranda() {
               </Panel>
             </div>
 
-            <p className="mx-auto mb-0 mt-6 flex w-fit flex-wrap justify-center gap-3 rounded-2xl border border-[#EFEFEF] bg-white px-5 py-2 text-xs font-bold uppercase tracking-wider shadow-sm">
+            <p className="mx-auto mb-0 mt-5 flex w-fit flex-wrap justify-center gap-x-2.5 gap-y-1 rounded-2xl border border-[#EFEFEF] bg-white px-4 py-2 text-[10.5px] font-bold uppercase tracking-wider shadow-sm sm:mt-6 sm:gap-3 sm:px-5 sm:text-xs">
               <span>Pahami Polanya.</span>
               <span>Hubungkan Datanya.</span>
               <span className="text-[#3F7F20] underline underline-offset-4">
@@ -1003,21 +1009,21 @@ export default function Beranda() {
 
         <section
           id="faq"
-          className="relative flex flex-col justify-center overflow-hidden border-t border-[#EFEFEF] bg-white py-24 font-rubik text-[#252C24] md:py-28 lg:min-h-screen lg:py-32"
+          className="relative flex flex-col justify-center overflow-hidden border-t border-[#EFEFEF] bg-white py-14 font-rubik text-[#252C24] sm:py-20 md:py-24 lg:min-h-screen lg:py-32"
         >
           <Image
             src="/landing/ranting-1.jpg"
             alt=""
             width={667}
             height={374}
-            className="ayun-kanan pointer-events-none absolute -right-8 top-0 h-auto w-[260px] opacity-80 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_75%)] md:w-[460px] lg:w-[600px]"
+            className="ayun-kanan pointer-events-none absolute -right-8 top-0 h-auto w-[220px] opacity-80 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_75%)] md:w-[460px] lg:w-[600px]"
           />
           <Image
             src="/landing/ranting-2.jpg"
             alt=""
             width={667}
             height={374}
-            className="ayun pointer-events-none absolute -bottom-4 -left-10 h-auto w-[240px] -scale-x-100 opacity-70 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_75%)] md:w-[420px] lg:w-[540px]"
+            className="ayun pointer-events-none absolute -bottom-4 -left-10 h-auto w-[200px] -scale-x-100 opacity-70 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_75%)] md:w-[420px] lg:w-[540px]"
           />
 
           <Image
@@ -1025,12 +1031,12 @@ export default function Beranda() {
             alt=""
             width={667}
             height={374}
-            className="ayun pointer-events-none absolute -left-8 bottom-0 h-auto w-[260px] -scale-x-100 opacity-80 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_75%)] md:w-[460px] lg:w-[600px]"
+            className="ayun pointer-events-none absolute -left-8 bottom-0 h-auto w-[220px] -scale-x-100 opacity-80 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_75%)] md:w-[460px] lg:w-[600px]"
           />
 
           {/* <Hiasan /> */}
 
-          <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-5xl">
+          <div className="relative z-10 mx-auto w-[calc(100%-24px)] max-w-5xl sm:w-[calc(100%-32px)]">
             <Judul
               judul={"Punya Pertanyaan? Kami\nPunya Jawabannya."}
               isi="Penjelasan ringkas mengenai cara kerja Zyvoplan, peran petani, dan transparansi data yang digunakan."
@@ -1042,24 +1048,26 @@ export default function Beranda() {
                   key={tanya}
                   name="faq"
                   open={i === 0}
-                  className="group rounded-[20px] border border-[#EFEFEF] bg-white/90 px-4 py-3 shadow-sm open:border-[#57A530]/40"
+                  className="group rounded-[16px] border border-[#EFEFEF] bg-white/95 px-3.5 py-3 shadow-sm open:border-[#57A530]/40 sm:rounded-[20px] sm:px-4"
                 >
-                  <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#252C24] text-xs font-bold text-white">
+                  <summary className="flex cursor-pointer list-none items-center gap-2.5 sm:gap-3 [&::-webkit-details-marker]:hidden">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#252C24] text-[11px] font-bold text-white sm:size-8 sm:text-xs">
                       0{i + 1}
                     </span>
-                    <span className="flex-1">
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[#3F7F20]">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[#3F7F20] sm:text-[10px]">
                         {kategori}
                       </span>
-                      <span className="text-sm font-bold">{tanya}</span>
+                      <span className="block text-[13px] font-bold leading-snug sm:text-sm">
+                        {tanya}
+                      </span>
                     </span>
                     <span
                       aria-hidden="true"
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#F7F8F7] before:content-['+'] group-open:before:content-['−']"
+                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#F7F8F7] text-sm font-semibold before:content-['+'] group-open:before:content-['−']"
                     />
                   </summary>
-                  <p className="mb-0 ml-11 mt-3 border-t border-[#EFEFEF] pt-3 text-[13px] leading-relaxed text-[#3F4142]">
+                  <p className="mb-0 ml-0 mt-2.5 border-t border-[#EFEFEF] pt-2.5 text-xs leading-relaxed text-[#3F4142] sm:ml-11 sm:mt-3 sm:pt-3 sm:text-[13px]">
                     {jawab}
                   </p>
                 </details>
@@ -1069,7 +1077,7 @@ export default function Beranda() {
         </section>
         <section
           id="cta"
-          className="relative flex min-h-[78dvh] flex-col justify-center overflow-hidden border-t border-[#EFEFEF] bg-white py-12 font-rubik text-[#252C24] lg:py-20"
+          className="relative flex min-h-[56dvh] flex-col justify-center overflow-hidden border-t border-[#EFEFEF] bg-white py-14 font-rubik text-[#252C24] sm:min-h-[68dvh] lg:min-h-[78dvh] lg:py-20"
         >
           <Image
             src="/landing/cta.png"
@@ -1082,21 +1090,21 @@ export default function Beranda() {
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/75 to-white/20"
           />
-          <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px]">
+          <div className="relative z-10 mx-auto w-[calc(100%-24px)] max-w-[1244px] sm:w-[calc(100%-32px)]">
             <Judul
               judul="Mulai Kenali Cara Kerja Zyvoplan"
               isi="Lihat contoh perencanaan penjualan hasil panen dan pelajari bagaimana analisis harga pasar, informasi calon pembeli, serta estimasi biaya dapat digunakan sebagai bahan pertimbangan sebelum menjual hasil panen."
             />
-            <div className="mx-auto flex w-full max-w-sm flex-col gap-2 rounded-[20px] border border-white/75 bg-white/55 p-3 text-center text-sm font-semibold shadow-md backdrop-blur-md sm:w-fit sm:max-w-none sm:flex-row sm:rounded-full sm:p-2">
+            <div className="mx-auto flex w-full max-w-sm flex-col gap-2 rounded-[20px] border border-white/75 bg-white/65 p-2.5 text-center text-sm font-semibold shadow-md backdrop-blur-md sm:w-fit sm:max-w-none sm:flex-row sm:rounded-full sm:p-2">
               <a
                 href="#ai-agent-showcase"
-                className="rounded-full bg-[#3F7F20] px-6 py-3 text-white hover:bg-[#4A9128]"
+                className="rounded-full bg-[#3F7F20] px-6 py-3 text-white transition-colors hover:bg-[#4A9128]"
               >
                 Lihat Contoh →
               </a>
               <a
                 href="#cara-kerja"
-                className="rounded-full bg-white/75 px-6 py-3 hover:bg-white"
+                className="rounded-full bg-white/80 px-6 py-3 transition-colors hover:bg-white"
               >
                 ↗ Pelajari Cara Kerja
               </a>
@@ -1120,18 +1128,26 @@ export default function Beranda() {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-b from-[#252C24]/85 via-[#252C24]/95 to-[#252C24]"
         />
-        <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px] md:w-[calc(100%-48px)]">
-          <div className="flex flex-col justify-between gap-5 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
-            <a href="#beranda" className="flex w-fit items-center gap-2">
-              <Image src="/logo.png" alt="" width={40} height={40} className="shrink-0 rounded-full" />
+        <div className="relative z-10 mx-auto w-[calc(100%-24px)] max-w-[1244px] sm:w-[calc(100%-32px)] md:w-[calc(100%-48px)]">
+          <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:gap-5 lg:flex-row lg:items-center">
+            <a href="#beranda" className="flex w-fit items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2 ring-[#57A530]/25">
+                <Image
+                  src="/logo.png"
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="h-full w-full rounded-full object-contain"
+                />
+              </span>
               <span className="flex flex-col leading-tight">
-                <b>Zyvoplan</b>
+                <b className="text-sm sm:text-base">Zyvoplan</b>
                 <span className="text-[11px] text-white/75">by ZYVORA</span>
               </span>
             </a>
             <nav
               aria-label="Navigasi Footer"
-              className="flex flex-wrap justify-center gap-1 rounded-[20px] border border-white/15 bg-white/10 p-1.5 text-sm sm:rounded-full"
+              className="flex flex-wrap justify-center gap-1 rounded-[16px] border border-white/15 bg-white/10 p-1.5 text-xs sm:rounded-full sm:text-sm"
             >
               {[
                 ["beranda", "Beranda"],
@@ -1142,30 +1158,30 @@ export default function Beranda() {
                 <a
                   key={id}
                   href={`#${id}`}
-                  className="rounded-full px-3 py-1.5 hover:bg-white/15"
+                  className="rounded-full px-3 py-1.5 transition-colors hover:bg-white/15"
                 >
                   {nama}
                 </a>
               ))}
             </nav>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 sm:justify-start">
               <Link
                 href="/masuk"
-                className="rounded-full bg-[#3F7F20] px-5 py-2.5 text-sm font-semibold hover:bg-[#4A9128]"
+                className="flex-1 rounded-full bg-[#3F7F20] px-5 py-2.5 text-center text-sm font-semibold transition-colors hover:bg-[#4A9128] sm:flex-none"
               >
                 Mulai Sekarang →
               </Link>
               <a
                 href="#beranda"
                 aria-label="Kembali ke atas"
-                className="flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/10"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 transition-colors hover:bg-white/20"
               >
                 ↑
               </a>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between gap-4 border-b border-white/10 py-6 text-sm text-white/80 md:flex-row md:items-center">
+          <div className="flex flex-col justify-between gap-4 border-b border-white/10 py-6 text-xs text-white/80 sm:text-sm md:flex-row md:items-center">
             <p className="m-0 max-w-lg leading-relaxed">
               Zyvoplan merupakan platform berbasis AI Agent dari ZYVORA
               yang membantu petani menganalisis peluang pasar, menemukan calon
@@ -1173,13 +1189,17 @@ export default function Beranda() {
               informasi yang tersedia.
             </p>
             <div className="flex flex-wrap gap-4 font-medium">
-              <a href="#ai-agent-showcase">Contoh AI Agent</a>
-              <a href="#faq">FAQ</a>
+              <a href="#ai-agent-showcase" className="hover:text-white">
+                Contoh AI Agent
+              </a>
+              <a href="#faq" className="hover:text-white">
+                FAQ
+              </a>
               {/* <a href="#cta">Kontak</a> */}
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 pt-6 text-xs text-white/75 sm:flex-row sm:justify-between">
+          <div className="flex flex-col gap-1.5 pt-5 text-center text-[11px] text-white/75 sm:flex-row sm:justify-between sm:pt-6 sm:text-left sm:text-xs">
             <p className="m-0">
               © 2026 Zyvoplan by ZYVORA. Tech League 2026, GDGoC IPB.
             </p>

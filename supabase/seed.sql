@@ -1,4 +1,4 @@
--- ZYVORA · AgriTrade Agent
+-- ZYVORA · Zyvoplan
 -- Data SINTETIS untuk demo. Simpan sebagai: supabase/seed.sql
 -- Jalankan SETELAH 0001_init.sql. Aman dijalankan ulang (idempotent).
 -- Semua nama adalah fiktif dan diberi label (dummy). Jangan pakai data nyata.
