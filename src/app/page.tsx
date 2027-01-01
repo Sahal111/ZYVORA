@@ -3,10 +3,10 @@ import Link from "next/link";
 import { NavLanding } from "@/components/NavLanding";
 
 const FITUR = [
-  ["⌘", "Autonomous Planning"],
-  ["ϟ", "Dynamic Tool Calling"],
-  ["◎", "Smart Buyer Matching"],
-  ["↗", "Estimasi Biaya & Margin"],
+  ["⌘", "Perencanaan Otomatis"],
+  ["ϟ", "Pengambilan Data Otomatis"],
+  ["◎", "Pencocokan Pembeli"],
+  ["↗", "Estimasi Biaya"],
   ["✓", "Kendali Penuh Petani"],
 ];
 
@@ -185,7 +185,7 @@ const LANGKAH = [
     ),
   },
   {
-    tag: "Human-in-the-loop",
+    tag: "Keputusan di Petani",
     judul: "Petani Meninjau dan Menyetujui Penawaran",
     isi: "Petani tetap memegang kendali untuk menyetujui atau menolak tindakan penjualan.",
     ikon: (
@@ -285,49 +285,49 @@ function Hiasan() {
 const KARTU = [
   [
     "Perencanaan",
-    "AI Agent Assistant",
-    "Menyusun rencana kerja, memilih tools, dan mengevaluasi hasil analisis.",
+    "Asisten AI Agent",
+    "Menyusun rencana kerja, memilih alat bantu, dan mengevaluasi hasil analisis.",
     "M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z",
   ],
   [
     "Harga Pasar",
-    "Market Price Insights",
+    "Referensi Harga Pasar",
     "Menampilkan referensi harga berdasarkan komoditas, wilayah, sumber, dan periode.",
     "M3 17l6-6 4 4 8-8M15 7h6v6",
   ],
   [
     "Pencarian",
-    "Buyer Discovery",
+    "Cari Calon Pembeli",
     "Menemukan calon pembeli dari sumber publik dan jaringan pembeli.",
     "M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4",
   ],
   [
     "Tinjauan",
-    "Buyer Review",
+    "Tinjau Calon Pembeli",
     "Mencatat hasil tinjauan petani terhadap setiap calon pembeli.",
     "M5 3h14v18H5zM9 12l2 2 4-4",
   ],
   [
     "Penawaran",
-    "Offer Drafting",
+    "Draf Penawaran",
     "Menyusun draf penawaran dari hasil panen untuk calon pembeli yang dipilih.",
     "M5 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21c0-4 3-6 6-6s5 1 5 3M15 12l2 2 4-4",
   ],
   [
-    "Estimasi Margin",
-    "Cost & Profit Estimation",
+    "Estimasi Biaya",
+    "Perkiraan Biaya & Hasil",
     "Membandingkan estimasi nilai penjualan dan biaya berdasarkan data yang tersedia.",
     "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 6v12M15 9h-4.500a1.500 1.500 0 0 0 0 3h3a1.500 1.500 0 0 1 0 3H9",
   ],
   [
     "Cuaca Lahan",
-    "Weather Insights",
+    "Prakiraan Cuaca",
     "Menyediakan informasi prakiraan cuaca untuk membantu perencanaan panen dan distribusi.",
     "M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.500 1.500A3.300 3.300 0 0 0 7 18z",
   ],
   [
-    "Human-in-the-loop",
-    "Farmer Approval",
+    "Keputusan di Petani",
+    "Persetujuan Petani",
     "Memberikan kendali kepada petani untuk menyetujui tindakan penting.",
     "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
   ],
@@ -365,19 +365,19 @@ const TANYA = [
     "Bagian demonstrasi di halaman ini hanya contoh tampilan dengan data simulasi. Untuk mencoba AI Agent, daftar atau masuk ke akun, lalu buka menu AI Agent.",
   ],
   [
-    "Buyer Network",
+    "Jaringan Pembeli",
     "Dari mana calon pembeli diperoleh?",
     "Zyvoplan dirancang untuk menemukan calon pembeli melalui informasi bisnis yang tersedia secara publik. Aplikasi belum memverifikasi informasi tersebut, sehingga petani perlu memeriksanya sendiri.",
   ],
   [
-    "Buyer Network",
+    "Jaringan Pembeli",
     "Apakah semua calon pembeli dapat langsung menerima penawaran?",
     "Tidak. Calon pembeli yang ditandai Tidak Berminat tidak dapat ditawari. AI Agent juga mensyaratkan kontak untuk menyusun draf, sedangkan formulir penawaran manual tidak. Aplikasi belum memverifikasi identitas atau kebutuhan pembeli, jadi periksa sendiri sebelum bertransaksi.",
   ],
   [
-    "Buyer Network",
+    "Jaringan Pembeli",
     "Apakah AI Agent dapat mengirim penawaran tanpa persetujuan petani?",
-    "Tidak. Penawaran harus ditinjau dan memperoleh persetujuan petani sebelum dikirim. Pengiriman juga harus memenuhi ketentuan komunikasi dan persyaratan operasional yang berlaku.",
+    "Tidak. Penawaran harus ditinjau dan memperoleh persetujuan petani sebelum dikirim. Petani mengirimnya sendiri lewat WhatsApp atau email. Pengiriman juga harus memenuhi ketentuan komunikasi dan persyaratan operasional yang berlaku.",
   ],
 ];
 
@@ -434,11 +434,11 @@ function Panel({
 
 const JAMINAN = [
   {
-    judul: "Angka uang datang dari server",
+    judul: "Angka dihitung sistem",
     isi: "Model bahasa hanya menyampaikan. Harga, ongkos, dan peringkat dihitung kode yang bisa diuji, lalu ditampilkan apa adanya.",
   },
   {
-    judul: "Pengiriman tidak bisa dilewati",
+    judul: "Persetujuan tidak bisa dilewati",
     isi: "Gerbang persetujuan ada di server, bukan di instruksi model. Bila harga diubah, persetujuan lama otomatis batal.",
   },
   {
@@ -507,7 +507,7 @@ export default function Beranda() {
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-2 uppercase tracking-wider">
                   <span className="size-3 rounded-full bg-[#57A530]" />
-                  Agent Plan Preview
+                  Contoh Rencana Agent
                 </span>
                 <span className="rounded-full bg-white/15 px-3 py-1">DEMO</span>
               </div>
@@ -515,7 +515,7 @@ export default function Beranda() {
                 <p className="m-0 text-xs text-white/80">Instruksi Petani:</p>
                 <p className="m-0 mt-2 text-sm font-medium leading-snug">
                   “Rencanakan penjualan 1,8 ton Cabai Rawit Merah di Garut
-                  dengan margin bersih terbaik.”
+                  dengan perkiraan hasil bersih terbaik.”
                 </p>
               </div>
               <ul className="m-0 list-none divide-y divide-white/10 p-0 text-xs">
@@ -533,7 +533,7 @@ export default function Beranda() {
                 </li>
                 <li className="flex justify-between gap-2 py-1.5">
                   3. Menunggu Persetujuan Petani
-                  <span className="text-white/85">Human-in-the-loop</span>
+                  <span className="text-white/85">Keputusan di Petani</span>
                 </li>
               </ul>
             </article>
@@ -783,7 +783,7 @@ export default function Beranda() {
           <div className="relative z-10 mx-auto w-[calc(100%-32px)] max-w-[1244px] md:w-[calc(100%-48px)]">
             <Judul
               judul="Semua yang Dibutuhkan untuk Merencanakan Penjualan Panen."
-              isi="Perangkat analisis agritech terpadu untuk membaca peluang pasar, mencocokkan pembeli, dan menjaga margin panen."
+              isi="Perangkat analisis agritech terpadu untuk membaca peluang pasar, mencocokkan pembeli, dan memperkirakan biaya penjualan."
             />
 
             <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-5">
@@ -936,7 +936,7 @@ export default function Beranda() {
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               <Panel
-                label="Kemampuan 1 · Planning"
+                label="Kemampuan 1 · Perencanaan"
                 judul="Penyusunan Rencana Analisis"
                 ikon="✦"
                 bulat="bg-[#3F7F20]"
@@ -949,7 +949,7 @@ export default function Beranda() {
                 </ul>
               </Panel>
               <Panel
-                label="Kemampuan 2 · Tool Calling"
+                label="Kemampuan 2 · Ambil Data"
                 judul="Integrasi dan Pengambilan Data"
                 ikon="⚙"
                 bulat="bg-[#252C24]"
@@ -970,7 +970,7 @@ export default function Beranda() {
                 </ul>
               </Panel>
               <Panel
-                label="Kemampuan 3 · Evaluation"
+                label="Kemampuan 3 · Evaluasi"
                 judul="Evaluasi Alternatif Penjualan"
                 ikon="✓"
                 bulat="bg-[#374631]"
@@ -982,7 +982,7 @@ export default function Beranda() {
                     <span className="block uppercase opacity-75">
                       Validasi Akhir
                     </span>
-                    <b>Margin &amp; Tujuan Terbaik</b>
+                    <b>Perkiraan Hasil &amp; Tujuan</b>
                   </div>
                   <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#252C24]">
                     Siap Disetujui
@@ -1184,7 +1184,7 @@ export default function Beranda() {
               © 2026 Zyvoplan by ZYVORA. Tech League 2026, GDGoC IPB.
             </p>
             <p className="m-0">
-              Prakiraan cuaca: BMKG.Harga: WFP dan Badan Pangan Nasional.
+              Prakiraan cuaca: BMKG. Harga: WFP dan Badan Pangan Nasional.
             </p>
           </div>
         </div>
