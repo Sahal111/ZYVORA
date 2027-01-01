@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bacaPersetujuan, bersihkanJawaban, lengkapiJawaban, ekstrakPeringkat, bacaHarga } from "./sambung";
+import { bacaPersetujuan, bersihkanJawaban, lengkapiJawaban, ekstrakPeringkat, bacaHarga, ringkasLangkah } from "./sambung";
 
 describe("bersihkanJawaban", () => {
   it("membuang markdown tebal, miring, dan butir bintang", () => {
@@ -99,5 +99,32 @@ describe("lengkapiJawaban", () => {
     expect(lengkapiJawaban("Berikut perbandingannya:", p)).toContain("• Kota Sorong: Rp67.400/kg");
     expect(lengkapiJawaban("Selesai.", p)).toBe("Selesai.");
     expect(lengkapiJawaban("Berikut:", null)).toBe("Berikut:");
+  });
+});
+
+describe("ringkasLangkah", () => {
+  it("membedakan komoditas, menggabung duplikat identik, dan mengabaikan galat", () => {
+    const steps = [
+      { kind: "tool_result", tool_name: "get_farmer_profile", args: {}, result: { response: { output: {} } } },
+      { kind: "tool_result", tool_name: "get_price_snapshot", args: { commodity: "Bawang Merah" }, result: { response: { output: {} } } },
+      { kind: "tool_result", tool_name: "get_price_snapshot", args: { commodity: "Beras SPHP" }, result: { response: { output: {} } } },
+      { kind: "tool_result", tool_name: "get_price_snapshot", args: { commodity: "bawang merah" }, result: { response: { output: {} } } },
+      { kind: "tool_result", tool_name: "get_price_snapshot", args: { commodity: "Cabai" }, result: { response: { error: "gagal" } } },
+      { kind: "tool_result", tool_name: "create_offer_draft", args: { commodity: "Beras SPHP" }, result: { response: { output: { buyer: "Toko A" } } } },
+    ];
+    expect(ringkasLangkah(steps)).toEqual([
+      { nama: "profil petani", jumlah: 1 },
+      { nama: "harga pasar", detail: "Bawang Merah", jumlah: 2 },
+      { nama: "harga pasar", detail: "Beras SPHP", jumlah: 1 },
+      { nama: "draf penawaran", detail: "Toko A", jumlah: 1 },
+    ]);
+  });
+
+  it("menggabung langkah tanpa argumen yang berulang menjadi ×N", () => {
+    const steps = [
+      { kind: "tool_result", tool_name: "get_price_snapshot", result: { response: { output: {} } } },
+      { kind: "tool_result", tool_name: "get_price_snapshot", result: { response: { output: {} } } },
+    ];
+    expect(ringkasLangkah(steps)).toEqual([{ nama: "harga pasar", jumlah: 2 }]);
   });
 });

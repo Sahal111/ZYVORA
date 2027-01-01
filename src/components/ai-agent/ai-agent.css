@@ -22,24 +22,310 @@
 .glass-frost-active { background: rgba(226,244,214,.85); backdrop-filter: blur(16px); border: 1px solid rgba(87,165,48,.55); box-shadow: 0 10px 28px -6px rgba(37,44,36,.22); }
 .agen :is(h1, h2, h3) { font-family: inherit; }
 
-/* Pin meniru pin 3D diorama: kepala bola, titik krem, ujung kerucut, cincin di tanah. */
-.peniti .pin { position: absolute; left: -17px; top: -50px; width: 34px; height: 50px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; font-weight: 700; }
-.peniti .pin::before { content: ""; position: absolute; left: 3px; bottom: -5px; width: 28px; height: 10px; border-radius: 50%; border: 3px solid var(--w); animation: denyut 1.45s ease-out infinite; }
-.peniti .pin::after { content: ""; position: absolute; left: 6px; top: 25px; width: 22px; height: 25px; background: linear-gradient(90deg, color-mix(in srgb, var(--w) 75%, #fff), var(--w) 45%, color-mix(in srgb, var(--w) 65%, #000)); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.peniti .pin span { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #fff4dc 0 46%, transparent 49%), radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--w) 55%, #fff), var(--w) 55%, color-mix(in srgb, var(--w) 65%, #000)); color: #121315; font-size: 10px; filter: drop-shadow(0 4px 5px rgba(18,19,21,.35)); transition: scale .15s; }
-.peniti .pin:hover span, .peniti .pin:focus-visible span { scale: 1.2; }
-.peniti .pin:not(.pin-lahan) { animation: muncul .4s ease-out var(--tunda) backwards; }
-.peniti .pin-grup span { outline: 4px solid color-mix(in srgb, var(--w) 35%, transparent); }
-.peniti .pin-kira span { border: 2px dashed #fff; }
-.peniti .pin-lahan { z-index: 2; }
-.peniti .pin-tinggi { top: -96px; height: 96px; }
-.peniti .pin-tinggi::after { left: 14px; width: 6px; height: 71px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.nama { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 9.5px; font-weight: 600; line-height: 1; padding: 3px 6px; border-radius: 99px; background: rgba(255,255,255,.82); color: #173b2c; box-shadow: 0 1px 3px rgba(0,20,40,.18); }
+/* Pin arsitektural modern: cakram matte datar berbingkai putih tipis + batang rambut presisi ke titik koordinat. */
+.peniti .pin {
+  position: absolute;
+  left: -16px;
+  top: -42px;
+  width: 32px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+}
+/* Cincin halus hanya pada pin lahan sebagai penanda pusat petani (tenang, tidak mencolok). */
+.peniti .pin::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 18px;
+  height: 7px;
+  margin-left: -9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--w);
+  opacity: 0;
+  pointer-events: none;
+}
+.peniti .pin-lahan::before {
+  width: 24px;
+  height: 9px;
+  margin-left: -12px;
+  animation: denyut-halus 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+/* Batang vertikal tipis presisi (menggantikan kerucut tebal). */
+.peniti .pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, var(--w) 0%, color-mix(in srgb, var(--w) 65%, #161917) 100%);
+  box-shadow: 0 1px 2px rgba(18, 19, 21, 0.18);
+}
+.peniti .pin span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  border-radius: 9999px;
+  background: var(--w);
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(18, 19, 21, 0.22), 0 1px 2px rgba(18, 19, 21, 0.12);
+  transition: transform 180ms cubic-bezier(0.2, 0.85, 0.25, 1.25), box-shadow 180ms ease;
+}
+.peniti .pin:hover span,
+.peniti .pin:focus-visible span {
+  transform: scale(1.14) translateY(-2px);
+  box-shadow: 0 8px 18px rgba(18, 19, 21, 0.28), 0 0 0 4px color-mix(in srgb, var(--w) 22%, transparent);
+}
+.peniti .pin:not(.pin-lahan) {
+  animation: muncul-pin 420ms cubic-bezier(0.2, 0.85, 0.25, 1.15) var(--tunda) backwards;
+}
+.peniti .pin-grup span {
+  width: 30px;
+  height: 30px;
+  font-size: 10.5px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--w) 18%, transparent), 0 5px 14px rgba(18, 19, 21, 0.24);
+}
+.peniti .pin-kira span {
+  outline: 1.5px dashed var(--w);
+  outline-offset: 2px;
+}
+.peniti .pin-lahan {
+  z-index: 2;
+}
+.peniti .pin-lahan span {
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--w) 20%, transparent), 0 6px 16px rgba(18, 19, 21, 0.26);
+}
+.peniti .pin-tinggi {
+  top: -78px;
+  height: 78px;
+}
+.peniti .pin-tinggi::after {
+  top: 28px;
+}
+.nama { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 9.5px; font-weight: 600; line-height: 1; padding: 3.5px 7px; border-radius: 99px; background: rgba(255,255,255,.90); color: #161917; border: 1px solid rgba(229,232,227,.95); box-shadow: 0 2px 6px rgba(22,25,23,.10); backdrop-filter: blur(4px); }
 /* titik kecil di koordinat kota, supaya jelas nama itu milik titik yang mana */
-.nama-kota::before { content: ""; position: absolute; left: calc(50% - 2.5px); top: -9px; width: 5px; height: 5px; border-radius: 50%; background: #173b2c; box-shadow: 0 0 0 1.5px #fff; }
-.nama-pusat { background: #5b2bd6; color: #fff; font-size: 11px; }
+.nama-kota::before { content: ""; position: absolute; left: calc(50% - 2.5px); top: -9px; width: 5px; height: 5px; border-radius: 50%; background: #161917; box-shadow: 0 0 0 1.5px #fff; }
+.nama-pusat { background: #161917; color: #9BE08A; border: 1px solid rgba(87,165,48,.40); font-size: 10px; padding: 4px 8px; box-shadow: 0 4px 12px rgba(22,25,23,.20); }
 .nama-pusat::before { display: none; }
-@keyframes muncul { from { opacity: 0; } }
-@keyframes denyut { from { scale: .8; opacity: .8; } to { scale: 1.9; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .peniti * , .peniti .pin, .peniti *::before, .peniti *::after { animation: none !important; } }
+
+/* Callout hasil tool (harga/cuaca/draf) di atas peta: kaca putih ringan selaras label kota, Obsidian hanya untuk peringkat #1. */
+.peta-callout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3.5px 9px 3.5px 7px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 1.15;
+  color: #161917;
+  background: rgba(255, 255, 255, 0.93);
+  border: 1px solid rgba(229, 232, 227, 0.95);
+  box-shadow: 0 5px 14px rgba(18, 19, 21, 0.11), 0 1px 2px rgba(18, 19, 21, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.peta-callout.is-utama {
+  background: #161917;
+  color: #ffffff;
+  border-color: rgba(87, 165, 48, 0.45);
+  box-shadow: 0 8px 20px rgba(18, 19, 21, 0.22);
+}
+.peta-callout.is-galat {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(224, 79, 71, 0.4);
+}
+.peta-callout-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+.peta-callout-label {
+  font-weight: 500;
+  color: #525652;
+}
+.peta-callout.is-utama .peta-callout-label {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+}
+.peta-callout-sep {
+  width: 1px;
+  height: 10px;
+  background: #E5E8E3;
+  flex-shrink: 0;
+}
+.peta-callout.is-utama .peta-callout-sep {
+  background: rgba(255, 255, 255, 0.22);
+}
+.peta-callout-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #161917;
+}
+.peta-callout.is-utama .peta-callout-val {
+  color: #9BE08A;
+}
+.peta-callout.is-galat .peta-callout-val {
+  color: #B3261E;
+}
+@keyframes denyut-halus {
+  0% { scale: 0.75; opacity: 0.65; }
+  100% { scale: 2.15; opacity: 0; }
+}
+
+/* Animasi AI Agent bekerja (selaras Obsidian #161917 + emerald #57A530 / #9BE08A). */
+.agent-scan-beam {
+  position: relative;
+  overflow: hidden;
+}
+.agent-scan-beam::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, transparent 0%, #57A530 30%, #9BE08A 50%, #57A530 70%, transparent 100%);
+  background-size: 200% 100%;
+  animation: agent-beam 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+.agent-wave-bar {
+  display: inline-block;
+  width: 2.5px;
+  border-radius: 9999px;
+  background: #9BE08A;
+  animation: agent-wave 1.05s ease-in-out infinite;
+}
+.agent-wave-bar:nth-child(2) { animation-delay: 0.16s; }
+.agent-wave-bar:nth-child(3) { animation-delay: 0.32s; }
+.agent-mascot-radar::before,
+.agent-mascot-radar::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 18px;
+  border: 2px solid #57A530;
+  pointer-events: none;
+  animation: mascot-ring 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+.agent-mascot-radar::after { animation-delay: 0.85s; }
+.agent-eye-scan {
+  animation: eye-think 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.agent-thought-bob {
+  animation: thought-bob 2.4s ease-in-out infinite;
+}
+.agent-thought-orb {
+  animation: thought-orb-pulse 1.8s ease-in-out infinite;
+}
+.agent-sat-1 {
+  animation: thought-sat-drift 2.6s ease-in-out infinite;
+}
+.agent-sat-2 {
+  animation: thought-sat-drift 3.1s ease-in-out 0.45s infinite;
+}
+.agent-sat-3 {
+  animation: thought-sat-drift 2.8s ease-in-out 0.9s infinite;
+}
+.agent-shimmer {
+  background: linear-gradient(90deg, #F6F8F5 25%, #EBF5E9 50%, #F6F8F5 75%);
+  background-size: 220% 100%;
+  animation: agent-shimmer-slide 1.35s ease-in-out infinite;
+}
+.agent-panel-in {
+  animation: agent-panel-slide 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes muncul-pin {
+  from { opacity: 0; scale: 0.65; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes denyut {
+  0% { scale: .82; opacity: .88; }
+  100% { scale: 2.05; opacity: 0; }
+}
+@keyframes agent-beam {
+  0% { background-position: 140% 0; }
+  100% { background-position: -140% 0; }
+}
+@keyframes agent-wave {
+  0%, 100% { height: 4px; opacity: 0.65; }
+  50% { height: 11px; opacity: 1; }
+}
+@keyframes mascot-ring {
+  0% { scale: 0.96; opacity: 0.75; }
+  100% { scale: 1.38; opacity: 0; }
+}
+@keyframes eye-think {
+  0%, 100% { transform: translate(-4px, 0px) scaleY(1); }
+  28% { transform: translate(-4px, -2px) scaleY(1); }
+  45% { transform: translate(3px, -2px) scaleY(1); }
+  52% { transform: translate(3px, -2px) scaleY(0.18); }
+  58% { transform: translate(3px, -2px) scaleY(1); }
+  78% { transform: translate(-3px, 1px) scaleY(1); }
+}
+@keyframes thought-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes thought-orb-pulse {
+  0%, 100% { transform: scale(0.88); opacity: 0.75; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+@keyframes thought-sat-drift {
+  0%, 100% { transform: translateY(0) scale(0.94); opacity: 0.85; }
+  50% { transform: translateY(-5px) scale(1.06); opacity: 1; }
+}
+@keyframes agent-shimmer-slide {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes agent-panel-slide {
+  from { opacity: 0; transform: translateX(12px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@media (max-width: 1279px) {
+  @keyframes agent-panel-slide {
+    from { opacity: 0; transform: translateY(8px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peniti *, .peniti .pin, .peniti *::before, .peniti *::after,
+  .agent-scan-beam::before, .agent-wave-bar,
+  .agent-mascot-radar::before, .agent-mascot-radar::after,
+  .agent-eye-scan, .agent-thought-bob, .agent-thought-orb,
+  .agent-sat-1, .agent-sat-2, .agent-sat-3,
+  .agent-shimmer, .agent-panel-in {
+    animation: none !important;
+  }
+}
 .peniti circle { stroke: #fff; stroke-width: 2; }

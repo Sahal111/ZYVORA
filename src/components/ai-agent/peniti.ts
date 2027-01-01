@@ -2,7 +2,7 @@
 import type * as T from "three";
 import type { Tahap } from "@/lib/matching";
 
-export const WARNA: Record<string, string> = { lahan: "#5b2bd6", prospect: "#7A817A", qualified: "#2F80ED", verified: "#8B5CF6", active: "#2E9E1F", riwayat: "#D98E04", tidak_aktif: "#C62828" };
+export const WARNA: Record<string, string> = { lahan: "#4F46E5", prospect: "#64748B", qualified: "#2563EB", verified: "#7C3AED", active: "#2E9E1F", riwayat: "#D98E04", tidak_aktif: "#B3261E" };
 export type Penanda = { pos: T.Vector3; jenis: Tahap | "lahan"; riwayat?: boolean; baris: string[] };
 
 const NS = "http://www.w3.org/2000/svg";
@@ -36,12 +36,12 @@ export function buatPeniti(wadah: HTMLElement, semua: Penanda[], kamera: T.Camer
       const { x, y } = g;
       const dekat = [...rumah].sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
       const jenis = g.isi.every((p) => p.jenis === g.isi[0].jenis) ? g.isi[0].jenis : "campur";
-      const warna = WARNA[jenis] ?? "#121315";
+      const warna = WARNA[jenis] ?? "#161917";
       // titik bulat = koordinat asli; tidak ikut digeser
       const titik = document.createElementNS(NS, "circle");
       titik.setAttribute("cx", String(g.x));
       titik.setAttribute("cy", String(g.y));
-      titik.setAttribute("r", "4.5");
+      titik.setAttribute("r", "3.5");
       titik.setAttribute("fill", warna);
       garis.push(titik);
       const n = g.isi.length;
@@ -52,10 +52,31 @@ export function buatPeniti(wadah: HTMLElement, semua: Penanda[], kamera: T.Camer
         b.type = "button";
         b.className = `pin ${g.lahan ? "pin-lahan" : ""} ${n > 1 ? "pin-grup" : ""} ${g.isi.every((p) => p.baris.at(-1)?.startsWith("Posisi")) ? "pin-kira" : ""}`;
         b.style.setProperty("--w", warna);
-        b.style.setProperty("--tunda", `${Math.min(baru.size * 0.15, 2)}s`); // muncul satu per satu
-        const t = document.createElement("span"); // kepala pin
-        // textContent: nama usaha berasal dari luar
-        t.textContent = n > 1 ? String(n) : g.lahan ? "⌂" : g.isi[0].baris[0].slice(0, 2).toUpperCase();
+        b.style.setProperty("--tunda", `${Math.min(baru.size * 0.12, 1.5)}s`); // muncul satu per satu
+        const t = document.createElement("span"); // kepala pin cakram datar modern
+        if (n > 1) {
+          t.textContent = String(n);
+        } else if (g.lahan) {
+          const ikon = document.createElementNS(NS, "svg");
+          ikon.setAttribute("width", "13");
+          ikon.setAttribute("height", "13");
+          ikon.setAttribute("viewBox", "0 0 24 24");
+          ikon.setAttribute("fill", "none");
+          ikon.setAttribute("stroke", "currentColor");
+          ikon.setAttribute("stroke-width", "2.4");
+          ikon.setAttribute("stroke-linecap", "round");
+          ikon.setAttribute("stroke-linejoin", "round");
+          ikon.setAttribute("aria-hidden", "true");
+          const p1 = document.createElementNS(NS, "path");
+          p1.setAttribute("d", "m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z");
+          const p2 = document.createElementNS(NS, "polyline");
+          p2.setAttribute("points", "9 22 9 13 15 13 15 22");
+          ikon.append(p1, p2);
+          t.append(ikon);
+        } else {
+          // textContent: nama usaha berasal dari luar
+          t.textContent = g.isi[0].baris[0].slice(0, 2).toUpperCase();
+        }
         b.append(t);
         b.title = n > 1 ? `${n} titik` : g.isi[0].baris[0];
         b.setAttribute("aria-label", b.title);

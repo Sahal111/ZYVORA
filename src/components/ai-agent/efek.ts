@@ -2,7 +2,7 @@
 import * as T from "three";
 import type { Aktivitas, Kunci } from "./aktivitas";
 
-const WARNA = { bekerja: "#57A530", menunggu: "#D98E04", selesai: "#57A530", gagal: "#C62828", diam: "#57A530" };
+const WARNA = { bekerja: "#57A530", menunggu: "#F2A413", selesai: "#57A530", gagal: "#E04F47", diam: "#57A530" };
 const LAMA_SELESAI = 8; // detik sebelum sorotan sukses memudar
 
 export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) => T.Vector3 | null, tujuan: T.Vector3[]) {
@@ -22,7 +22,7 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
     k.fillRect(0, 0, 64, 64);
     return new T.CanvasTexture(c);
   };
-  const inti = sinar([[0, "#fff"], [0.18, "#bff6ff"], [0.4, "rgba(0,183,255,.95)"], [0.7, "rgba(99,60,255,.2)"], [1, "rgba(99,60,255,0)"]]);
+  const inti = sinar([[0, "#ffffff"], [0.2, "#9BE08A"], [0.46, "rgba(87,165,48,0.92)"], [0.76, "rgba(61,139,64,0.22)"], [1, "rgba(22,25,23,0)"]]);
   let mulai: number | null = null;
   let fase: Aktivitas["fase"] = "diam";
 
@@ -58,12 +58,19 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
 
       const cincin = new T.Mesh(cincinGeo, bahan(warna));
       cincin.position.copy(di).y += 0.04;
-      grup.add(cincin);
+      const cincin2 = new T.Mesh(cincinGeo, bahan(warna, 0.7));
+      cincin2.position.copy(di).y += 0.045;
+      grup.add(cincin, cincin2);
       gerak.push((_t, umur, bergerak) => {
-        cincin.visible = umur >= tunda;
-        const d = bergerak ? ((umur - tunda) * 0.7) % 1 : 0.3;
-        cincin.scale.setScalar(1 + d * 1.6);
-        cincin.material.opacity = 1 - d * 0.85;
+        const aktif = umur >= tunda;
+        cincin.visible = aktif;
+        cincin2.visible = aktif && bergerak;
+        const d = bergerak ? ((umur - tunda) * 0.65) % 1 : 0.3;
+        cincin.scale.setScalar(1 + d * 1.9);
+        cincin.material.opacity = (1 - d) * 0.9;
+        const d2 = bergerak ? ((umur - tunda + 0.5) * 0.65) % 1 : 0;
+        cincin2.scale.setScalar(1 + d2 * 1.9);
+        cincin2.material.opacity = (1 - d2) * 0.55;
       });
 
       if (s.garis && lahan && di.distanceTo(lahan) > 0.05) {
@@ -106,10 +113,36 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
       // label dibatasi supaya peta tidak penuh
       if (s.label && label.length < 5) {
         const el = document.createElement("span");
-        el.textContent = s.label;
-        el.className = "absolute left-0 top-0 whitespace-nowrap rounded-lg border border-[#57A530]/40 bg-white/90 px-2 py-1 text-[10px] font-semibold text-[#121315] shadow-md";
+        el.className = `peta-callout${s.utama ? " is-utama" : ""}${s.galat ? " is-galat" : ""}`;
+        const dot = document.createElement("span");
+        dot.className = "peta-callout-dot";
+        dot.setAttribute("aria-hidden", "true");
+        if (s.galat) dot.style.backgroundColor = "#E04F47";
+        else if (s.hujan) dot.style.backgroundColor = "#3B82F6";
+        else if (a.fase === "menunggu") dot.style.backgroundColor = "#F2A413";
+        else dot.style.backgroundColor = s.utama ? "#9BE08A" : "#57A530";
+        el.appendChild(dot);
+
+        const idx = s.label.indexOf(" · ");
+        if (idx > -1) {
+          const kiri = document.createElement("span");
+          kiri.className = "peta-callout-label";
+          kiri.textContent = s.label.slice(0, idx);
+          const sep = document.createElement("span");
+          sep.className = "peta-callout-sep";
+          sep.setAttribute("aria-hidden", "true");
+          const kanan = document.createElement("span");
+          kanan.className = "peta-callout-val";
+          kanan.textContent = s.label.slice(idx + 3);
+          el.append(kiri, sep, kanan);
+        } else {
+          const teks = document.createElement("span");
+          teks.className = "peta-callout-val";
+          teks.textContent = s.label;
+          el.appendChild(teks);
+        }
         lapisan.appendChild(el);
-        label.push({ el, di: di.clone().setY(di.y + 0.9) });
+        label.push({ el, di: di.clone().setY(di.y + 1.0) });
       }
     });
   }
@@ -126,9 +159,9 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
       const kurva = new T.QuadraticBezierCurve3(lahan, tengah, di);
       const garis = new T.Line(
         new T.BufferGeometry().setFromPoints(kurva.getPoints(60)),
-        new T.LineBasicMaterial({ color: "#1e9bff", transparent: true, opacity: 0.45, toneMapped: false }),
+        new T.LineBasicMaterial({ color: "#57A530", transparent: true, opacity: 0.42, toneMapped: false }),
       );
-      const ekor = Array.from({ length: 30 }, () => new T.Sprite(new T.SpriteMaterial({ map: inti, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })));
+      const ekor = Array.from({ length: 24 }, () => new T.Sprite(new T.SpriteMaterial({ map: inti, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })));
       grup.add(garis, ...ekor);
       gerak.push((t, _u, bergerak, kamera) => {
         const u = (t * 0.35 + i * 0.37) % 1, besar = kamera.position.distanceTo(di) * 0.022;
@@ -166,9 +199,9 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
         .sort((a, b) => b.y - a.y);
       taruh.forEach((a, i) => {
         for (let lagi = true; lagi; ) {
-          const b = taruh.slice(0, i).find((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y > b.y - b.h - 2 && a.y - a.h - 2 < b.y);
+          const b = taruh.slice(0, i).find((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y > b.y - b.h - 5 && a.y - a.h - 5 < b.y);
           lagi = !!b;
-          if (b) a.y = b.y - b.h - 2;
+          if (b) a.y = b.y - b.h - 5;
         }
         a.el.style.transform = `translate(${a.x}px, ${a.y}px) translate(-50%, -100%)`;
       });

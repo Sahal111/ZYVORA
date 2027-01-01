@@ -49,6 +49,36 @@ export function ekstrakPeringkat(steps: any[]) {
   return o && Array.isArray(o.ranking) ? o : null;
 }
 
+export type ItemLangkah = { nama: string; detail?: string; jumlah: number };
+
+// Ringkas langkah tool nyata: sertakan komoditas/pembeli bila ada dan gabung langkah identik dengan penanda ×N.
+export function ringkasLangkah(steps: any[]): ItemLangkah[] {
+  const hasil: ItemLangkah[] = [];
+  const indeks = new Map<string, number>();
+  for (const s of steps) {
+    if (s.kind !== "tool_result" || s.result?.response?.error) continue;
+    const nama = NAMA_TOOL[s.tool_name] ?? String(s.tool_name ?? "");
+    if (!nama) continue;
+    const mentahDetail =
+      s.tool_name === "create_offer_draft"
+        ? (s.result?.response?.output?.buyer ?? s.args?.commodity)
+        : s.args?.commodity;
+    const detail =
+      typeof mentahDetail === "string" && mentahDetail.trim()
+        ? mentahDetail.trim()
+        : undefined;
+    const kunci = `${nama}\0${(detail ?? "").toLowerCase()}`;
+    const ada = indeks.get(kunci);
+    if (ada !== undefined) {
+      hasil[ada].jumlah += 1;
+    } else {
+      indeks.set(kunci, hasil.length);
+      hasil.push({ nama, ...(detail ? { detail } : {}), jumlah: 1 });
+    }
+  }
+  return hasil;
+}
+
 export const PILL = {
   menunggu: "inline-flex items-center rounded-full bg-white/95 text-[#252C24] px-2.5 py-0.5 text-[10px] font-semibold shrink-0",
   setuju: "inline-flex items-center rounded-full bg-[#3F7F20] text-white px-2.5 py-0.5 text-[10px] font-semibold shrink-0",

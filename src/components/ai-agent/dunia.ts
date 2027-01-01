@@ -128,18 +128,31 @@ const rute=UDARA.map((a,i)=>{const b=UDARA[(i+1)%UDARA.length],m=a.clone().lerp(
 const pesawat=hidup(kit([[Bx(.32,.04,.045),0xffffff],[Bx(.07,.012,.3),0xdfe6ea,.01],[Bx(.05,.08,.012),0xd8342b,-.14,.05]]),rute.length);
 
 const burung=hidup(kit([[Bx(.02,.008,.09),0xffffff,0,0,.04,.5],[Bx(.02,.008,.09),0xffffff,0,0,-.04,-.5]]),36);
+// Awan tipis lembut melayang di atas nusantara (tanpa bayangan agar ringan di GPU).
+const awanGeo=kit([[new T.SphereGeometry(.42,10,7),0xffffff,0,0,0],[new T.SphereGeometry(.32,10,7),0xf7fbf8,.34,-.05,.04],[new T.SphereGeometry(.28,10,7),0xf4f9f6,-.32,-.06,-.03],[new T.SphereGeometry(.24,10,7),0xffffff,.1,.12,.02]]);
+awanGeo.scale(1,.5,1);
+const awanList=[...Array(7)].map((_,i)=>({x:-22+i*7+R()*2,y:3.0+R()*1.1,z:-6+R()*11,sc:.8+R()*.65,spd:.14+R()*.12,bob:R()*6.28}));
+const awan=hidup(awanGeo,awanList.length,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}));
+// Kilau tipis riak kapal di perairan.
+const ombakGeo=new T.RingGeometry(.17,.195,24).rotateX(-Math.PI/2);
+const ombakMat=new T.MeshBasicMaterial({color:0xa8dce9,transparent:true,opacity:.18,depthWrite:false});
+const ombak=new T.InstancedMesh(ombakGeo,ombakMat,lintas.length);ombak.frustumCulled=false;S.add(ombak);
 const titik=new T.Vector3(),arah=new T.Vector3();
 
 function gerak(t){
- asap.forEach(({o,a,b,h,f})=>{const u=(t*.12+f)%1;o.position.set(a+u*.5,.3+h+u*.7,b);o.scale.setScalar(.5+u*1.6);o.material.opacity=.75*(1-u)});
+ asap.forEach(({o,a,b,h,f})=>{const u=(t*.12+f)%1;o.position.set(a+u*.5,.3+h+u*.7,b);o.scale.setScalar(.5+u*1.6);o.material.opacity=.72*(1-u)});
  for(let i=0;i<25;i++){const r=i%5,n=121,u=(t*.025+(i/25)*5)%2,p=u<1?u:2-u,j=Math.min(n-2,p*(n-1)|0),a=road[r*n+j],b=road[r*n+j+1],c=p*(n-1)-j;
   taruh(mobil,i,a.x+(b.x-a.x)*c,a.y+(b.y-a.y)*c,a.z+(b.z-a.z)*c,Math.atan2(a.z-b.z,b.x-a.x)+(u<1?0:Math.PI))}
- lintas.forEach(([x,z,q,f],i)=>{const u=f+t*.12/q;taruh(kapal,i,x+q*Math.cos(u),Math.sin(t*2+i)*.008,z+q*.6*Math.sin(u),Math.atan2(-q*.6*Math.cos(u),-q*Math.sin(u)),1,Math.sin(t*1.5+i)*.04)});
- rute.forEach((c,i)=>{const u=(t*.04+i*.17)%1;c.getPoint(u,titik);c.getTangent(u,arah);taruh(pesawat,i,titik.x,titik.y,titik.z,Math.atan2(-arah.z,arah.x),Math.min(1,u*8,(1-u)*8)*1.4)});
+ lintas.forEach(([x,z,q,f],i)=>{const u=f+t*.12/q,kx=x+q*Math.cos(u),kz=z+q*.6*Math.sin(u),w=((t*.55+i*.31)%1);
+  taruh(kapal,i,kx,Math.sin(t*2+i)*.012,kz,Math.atan2(-q*.6*Math.cos(u),-q*Math.sin(u)),1,Math.sin(t*1.5+i)*.045);
+  taruh(ombak,i,kx,-0.08,kz,0,.6+w*2.4,0)});
+ ombakMat.opacity=.22+.08*Math.sin(t*1.6);
+ rute.forEach((c,i)=>{const u=(t*.045+i*.17)%1;c.getPoint(u,titik);c.getTangent(u,arah);taruh(pesawat,i,titik.x,titik.y,titik.z,Math.atan2(-arah.z,arah.x),Math.min(1,u*8,(1-u)*8)*1.4,Math.sin(t*1.2+i)*.08)});
+ awanList.forEach((c,i)=>{const x=((c.x+26+t*c.spd)%52)-26;taruh(awan,i,x,c.y+Math.sin(t*.35+c.bob)*.08,c.z,Math.sin(t*.08+c.bob)*.12,c.sc)});
  // kawanan burung: 6 kelompok, masing-masing 6 ekor
  for(let i=0;i<36;i++){const g=i/6|0,[a,b]=G[[0,3,8,12,14,19][g]%G.length],u=t*.25+g*2+(i%6)*.12,q=.8+(i%3)*.12;
-  taruh(burung,i,a+q*Math.cos(u),1.7+Math.sin(t*3+i)*.05,b+q*.6*Math.sin(u),Math.atan2(-.6*Math.cos(u),-Math.sin(u)),1+Math.sin(t*9+i)*.25)}
- for(const o of [mobil,kapal,pesawat,burung])o.instanceMatrix.needsUpdate=true;
+  taruh(burung,i,a+q*Math.cos(u),1.7+Math.sin(t*3+i)*.07,b+q*.6*Math.sin(u),Math.atan2(-.6*Math.cos(u),-Math.sin(u)),1+Math.sin(t*9+i)*.25)}
+ for(const o of [mobil,kapal,ombak,pesawat,awan,burung])o.instanceMatrix.needsUpdate=true;
 }
 gerak(0);
 

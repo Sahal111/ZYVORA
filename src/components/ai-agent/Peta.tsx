@@ -274,6 +274,109 @@ export function PanduanPetaDropdown({
   );
 }
 
+const DURASI_INFO_PIN = 5500;
+
+function InfoPinKartu({
+  info,
+  jalan,
+  onTutup,
+}: {
+  info: string[];
+  jalan: boolean;
+  onTutup: () => void;
+}) {
+  const [jeda, setJeda] = useState(false);
+  const sisaRef = useRef(DURASI_INFO_PIN);
+  const mulaiRef = useRef(0);
+
+  useEffect(() => {
+    if (jeda) return;
+    mulaiRef.current = Date.now();
+    const timer = window.setTimeout(onTutup, sisaRef.current);
+    return () => {
+      window.clearTimeout(timer);
+      const lewat = Date.now() - mulaiRef.current;
+      sisaRef.current = Math.max(0, sisaRef.current - lewat);
+    };
+  }, [jeda, onTutup]);
+
+  const [judul, ...isi] = info;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      onMouseEnter={() => setJeda(true)}
+      onMouseLeave={() => setJeda(false)}
+      className={`toast-enter absolute left-3 z-20 w-[min(290px,calc(100%-24px))] overflow-hidden rounded-[16px] px-3.5 py-3 text-left text-white shadow-[0_14px_34px_rgba(22,25,23,0.28)] ${
+        jalan ? "top-[6.75rem]" : "top-14"
+      }`}
+      style={{
+        backgroundColor: "#161917",
+        border: "1px solid rgba(87, 165, 48, 0.38)",
+      }}
+    >
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className="h-2 w-2 shrink-0 rounded-full"
+            style={{ backgroundColor: "#9BE08A" }}
+            aria-hidden="true"
+          />
+          <span className="truncate font-rubik text-xs font-bold leading-snug text-white">
+            {judul}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onTutup}
+          aria-label="Tutup info titik"
+          className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+        >
+          <svg
+            width="10"
+            height="10"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      {isi.length > 0 && (
+        <ul className="m-0 mt-2 flex list-none flex-col gap-1 border-t border-white/10 p-0 pt-2">
+          {isi.map((t, i) => (
+            <li
+              key={i}
+              className="text-[11px] leading-snug"
+              style={{ color: "rgba(255, 255, 255, 0.82)" }}
+            >
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <span
+        aria-hidden="true"
+        className="toast-progress absolute bottom-0 left-0 h-[2px] w-full origin-left"
+        style={{
+          backgroundColor: "#57A530",
+          animationDuration: `${DURASI_INFO_PIN}ms`,
+          animationPlayState: jeda ? "paused" : "running",
+        }}
+      />
+    </div>
+  );
+}
+
 export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: Aktivitas; children?: ReactNode }) {
   const lapisan = useRef<HTMLDivElement>(null);
   const efek = useRef<ReturnType<typeof buatEfek> | null>(null);
@@ -281,16 +384,42 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
   const wadah = useRef<HTMLDivElement>(null);
   const peniti = useRef<HTMLDivElement>(null);
   const nama = useRef<HTMLDivElement>(null);
+  const wilayahRef = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLDivElement>(null);
   const [pakaiNama, setPakaiNama] = useState(true);
+  const [bukaWilayah, setBukaWilayah] = useState(false);
+  const [bukaFilter, setBukaFilter] = useState(false);
+  const [wilayahAktif, setWilayahAktif] = useState("Semua");
   const atur = useRef<{ tab: (t: string) => void; zoom: (f: number) => void; putar: (sudut: number) => void; ulang: () => void; ke: (lng: number, lat: number, jarak: number, sisi?: number) => void } | null>(null);
   const [tab, setTab] = useState("all");
   const [info, setInfo] = useState<string[] | null>(null);
+  const [infoSeq, setInfoSeq] = useState(0);
   const [galat, setGalat] = useState("");
   const [siap, setSiap] = useState(false);
   // data jadi objek baru tiap router.refresh(); bandingkan isinya supaya peta tidak disusun ulang.
   const isi = JSON.stringify(data);
   // sebelum agen bekerja peta hanya menampilkan lahan petani
   const jalan = kegiatan !== DIAM;
+
+  useEffect(() => {
+    if (!bukaWilayah && !bukaFilter) return;
+    const onOutside = (e: MouseEvent) => {
+      if (!wilayahRef.current?.contains(e.target as Node)) setBukaWilayah(false);
+      if (!filterRef.current?.contains(e.target as Node)) setBukaFilter(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setBukaWilayah(false);
+        setBukaFilter(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [bukaWilayah, bukaFilter]);
 
   // Menyusun peta 3D membekukan browser beberapa detik: baru disusun saat diminta atau saat agen mulai bekerja.
   useEffect(() => {
@@ -377,7 +506,23 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
     const pusat = batas.getCenter(new T.Vector3());
     const arah = new T.Vector3().setFromSphericalCoords(1, 0.72, -0.1);
     let disentuh = false;
-    kendali.addEventListener("start", () => (disentuh = true));
+    let tujuanKamera: { pos: T.Vector3; target: T.Vector3 } | null = null;
+    const terbangKe = (pos: T.Vector3, target: T.Vector3) => {
+      disentuh = true;
+      if (diam) {
+        tujuanKamera = null;
+        kendali.target.copy(target);
+        kamera.position.copy(pos);
+        kendali.update();
+      } else {
+        tujuanKamera = { pos, target };
+      }
+      berubah = true;
+    };
+    kendali.addEventListener("start", () => {
+      disentuh = true;
+      tujuanKamera = null;
+    });
     const bingkai = () => {
       const q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(arah, new T.Vector3(), kamera.up)).invert();
       const tv = Math.tan(T.MathUtils.degToRad(kamera.fov / 2)), th = tv * kamera.aspect;
@@ -397,18 +542,23 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
       berubah = true;
     };
     let awal = diam ? 1 : 1.3; // terbang mendekat sekali saat peta dibuka
-    const lapisPeniti = buatPeniti(peniti.current!, semua, kamera, setInfo, (pos) => {
-      disentuh = true;
+    const lapisPeniti = buatPeniti(peniti.current!, semua, kamera, (baris) => {
+      setInfoSeq((n) => n + 1);
+      setInfo(baris);
+    }, (pos) => {
       const geser = pos.clone().sub(kendali.target);
-      kendali.target.add(geser);
-      kamera.position.add(geser).lerp(kendali.target, 0.45);
-      kendali.update();
+      const nextTarget = pos.clone();
+      const nextPos = kamera.position.clone().add(geser).lerp(nextTarget, 0.45);
+      terbangKe(nextPos, nextTarget);
     });
     const lapisNama = buatNama(nama.current!, kamera, permukaan, lahan[0] && [data.tempat, lahan[0].lng, lahan[0].lat]);
     const zoom = (f: number) => {
-      disentuh = true;
-      kamera.position.lerp(kendali.target, 1 - f);
-      kendali.update();
+      const baseTarget = tujuanKamera ? tujuanKamera.target.clone() : kendali.target.clone();
+      const basePos = tujuanKamera ? tujuanKamera.pos.clone() : kamera.position.clone();
+      const offset = basePos.sub(baseTarget);
+      const len = T.MathUtils.clamp(offset.length() * f, kendali.minDistance, kendali.maxDistance);
+      offset.setLength(len);
+      terbangKe(baseTarget.clone().add(offset), baseTarget);
     };
     atur.current = {
       tab: (t) => {
@@ -417,20 +567,21 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
       },
       zoom,
       putar: (sudut) => {
-        disentuh = true;
-        kamera.position.sub(kendali.target).applyAxisAngle(kamera.up, sudut).add(kendali.target);
-        kendali.update();
+        const baseTarget = tujuanKamera ? tujuanKamera.target.clone() : kendali.target.clone();
+        const basePos = tujuanKamera ? tujuanKamera.pos.clone() : kamera.position.clone();
+        const offset = basePos.sub(baseTarget).applyAxisAngle(kamera.up, sudut);
+        terbangKe(baseTarget.clone().add(offset), baseTarget);
       },
       ke: (lng, lat, jarak, sisi = 1) => {
-        disentuh = true;
         const d = jarak * Math.max(1, 1.4 / kamera.aspect); // layar sempit: mundur supaya wilayah muat
-        kendali.target.set(X(lng), 0, Z(lat));
-        kamera.position.set(X(lng), d * 0.68, Z(lat) + sisi * d * 0.74);
-        kendali.update();
+        const target = new T.Vector3(X(lng), 0, Z(lat));
+        const pos = new T.Vector3(X(lng), d * 0.68, Z(lat) + sisi * d * 0.74);
+        terbangKe(pos, target);
       },
       ulang: () => {
-        disentuh = false;
-        bingkai();
+        const target = pusat.clone();
+        const pos = arah.clone().multiplyScalar(jauhUtuh).add(pusat);
+        terbangKe(pos, target);
       },
     };
     const ukur = new ResizeObserver(() => {
@@ -452,8 +603,20 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
       terakhir = ms;
       if (!diam) gerak(ms / 1000);
       efek.current?.gambar(ms / 1000, kamera, !diam);
-      if (!disentuh && awal > 1.001) {
-        awal = 1 + (awal - 1) * 0.9;
+      if (tujuanKamera) {
+        kamera.position.lerp(tujuanKamera.pos, 0.16);
+        kendali.target.lerp(tujuanKamera.target, 0.16);
+        berubah = true;
+        if (
+          kamera.position.distanceTo(tujuanKamera.pos) < 0.04 &&
+          kendali.target.distanceTo(tujuanKamera.target) < 0.04
+        ) {
+          kamera.position.copy(tujuanKamera.pos);
+          kendali.target.copy(tujuanKamera.target);
+          tujuanKamera = null;
+        }
+      } else if (!disentuh && awal > 1.001) {
+        awal = 1 + (awal - 1) * 0.88;
         bingkai();
       }
       kendali.update();
@@ -514,129 +677,359 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
           </BannerNotif>
         </div>
       )}
-      {siap && (
-        <div role="group" aria-label="Lompat ke wilayah" className="flex shrink-0 gap-1.5 overflow-x-auto py-0.5 text-[11px] text-[#121315]">
-          {[["Semua"] as const, ...WILAYAH].map(([w, lng, lat, jarak, sisi]) => (
-            <button key={w} type="button" onClick={() => (lng === undefined ? atur.current?.ulang() : atur.current?.ke(lng, lat!, jarak!, sisi))} className="shrink-0 rounded-full border border-[#EFEFEF] bg-white px-3 py-1 font-semibold shadow-sm hover:border-[#121315]">
-              {w}
-            </button>
-          ))}
-          <button type="button" aria-pressed={pakaiNama} onClick={() => setPakaiNama(!pakaiNama)} className={`shrink-0 rounded-full border px-3 py-1 font-semibold shadow-sm ${pakaiNama ? "border-[#121315] bg-[#121315] text-white" : "border-[#EFEFEF] bg-white"}`}>
-            Nama tempat
-          </button>
-        </div>
-      )}
       <div className="relative xl:min-h-0 xl:flex-1">
         <div
           ref={wadah}
           role="group"
           aria-label="Peta 3D Indonesia berisi lahan dan calon pembeli"
-          className="relative h-[max(480px,min(720px,76dvh))] w-full cursor-grab touch-none overflow-hidden rounded-[20px] bg-white active:cursor-grabbing xl:h-full xl:min-h-0"
+          className="relative h-[max(480px,min(720px,76dvh))] w-full cursor-grab touch-none overflow-hidden rounded-[20px] border border-[#E5E8E3]/80 bg-gradient-to-b from-[#F9FBF9] via-white to-[#F4F8F4] active:cursor-grabbing xl:h-full xl:min-h-0"
         >
           <div ref={nama} aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${pakaiNama ? "" : "hidden"}`} />
           <div ref={peniti} className="peniti pointer-events-none absolute inset-0 overflow-hidden" />
         </div>
         {!siap && (
-          <div className="absolute inset-0 bg-white">
+          <div className="absolute inset-0 overflow-hidden rounded-[20px] border border-[#E5E8E3]/80 bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/peta.webp" alt="" className="size-full object-contain p-4" />
-            <button type="button" onClick={() => setSiap(true)} className="absolute top-1/3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#121315] px-5 py-2.5 text-sm font-semibold text-white shadow-md">
+            <button type="button" onClick={() => setSiap(true)} className="absolute left-1/2 top-1/3 -translate-x-1/2 cursor-pointer whitespace-nowrap rounded-full bg-[#161917] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(22,25,23,0.22)] transition-transform hover:scale-105">
               Buka peta interaktif
             </button>
           </div>
         )}
         <div ref={lapisan} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" />
-        {kegiatan.teks && (
-          <p
-            role="status"
-            className={`toast-enter pointer-events-none absolute right-14 top-14 z-20 m-0 inline-flex max-w-[270px] items-center gap-2 rounded-2xl border bg-[#161917] px-3.5 py-2 text-[11px] font-medium leading-snug text-white shadow-[0_14px_34px_rgba(22,25,23,0.28)] sm:rounded-full ${
-              kegiatan.fase === "gagal"
-                ? "border-[#E04F47]/45"
-                : kegiatan.fase === "menunggu"
-                  ? "border-[#F2A413]/40"
-                  : "border-white/10"
-            }`}
-          >
-            {kegiatan.fase === "bekerja" ? (
-              <span
-                className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-white/25 border-t-[#9BE08A]"
-                aria-hidden="true"
-              />
-            ) : (
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  kegiatan.fase === "gagal"
-                    ? "bg-[#E04F47]"
-                    : kegiatan.fase === "menunggu"
-                      ? "bg-[#F2A413]"
-                      : "bg-[#57A530]"
-                }`}
-                aria-hidden="true"
-              />
-            )}
-            <span className="min-w-0 break-words">{kegiatan.teks}</span>
-          </p>
-        )}
-        {info && (
-          <button
-            type="button"
-            onClick={() => setInfo(null)}
-            className="absolute left-3 top-16 z-20 max-w-[280px] rounded-2xl border border-[#EFEFEF] bg-white p-3 text-left text-[11px] text-[#121315] shadow-lg"
-          >
-            {info.map((t, i) => (
-              <span key={i} className={`block ${i ? "" : "text-xs font-bold"}`}>
-                {t}
-              </span>
-            ))}
-          </button>
-        )}
-        {jalan && <div role="tablist" aria-label="Filter pembeli di peta" className="absolute left-3 right-14 top-3 flex flex-wrap gap-1.5 text-[11px] text-[#121315]">
-          {TAB_PEMBELI.map(([id, nama]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-semibold shadow-sm ${tab === id ? "border-[#121315] bg-[#121315] text-white" : "border-[#EFEFEF] bg-white/90"}`}
-            >
-              {WARNA[id] && <span className="size-2 rounded-full" style={{ background: WARNA[id] }} aria-hidden="true" />}
-              {nama} ({data.titik.filter((t) => masukTab(t, id)).length})
-            </button>
-          ))}
-        </div>}
+
+        {/* Baris Kontrol Atas Peta: Kiri = Dropdown Wilayah & Tahap, Kanan = Zoom/Putar/Reset/Nama tempat */}
         {siap && (
-          <div className="absolute right-3 top-3 flex flex-col gap-1">
-            {([["+", "Perbesar", () => atur.current?.zoom(0.75)], ["−", "Perkecil", () => atur.current?.zoom(1.3)], ["↺", "Putar kiri", () => atur.current?.putar(-0.5)], ["↻", "Putar kanan", () => atur.current?.putar(0.5)], ["⌂", "Tampilan awal", () => atur.current?.ulang()]] as const).map(([ikon, nama, aksi]) => (
-              <button key={nama} type="button" title={nama} aria-label={nama} onClick={aksi} className="size-8 rounded-full border border-[#EFEFEF] bg-white text-sm font-bold text-[#121315] shadow-sm">
-                {ikon}
+          <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-start justify-between gap-2">
+            {/* Dropdown Wilayah & Tahap Pembeli */}
+            <div className="pointer-events-auto flex items-center gap-1.5">
+              <div ref={wilayahRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={bukaWilayah}
+                  aria-haspopup="listbox"
+                  aria-label="Pilih wilayah peta"
+                  onClick={() => {
+                    setBukaFilter(false);
+                    setBukaWilayah((v) => !v);
+                  }}
+                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border py-1 pl-1.5 pr-3 text-[11.5px] font-semibold shadow-[0_6px_20px_rgba(22,25,23,0.08)] backdrop-blur-md transition-all ${
+                    bukaWilayah
+                      ? "border-[#161917] bg-[#161917] text-white"
+                      : "border-[#E5E8E3] bg-white/92 text-[#161917] hover:border-[#161917]/35"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                      bukaWilayah
+                        ? "bg-[#57A530] text-white"
+                        : "bg-[#EBF5E9] text-[#27642A]"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
+                  <span className="max-w-[116px] truncate whitespace-nowrap">
+                    {wilayahAktif === "Semua" ? "Semua wilayah" : wilayahAktif}
+                  </span>
+                  <svg
+                    className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${bukaWilayah ? "rotate-180 text-white/80" : "text-[#525652]"}`}
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+                  </svg>
+                </button>
+
+                {bukaWilayah && (
+                  <div
+                    role="listbox"
+                    aria-label="Lompat ke wilayah"
+                    className="dasbor-drawer-enter absolute left-0 top-full z-30 mt-2 w-[264px] rounded-[20px] border border-[#E5E8E3] bg-white/95 p-2 shadow-[0_16px_38px_rgba(22,25,23,0.14)] backdrop-blur-xl"
+                  >
+                    <p className="m-0 mb-1.5 px-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
+                      Fokus Wilayah
+                    </p>
+                    <div className="grid grid-cols-2 gap-1">
+                      {([["Semua"] as const, ...WILAYAH]).map(([w, lng, lat, jarak, sisi]) => {
+                        const aktif = wilayahAktif === w;
+                        return (
+                          <button
+                            key={w}
+                            type="button"
+                            role="option"
+                            aria-selected={aktif}
+                            onClick={() => {
+                              setWilayahAktif(w);
+                              setBukaWilayah(false);
+                              if (lng === undefined) atur.current?.ulang();
+                              else atur.current?.ke(lng, lat!, jarak!, sisi);
+                            }}
+                            className={`flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-left text-[11px] font-semibold transition-colors ${
+                              aktif
+                                ? "bg-[#161917] text-white"
+                                : "text-[#161917] hover:bg-[#F6F8F5]"
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${aktif ? "bg-[#9BE08A]" : "bg-[#E5E8E3]"}`}
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{w === "Semua" ? "Seluruh RI" : w}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Dropdown ringkas filter tahap pembeli (menggantikan deretan tab panjang) */}
+              {jalan && (() => {
+                const aktifMeta = TAB_PEMBELI.find(([id]) => id === tab) ?? TAB_PEMBELI[0];
+                const aktifJumlah = data.titik.filter((t) => masukTab(t, tab)).length;
+                const labelPendek = aktifMeta[1].replace(/^\d+\.\s*/, "");
+                return (
+                  <div ref={filterRef} className="relative">
+                    <button
+                      type="button"
+                      aria-expanded={bukaFilter}
+                      aria-haspopup="listbox"
+                      aria-label="Filter tahap pembeli di peta"
+                      onClick={() => {
+                        setBukaWilayah(false);
+                        setBukaFilter((v) => !v);
+                      }}
+                      className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border pl-2.5 pr-2.5 text-[11.5px] font-semibold shadow-[0_6px_20px_rgba(22,25,23,0.08)] backdrop-blur-md transition-all ${
+                        bukaFilter || tab !== "all"
+                          ? "border-[#161917] bg-[#161917] text-white"
+                          : "border-[#E5E8E3] bg-white/92 text-[#161917] hover:border-[#161917]/35"
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: WARNA[tab] ?? "#9BE08A",
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span className="max-w-[96px] truncate whitespace-nowrap">
+                        {tab === "all" ? "Semua tahap" : labelPendek}
+                      </span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
+                          bukaFilter || tab !== "all"
+                            ? "bg-white/15 text-white"
+                            : "bg-[#F6F8F5] text-[#525652]"
+                        }`}
+                      >
+                        {aktifJumlah}
+                      </span>
+                      <svg
+                        className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                          bukaFilter
+                            ? "rotate-180 text-white/80"
+                            : tab !== "all"
+                              ? "text-white/75"
+                              : "text-[#525652]"
+                        }`}
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+
+                    {bukaFilter && (
+                      <div
+                        role="listbox"
+                        aria-label="Filter pembeli di peta"
+                        className="dasbor-drawer-enter absolute left-0 top-full z-30 mt-2 w-[228px] rounded-[20px] border border-[#E5E8E3] bg-white/95 p-1.5 shadow-[0_16px_38px_rgba(22,25,23,0.14)] backdrop-blur-xl"
+                      >
+                        <p className="m-0 mb-1 px-2.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
+                          Tahap Pembeli
+                        </p>
+                        <div className="flex flex-col gap-0.5">
+                          {TAB_PEMBELI.map(([id, nama]) => {
+                            const aktif = tab === id;
+                            const jml = data.titik.filter((t) => masukTab(t, id)).length;
+                            return (
+                              <button
+                                key={id}
+                                type="button"
+                                role="option"
+                                aria-selected={aktif}
+                                onClick={() => {
+                                  setTab(id);
+                                  setBukaFilter(false);
+                                }}
+                                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-full px-2.5 py-1.5 text-left text-[11.5px] font-semibold transition-colors ${
+                                  aktif
+                                    ? "bg-[#161917] text-white"
+                                    : "text-[#161917] hover:bg-[#F6F8F5]"
+                                }`}
+                              >
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <span
+                                    className="h-2 w-2 shrink-0 rounded-full"
+                                    style={{
+                                      backgroundColor:
+                                        WARNA[id] ?? (aktif ? "#9BE08A" : "#CBD2C9"),
+                                    }}
+                                    aria-hidden="true"
+                                  />
+                                  <span className="truncate">{nama}</span>
+                                </span>
+                                <span
+                                  className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
+                                    aktif
+                                      ? "bg-white/15 text-white"
+                                      : "border border-[#E5E8E3] bg-[#F6F8F5] text-[#525652]"
+                                  }`}
+                                >
+                                  {jml}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Horizontal Floating Control Dock: Zoom In/Out | Rotate L/R | Reset | Nama tempat */}
+            <div
+              role="group"
+              aria-label="Kontrol kamera dan label peta"
+              className="pointer-events-auto inline-flex h-9 shrink-0 items-center gap-0.5 rounded-full border border-[#E5E8E3] bg-white/92 p-1 shadow-[0_6px_20px_rgba(22,25,23,0.08)] backdrop-blur-md"
+            >
+              <button
+                type="button"
+                title="Perbesar"
+                aria-label="Perbesar"
+                onClick={() => atur.current?.zoom(0.75)}
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#161917] transition-all hover:bg-[#F6F8F5] active:scale-95"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
               </button>
-            ))}
+              <button
+                type="button"
+                title="Perkecil"
+                aria-label="Perkecil"
+                onClick={() => atur.current?.zoom(1.3)}
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#161917] transition-all hover:bg-[#F6F8F5] active:scale-95"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </button>
+              <span className="mx-0.5 h-4 w-px bg-[#E5E8E3]" aria-hidden="true" />
+              <button
+                type="button"
+                title="Putar kiri"
+                aria-label="Putar kiri"
+                onClick={() => atur.current?.putar(-0.5)}
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#161917] transition-all hover:bg-[#F6F8F5] active:scale-95"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                title="Putar kanan"
+                aria-label="Putar kanan"
+                onClick={() => atur.current?.putar(0.5)}
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#161917] transition-all hover:bg-[#F6F8F5] active:scale-95"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+              </button>
+              <span className="mx-0.5 h-4 w-px bg-[#E5E8E3]" aria-hidden="true" />
+              <button
+                type="button"
+                title="Tampilan awal"
+                aria-label="Tampilan awal"
+                onClick={() => {
+                  setWilayahAktif("Semua");
+                  atur.current?.ulang();
+                }}
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#161917] text-white transition-all hover:bg-[#3D8B40] active:scale-95"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                aria-pressed={pakaiNama}
+                aria-label={pakaiNama ? "Sembunyikan nama tempat" : "Tampilkan nama tempat"}
+                title={pakaiNama ? "Sembunyikan nama tempat" : "Tampilkan nama tempat"}
+                onClick={() => setPakaiNama(!pakaiNama)}
+                className={`relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-all active:scale-95 ${
+                  pakaiNama
+                    ? "bg-[#EBF5E9] text-[#27642A] ring-1 ring-[#57A530]/35 hover:bg-[#dff0dc]"
+                    : "text-[#525652] hover:bg-[#F6F8F5] hover:text-[#161917]"
+                }`}
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="4 7 4 4 20 4 20 7" />
+                  <line x1="9" y1="20" x2="15" y2="20" />
+                  <line x1="12" y1="4" x2="12" y2="20" />
+                </svg>
+              </button>
+            </div>
           </div>
         )}
-        <div className="mt-3 lg:pointer-events-none lg:absolute lg:inset-x-3 lg:bottom-3 lg:top-16 lg:mt-0 lg:flex lg:items-end lg:*:pointer-events-auto">{children}</div>
+
+        {info && (
+          <InfoPinKartu
+            key={infoSeq}
+            info={info}
+            jalan={false}
+            onTutup={() => setInfo(null)}
+          />
+        )}
+
+        {/* Indikator live hanya saat AI bekerja, tenang di sudut kiri bawah dalam kanvas */}
+        {kegiatan.fase === "bekerja" && kegiatan.teks && (
+          <p
+            role="status"
+            className="toast-enter pointer-events-none absolute bottom-3 left-3 z-20 m-0 inline-flex max-w-[min(280px,calc(100%-24px))] items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-semibold leading-snug text-white shadow-[0_8px_22px_rgba(22,25,23,0.18)]"
+            style={{
+              backgroundColor: "#161917",
+              border: "1px solid rgba(87, 165, 48, 0.42)",
+            }}
+          >
+            <span
+              className="inline-flex h-3 shrink-0 items-end gap-[2px]"
+              aria-hidden="true"
+            >
+              <span className="agent-wave-bar" />
+              <span className="agent-wave-bar" />
+              <span className="agent-wave-bar" />
+            </span>
+            <span className="min-w-0 truncate">{kegiatan.teks}</span>
+          </p>
+        )}
+
+        <div className="mt-3 lg:pointer-events-none lg:absolute lg:inset-x-3 lg:bottom-3 lg:top-20 lg:mt-0 lg:flex lg:items-end lg:*:pointer-events-auto">{children}</div>
       </div>
-      {(!data.titik.length || data.tanpaLokasi > 0) && (
-        <div className="flex min-w-0 shrink-0 flex-col gap-0.5 text-xs leading-tight text-[#3F4142]">
-          {!data.titik.length && (
-            <p className="m-0">
-              Belum ada calon pembeli berkoordinat.{" "}
-              <a
-                className="font-medium text-[#3F7F20] underline"
-                href="/dasbor/jaringan-pembeli"
-              >
-                Cari lewat Jaringan Pembeli
-              </a>
-              .
-            </p>
-          )}
-          {data.tanpaLokasi > 0 && (
-            <p className="m-0">
-              {data.tanpaLokasi} prospek belum ada lokasi peta.
-            </p>
-          )}
-        </div>
-      )}
     </div>
   );
 }

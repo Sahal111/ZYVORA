@@ -16,9 +16,10 @@ import {
   bersihkanJawaban,
   lengkapiJawaban,
   ekstrakPeringkat,
-  NAMA_TOOL,
+  ringkasLangkah,
   panggil,
   rp,
+  type ItemLangkah,
   type OpsiSambung,
 } from "./sambung";
 import "./ai-agent.css";
@@ -29,40 +30,52 @@ const SARAN_HARGA = {
 };
 
 const GAYA_PRESET = [
-  "border border-[#EFEFEF] bg-white text-[#3F4142] hover:border-[#121315]/30 hover:text-[#121315] text-[11px] font-medium transition-all",
-  "border border-[#121315] bg-[#121315] text-white text-[11px] font-semibold transition-all",
+  "border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917] hover:border-[#161917]/30 hover:bg-white text-[10.5px] font-medium transition-all",
+  "border border-[#161917] bg-[#161917] text-white text-[10.5px] font-semibold shadow-[0_2px_8px_rgba(22,25,23,0.14)] transition-all",
 ];
 
 type Giliran = { id: string; tanya: string; jawab: string };
 
 const FASE_META: Record<
   typeof DIAM.fase,
-  { label: string; cls: string; dot: string }
+  { label: string; cls: string; dot: string; style?: React.CSSProperties }
 > = {
   diam: {
     label: "Siaga",
-    cls: "border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]",
+    cls: "border border-[#E5E8E3] bg-[#F6F8F5] text-[#525652]",
     dot: "bg-[#858585]",
   },
   bekerja: {
     label: "Bekerja",
-    cls: "border border-[#57A530]/30 bg-[#57A530]/10 text-[#3F7F20]",
-    dot: "bg-[#57A530] animate-pulse",
+    cls: "text-white shadow-[0_4px_14px_rgba(22,25,23,0.2)]",
+    dot: "bg-[#9BE08A]",
+    style: {
+      backgroundColor: "#161917",
+      border: "1px solid rgba(87, 165, 48, 0.45)",
+    },
   },
   menunggu: {
     label: "Menunggu persetujuan",
-    cls: "border border-[#121315] bg-[#121315] text-white",
-    dot: "bg-[#57A530]",
+    cls: "text-white shadow-[0_4px_14px_rgba(22,25,23,0.2)]",
+    dot: "bg-[#F2A413]",
+    style: {
+      backgroundColor: "#161917",
+      border: "1px solid rgba(242, 164, 19, 0.45)",
+    },
   },
   selesai: {
     label: "Selesai",
-    cls: "border border-[#57A530]/30 bg-[#57A530]/10 text-[#3F7F20]",
-    dot: "bg-[#3F7F20]",
+    cls: "border border-[#3D8B40]/25 bg-[#EBF5E9] text-[#27642A]",
+    dot: "bg-[#57A530]",
   },
   gagal: {
     label: "Gagal",
-    cls: "border border-[#C62828]/25 bg-[#C62828]/10 text-[#C62828]",
-    dot: "bg-[#C62828]",
+    cls: "text-white shadow-[0_4px_14px_rgba(22,25,23,0.2)]",
+    dot: "bg-[#E04F47]",
+    style: {
+      backgroundColor: "#161917",
+      border: "1px solid rgba(224, 79, 71, 0.45)",
+    },
   },
 };
 
@@ -213,6 +226,7 @@ export function AiAgent({
   runMenunggu: string | null;
   riwayat: { id: string; input_text: string }[];
 }) {
+  const toast = useToast();
   const [teks, setTeks] = useState("");
   const [dipilih, setDipilih] = useState<number | null>(null);
   const [disematkan, setDisematkan] = useState(false);
@@ -224,7 +238,7 @@ export function AiAgent({
   // Obrolan yang sedang dibuka, urut dari yang terlama.
   const [utas, setUtas] = useState<Giliran[]>([]);
   const [dikirim, setDikirim] = useState("");
-  const [langkah, setLangkah] = useState("");
+  const [langkah, setLangkah] = useState<ItemLangkah[]>([]);
   const mati = useRef(false);
   const kotakObrolan = useRef<HTMLDivElement>(null);
 
@@ -246,20 +260,22 @@ export function AiAgent({
     };
   }, []);
 
+  const inputRef = useRef<HTMLInputElement>(null);
   const tombolSaran = [saran[0], saran[1], SARAN_HARGA];
   const pilihSaran = (i: number, isi: string) => {
     setTeks(isi);
     setDipilih(i);
+    inputRef.current?.focus();
   };
 
   const router = useRouter();
   async function jalan(kerja: () => Promise<string>) {
     if (sibuk) return;
-    // Jawaban agen ada di panel yang tersembunyi di layar lebar: buka. Petani tetap bisa menutupnya.
-    setDisematkan(true);
+    // Selama AI berpikir, tutup panel agar animasi sinar data dari peta ke robot maskot terlihat penuh.
+    setDisematkan(false);
     lapor({ type: "mulai" });
     setSibuk(true);
-    setLangkah("");
+    setLangkah([]);
     let detik = 0;
     const tulis = () =>
       setStatus(
@@ -296,17 +312,30 @@ export function AiAgent({
               ? "Belum selesai, coba lagi."
               : "Selesai.",
       );
-      const ok = r.steps
-        .filter(
-          (s: any) => s.kind === "tool_result" && !s.result?.response?.error,
-        )
-        .map((s: any) => NAMA_TOOL[s.tool_name] ?? s.tool_name);
-      setLangkah(ok.length ? ok.join(" → ") : "");
+      if (r.run.status === "failed") {
+        toast.galat(
+          `Run gagal: ${r.run.error ?? "alasan tidak tercatat"}. Coba tanya lagi.`,
+        );
+      } else if (r.run.status === "awaiting_approval") {
+        toast.peringatan(
+          "Menunggu persetujuan Anda di kartu Persetujuan Draf.",
+        );
+      } else if (r.run.status === "running") {
+        toast.info("Analisis belum selesai, coba lagi.");
+      } else {
+        toast.sukses("Analisis selesai.");
+      }
+      setLangkah(ringkasLangkah(r.steps));
+      setDisematkan(true);
     } catch (e) {
       clearInterval(t);
       lapor({ type: "selesai", status: "failed" });
-      if (!mati.current)
-        setStatus(e instanceof Error ? e.message : "Terjadi galat.");
+      if (!mati.current) {
+        const msg = e instanceof Error ? e.message : "Terjadi galat.";
+        setStatus(msg);
+        toast.galat(msg);
+        setDisematkan(true);
+      }
     } finally {
       clearInterval(t);
       if (!mati.current) setSibuk(false);
@@ -359,7 +388,7 @@ export function AiAgent({
     setUtas([]);
     setDikirim("");
     setStatus(null);
-    setLangkah("");
+    setLangkah([]);
     setTeks("");
     bersihkan();
   };
@@ -403,7 +432,6 @@ export function AiAgent({
   };
 
   const fase = FASE_META[kegiatan.fase];
-  const daftarLangkah = langkah ? langkah.split(" → ") : [];
 
   return (
     <div className="agen flex min-h-dvh flex-col bg-white font-rubik text-[#121315] xl:h-dvh xl:overflow-hidden">
@@ -516,14 +544,66 @@ export function AiAgent({
                 </div>
               </div>
 
-              <div className="ml-auto flex shrink-0 items-center gap-2">
+              <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
+                {!peta.titik.length && (
+                  <div
+                    role="status"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#E5E8E3] bg-white px-3 py-1.5 text-[11px] font-medium leading-none text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+                  >
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D98E04]"
+                      aria-hidden="true"
+                    />
+                    <span className="whitespace-nowrap">Belum ada pin pembeli</span>
+                    <Link
+                      href="/dasbor/jaringan-pembeli"
+                      className="border-l border-[#E5E8E3] pl-2 font-semibold whitespace-nowrap text-[#27642A] no-underline hover:underline"
+                    >
+                      Cari
+                    </Link>
+                  </div>
+                )}
+                {peta.tanpaLokasi > 0 && (
+                  <div
+                    role="status"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#E5E8E3] bg-white px-3 py-1.5 text-[11px] font-medium leading-none text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+                  >
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D98E04]"
+                      aria-hidden="true"
+                    />
+                    <span className="whitespace-nowrap tabular-nums">
+                      {peta.tanpaLokasi} tanpa lokasi peta
+                    </span>
+                    <Link
+                      href="/dasbor/jaringan-pembeli"
+                      className="border-l border-[#E5E8E3] pl-2 font-semibold whitespace-nowrap text-[#27642A] no-underline hover:underline"
+                    >
+                      Lengkapi
+                    </Link>
+                  </div>
+                )}
                 <span
                   className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold leading-none ${fase.cls}`}
+                  style={fase.style}
                 >
-                  <span
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${fase.dot}`}
-                    aria-hidden="true"
-                  />
+                  {kegiatan.fase === "bekerja" ? (
+                    <span
+                      className="inline-flex h-3 shrink-0 items-end gap-[2px]"
+                      aria-hidden="true"
+                    >
+                      <span className="agent-wave-bar" />
+                      <span className="agent-wave-bar" />
+                      <span className="agent-wave-bar" />
+                    </span>
+                  ) : (
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${fase.dot} ${
+                        kegiatan.fase === "menunggu" ? "animate-pulse" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span>{fase.label}</span>
                 </span>
                 <PanduanPetaDropdown
@@ -537,30 +617,56 @@ export function AiAgent({
               {/* Kartu Instruksi Cepat Petani */}
               <section
                 aria-label="Instruksi Cepat Petani"
-                className="relative mx-auto flex w-full max-w-[600px] flex-col gap-3 overflow-y-auto rounded-[20px] border border-[#EFEFEF] bg-white/95 p-3.5 shadow-[0_14px_38px_rgba(18,19,21,0.14)] backdrop-blur-xl transition-all sm:p-4 lg:max-h-[62%] lg:border-white/80 lg:bg-white/85 lg:ring-1 lg:ring-[#121315]/8 lg:hover:bg-white/95"
+                className={`relative mx-auto flex w-full max-w-[520px] flex-col gap-2 overflow-y-auto rounded-[18px] border bg-white/95 px-3 py-2.5 shadow-[0_10px_28px_rgba(22,25,23,0.11)] backdrop-blur-xl transition-all sm:px-3.5 lg:max-h-[62%] lg:bg-white/88 lg:ring-1 lg:hover:bg-white/95 ${
+                  sibuk
+                    ? "agent-scan-beam border-[#57A530]/45 lg:ring-[#57A530]/20"
+                    : "border-[#E5E8E3] lg:border-white/85 lg:ring-[#161917]/8"
+                }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.28)]"
+                      className={`relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white shadow-[0_2px_8px_rgba(87,165,48,0.24)] transition-colors ${
+                        sibuk ? "bg-[#161917]" : "bg-[#57A530]"
+                      }`}
                       aria-hidden="true"
                     >
+                      {sibuk && (
+                        <span className="absolute -inset-1 animate-ping rounded-full border border-[#57A530]/50" />
+                      )}
                       <svg
-                        width="13"
-                        height="13"
+                        width="11"
+                        height="11"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2.2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
+                        className={sibuk ? "animate-spin text-[#9BE08A]" : ""}
+                        style={sibuk ? { animationDuration: "3.2s" } : undefined}
                       >
                         <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4.3 10.7l5.8-1.9z" />
                       </svg>
                     </span>
-                    <span className="font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+                    <span className="font-rubik text-[11px] font-bold uppercase tracking-[0.06em] text-[#161917]">
                       Asisten AI Zyvoplan
                     </span>
+                    {sibuk && (
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold leading-none text-white"
+                        style={{
+                          backgroundColor: "#161917",
+                          border: "1px solid rgba(87, 165, 48, 0.45)",
+                        }}
+                      >
+                        <span
+                          className="h-1.5 w-1.5 animate-pulse rounded-full"
+                          style={{ backgroundColor: "#9BE08A" }}
+                        />
+                        Memproses
+                      </span>
+                    )}
                   </div>
 
                   {utas.length ? (
@@ -569,30 +675,31 @@ export function AiAgent({
                       disabled={sibuk}
                       onClick={obrolanBaru}
                       title="Mulai obrolan baru"
-                      className="cursor-pointer rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-3 py-1 text-[11px] font-semibold text-[#121315] transition-colors hover:border-[#121315]/30 hover:bg-white disabled:opacity-50"
+                      className="cursor-pointer rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-0.5 text-[10.5px] font-semibold leading-snug text-[#161917] transition-colors hover:border-[#161917]/30 hover:bg-white disabled:opacity-50"
                     >
                       + Obrolan Baru
                     </button>
                   ) : (
-                    <span className="text-[11px] font-medium text-[#858585]">
+                    <span className="text-[10.5px] font-medium text-[#858585]">
                       Tulis perintah atau pilih saran cepat
                     </span>
                   )}
                 </div>
 
                 <form
-                  className="flex flex-col gap-2 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-1.5 sm:flex-row sm:items-center"
                   onSubmit={(e) => {
                     e.preventDefault();
                     kirim(teks, utas.at(-1)?.id);
                   }}
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-4 py-2 transition-all focus-within:border-[#3F7F20] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#57A530]/20">
+                  <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-3.5 transition-all focus-within:border-[#3D8B40] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#57A530]/20 sm:h-8">
                     <input
+                      ref={inputRef}
                       id="agent-instruction-input"
                       type="text"
                       aria-label="Instruksi untuk AI Agent"
-                      className="w-full min-w-0 border-0 bg-transparent p-0 text-xs text-[#121315] placeholder:text-[#858585] focus:outline-hidden focus:ring-0"
+                      className="w-full min-w-0 border-0 bg-transparent p-0 text-xs text-[#161917] placeholder:text-[#858585] focus:outline-hidden focus:ring-0 sm:text-[11.5px]"
                       value={teks}
                       placeholder={
                         utas.length
@@ -603,13 +710,16 @@ export function AiAgent({
                       required
                       pattern=".*\S.*"
                       title="Tulis pertanyaan dulu."
-                      onChange={(e) => setTeks(e.target.value)}
+                      onChange={(e) => {
+                        setTeks(e.target.value);
+                        if (dipilih !== null) setDipilih(null);
+                      }}
                     />
                   </div>
                   <button
                     id="btn-submit-prompt"
                     type="submit"
-                    className="group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#121315] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors hover:bg-[#252C24] disabled:opacity-60"
+                    className="group inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#161917] pl-3.5 pr-1.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(22,25,23,0.15)] transition-all hover:bg-[#252C24] disabled:cursor-wait disabled:opacity-90 sm:h-8 sm:pr-1 sm:text-[11.5px]"
                     disabled={sibuk}
                   >
                     <span>
@@ -623,47 +733,62 @@ export function AiAgent({
                       className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
                     >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M5 12h14" />
-                        <path d="M13 6l6 6-6 6" />
-                      </svg>
+                      {sibuk ? (
+                        <span
+                          className="h-3 w-3 animate-spin rounded-full border-2"
+                          style={{
+                            borderColor: "rgba(255, 255, 255, 0.3)",
+                            borderTopColor: "#FFFFFF",
+                          }}
+                        />
+                      ) : (
+                        <svg
+                          width="11"
+                          height="11"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M5 12h14" />
+                          <path d="M13 6l6 6-6 6" />
+                        </svg>
+                      )}
                     </span>
                   </button>
                 </form>
 
-                <div className="flex flex-wrap items-center gap-1.5 border-t border-[#EFEFEF] pt-2.5">
-                  <span className="mr-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#858585]">
-                    Saran cepat:
+                <div className="flex items-center gap-1.5 border-t border-[#EFEFEF] pt-2">
+                  <span className="shrink-0 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#858585]">
+                    Saran cepat
                   </span>
-                  {tombolSaran.map(
-                    (s, i) =>
-                      s && (
-                        <button
-                          key={i}
-                          type="button"
-                          data-prompt-preset={s.teks}
-                          onClick={() => pilihSaran(i, s.teks)}
-                          className={`prompt-preset-btn cursor-pointer rounded-full px-3 py-1 ${
-                            dipilih === null
-                              ? i === 0
-                                ? GAYA_PRESET[1]
-                                : GAYA_PRESET[0]
-                              : GAYA_PRESET[+(dipilih === i)]
-                          }`}
-                        >
-                          {s.label}
-                        </button>
-                      ),
-                  )}
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+                    {tombolSaran.map(
+                      (s, i) =>
+                        s && (
+                          <button
+                            key={i}
+                            type="button"
+                            data-prompt-preset={s.teks}
+                            aria-pressed={dipilih === i}
+                            onClick={() => pilihSaran(i, s.teks)}
+                            className={`prompt-preset-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 ${GAYA_PRESET[+(dipilih === i)]}`}
+                          >
+                            <span
+                              className="h-1.5 w-1.5 shrink-0 rounded-full"
+                              style={{
+                                backgroundColor:
+                                  dipilih === i ? "#9BE08A" : "#57A530",
+                              }}
+                              aria-hidden="true"
+                            />
+                            <span>{s.label}</span>
+                          </button>
+                        ),
+                    )}
+                  </div>
                 </div>
               </section>
             </Peta>
@@ -675,32 +800,33 @@ export function AiAgent({
             ditawarkan={ditawarkan}
             persetujuan={persetujuan}
             sibuk={sibuk}
+            teksKerja={kegiatan.teks}
             keluaran={
               (status !== null || daftarRiwayat.length > 0) && (
-                <div className="flex flex-col gap-2.5 rounded-xl border border-[#EFEFEF] bg-white p-3 text-[#121315]">
+                <div className="flex flex-col gap-2.5 text-[#161917]">
                   {status !== null && (
                     <div
                       role="status"
                       aria-live="polite"
-                      className="flex flex-col gap-2.5"
+                      className="flex flex-col gap-2"
                     >
                       {(utas.length > 0 || dikirim) && (
                         <div
                           ref={kotakObrolan}
-                          className="flex max-h-[40vh] flex-col gap-2 overflow-y-auto pr-0.5"
+                          className="flex max-h-[38vh] flex-col gap-2 overflow-y-auto pr-0.5 xl:max-h-none xl:overflow-visible"
                         >
                           {utas.map((g) => (
                             <div key={g.id} className="flex flex-col gap-1.5">
-                              <p className="m-0 max-w-[90%] self-end rounded-2xl rounded-br-sm bg-[#121315] px-3 py-2 text-xs leading-5 text-white">
+                              <p className="m-0 max-w-[90%] self-end rounded-2xl rounded-br-sm bg-[#161917] px-3 py-2 text-xs leading-5 text-white">
                                 {g.tanya}
                               </p>
-                              <p className="m-0 max-w-[95%] self-start whitespace-pre-line rounded-2xl rounded-bl-sm border border-[#EFEFEF] bg-[#F7F8F7] px-3 py-2 text-xs leading-5 text-[#121315]">
+                              <p className="m-0 max-w-[96%] self-start whitespace-pre-line rounded-2xl rounded-bl-sm border border-[#E5E8E3] bg-[#F6F8F5] px-3 py-2 text-xs leading-5 text-[#161917]">
                                 {g.jawab || "(Belum ada jawaban.)"}
                               </p>
                             </div>
                           ))}
                           {dikirim && (
-                            <p className="m-0 max-w-[90%] self-end rounded-2xl rounded-br-sm bg-[#121315] px-3 py-2 text-xs leading-5 text-white">
+                            <p className="m-0 max-w-[90%] self-end rounded-2xl rounded-br-sm bg-[#161917] px-3 py-2 text-xs leading-5 text-white">
                               {dikirim}
                             </p>
                           )}
@@ -708,26 +834,45 @@ export function AiAgent({
                       )}
 
                       <div
-                        className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-[11px] font-medium leading-snug ${
+                        className="inline-flex w-fit max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold leading-snug"
+                        style={
                           kegiatan.fase === "gagal"
-                            ? "border-[#B3261E]/25 bg-[#B3261E]/[0.06] text-[#B3261E]"
+                            ? {
+                                backgroundColor: "#161917",
+                                border: "1px solid rgba(224, 79, 71, 0.45)",
+                                color: "#FFFFFF",
+                              }
                             : sibuk
-                              ? "border-[#E5E8E3] bg-[#F6F8F5] text-[#161917]"
-                              : "border-[#3D8B40]/20 bg-[#EBF5E9]/70 text-[#27642A]"
-                        }`}
+                              ? {
+                                  backgroundColor: "#161917",
+                                  border: "1px solid rgba(87, 165, 48, 0.42)",
+                                  color: "#FFFFFF",
+                                }
+                              : {
+                                  backgroundColor: "#EBF5E9",
+                                  border: "1px solid rgba(61, 139, 64, 0.25)",
+                                  color: "#27642A",
+                                }
+                        }
                       >
                         {sibuk && kegiatan.fase !== "gagal" ? (
                           <span
-                            className="mt-0.5 h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-[#E5E8E3] border-t-[#3D8B40]"
+                            className="inline-flex h-3 shrink-0 items-end gap-[2px]"
                             aria-hidden="true"
-                          />
+                          >
+                            <span className="agent-wave-bar" />
+                            <span className="agent-wave-bar" />
+                            <span className="agent-wave-bar" />
+                          </span>
                         ) : (
                           <span
-                            className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${
-                              kegiatan.fase === "gagal"
-                                ? "bg-[#B3261E]"
-                                : "bg-[#3D8B40]"
-                            }`}
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor:
+                                kegiatan.fase === "gagal"
+                                  ? "#E04F47"
+                                  : "#3D8B40",
+                            }}
                             aria-hidden="true"
                           />
                         )}
@@ -782,14 +927,14 @@ export function AiAgent({
                         </div>
                       )}
 
-                      {daftarLangkah.length > 0 && (
+                      {langkah.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1 border-t border-[#EFEFEF] pt-2">
                           <span className="mr-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
                             Langkah:
                           </span>
-                          {daftarLangkah.map((nama, idx) => (
+                          {langkah.map((item, idx) => (
                             <span
-                              key={`${nama}-${idx}`}
+                              key={`${item.nama}-${item.detail ?? ""}-${idx}`}
                               className="inline-flex items-center gap-1 text-[10px] font-medium text-[#3F4142]"
                             >
                               {idx > 0 && (
@@ -800,8 +945,18 @@ export function AiAgent({
                                   →
                                 </span>
                               )}
-                              <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5">
-                                {nama}
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5">
+                                <span>{item.nama}</span>
+                                {item.detail && (
+                                  <span className="text-[#858585]">
+                                    · {item.detail}
+                                  </span>
+                                )}
+                                {item.jumlah > 1 && (
+                                  <span className="rounded-full bg-[#161917] px-1 text-[9px] font-semibold leading-tight text-white tabular-nums">
+                                    ×{item.jumlah}
+                                  </span>
+                                )}
                               </span>
                             </span>
                           ))}
