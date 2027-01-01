@@ -1,17 +1,44 @@
 "use client";
 
+import type { DealLaporan } from "@/components/LaporanPanel";
+import { keCsv } from "@/lib/csv";
+
+export function UnduhExcel({ deals }: { deals: DealLaporan[] }) {
+  const unduh = () => {
+    const isi = keCsv([
+      ["ID", "Pembeli", "Komoditas", "Volume (kg)", "Harga/kg (Rp)", "Nilai (Rp)", "Tanggal kirim", "Status"],
+      ...deals.map((d) => [d.kode, d.pembeli, d.komoditas, d.volume, d.harga, d.nilai, d.kirim, d.status]),
+    ]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
+    a.download = "laporan-zyvoplan.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  return (
+    <button
+      type="button"
+      onClick={unduh}
+      disabled={!deals.length}
+      className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[#121315] bg-white px-4 py-2 text-xs font-semibold text-[#121315] transition-colors hover:bg-[#F7F8F7] disabled:cursor-not-allowed disabled:opacity-40 print:hidden"
+    >
+      Excel
+    </button>
+  );
+}
+
 export function Cetak({ ringkas = false }: { ringkas?: boolean }) {
   return (
     <button
       type="button"
-      onClick={() => window.print()}
+      onClick={() => (document.getElementById("dialog-cetak") as HTMLDialogElement).showModal()}
       className={
         ringkas
           ? "group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#121315] py-1 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(23,25,24,0.12)] transition-colors hover:bg-[#252C24] sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs print:hidden"
           : "group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#121315] py-1.5 pl-5 pr-1.5 text-[14px] font-semibold leading-5 text-white shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors hover:bg-[#252C24] print:hidden"
       }
     >
-      <span>Cetak</span>
+      <span>Unduh PDF</span>
       <span
         className={
           ringkas

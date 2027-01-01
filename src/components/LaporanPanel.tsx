@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Cetak } from "@/app/dasbor/laporan/Cetak";
+import { LaporanCetak } from "./LaporanCetak";
+import { Cetak, UnduhExcel } from "@/app/dasbor/laporan/Cetak";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 
 export type DealLaporan = {
@@ -15,6 +16,8 @@ export type DealLaporan = {
   nilai: number;
   kirim: string;
   status: string;
+  tanggal: string;
+  ongkos: number;
 };
 
 export type KomoditasLaporan = {
@@ -741,11 +744,13 @@ export function LaporanPanel({
   perKomoditas,
   ongkos,
   hariIni,
+  petani,
 }: {
   deals: DealLaporan[];
   perKomoditas: KomoditasLaporan[];
   ongkos: number;
   hariIni: string;
+  petani: { nama: string; daerah: string };
 }) {
   const [cari, setCari] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -856,24 +861,6 @@ export function LaporanPanel({
 
       <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 font-rubik text-[#121315] sm:gap-5 sm:px-6 lg:px-8 lg:py-6 print:max-w-none print:p-0">
         <div className="@container flex min-w-0 flex-col gap-4 sm:gap-5">
-          {/* Header khusus cetak */}
-          <div className="hidden border-b border-[#121315] pb-3 print:block">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <h1 className="m-0 font-rubik text-2xl font-bold text-[#121315]">
-                  Laporan Kesepakatan — Zyvoplan by ZYVORA
-                </h1>
-                <p className="m-0 mt-1 text-xs text-[#3F4142]">
-                  Semua kesepakatan yang Anda catat. Nilai kesepakatan belum
-                  tentu sudah dibayar.
-                </p>
-              </div>
-              <span className="text-xs font-semibold tabular-nums text-[#3F4142]">
-                Dicetak: {hariIni}
-              </span>
-            </div>
-          </div>
-
           {/* Mobile / Tablet Title & Primary CTA */}
           <section className="flex items-start justify-between gap-3 lg:hidden print:hidden">
             <div className="flex min-w-0 flex-col gap-1">
@@ -885,7 +872,10 @@ export function LaporanPanel({
                 sudah dibayar.
               </p>
             </div>
-            <Cetak ringkas />
+            <div className="flex shrink-0 gap-2">
+              <UnduhExcel deals={deals} />
+              <Cetak ringkas />
+            </div>
           </section>
 
           {/* Desktop Header (lg+) */}
@@ -905,6 +895,7 @@ export function LaporanPanel({
                 <IkonKalender className="text-[#3F7F20]" />
                 <span className="font-medium tabular-nums">{hariIni}</span>
               </div>
+              <UnduhExcel deals={deals} />
               <Cetak />
             </div>
           </header>
@@ -1477,49 +1468,12 @@ export function LaporanPanel({
                   </nav>
                 </div>
               </section>
-
-              {/* Tabel lengkap khusus cetak (seluruh baris tanpa paginasi) */}
-              <section className="hidden rounded-[16px] border border-[#EFEFEF] p-4 print:block">
-                <h2 className="m-0 mb-3 font-rubik text-sm font-bold text-[#121315]">
-                  {`Daftar Kesepakatan (${deals.length})`}
-                </h2>
-                <table className="w-full border-collapse text-left text-xs tabular-nums">
-                  <thead>
-                    <tr className="border-b border-[#121315]/20 text-[10px] font-semibold uppercase tracking-wider text-[#3F4142]">
-                      <th className="py-2 pr-2">ID</th>
-                      <th className="py-2 pr-2">Pembeli</th>
-                      <th className="py-2 pr-2">Komoditas</th>
-                      <th className="py-2 pr-2 text-right">Volume</th>
-                      <th className="py-2 pr-2 text-right">Harga/kg</th>
-                      <th className="py-2 pr-2 text-right">Nilai</th>
-                      <th className="py-2 pr-2">Tanggal kirim</th>
-                      <th className="py-2">Status barang</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {deals.map((d) => (
-                      <tr key={d.id} className="border-b border-[#EFEFEF]">
-                        <td className="py-2 pr-2 font-semibold">{d.kode}</td>
-                        <td className="py-2 pr-2">{d.pembeli}</td>
-                        <td className="py-2 pr-2">{d.komoditas}</td>
-                        <td className="py-2 pr-2 text-right">
-                          {`${d.volume.toLocaleString("id-ID")} kg`}
-                        </td>
-                        <td className="py-2 pr-2 text-right">{rp(d.harga)}</td>
-                        <td className="py-2 pr-2 text-right font-semibold">
-                          {rp(d.nilai)}
-                        </td>
-                        <td className="py-2 pr-2">{d.kirim}</td>
-                        <td className="py-2">{metaStatusBarang(d.status).label}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </section>
             </>
           )}
         </div>
       </main>
+
+      <LaporanCetak deals={deals} petani={petani} hariIni={hariIni} />
     </>
   );
 }

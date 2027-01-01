@@ -37,6 +37,8 @@ export default async function Halaman() {
             nilai: volume * harga,
             kirim: dikirim.get(kode) ?? "-",
             status: posisi.get(kode) ?? "-",
+            tanggal: new Date(o.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }),
+            ongkos: jadwal.historyShipments.reduce((n, s) => n + (s.dealId === kode ? s.cost || 0 : 0), 0),
           };
         }),
     )
@@ -71,6 +73,7 @@ export default async function Halaman() {
       perKomoditas={perKomoditas}
       ongkos={ongkos}
       hariIni={hariIni}
+      petani={{ nama: petani.name.replace(/\s*\(.*\)$/, ""), daerah: petani.admin2 ?? "daerah belum diisi" }}
     />
   );
 }
