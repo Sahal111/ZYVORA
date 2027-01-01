@@ -2,11 +2,18 @@
 export function Inisial({ nama, className = "" }: { nama: string; className?: string }) {
   const huruf = nama.trim().split(/\s+/).slice(0, 2).map((k) => k[0]).join("").toUpperCase();
   return (
-    <span role="img" aria-label={nama} className={`relative inline-flex overflow-hidden items-center justify-center bg-[#3F7F20] font-bold text-white ${className}`}>
+    <span
+      role="img"
+      aria-label={nama}
+      className={`relative inline-flex overflow-hidden items-center justify-center bg-[#3F7F20] font-bold text-white ${className}`}
+    >
       {huruf}
       {/* Tanpa foto, rute menjawab 404 dan gambar beralt kosong tidak tampil. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/profil/foto" alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" />
+      {/* Latar CSS: kalau foto 404, inisial tetap bersih (Safari menggambar ikon "?" untuk <img> yang gagal). */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 rounded-full bg-[url(/profil/foto)] bg-cover bg-center"
+      />
     </span>
   );
 }
