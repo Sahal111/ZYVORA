@@ -1,8 +1,8 @@
 # COMPETITION.md: Aturan, jadwal, dan checklist lomba
 
-> Sumber: guidebook Tech League 2026 cabang Software Development (GDGoC IPB University), diringkas ke `PROJECT.md` versi pertama pada 20 Desember 2026.
+> Sumber: guidebook Tech League 2026 cabang Software Development (GDGoC IPB University), diringkas pada 20 Desember 2026.
 > **Status verifikasi:** ringkasan ini ditulis dari guidebook yang dilampirkan pemilik proyek. Jika guidebook atau pengumuman panitia berubah, **guidebook/dashboard resmi yang berlaku**. Cek ulang tanggal dan format sebelum submit.
-> Dokumen terkait: [PROJECT.md](../PROJECT.md) | [TASKS.md](development/TASKS.md) | [ROADMAP.md](development/ROADMAP.md)
+> Dokumen terkait: [README.md](../README.md)
 
 ## A. Fakta kompetisi (WAJIB)
 
@@ -79,15 +79,15 @@ Waktu resmi adalah waktu server Dashboard Peserta. Email/WhatsApp tidak menggant
 
 ## B. Jadwal usulan awal (disusun 20 Des; deadline 6 Jan 23.59 WIB)
 
-> Ini jadwal usulan awal. Versi yang diperbarui dan statusnya ada di [ROADMAP.md](development/ROADMAP.md).
+> Ini jadwal usulan awal. Versi yang diperbarui dan statusnya ada di catatan tim.
 
 | Tanggal | Fokus | Hasil yang diharapkan |
 |---|---|---|
-| 20-21 Des | Setup dan verifikasi | **Daftar tim di dashboard.** Repo publik, proyek Next.js + Supabase, kunci Gemini, uji satu panggilan Gemini dan satu panggilan BMKG. Selesaikan verifikasi data (lihat [DATA.md](technical/DATA.md) bagian 5-6 dan [TASKS.md](development/TASKS.md) bagian 6). |
+| 20-21 Des | Setup dan verifikasi | **Daftar tim di dashboard.** Repo publik, proyek Next.js + Supabase, kunci Gemini, uji satu panggilan Gemini dan satu panggilan BMKG. Selesaikan verifikasi data (lihat [DATA.md](technical/DATA.md) bagian 5-6 dan catatan tim). |
 | 22-23 Des | Data dan tool baca | Migrasi skema, impor `cabai_*.csv`, seed pembeli/petani dummy. Tool `get_price_snapshot`, `get_price_trend`, `list_buyers`, `estimate_net_return` + uji. |
 | 24-27 Des | **Inti agen** | Loop agen, parse dan plan, `get_weather_forecast` + cache, `create_offer_draft`, **gerbang persetujuan** + `send_offer` simulasi, audit log. Alur lengkap jalan lewat API. |
 | 28-30 Des | UI | Target (rancangan, belum seluruhnya ada): tiga halaman (`/`, `/masuk`, `/dasbor`) sudah ada sebagai mock; yang masih harus dibuat adalah sambungan ke API (T-017), kartu persetujuan aktif, linimasa langkah, dan tabel peringkat. Mulai tulis proposal (latar belakang, solusi, arsitektur) paralel. |
-| 31 Des-2 Jan | Stabilisasi | Deploy Vercel. Uji alur utama berulang. Penanganan error dan skenario gagal (T-019 di [TASKS.md](development/TASKS.md)). README 9 bagian. Akun demo. |
+| 31 Des-2 Jan | Stabilisasi | Deploy Vercel. Uji alur utama berulang. Penanganan error dan skenario gagal (T-019 di catatan tim). README 9 bagian. Akun demo. |
 | 2-3 Jan | Dokumen | Proposal final (PDF sesuai format), poster 1080x1350 + QR, Surat Orisinalitas (isi deklarasi AI dari `AI_USAGE.md`). |
 | **4 Jan** | **FREEZE** | Kode dibekukan. Rekam video **satu take** dari versi yang ter-deploy. Unggah ke YouTube Unlisted/Drive dan uji tautan tanpa login. |
 | **5 Jan** | **UNGGAH** | Isi dashboard dan unggah semua berkas. Cek ulang nama file, ukuran, format, tautan aktif. |
@@ -118,7 +118,7 @@ Kalau tertinggal pada 27 Des: pangkas UI dan fitur tambahan, **bukan** alur agen
 
 | Risiko | Mitigasi |
 |---|---|
-| Waktu hanya 17 hari untuk 2 orang | Lingkup dikunci ([PROJECT.md](../PROJECT.md) bagian 6), prioritas jelas ([ROADMAP.md](development/ROADMAP.md) bagian 5), freeze 4 Jan |
+| Waktu hanya 17 hari untuk 2 orang | Lingkup dikunci (lihat bagian A), prioritas jelas (catatan tim), freeze 4 Jan |
 | API cuaca atau model gagal saat demo | Cache cuaca, *retry/backoff*, video cadangan, fixture uji |
 | Data harga bolong/eceran | Jujur di klaim, tulis keterbatasan di proposal, jangan jual "prediksi musiman" |
 | Kode dibuat dengan bantuan AI tapi tidak dipahami | Aturan konvensi di [AGENTS.md](../AGENTS.md) bagian 4, latihan tanya jawab, pembagian peran yang saling mengenal kode satu sama lain |

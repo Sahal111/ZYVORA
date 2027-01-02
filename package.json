@@ -1,7 +1,6 @@
 {
   "name": "zyvora",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
     "test": "vitest run",
     "demo": "tsx scripts/demo_tools.ts",

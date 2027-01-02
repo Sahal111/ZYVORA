@@ -1,58 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { tautanEmail, tautanWa } from "@/lib/kontak";
 import { formatRp, metaPenawaran, type Offer, type Status } from "./data";
-import { IkonEmail, IkonTitikTiga, IkonWa } from "./ikon";
+import { IkonTitikTiga } from "./ikon";
 
 export type Aksi = {
   onDetail: (id: string) => void;
   onPindah: (o: Offer, status: Status) => void;
   sibuk?: boolean;
 };
-
-export function TombolKirim({
-  o,
-  ringkas = false,
-}: {
-  o: Offer;
-  ringkas?: boolean;
-}) {
-  const wa = tautanWa(o.phone, o.pesan);
-  const surel = tautanEmail(o.email, o.pesan);
-
-  if (!wa && !surel) {
-    return (
-      <Link
-        href="/dasbor/jaringan-pembeli"
-        className="inline-flex items-center gap-1 rounded-full border border-[#3D8B40]/35 bg-[#3D8B40]/5 px-3 py-1.5 text-xs font-semibold text-[#27642A] transition-colors hover:bg-[#3D8B40]/10"
-      >
-        Isi kontak dulu
-      </Link>
-    );
-  }
-
-  const cls = ringkas
-    ? "inline-flex items-center gap-1.5 rounded-full border border-[#E5E8E3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#161917] transition-colors hover:border-[#161917]/35 hover:bg-[#F6F8F5]"
-    : "inline-flex items-center gap-1.5 rounded-full border border-[#E5E8E3] bg-white px-3 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35 hover:bg-[#F6F8F5]";
-
-  return (
-    <>
-      {wa && (
-        <a className={cls} href={wa} target="_blank" rel="noreferrer">
-          <IkonWa />
-          <span>WhatsApp</span>
-        </a>
-      )}
-      {surel && (
-        <a className={cls} href={surel} target="_blank" rel="noreferrer">
-          <IkonEmail />
-          <span>Email</span>
-        </a>
-      )}
-    </>
-  );
-}
 
 export function KartuPenawaranMobile({
   o,

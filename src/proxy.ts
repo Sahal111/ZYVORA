@@ -14,4 +14,4 @@ export async function proxy(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/dasbor/:path*", "/profil", "/api/:path*"] };
+export const config = { matcher: ["/dasbor/:path*", "/profil/:path*", "/api/:path*"] };

@@ -2,7 +2,7 @@
 
 > Terakhir diperbarui: 20 Desember 2026. Catatan keputusan teknis dan produk beserta alasannya. **Entri baru ditambahkan di akhir; jangan menulis ulang entri lama** (jika keputusan berubah, tambahkan entri baru yang menggantikan).
 > Status: **Disepakati** (disetujui/dipilih pemilik proyek), **Rekomendasi** (usulan asisten yang belum dikonfirmasi eksplisit), **Terbuka** (butuh keputusan).
-> Alasan hanya ditulis jika dapat dilacak ke percakapan atau bukti. Terkait: [PROJECT.md](../../PROJECT.md)
+> Alasan hanya ditulis jika dapat dilacak ke percakapan atau bukti. Terkait: [README.md](../../README.md)
 
 ## Keputusan
 

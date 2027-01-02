@@ -1,7 +1,7 @@
 # DATA.md: Sumber, cakupan, dan keterbatasan data
 
 > Terakhir diperbarui: 23 Desember 2026. Semua angka "terverifikasi" berasal dari analisis berkas `cabai_2024.csv` oleh pemilik proyek dan dari keluaran impor/demo.
-> Terkait: [DATABASE.md](DATABASE.md) | [PROJECT.md](../../PROJECT.md)
+> Terkait: [README.md](../../README.md)
 
 ## 1. Sumber
 
