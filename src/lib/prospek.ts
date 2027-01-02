@@ -1,3 +1,4 @@
+import { angkaRupiah } from "./pricing";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { fetchApify } from "./apify";
@@ -129,7 +130,7 @@ export function pesanCocok(teks: string, volumeKg: number, pricePerKg: number) {
 export const GALAT_ANGKA = (volumeKg: number, pricePerKg: number) =>
   `Pesan harus menyebut ${volumeKg.toLocaleString("id-ID")} kg dan Rp ${pricePerKg.toLocaleString("id-ID")}/kg sesuai angka penawaran, tanpa angka kg atau Rp lain (kecuali ongkir, tulis: ongkir Rp ...).`;
 
-const Nilai = z.object({ volume_kg: z.coerce.number().positive(), price_per_kg: z.coerce.number().positive() });
+const Nilai = z.object({ volume_kg: z.coerce.number().positive(), price_per_kg: z.preprocess(angkaRupiah, z.number().positive()) });
 
 // Prospek mana pun boleh ditawari, kecuali yang ditandai "tidak_berminat".
 async function prospekDitawari(farmerId: string | number, id: number) {
@@ -267,7 +268,7 @@ const ASAL: Record<string, string[]> = {
 const Sepakat = z.object({
   need_date: z.iso.date().refine((t) => t >= hariIni()),
   // shortcut: memakai kolom counter_price agar tanpa migrasi; pisahkan ke agreed_price bila perlu menyimpan dua angka sekaligus.
-  counter_price: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().positive()).optional(),
+  counter_price: z.preprocess((v) => (v === "" || v === undefined ? undefined : angkaRupiah(v)), z.number().positive().optional()),
 });
 
 export async function ubahPenawaranProspek(farmerId: string | number, id: number, ke: string, balasan?: unknown) {

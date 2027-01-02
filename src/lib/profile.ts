@@ -1,3 +1,4 @@
+import { angkaRupiah } from "./pricing";
 import { cache } from "react";
 import kabupaten from "./kabupaten.json";
 import { namaBerkas } from "./wilayah";
@@ -147,7 +148,7 @@ export function plantingFromForm(data: FormData): PlantingInput {
     variety: s("variety"),
     plantedOn: s("plantedOn"),
     estVolumeKg: s("volume") ? Number(s("volume")) : undefined,
-    minPriceIdr: s("min") ? Number(s("min")) : NaN,
+    minPriceIdr: angkaRupiah(s("min")),
   };
 }
 

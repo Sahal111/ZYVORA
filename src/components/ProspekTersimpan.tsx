@@ -2878,7 +2878,7 @@ function FormPenawaran({
               {(
                 [
                   ["volume_kg", "Volume (kg)", "100"],
-                  ["price_per_kg", "Harga per kg (Rp)", "28500"],
+                  ["price_per_kg", "Harga per kg (Rp)", "28.500"],
                 ] as const
               ).map(([k, label, ph]) => (
                 <div key={k}>
@@ -2890,9 +2890,10 @@ function FormPenawaran({
                   </label>
                   <input
                     id={`offer-${p.id}-${k}`}
-                    type="number"
-                    min="1"
-                    step="any"
+                    type={k === "price_per_kg" ? "text" : "number"}
+                    inputMode={k === "price_per_kg" ? "numeric" : "decimal"}
+                    min={k === "price_per_kg" ? undefined : "1"}
+                    step={k === "price_per_kg" ? undefined : "any"}
                     required
                     placeholder={ph}
                     value={nilai[k]}

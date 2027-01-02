@@ -109,3 +109,9 @@ export function rankDestinations(
     })
     .sort((a, b) => b.netPerKg - a.netPerKg);
 }
+
+// Isian rupiah: "13.000" berarti tiga belas ribu, bukan 13.
+export function angkaRupiah(v: unknown) {
+  const t = String(v ?? "").trim();
+  return Number(/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, "") : t || NaN);
+}

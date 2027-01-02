@@ -205,10 +205,9 @@ function FormSepakat({
               <input
                 id="sepakat-harga"
                 name="counter_price"
-                type="number"
+                type="text"
+                inputMode="numeric"
                 required
-                min="1"
-                step="any"
                 defaultValue={o.hargaTawar ?? o.harga}
                 className="w-full rounded-xl border border-[#E5E8E3] bg-white px-3.5 py-2.5 text-sm font-semibold tabular-nums text-[#161917] transition-colors focus:border-[#27642A] focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/15"
               />

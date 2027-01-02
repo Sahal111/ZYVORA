@@ -2767,12 +2767,11 @@ function FormKomoditasModal({
           <input
             key={nama}
             name="min"
-            type="number"
+            type="text"
+            inputMode="numeric"
             required
-            min="1"
-            step="1"
             defaultValue={lama?.minPriceIdr}
-            placeholder="cth. 25000"
+            placeholder="cth. 25.000"
             className={INPUT}
           />
         </label>

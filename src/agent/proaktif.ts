@@ -94,7 +94,7 @@ export async function jalankanProaktif(userId: string, model: () => Model, batas
 
   const { data: runId, error: e } = await db.rpc("create_run_daily_limit", {
     p_user_id: userId,
-    p_input_text: `${AWALAN_OTOMATIS} Stok ${s.komoditas} saya siap. Cek harga dan cuaca, pilih pembeli yang cocok, buat satu draf penawaran, lalu ajukan untuk dikirim. Jangan mencari pembeli baru.`,
+    p_input_text: `${AWALAN_OTOMATIS} Stok ${s.komoditas} saya siap. Cek harga dan cuaca, pilih pembeli yang cocok, buat satu draf penawaran, lalu ajukan untuk dikirim. Bila estimasi harga usang, pakai harga pembeli atau harga minimal saya. Jangan mencari pembeli baru.`,
     p_limit: batasHarian,
   });
   if (e) throw new Error(e.message);

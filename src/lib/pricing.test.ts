@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ongkosPerKg, DEFAULT_SETTINGS, detectSpike, rankDestinations, roundToNearest, dataUsang } from "./pricing";
+import { ongkosPerKg, DEFAULT_SETTINGS, detectSpike, rankDestinations, roundToNearest, dataUsang, angkaRupiah } from "./pricing";
 
 describe("roundToNearest", () => {
   it("membulatkan ke kelipatan 500", () => {
@@ -107,4 +107,12 @@ it("G15: data dianggap usang setelah lebih dari 62 hari", () => {
   expect(dataUsang("2026-10-26", sekarang)).toBe(false); // 62 hari
   expect(dataUsang("2026-10-25", sekarang)).toBe(true);
   expect(dataUsang("2024-01-15", sekarang)).toBe(true);
+});
+
+it("angkaRupiah: titik ribuan diterima", () => {
+  expect(angkaRupiah("13.000")).toBe(13000);
+  expect(angkaRupiah("13000")).toBe(13000);
+  expect(angkaRupiah("1.250.000")).toBe(1250000);
+  expect(angkaRupiah("")).toBeNaN();
+  expect(angkaRupiah("13,000")).toBeNaN();
 });
