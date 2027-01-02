@@ -113,6 +113,8 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
       type: p.type,
       location: p.location,
       commodity: p.commodity,
+      phone: p.phone,
+      email: p.email,
       // null = belum diketahui; jangan ditebak sebagai kebutuhan pembeli.
       ...kebutuhan(p),
       tahap: p.tahap,
