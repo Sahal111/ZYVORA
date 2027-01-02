@@ -1485,7 +1485,8 @@ function useAksiProspek(p: ItemProspek, onToast?: (msg: string) => void) {
         ? { teks: "Draf menunggu setuju", cls: "text-[#525652]" }
         : riwayat.kali > 0
           ? {
-              teks: `✓ Sepakat ${riwayat.kali}× · ${formatKg(riwayat.kg)}`,
+              // Sepakat yang menghabiskan permintaan mengosongkan demand_kg (migrasi 0044).
+              teks: `✓ ${p.tahap === "verified" && !p.demand_kg && p.demand_until ? "Permintaan terpenuhi" : "Sepakat"} ${riwayat.kali}× · ${formatKg(riwayat.kg)}`,
               cls: "text-[#27642A]",
             }
           : {
@@ -2032,7 +2033,9 @@ function DetailProspek({
               .join(" · ")
           : permintaanHabis
             ? `Berakhir ${tgl(p.demand_until ?? null)} — catat ulang`
-            : "Belum ada permintaan aktif",
+            : p.tahap === "verified" && p.demand_until && riwayat.kali > 0
+              ? "Permintaan terpenuhi — catat lagi bila pembeli memesan"
+              : "Belum ada permintaan aktif",
     },
   ];
 
