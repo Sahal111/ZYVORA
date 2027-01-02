@@ -1775,7 +1775,7 @@ export function ProfilPetani({
                 className="flex flex-col justify-between gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#5E9E4E]/45 hover:shadow-[0_4px_14px_rgba(22,25,23,0.06)] sm:p-5 xl:col-span-6"
               >
                 <div className="flex flex-1 flex-col gap-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E8E3]/70 pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E8E3]/80 pb-3.5">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <span
                         className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#EBF5E9] text-[#3D8B40] ring-1 ring-inset ring-[#3D8B40]/15"
@@ -1801,76 +1801,117 @@ export function ProfilPetani({
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col justify-center divide-y divide-[#E5E8E3]/70 overflow-hidden rounded-2xl border border-[#E5E8E3]/80 bg-[#F6F8F5]/75">
-                    <div className="flex flex-1 flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+                  <div className="flex flex-1 flex-col gap-3">
+                    <div className="flex flex-1 flex-col divide-y divide-[#E5E8E3]/80 overflow-hidden rounded-2xl border border-[#E5E8E3] bg-[#F6F8F5]/75">
+                      <div className="flex flex-1 flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                       <div className="flex min-w-0 items-center gap-3">
                         <span
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E8E3]/80 bg-white text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.03)]"
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E8E3] bg-white text-[#525652]"
                           aria-hidden="true"
                         >
                           <I n="mail" size={15} />
                         </span>
                         <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-[13px] font-semibold text-[#161917]">
+                          <span className="text-[13px] font-semibold leading-snug text-[#161917]">
                             Email akun
                           </span>
-                          <span className="text-[11px] text-[#525652]">
+                          <span className="text-[11px] leading-snug text-[#525652]">
                             Email utama masuk akun
                           </span>
                         </div>
                       </div>
                       <strong
-                        className="max-w-full truncate text-xs font-semibold text-[#161917]"
+                        className="max-w-full truncate text-[13px] font-semibold text-[#161917]"
                         title={email || undefined}
                       >
                         {email || telepon || "—"}
                       </strong>
                     </div>
 
-                    <div className="flex flex-1 flex-wrap items-center justify-between gap-3 px-4 py-3.5">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E8E3]/80 bg-white text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.03)]"
-                          aria-hidden="true"
-                        >
-                          <I n="kunci" size={15} />
-                        </span>
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-[13px] font-semibold text-[#161917]">
-                            Kata sandi
-                          </span>
-                          <span className="text-[11px] text-[#525652]">
-                            {hasPassword
-                              ? "Masuk dengan email & kata sandi"
-                              : "Dikelola oleh akun Google"}
-                          </span>
-                        </div>
-                      </div>
-                      {hasPassword ? (
-                        <div className="flex shrink-0 items-center gap-2">
-                          <span className="text-xs font-semibold tracking-widest text-[#161917]">
-                            ••••••••
-                          </span>
-                          <button
-                            type="button"
-                            id="btn-change-password"
-                            onClick={() => setModal({ jenis: "sandi" })}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E5E8E3] bg-white px-4 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917] hover:bg-[#161917] hover:text-white"
+                      <div className="flex flex-1 flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E8E3] bg-white text-[#525652]"
+                            aria-hidden="true"
                           >
-                            Ubah
-                          </button>
+                            <I n="kunci" size={15} />
+                          </span>
+                          <div className="flex min-w-0 flex-col gap-0.5">
+                            <span className="text-[13px] font-semibold leading-snug text-[#161917]">
+                              Kata sandi
+                            </span>
+                            <span className="text-[11px] leading-snug text-[#525652]">
+                              {hasPassword
+                                ? "Masuk dengan email & kata sandi"
+                                : "Dikelola oleh akun Google"}
+                            </span>
+                          </div>
                         </div>
-                      ) : (
-                        <span className="rounded-full border border-[#E5E8E3] bg-white px-3 py-1 text-[11px] font-semibold text-[#525652]">
-                          Google
+                        {hasPassword ? (
+                          <div className="flex shrink-0 items-center gap-2.5">
+                            <span className="text-xs font-semibold tracking-[0.2em] text-[#525652]">
+                              ••••••••
+                            </span>
+                            <button
+                              type="button"
+                              id="btn-change-password"
+                              onClick={() => setModal({ jenis: "sandi" })}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E5E8E3] bg-white px-4 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917] hover:bg-[#161917] hover:text-white"
+                            >
+                              Ubah
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="rounded-full border border-[#E5E8E3] bg-white px-3 py-1 text-[11px] font-semibold text-[#525652]">
+                            Google
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl border border-[#E5E8E3] bg-[#F6F8F5]/75 px-3.5 py-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EBF5E9] text-[#3D8B40]"
+                            aria-hidden="true"
+                          >
+                            <I n="shield" size={13} />
+                          </span>
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
+                            Metode Masuk
+                          </span>
+                        </div>
+                        <span className="truncate text-xs font-semibold leading-snug text-[#161917]">
+                          {hasPassword ? "Email & Kata Sandi" : "Akun Google"}
                         </span>
-                      )}
+                      </div>
+
+                      <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl border border-[#E5E8E3] bg-[#F6F8F5]/75 px-3.5 py-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EBF5E9] text-[#3D8B40]"
+                            aria-hidden="true"
+                          >
+                            <I n="user" size={13} />
+                          </span>
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
+                            Pemilik Akun
+                          </span>
+                        </div>
+                        <span
+                          className="truncate text-xs font-semibold leading-snug text-[#161917]"
+                          title={nama}
+                        >
+                          {nama}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E8E3]/70 pt-3">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-[#525652]">
+                <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 border-t border-[#E5E8E3]/80 pt-3.5">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#525652]">
                     <span
                       className="h-1.5 w-1.5 rounded-full bg-[#3D8B40]"
                       aria-hidden="true"
@@ -1895,8 +1936,8 @@ export function ProfilPetani({
                 aria-label="Privasi dan Lokasi"
                 className="flex flex-col justify-between gap-4 rounded-[20px] border border-[#161917] bg-[#161917] p-4 text-white shadow-[0_2px_10px_rgba(22,25,23,0.12)] transition-all hover:border-[#3D8B40]/50 sm:p-5 xl:col-span-6"
               >
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-3">
+                <div className="flex flex-1 flex-col gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <span
                         className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#3D8B40] text-white"
@@ -1908,13 +1949,13 @@ export function ProfilPetani({
                         <h2 className="m-0 font-rubik text-[15px] font-bold tracking-tight text-white sm:text-[16px]">
                           Privasi &amp; Lokasi
                         </h2>
-                        <p className="m-0 text-xs text-white/70">
+                        <p className="m-0 text-xs text-white/65">
                           Atur izin lokasi untuk cuaca dan peta.
                         </p>
                       </div>
                     </div>
                     <span
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${
                         izinLokasi
                           ? "bg-[#3D8B40]/20 text-[#9BE08A] ring-[#9BE08A]/25"
                           : "bg-white/10 text-white/75 ring-white/15"
@@ -1932,88 +1973,99 @@ export function ProfilPetani({
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-2.5 text-xs">
-                    <label
-                      className={`flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white p-3.5 shadow-sm transition-colors ${
-                        !profil || simpanLokasi === "menyimpan"
-                          ? "cursor-not-allowed opacity-80"
-                          : "cursor-pointer hover:border-[#9BE08A]/60"
-                      }`}
-                    >
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-[13px] font-semibold text-[#161917]">
-                          Izin lokasi untuk cuaca dan peta
+                  <div className="flex flex-col gap-3">
+                    <div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+                      <label
+                        className={`flex items-center justify-between gap-4 px-4 py-3.5 transition-colors ${
+                          !profil || simpanLokasi === "menyimpan"
+                            ? "cursor-not-allowed opacity-70"
+                            : "cursor-pointer hover:bg-white/[0.03]"
+                        }`}
+                      >
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <span className="text-[13px] font-semibold leading-snug text-white">
+                            Izin lokasi untuk cuaca dan peta
+                          </span>
+                          <span className="text-[11px] leading-relaxed text-white/65">
+                            Dipakai untuk prakiraan cuaca BMKG dan titik lahan
+                            di peta
+                          </span>
+                        </div>
+                        <span className="relative inline-flex shrink-0 items-center">
+                          <input
+                            type="checkbox"
+                            checked={izinLokasi}
+                            disabled={!profil || simpanLokasi === "menyimpan"}
+                            onChange={(e) => ubahIzinLokasi(e.target.checked)}
+                            className="peer sr-only"
+                          />
+                          <span className="relative h-6 w-10 rounded-full bg-white/20 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-checked:bg-[#3D8B40] peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-[#9BE08A]/70" />
                         </span>
-                        <span className="text-[11px] leading-relaxed text-[#525652]">
-                          Dipakai untuk prakiraan cuaca BMKG dan titik lahan di
-                          peta
-                        </span>
-                      </div>
-                      <span className="relative inline-flex shrink-0 items-center">
-                        <input
-                          type="checkbox"
-                          checked={izinLokasi}
-                          disabled={!profil || simpanLokasi === "menyimpan"}
-                          onChange={(e) => ubahIzinLokasi(e.target.checked)}
-                          className="peer sr-only"
-                        />
-                        <span className="relative h-6 w-10 rounded-full bg-[#E5E8E3] transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-checked:bg-[#3D8B40] peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-[#3D8B40]/40" />
-                      </span>
-                    </label>
+                      </label>
 
-                    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white p-3.5 shadow-sm">
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-[13px] font-semibold text-[#161917]">
-                          Agen otomatis harian
+                      <label
+                        className={`flex items-center justify-between gap-4 px-4 py-3.5 transition-colors ${
+                          !profil || menyimpanOtomatis
+                            ? "cursor-not-allowed opacity-70"
+                            : "cursor-pointer hover:bg-white/[0.03]"
+                        }`}
+                      >
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <span className="text-[13px] font-semibold leading-snug text-white">
+                            Agen otomatis harian
+                          </span>
+                          <span className="text-[11px] leading-relaxed text-white/65">
+                            Menyiapkan draf penawaran saat stok siap, lalu
+                            mengabari lewat email. Tidak ada yang dikirim ke
+                            pembeli tanpa persetujuan Anda.
+                          </span>
+                        </div>
+                        <span className="relative inline-flex shrink-0 items-center">
+                          <input
+                            type="checkbox"
+                            checked={otomatis}
+                            disabled={!profil || menyimpanOtomatis}
+                            onChange={(e) => ubahOtomatis(e.target.checked)}
+                            className="peer sr-only"
+                          />
+                          <span className="relative h-6 w-10 rounded-full bg-white/20 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-checked:bg-[#3D8B40] peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-[#9BE08A]/70" />
                         </span>
-                        <span className="text-[11px] leading-relaxed text-[#525652]">
-                          Menyiapkan draf penawaran saat stok siap, lalu
-                          mengabari lewat email. Tidak ada yang dikirim ke
-                          pembeli tanpa persetujuan Anda.
-                        </span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={otomatis}
-                        disabled={!profil || menyimpanOtomatis}
-                        onChange={(e) => ubahOtomatis(e.target.checked)}
-                        className="h-5 w-5 shrink-0 accent-[#3D8B40]"
-                      />
-                    </label>
+                      </label>
+                    </div>
 
-                    <div className="grid grid-cols-1 gap-2 rounded-2xl border border-white/10 bg-white/[0.08] p-2">
-                      <div className="flex items-center justify-between gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-sm">
-                        <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+                        <div className="flex items-center gap-2">
                           <span
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#EBF5E9] text-[#3D8B40]"
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#3D8B40]/20 text-[#9BE08A]"
                             aria-hidden="true"
                           >
                             <I n="cloud" size={13} />
                           </span>
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">
                             Cuaca BMKG
                           </span>
                         </div>
-                        <span className="truncate text-xs font-bold text-[#161917] tabular-nums">
+                        <span className="text-xs font-semibold leading-snug text-white tabular-nums">
                           {cuaca.suhu
                             ? `${cuaca.kota ? `${rapikan(cuaca.kota)} · ` : ""}${cuaca.suhu} ${cuaca.desc}`
                             : cuaca.desc || "Belum tersedia"}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-sm">
-                        <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+                        <div className="flex items-center gap-2">
                           <span
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#EBF5E9] text-[#3D8B40]"
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#3D8B40]/20 text-[#9BE08A]"
                             aria-hidden="true"
                           >
                             <I n="peta" size={13} />
                           </span>
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">
                             Titik Lahan Peta
                           </span>
                         </div>
-                        <span className="text-xs font-bold text-[#161917] tabular-nums">
+                        <span className="text-xs font-semibold leading-snug text-white tabular-nums">
                           {petakBerkoordinat} dari {jumlahPetak} petak
                         </span>
                       </div>
@@ -2025,7 +2077,7 @@ export function ProfilPetani({
                       </BannerNotif>
                     )}
                     {!profil && (
-                      <p className="m-0 text-[11px] text-white/75">
+                      <p className="m-0 text-[11px] text-white/70">
                         Lengkapi Informasi Pribadi terlebih dahulu untuk
                         mengubah izin lokasi.
                       </p>
@@ -2043,7 +2095,7 @@ export function ProfilPetani({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 border-t border-white/10 pt-3 text-[11px] text-white/70">
+                <div className="flex min-h-[44px] items-center gap-2 border-t border-white/10 pt-3.5 text-[11px] text-white/65">
                   <I
                     n="shield"
                     size={13}
