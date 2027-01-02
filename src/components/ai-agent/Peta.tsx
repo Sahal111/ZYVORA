@@ -143,15 +143,15 @@ export function PanduanPetaDropdown({
         onClick={() => setBuka((v) => !v)}
         className={`group inline-flex cursor-pointer items-center gap-1.5 rounded-full border py-1 pl-1 pr-2.5 text-[11px] font-semibold shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all ${
           buka
-            ? "border-[#121315] bg-[#121315] text-white"
-            : "border-[#EFEFEF] bg-white text-[#121315] hover:border-[#121315]/35"
+            ? "border-[#161917] bg-[#161917] text-white"
+            : "border-[#E5E8E3] bg-white text-[#161917] hover:border-[#161917]/35"
         }`}
       >
         <span
           className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
             buka
-              ? "border-[#57A530] bg-[#57A530] text-white"
-              : "border-[#EFEFEF]/80 bg-[#F7F8F7] text-[#121315] group-hover:border-[#121315] group-hover:bg-[#121315] group-hover:text-white"
+              ? "border-[#3D8B40] bg-[#3D8B40] text-white"
+              : "border-[#E5E8E3]/80 bg-[#F6F8F5] text-[#161917] group-hover:border-[#161917] group-hover:bg-[#161917] group-hover:text-white"
           }`}
           aria-hidden="true"
         >
@@ -175,7 +175,7 @@ export function PanduanPetaDropdown({
           className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
             buka
               ? "rotate-180 text-white/80"
-              : "text-[#3F4142] group-hover:text-[#121315]"
+              : "text-[#525652] group-hover:text-[#161917]"
           }`}
           viewBox="0 0 20 20"
           fill="currentColor"
@@ -194,15 +194,15 @@ export function PanduanPetaDropdown({
           id="panduan-peta-popover"
           role="region"
           aria-label="Panduan penggunaan dan legenda peta"
-          className="dasbor-drawer-enter absolute right-0 top-full z-40 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-[20px] border border-[#EFEFEF] bg-white p-3 text-[#121315] shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)]"
+          className="dasbor-drawer-enter absolute right-0 top-full z-40 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-[20px] border border-[#E5E8E3] bg-white p-3 text-[#161917] shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)]"
         >
-          <div className="mb-2 flex items-center justify-between gap-2 border-b border-[#EFEFEF] px-0.5 pb-2">
-            <span className="font-rubik text-xs font-bold text-[#121315]">
+          <div className="mb-2 flex items-center justify-between gap-2 border-b border-[#E5E8E3] px-0.5 pb-2">
+            <span className="font-rubik text-xs font-bold text-[#161917]">
               Panduan Peta
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#57A530]/25 bg-[#57A530]/5 px-2 py-0.5 text-[10px] font-semibold text-[#3F7F20]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3D8B40]/25 bg-[#3D8B40]/5 px-2 py-0.5 text-[10px] font-semibold text-[#27642A]">
               <span
-                className="h-1.5 w-1.5 rounded-full bg-[#57A530]"
+                className="h-1.5 w-1.5 rounded-full bg-[#3D8B40]"
                 aria-hidden="true"
               />
               {`Lahan: ${sumberLahan}`}
@@ -213,55 +213,55 @@ export function PanduanPetaDropdown({
             {itemKontrol.map((item) => (
               <li
                 key={item.judul}
-                className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F7F8F7]"
+                className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F6F8F5]"
               >
                 <span
-                  className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315]"
+                  className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917]"
                   aria-hidden="true"
                 >
                   {item.ikon}
                 </span>
                 <div className="min-w-0 leading-snug">
-                  <div className="text-[11.5px] font-semibold text-[#121315]">
+                  <div className="text-[11.5px] font-semibold text-[#161917]">
                     {item.judul}
                   </div>
-                  <div className="text-[11px] text-[#3F4142]">
+                  <div className="text-[11px] text-[#525652]">
                     {item.keterangan}
                   </div>
                 </div>
               </li>
             ))}
 
-            <li className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F7F8F7]">
+            <li className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F6F8F5]">
               <span
-                className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7]"
+                className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5]"
                 aria-hidden="true"
               >
-                <span className="h-3.5 w-3.5 rounded-full bg-[#121315] ring-2 ring-[#121315]/20" />
+                <span className="h-3.5 w-3.5 rounded-full bg-[#161917] ring-2 ring-[#161917]/20" />
               </span>
               <div className="min-w-0 leading-snug">
-                <div className="text-[11.5px] font-semibold text-[#121315]">
+                <div className="text-[11.5px] font-semibold text-[#161917]">
                   Angka hitam
                 </div>
-                <div className="text-[11px] text-[#3F4142]">
+                <div className="text-[11px] text-[#525652]">
                   Beberapa pembeli beda tahap. Klik untuk mendekat.
                 </div>
               </div>
             </li>
 
             {adaPerkiraan && (
-              <li className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F7F8F7]">
+              <li className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F6F8F5]">
                 <span
-                  className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7]"
+                  className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5]"
                   aria-hidden="true"
                 >
-                  <span className="h-3.5 w-3.5 rounded-full border-2 border-dashed border-[#3F4142] bg-white" />
+                  <span className="h-3.5 w-3.5 rounded-full border-2 border-dashed border-[#525652] bg-white" />
                 </span>
                 <div className="min-w-0 leading-snug">
-                  <div className="text-[11.5px] font-semibold text-[#121315]">
+                  <div className="text-[11.5px] font-semibold text-[#161917]">
                     Pin garis putus-putus
                   </div>
-                  <div className="text-[11px] text-[#3F4142]">
+                  <div className="text-[11px] text-[#525652]">
                     Posisi perkiraan (kabupaten/kota).
                   </div>
                 </div>
@@ -313,7 +313,7 @@ function InfoPinKartu({
       }`}
       style={{
         backgroundColor: "#161917",
-        border: "1px solid rgba(87, 165, 48, 0.38)",
+        border: "1px solid rgba(61,139,64, 0.38)",
       }}
     >
       <div className="flex items-start justify-between gap-2.5">
@@ -368,7 +368,7 @@ function InfoPinKartu({
         aria-hidden="true"
         className="toast-progress absolute bottom-0 left-0 h-[2px] w-full origin-left"
         style={{
-          backgroundColor: "#57A530",
+          backgroundColor: "#3D8B40",
           animationDuration: `${DURASI_INFO_PIN}ms`,
           animationPlayState: jeda ? "paused" : "running",
         }}
@@ -724,7 +724,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
                   <span
                     className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 ${
                       bukaWilayah
-                        ? "bg-[#57A530] text-white"
+                        ? "bg-[#3D8B40] text-white"
                         : "bg-[#EBF5E9] text-[#27642A]"
                     }`}
                     aria-hidden="true"
@@ -985,7 +985,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
                 onClick={() => setPakaiNama(!pakaiNama)}
                 className={`relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-all active:scale-95 ${
                   pakaiNama
-                    ? "bg-[#EBF5E9] text-[#27642A] ring-1 ring-[#57A530]/35 hover:bg-[#dff0dc]"
+                    ? "bg-[#EBF5E9] text-[#27642A] ring-1 ring-[#3D8B40]/35 hover:bg-[#dff0dc]"
                     : "text-[#525652] hover:bg-[#F6F8F5] hover:text-[#161917]"
                 }`}
               >
@@ -1015,7 +1015,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
             className="toast-enter pointer-events-none absolute bottom-3 left-3 z-20 m-0 inline-flex max-w-[min(280px,calc(100%-24px))] items-center gap-2 rounded-full px-3 py-1.5 text-[10.5px] font-semibold leading-snug text-white shadow-[0_8px_22px_rgba(22,25,23,0.18)] sm:px-3.5 sm:text-[11px]"
             style={{
               backgroundColor: "#161917",
-              border: "1px solid rgba(87, 165, 48, 0.42)",
+              border: "1px solid rgba(61,139,64, 0.42)",
             }}
           >
             <span

@@ -224,6 +224,8 @@ export function createApi(deps: ApiDeps) {
         // Data lama: penawaran sudah diubah tanpa lewat approvals.
         if (msg.includes("offer_changed_before_decision"))
           return fail(409, "Penawaran sudah berubah. Cek halaman Penawaran.");
+        if (msg.startsWith("Stok siap jual") || msg.startsWith("Gagal memeriksa stok"))
+          return fail(409, msg);
         throw e;
       }
       if (!lanjut)

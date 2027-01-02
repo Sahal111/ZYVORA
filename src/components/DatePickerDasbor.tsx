@@ -268,7 +268,7 @@ export function DatePickerDasbor({
           id={`date-picker-popover${idSuffix}`}
           role="dialog"
           aria-label="Pilih tanggal dashboard"
-          className="dasbor-drawer-enter absolute right-0 top-full z-50 mt-2 w-[296px] max-w-[calc(100vw-2rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-3 shadow-[0_16px_36px_rgba(23,25,24,0.14),0_2px_8px_rgba(23,25,24,0.05)] lg:mt-2.5 lg:w-[304px] lg:p-4 lg:shadow-[0_16px_36px_rgba(23,25,24,0.12),0_2px_8px_rgba(23,25,24,0.04)]"
+          className="dasbor-drawer-enter absolute right-0 top-full z-50 mt-2 w-[296px] max-w-[calc(100vw-2rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-3 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.05)] lg:mt-2.5 lg:w-[304px] lg:p-4 lg:shadow-[0_16px_36px_rgba(22,25,23,0.12),0_2px_8px_rgba(22,25,23,0.04)]"
         >
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#E5E8E3] pb-3">
             <div className="flex min-w-0 items-center gap-2.5">

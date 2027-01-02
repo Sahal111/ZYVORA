@@ -929,7 +929,7 @@ export function DataPanen({
     <>
       <MobileNavDrawer />
 
-      {/* Mobile / Tablet Sticky Top Bar (< lg) — identical to Dashboard */}
+      {/* Mobile / Tablet Sticky Top Bar (< lg) */}
       <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
           <MobileMenuButton />
@@ -954,7 +954,7 @@ export function DataPanen({
               type="button"
               id="open-add-harvest-mobile"
               onClick={bukaModal}
-              className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(23,25,24,0.12)] transition-colors hover:bg-[#3D8B40] sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
+              className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(22,25,23,0.12)] transition-colors hover:bg-[#3D8B40] sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
             >
               <span>Catat Panen</span>
               <span
@@ -997,7 +997,7 @@ export function DataPanen({
                 type="button"
                 id="open-add-harvest"
                 onClick={bukaModal}
-                className="group inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161917] py-1.5 pl-5 pr-1.5 text-[14px] leading-5 font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40]"
+                className="group inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161917] py-1.5 pl-5 pr-1.5 text-[14px] leading-5 font-semibold text-white shadow-[0_1px_3px_rgba(22,25,23,0.10)] transition-colors duration-200 hover:bg-[#3D8B40]"
               >
                 <span>Catat Panen</span>
                 <span
@@ -1028,7 +1028,7 @@ export function DataPanen({
           className="grid grid-cols-3 gap-2 sm:gap-4"
         >
           {/* KPI 1: Stok Siap Dijual */}
-          <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#E5E8E3] bg-white p-2.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all duration-200 hover:border-[#5E9E4E]/50 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)] sm:gap-3 sm:rounded-[20px] sm:p-4">
+          <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#E5E8E3] bg-white p-2.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all duration-200 hover:border-[#5E9E4E]/50 hover:shadow-[0_2px_8px_rgba(22,25,23,0.06)] sm:gap-3 sm:rounded-[20px] sm:p-4">
             <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-2">
               <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-[#525652] sm:text-xs sm:tracking-wider">
                 <span className="sm:hidden">Siap Jual</span>
@@ -1070,7 +1070,7 @@ export function DataPanen({
           </article>
 
           {/* KPI 2: Volume Dialokasikan */}
-          <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#E5E8E3] bg-white p-2.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all duration-200 hover:border-[#5E9E4E]/50 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)] sm:gap-3 sm:rounded-[20px] sm:p-4">
+          <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#E5E8E3] bg-white p-2.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all duration-200 hover:border-[#5E9E4E]/50 hover:shadow-[0_2px_8px_rgba(22,25,23,0.06)] sm:gap-3 sm:rounded-[20px] sm:p-4">
             <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-2">
               <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-[#525652] sm:text-xs sm:tracking-wider">
                 <span className="sm:hidden">Dialokasi</span>
@@ -1099,11 +1099,11 @@ export function DataPanen({
                 {kg(r.dialokasikan)}
               </p>
               <span className="truncate text-[9.5px] text-[#525652] sm:hidden">
-                {r.pembeli} pembeli aktif
+                {r.pembeli} pembeli teralokasi
               </span>
               <div className="hidden flex-wrap items-center justify-between gap-1 sm:flex">
                 <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#F6F8F5] px-2.5 py-0.5 text-xs font-semibold text-[#161917] ring-1 ring-inset ring-[#E5E8E3]">
-                  {r.pembeli} pembeli aktif
+                  {r.pembeli} pembeli teralokasi
                 </span>
                 <span className="truncate text-xs text-[#525652]">
                   Dari stok siap jual
@@ -1113,7 +1113,7 @@ export function DataPanen({
           </article>
 
           {/* KPI 3: Total Terdaftar (Dark Obsidian #161917 Card) */}
-          <article className="relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#161917] bg-[#161917] p-2.5 text-white shadow-[0_2px_6px_rgba(23,25,24,0.08)] sm:gap-3 sm:rounded-[20px] sm:p-4">
+          <article className="relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#161917] bg-[#161917] p-2.5 text-white shadow-[0_2px_6px_rgba(22,25,23,0.08)] sm:gap-3 sm:rounded-[20px] sm:p-4">
             <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-2">
               <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-white/80 sm:text-xs sm:tracking-wider">
                 <span className="sm:hidden">Total</span>
@@ -1256,7 +1256,7 @@ export function DataPanen({
             </div>
           )}
 
-          {/* Mobile & Narrow Container Lot Cards List (< 720px, matches template) */}
+          {/* Mobile & Narrow Container Lot Cards List (< 720px) */}
           <div className="flex flex-col gap-2.5 bg-white p-3 @[720px]:hidden">
             {paged.map((l) => {
               const siap = l.status === "siap";
@@ -2498,7 +2498,7 @@ export function DataPanen({
                 `${target.lot.commodity} (${volume.toLocaleString("id-ID")} kg) ditandai ${STATUS_STYLE[target.status].label}.`,
               );
             }}
-            className="dasbor-drawer-enter flex w-full max-w-md flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-5 shadow-[0_20px_50px_rgba(23,25,24,0.22)]"
+            className="dasbor-drawer-enter flex w-full max-w-md flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-5 shadow-[0_20px_50px_rgba(22,25,23,0.22)]"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
@@ -2638,7 +2638,7 @@ export function DataPanen({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="dasbor-drawer-enter flex w-full max-w-md flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-5 shadow-[0_20px_50px_rgba(23,25,24,0.22)]"
+            className="dasbor-drawer-enter flex w-full max-w-md flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-5 shadow-[0_20px_50px_rgba(22,25,23,0.22)]"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">

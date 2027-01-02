@@ -116,7 +116,7 @@ export function CommodityDropdown({
           id={`${idPrefix}-popover`}
           role="listbox"
           aria-label={ariaLabel}
-          className={`dasbor-drawer-enter absolute left-0 top-full z-50 mt-2 rounded-[20px] border border-[#E5E8E3] bg-white p-3 shadow-[0_16px_36px_rgba(23,25,24,0.12),0_2px_8px_rgba(23,25,24,0.04)] ${
+          className={`dasbor-drawer-enter absolute left-0 top-full z-50 mt-2 rounded-[20px] border border-[#E5E8E3] bg-white p-3 shadow-[0_16px_36px_rgba(22,25,23,0.12),0_2px_8px_rgba(22,25,23,0.04)] ${
             fullWidthPopoverMobile
               ? "right-0 sm:right-auto sm:w-[300px]"
               : "w-[290px] max-w-[calc(100vw-2.5rem)] sm:w-[300px]"

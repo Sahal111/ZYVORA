@@ -66,7 +66,7 @@ export function FormLupa() {
       <button
         type="submit"
         disabled={menunggu}
-        className="mt-1 w-full rounded-full bg-white py-3 text-sm font-semibold text-[#1E2422] hover:bg-[#F4F6F5] disabled:opacity-60"
+        className="mt-1 w-full rounded-full bg-white py-3 text-sm font-semibold text-[#161917] hover:bg-[#F6F8F5] disabled:opacity-60"
       >
         {menunggu
           ? "Memproses…"

@@ -192,7 +192,7 @@ const LANGKAH = [
     ikon: (
       <>
         <path
-          d="M24 8l13 5.5v10c0 8.500-5.6 15.600-13 18.500-7.400-2.900-13-10-13-18.500v-10z"
+          d="M24 8l13 5.5v10c0 8.5-5.6 15.6-13 18.5-7.4-2.9-13-10-13-18.5v-10z"
           fill="#1F2E21"
           stroke="#9BE08A"
           strokeWidth="2"
@@ -321,13 +321,13 @@ const KARTU = [
     "Estimasi Biaya",
     "Perkiraan Biaya & Hasil",
     "Membandingkan estimasi nilai penjualan dan biaya berdasarkan data yang tersedia.",
-    "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 6v12M15 9h-4.500a1.500 1.500 0 0 0 0 3h3a1.500 1.500 0 0 1 0 3H9",
+    "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 6v12M15 9h-4.5a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3H9",
   ],
   [
     "Cuaca Lahan",
     "Prakiraan Cuaca",
     "Menyediakan informasi prakiraan cuaca untuk membantu perencanaan panen dan distribusi.",
-    "M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.500 1.500A3.300 3.300 0 0 0 7 18z",
+    "M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z",
   ],
   [
     "Keputusan di Petani",
@@ -435,21 +435,6 @@ function Panel({
     </article>
   );
 }
-
-const JAMINAN = [
-  {
-    judul: "Angka dihitung sistem",
-    isi: "Model bahasa hanya menyampaikan. Harga, ongkos, dan peringkat dihitung kode yang bisa diuji, lalu ditampilkan apa adanya.",
-  },
-  {
-    judul: "Persetujuan tidak bisa dilewati",
-    isi: "Gerbang persetujuan ada di server, bukan di instruksi model. Bila harga diubah, persetujuan lama otomatis batal.",
-  },
-  {
-    judul: "Setiap langkah tercatat",
-    isi: "Tool apa yang dipanggil dan urutannya tampil di layar serta tersimpan di audit log.",
-  },
-];
 
 export default function Beranda() {
   return (
@@ -1112,8 +1097,6 @@ export default function Beranda() {
             className="ayun pointer-events-none absolute -left-8 bottom-0 h-auto w-[220px] -scale-x-100 opacity-80 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_75%)] md:w-[460px] lg:w-[600px]"
           />
 
-          {/* <Hiasan /> */}
-
           <div className="relative z-10 mx-auto w-[calc(100%-24px)] max-w-5xl sm:w-[calc(100%-32px)]">
             <Judul
               judul={"Punya Pertanyaan? Kami\nPunya Jawabannya."}
@@ -1275,7 +1258,6 @@ export default function Beranda() {
               <a href="#faq" className="transition-colors hover:text-[#9BE08A]">
                 FAQ
               </a>
-              {/* <a href="#cta">Kontak</a> */}
             </div>
           </div>
 

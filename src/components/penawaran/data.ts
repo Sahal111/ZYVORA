@@ -39,28 +39,28 @@ export const STATUS_META: Record<
 > = {
   persetujuan: {
     label: "Menunggu Persetujuan",
-    cls: "bg-[#121315] text-white border border-[#121315] shadow-[0_2px_6px_rgba(18,19,21,0.14)]",
-    dot: "bg-[#57A530] ring-2 ring-[#57A530]/30",
+    cls: "bg-[#161917] text-white border border-[#161917] shadow-[0_2px_6px_rgba(22,25,23,0.14)]",
+    dot: "bg-[#3D8B40] ring-2 ring-[#3D8B40]/30",
   },
   disetujui: {
     label: "Belum Dikirim",
-    cls: "bg-white border border-[#121315]/15 text-[#121315] shadow-[0_1px_3px_rgba(18,19,21,0.06)]",
-    dot: "bg-[#3F7F20] ring-2 ring-[#57A530]/20",
+    cls: "bg-white border border-[#161917]/15 text-[#161917] shadow-[0_1px_3px_rgba(22,25,23,0.06)]",
+    dot: "bg-[#27642A] ring-2 ring-[#3D8B40]/20",
   },
   terkirim: {
     label: "Menunggu Balasan",
-    cls: "bg-[#57A530]/5 border border-[#57A530]/30 text-[#3F7F20] shadow-[0_1px_2px_rgba(63,127,32,0.06)]",
-    dot: "bg-[#57A530] ring-2 ring-[#57A530]/20",
+    cls: "bg-[#3D8B40]/5 border border-[#3D8B40]/30 text-[#27642A] shadow-[0_1px_2px_rgba(39,100,42,0.06)]",
+    dot: "bg-[#3D8B40] ring-2 ring-[#3D8B40]/20",
   },
   kesepakatan: {
     label: "Sepakat",
-    cls: "bg-[#3F7F20] text-white border border-[#3F7F20] shadow-[0_2px_6px_rgba(63,127,32,0.22)]",
+    cls: "bg-[#27642A] text-white border border-[#27642A] shadow-[0_2px_6px_rgba(39,100,42,0.22)]",
     dot: "bg-white ring-2 ring-white/25",
   },
   ditolak: {
     label: "Ditolak",
-    cls: "bg-[#C62828]/10 border border-[#C62828]/25 text-[#C62828]",
-    dot: "bg-[#C62828]",
+    cls: "bg-[#B3261E]/10 border border-[#B3261E]/25 text-[#B3261E]",
+    dot: "bg-[#B3261E]",
   },
 };
 
@@ -74,7 +74,7 @@ export const OPSI_KATEGORI: {
     value: "persetujuan",
     label: "Menunggu Persetujuan",
     judul: "Periksa draf, lalu setujui atau tolak",
-    dot: "bg-[#121315]",
+    dot: "bg-[#161917]",
   },
   {
     value: "disetujui",
@@ -86,25 +86,25 @@ export const OPSI_KATEGORI: {
     value: "terkirim",
     label: "Menunggu Balasan",
     judul: "Sepakat atau tolak",
-    dot: "bg-[#3F7F20]",
+    dot: "bg-[#27642A]",
   },
   {
     value: "kesepakatan",
     label: "Sepakat",
     judul: "Lanjut ke Jadwal & Pengiriman",
-    dot: "bg-[#57A530]",
+    dot: "bg-[#3D8B40]",
   },
   {
     value: "ditolak",
     label: "Ditolak",
     judul: "Penawaran yang ditolak atau dibatalkan",
-    dot: "bg-[#C62828]",
+    dot: "bg-[#B3261E]",
   },
   {
     value: "semua",
     label: "Semua",
     judul: "Semua penawaran, termasuk yang ditolak",
-    dot: "bg-[#121315]",
+    dot: "bg-[#161917]",
   },
 ];
 

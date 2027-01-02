@@ -48,9 +48,9 @@ function ModalKonfirmasi({
         if (e.target === e.currentTarget) tutup();
       }}
       aria-labelledby="konfirmasi-title"
-      className="m-auto w-[min(28rem,calc(100%-1.5rem))] overflow-hidden rounded-[20px] border border-[#EFEFEF] bg-white p-0 text-[#121315] shadow-[0_24px_60px_rgba(18,19,21,0.18)] backdrop:bg-[#121315]/40 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(28rem,calc(100%-1.5rem))] overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white p-0 text-[#161917] shadow-[0_24px_60px_rgba(22,25,23,0.18)] backdrop:bg-[#161917]/40 backdrop:backdrop-blur-sm"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-5 py-4">
+      <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E3] bg-white px-5 py-4">
         <div className="flex items-center gap-2.5 min-w-0">
           <span
             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
@@ -139,7 +139,7 @@ function FormSepakat({
         if (e.target === e.currentTarget) tutup();
       }}
       aria-labelledby="sepakat-modal-title"
-      className="m-auto w-[min(32rem,calc(100%-1.5rem))] overflow-hidden rounded-[20px] border border-[#EFEFEF] bg-white p-0 text-[#121315] shadow-[0_24px_60px_rgba(18,19,21,0.16)] backdrop:bg-[#121315]/40 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(32rem,calc(100%-1.5rem))] overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white p-0 text-[#161917] shadow-[0_24px_60px_rgba(22,25,23,0.16)] backdrop:bg-[#161917]/40 backdrop:backdrop-blur-sm"
     >
       <form
         className="flex flex-col"
@@ -158,15 +158,15 @@ function FormSepakat({
         }}
       >
         {/* Header editorial putih */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] bg-white px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E3] bg-white px-5 py-4">
           <div className="min-w-0">
             <h2
               id="sepakat-modal-title"
-              className="m-0 font-rubik text-lg font-bold text-[#121315] sm:text-xl"
+              className="m-0 font-rubik text-lg font-bold text-[#161917] sm:text-xl"
             >
               {`Sepakat dengan ${o.pembeli}`}
             </h2>
-            <p className="m-0 mt-1 text-xs leading-relaxed text-[#3F4142]">
+            <p className="m-0 mt-1 text-xs leading-relaxed text-[#525652]">
               {`${o.id} · ${o.komoditas} · ${o.volume.toLocaleString("id-ID")} kg`}
             </p>
           </div>
@@ -174,7 +174,7 @@ function FormSepakat({
             type="button"
             onClick={tutup}
             aria-label="Tutup form sepakat"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] transition-colors hover:border-[#121315] hover:bg-[#121315] hover:text-white"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917] transition-colors hover:border-[#161917] hover:bg-[#161917] hover:text-white"
           >
             <IkonTutup />
           </button>
@@ -184,12 +184,12 @@ function FormSepakat({
         <div className="flex flex-col gap-4 bg-white px-5 py-4">
           <div className="flex items-center gap-2.5">
             <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white"
               aria-hidden="true"
             >
               <IkonKotak />
             </span>
-            <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#121315]">
+            <h3 className="m-0 font-rubik text-xs font-bold uppercase tracking-wider text-[#161917]">
               Harga Akhir &amp; Jadwal Kirim
             </h3>
           </div>
@@ -198,7 +198,7 @@ function FormSepakat({
             <div>
               <label
                 htmlFor="sepakat-harga"
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#525652]"
               >
                 Harga akhir per kg (Rp)
               </label>
@@ -210,13 +210,13 @@ function FormSepakat({
                 min="1"
                 step="any"
                 defaultValue={o.hargaTawar ?? o.harga}
-                className="w-full rounded-xl border border-[#EFEFEF] bg-white px-3.5 py-2.5 text-sm font-semibold tabular-nums text-[#121315] transition-colors focus:border-[#3F7F20] focus:outline-none focus:ring-2 focus:ring-[#57A530]/15"
+                className="w-full rounded-xl border border-[#E5E8E3] bg-white px-3.5 py-2.5 text-sm font-semibold tabular-nums text-[#161917] transition-colors focus:border-[#27642A] focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/15"
               />
             </div>
             <div>
               <label
                 htmlFor="sepakat-tanggal"
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#525652]"
               >
                 Tanggal kirim
               </label>
@@ -227,20 +227,20 @@ function FormSepakat({
                 required
                 min={hariIni}
                 defaultValue={hariIni}
-                className="w-full rounded-xl border border-[#EFEFEF] bg-white px-3.5 py-2.5 text-sm font-semibold tabular-nums text-[#121315] transition-colors focus:border-[#3F7F20] focus:outline-none focus:ring-2 focus:ring-[#57A530]/15"
+                className="w-full rounded-xl border border-[#E5E8E3] bg-white px-3.5 py-2.5 text-sm font-semibold tabular-nums text-[#161917] transition-colors focus:border-[#27642A] focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/15"
               />
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E8E3] bg-[#F6F8F5]/40 px-5 py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span
-              className="h-2 w-2 shrink-0 rounded-full bg-[#57A530]"
+              className="h-2 w-2 shrink-0 rounded-full bg-[#3D8B40]"
               aria-hidden="true"
             />
-            <span className="truncate text-xs text-[#3F4142]">
+            <span className="truncate text-xs text-[#525652]">
               Dilanjutkan ke Jadwal &amp; Pengiriman setelah disimpan
             </span>
           </div>
@@ -248,14 +248,14 @@ function FormSepakat({
             <button
               type="button"
               onClick={tutup}
-              className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35"
+              className="cursor-pointer rounded-full border border-[#E5E8E3] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={sibuk}
-              className="cursor-pointer rounded-full bg-[#121315] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#57A530] disabled:opacity-50"
+              className="cursor-pointer rounded-full bg-[#161917] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#3D8B40] disabled:opacity-50"
             >
               {sibuk ? "Menyimpan…" : "Simpan"}
             </button>
@@ -380,8 +380,8 @@ export function Penawaran({
     <>
       <MobileNavDrawer />
 
-      {/* Mobile / Tablet Sticky Top Bar (< lg) — selaras template mobile */}
-      <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#EFEFEF] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+      {/* Mobile / Tablet Sticky Top Bar (< lg) */}
+      <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
           <MobileMenuButton />
           <MobileBrand />
@@ -389,26 +389,26 @@ export function Penawaran({
         <KapsulWaktuCuaca compact />
       </header>
 
-      <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 font-rubik text-[#121315] sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
+      <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 font-rubik text-[#161917] sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
         <div className="@container flex min-w-0 flex-col gap-4 sm:gap-5">
           {/* Mobile / Tablet Title & Primary CTA */}
           <section className="flex items-start justify-between gap-3 lg:hidden">
             <div className="flex min-w-0 flex-col gap-1">
-              <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#121315] sm:text-[22px]">
+              <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#161917] sm:text-[22px]">
                 Penawaran
               </h1>
-              <p className="m-0 text-[11px] leading-snug text-[#3F4142] sm:text-[13px]">
+              <p className="m-0 text-[11px] leading-snug text-[#525652] sm:text-[13px]">
                 Pusat pengelolaan draf, persetujuan petani, pengiriman, hingga
                 kesepakatan penjualan.
               </p>
             </div>
             <Link
               href="/dasbor/jaringan-pembeli"
-              className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#121315] py-1 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(23,25,24,0.12)] transition-colors hover:bg-[#252C24] sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
+              className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(22,25,23,0.12)] transition-colors hover:bg-[#1F2E21] sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
             >
               <span>Buat</span>
               <span
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:scale-105"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform group-hover:scale-105"
                 aria-hidden="true"
               >
                 <IkonTambah />
@@ -419,13 +419,13 @@ export function Penawaran({
           {/* Desktop Header (lg+) */}
           <header
             id="workspace-header"
-            className="hidden flex-wrap items-center justify-between gap-4 border-b border-[#EFEFEF] pb-4 lg:flex"
+            className="hidden flex-wrap items-center justify-between gap-4 border-b border-[#E5E8E3] pb-4 lg:flex"
           >
             <div className="flex min-w-0 flex-col gap-1">
-              <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] tracking-normal text-[#121315]">
+              <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] tracking-normal text-[#161917]">
                 Penawaran
               </h1>
-              <p className="m-0 text-[14px] leading-5 text-[#3F4142]">
+              <p className="m-0 text-[14px] leading-5 text-[#525652]">
                 Pusat pengelolaan draf, persetujuan petani, pengiriman, hingga
                 kesepakatan penjualan.
               </p>
@@ -436,11 +436,11 @@ export function Penawaran({
               <Link
                 href="/dasbor/jaringan-pembeli"
                 id="btn-new-draft"
-                className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#121315] py-1.5 pl-5 pr-1.5 text-[14px] font-semibold leading-5 text-white shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors hover:bg-[#252C24]"
+                className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161917] py-1.5 pl-5 pr-1.5 text-[14px] font-semibold leading-5 text-white shadow-[0_6px_16px_rgba(22,25,23,0.14)] transition-colors hover:bg-[#1F2E21]"
               >
                 <span>Buat Penawaran</span>
                 <span
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:scale-105"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform group-hover:scale-105"
                   aria-hidden="true"
                 >
                   <IkonTambah />

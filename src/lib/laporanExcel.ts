@@ -146,46 +146,46 @@ function buatZip(files: { name: string; content: string }[]): Uint8Array {
 // Indeks style (cellXfs) pada xl/styles.xml
 const S = {
   PLAIN: 0,
-  BANNER: 1, // #121315, putih bold 15pt
-  ACCENT_BAR: 2, // #57A530 solid
-  META_LBL: 3, // #F7F8F7, #5C635D bold 8pt uppercase
-  META_VAL: 4, // #F7F8F7, #121315 bold 10pt
-  SECTION: 5, // bold 10pt #121315, garis bawah hijau #57A530
-  KPI_DARK_LBL: 6, // #121315, #C8D4C6 bold 8pt
-  KPI_DARK_RP: 7, // #121315, putih bold 13pt Rp
-  KPI_LBL: 8, // putih, #5C635D bold 8pt, garis atas #57A530
-  KPI_KG: 9, // putih, #121315 bold 13pt kg
-  KPI_INT: 10, // putih, #121315 bold 13pt integer
-  KPI_RP: 11, // putih, #121315 bold 13pt Rp
-  TH_L: 12, // #121315, putih bold 9pt kiri
-  TH_R: 13, // #121315, putih bold 9pt kanan
+  BANNER: 1, // #161917, putih bold 15pt
+  ACCENT_BAR: 2, // #3D8B40 solid
+  META_LBL: 3, // #F6F8F5, #5C635D bold 8pt uppercase
+  META_VAL: 4, // #F6F8F5, #161917 bold 10pt
+  SECTION: 5, // bold 10pt #161917, garis bawah hijau #3D8B40
+  KPI_DARK_LBL: 6, // #161917, #C8D4C6 bold 8pt
+  KPI_DARK_RP: 7, // #161917, putih bold 13pt Rp
+  KPI_LBL: 8, // putih, #5C635D bold 8pt, garis atas #3D8B40
+  KPI_KG: 9, // putih, #161917 bold 13pt kg
+  KPI_INT: 10, // putih, #161917 bold 13pt integer
+  KPI_RP: 11, // putih, #161917 bold 13pt Rp
+  TH_L: 12, // #161917, putih bold 9pt kiri
+  TH_R: 13, // #161917, putih bold 9pt kanan
   TD_L: 14, // putih, kiri, garis bawah #E5E8E3
-  TD_L_ALT: 15, // #F7F8F7, kiri
+  TD_L_ALT: 15, // #F6F8F5, kiri
   TD_B_L: 16, // putih bold kiri
-  TD_B_ALT: 17, // #F7F8F7 bold kiri
+  TD_B_ALT: 17, // #F6F8F5 bold kiri
   TD_KG: 18, // putih, kg kanan
-  TD_KG_ALT: 19, // #F7F8F7, kg kanan
+  TD_KG_ALT: 19, // #F6F8F5, kg kanan
   TD_RP: 20, // putih, Rp kanan
-  TD_RP_ALT: 21, // #F7F8F7, Rp kanan
-  TD_RP_G: 22, // putih, Rp bold #3F7F20 kanan
-  TD_RP_G_ALT: 23, // #F7F8F7, Rp bold #3F7F20 kanan
-  TD_PCT: 24, // putih, % kanan #3F7F20 bold
-  TD_PCT_ALT: 25, // #F7F8F7, % kanan #3F7F20 bold
+  TD_RP_ALT: 21, // #F6F8F5, Rp kanan
+  TD_RP_G: 22, // putih, Rp bold #27642A kanan
+  TD_RP_G_ALT: 23, // #F6F8F5, Rp bold #27642A kanan
+  TD_PCT: 24, // putih, % kanan #27642A bold
+  TD_PCT_ALT: 25, // #F6F8F5, % kanan #27642A bold
   TD_INT: 26, // putih, integer kanan
-  TD_INT_ALT: 27, // #F7F8F7, integer kanan
+  TD_INT_ALT: 27, // #F6F8F5, integer kanan
   TD_C: 28, // putih, tengah
-  TD_C_ALT: 29, // #F7F8F7, tengah
-  ST_DONE: 30, // #EBF5E9 bg, #3F7F20 bold tengah
-  ST_MOVE: 31, // #F2F9EE bg, #3F7F20 semibold tengah
-  ST_PREP: 32, // #EFEFEF bg, #121315 bold tengah
-  ST_NONE: 33, // #F7F8F7 bg, #5C635D tengah
-  TOT_L: 34, // #EBF5E9 bg, bold kiri, garis atas #57A530
+  TD_C_ALT: 29, // #F6F8F5, tengah
+  ST_DONE: 30, // #EBF5E9 bg, #27642A bold tengah
+  ST_MOVE: 31, // #F2F9EE bg, #27642A semibold tengah
+  ST_PREP: 32, // #E5E8E3 bg, #161917 bold tengah
+  ST_NONE: 33, // #F6F8F5 bg, #5C635D tengah
+  TOT_L: 34, // #EBF5E9 bg, bold kiri, garis atas #3D8B40
   TOT_KG: 35, // #EBF5E9 bg, bold kg kanan
-  TOT_RP: 36, // #EBF5E9 bg, bold #3F7F20 Rp kanan
+  TOT_RP: 36, // #EBF5E9 bg, bold #27642A Rp kanan
   TOT_INT: 37, // #EBF5E9 bg, bold integer kanan
   TOT_PCT: 38, // #EBF5E9 bg, bold % kanan
-  NOTE_HDR: 39, // #F7F8F7 bg, #121315 bold 9pt, garis kiri #57A530
-  NOTE_TXT: 40, // #F7F8F7 bg, #5C635D 8.5pt wrap, garis kiri #57A530
+  NOTE_HDR: 39, // #F6F8F5 bg, #161917 bold 9pt, garis kiri #3D8B40
+  NOTE_TXT: 40, // #F6F8F5 bg, #5C635D 8.5pt wrap, garis kiri #3D8B40
 } as const;
 
 function styleStatus(status: string): number {
@@ -209,36 +209,36 @@ const STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <numFmt numFmtId="166" formatCode="0%"/>
   </numFmts>
   <fonts count="11">
-    <font><sz val="9.5"/><color rgb="FF121315"/><name val="Calibri"/></font>
+    <font><sz val="9.5"/><color rgb="FF161917"/><name val="Calibri"/></font>
     <font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
     <font><b/><sz val="8"/><color rgb="FF5C635D"/><name val="Calibri"/></font>
-    <font><b/><sz val="9.5"/><color rgb="FF121315"/><name val="Calibri"/></font>
-    <font><b/><sz val="10"/><color rgb="FF121315"/><name val="Calibri"/></font>
+    <font><b/><sz val="9.5"/><color rgb="FF161917"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF161917"/><name val="Calibri"/></font>
     <font><b/><sz val="7.5"/><color rgb="FFC8D4C6"/><name val="Calibri"/></font>
     <font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
-    <font><b/><sz val="13"/><color rgb="FF121315"/><name val="Calibri"/></font>
+    <font><b/><sz val="13"/><color rgb="FF161917"/><name val="Calibri"/></font>
     <font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
-    <font><b/><sz val="9.5"/><color rgb="FF3F7F20"/><name val="Calibri"/></font>
+    <font><b/><sz val="9.5"/><color rgb="FF27642A"/><name val="Calibri"/></font>
     <font><sz val="8.5"/><color rgb="FF5C635D"/><name val="Calibri"/></font>
   </fonts>
   <fills count="8">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF121315"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF57A530"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFF7F8F7"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF161917"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF3D8B40"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF6F8F5"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFEBF5E9"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFF2F9EE"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFEFEFEF"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE5E8E3"/></patternFill></fill>
   </fills>
   <borders count="7">
     <border><left/><right/><top/><bottom/><diagonal/></border>
     <border><left style="thin"><color rgb="FFE5E8E3"/></left><right style="thin"><color rgb="FFE5E8E3"/></right><top style="thin"><color rgb="FFE5E8E3"/></top><bottom style="thin"><color rgb="FFE5E8E3"/></bottom><diagonal/></border>
-    <border><left/><right/><top/><bottom style="medium"><color rgb="FF57A530"/></bottom><diagonal/></border>
-    <border><left style="thin"><color rgb="FFE5E8E3"/></left><right style="thin"><color rgb="FFE5E8E3"/></right><top style="medium"><color rgb="FF57A530"/></top><bottom/><diagonal/></border>
+    <border><left/><right/><top/><bottom style="medium"><color rgb="FF3D8B40"/></bottom><diagonal/></border>
+    <border><left style="thin"><color rgb="FFE5E8E3"/></left><right style="thin"><color rgb="FFE5E8E3"/></right><top style="medium"><color rgb="FF3D8B40"/></top><bottom/><diagonal/></border>
     <border><left/><right/><top/><bottom style="thin"><color rgb="FFE5E8E3"/></bottom><diagonal/></border>
-    <border><left/><right/><top style="medium"><color rgb="FF57A530"/></top><bottom style="thin"><color rgb="FF57A530"/></bottom><diagonal/></border>
-    <border><left style="thick"><color rgb="FF57A530"/></left><right style="thin"><color rgb="FFE5E8E3"/></right><top style="thin"><color rgb="FFE5E8E3"/></top><bottom style="thin"><color rgb="FFE5E8E3"/></bottom><diagonal/></border>
+    <border><left/><right/><top style="medium"><color rgb="FF3D8B40"/></top><bottom style="thin"><color rgb="FF3D8B40"/></bottom><diagonal/></border>
+    <border><left style="thick"><color rgb="FF3D8B40"/></left><right style="thin"><color rgb="FFE5E8E3"/></right><top style="thin"><color rgb="FFE5E8E3"/></top><bottom style="thin"><color rgb="FFE5E8E3"/></bottom><diagonal/></border>
   </borders>
   <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
   <cellXfs count="41">

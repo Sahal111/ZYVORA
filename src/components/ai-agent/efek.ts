@@ -2,7 +2,7 @@
 import * as T from "three";
 import type { Aktivitas, Kunci } from "./aktivitas";
 
-const WARNA = { bekerja: "#57A530", menunggu: "#F2A413", selesai: "#57A530", gagal: "#E04F47", diam: "#57A530" };
+const WARNA = { bekerja: "#3D8B40", menunggu: "#F2A413", selesai: "#3D8B40", gagal: "#E04F47", diam: "#3D8B40" };
 const LAMA_SELESAI = 8; // detik sebelum sorotan sukses memudar
 
 export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) => T.Vector3 | null, tujuan: T.Vector3[]) {
@@ -22,7 +22,7 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
     k.fillRect(0, 0, 64, 64);
     return new T.CanvasTexture(c);
   };
-  const inti = sinar([[0, "#ffffff"], [0.2, "#9BE08A"], [0.46, "rgba(87,165,48,0.92)"], [0.76, "rgba(61,139,64,0.22)"], [1, "rgba(22,25,23,0)"]]);
+  const inti = sinar([[0, "#ffffff"], [0.2, "#9BE08A"], [0.46, "rgba(61,139,64,0.92)"], [0.76, "rgba(61,139,64,0.22)"], [1, "rgba(22,25,23,0)"]]);
   let mulai: number | null = null;
   let fase: Aktivitas["fase"] = "diam";
 
@@ -120,7 +120,7 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
         if (s.galat) dot.style.backgroundColor = "#E04F47";
         else if (s.hujan) dot.style.backgroundColor = "#3B82F6";
         else if (a.fase === "menunggu") dot.style.backgroundColor = "#F2A413";
-        else dot.style.backgroundColor = s.utama ? "#9BE08A" : "#57A530";
+        else dot.style.backgroundColor = s.utama ? "#9BE08A" : "#3D8B40";
         el.appendChild(dot);
 
         const idx = s.label.indexOf(" · ");
@@ -159,7 +159,7 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
       const kurva = new T.QuadraticBezierCurve3(lahan, tengah, di);
       const garis = new T.Line(
         new T.BufferGeometry().setFromPoints(kurva.getPoints(60)),
-        new T.LineBasicMaterial({ color: "#57A530", transparent: true, opacity: 0.42, toneMapped: false }),
+        new T.LineBasicMaterial({ color: "#3D8B40", transparent: true, opacity: 0.42, toneMapped: false }),
       );
       const ekor = Array.from({ length: 24 }, () => new T.Sprite(new T.SpriteMaterial({ map: inti, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })));
       grup.add(garis, ...ekor);

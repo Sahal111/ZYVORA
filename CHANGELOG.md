@@ -4,6 +4,21 @@
 
 ## [Belum dirilis] — 2027-01-02
 
+### Perbaikan 4 bug agen/prospek, hapus docs tahap membangun, & diagram AI Agent Workflow
+
+- `src/agent/approvals.ts`, `src/agent/dariHalaman.ts`, `src/api/handlers.ts`, & `src/api/handlers.test.ts`: pindahkan validasi `cekStok` ke `decideApproval()` sebelum `decide_approval_tx` (hapus duplikasi di `dariHalaman.ts`) dan petakan galat stok ke HTTP `409` di `POST /api/approvals/:id` (+ uji regresi).
+- `src/agent/tools/offers.ts` & `src/agent/tools/offers.test.ts`: `angkaDariTeks()` menolak tahun 4 digit polos (`1900–2100`) & pola tanggal ISO (+ uji regresi), serta teruskan `runId` ke `listOfferableBuyers(farmerId, runId)` pada `searchBuyers()`.
+- `src/lib/prospek.ts`: tambahkan filter `.eq("commodity", komoditas)` pada backfill `phone`/`lat` di `cariProspek()` agar tidak mereset verifikasi pembeli komoditas lain.
+- Hapus dokumen tahap membangun yang sudah usang (`docs/development/`, `docs/architecture/`, `docs/diagram-png/`, `docs/technical/{API,DATABASE,TECH_STACK}.md`); pertahankan `AI_USAGE.md`, `COMPETITION.md`, `DATA.md`, `DECISIONS.md`, dan `archive/`.
+- `README.md` & `AUDIT_MENYELURUH_ZYVOPLAN.md`: lengkapi ke-7 diagram wajib bernomor (termasuk **7. AI Agent Workflow**) dan hapus tautan ke berkas `docs/` yang telah dihapus.
+
+### Audit menyeluruh, pembersihan kode, penyelarasan palet dasbor, & dokumentasi GitHub
+
+- **Hapus 5 berkas mati:** `src/components/ai-agent.css` (duplikat lama), `src/components/PilihKomoditas.tsx`, `public/landing/avatar.jpg`, `PATCH_DOKUMEN_23DES.md`, dan `STARTER.md` (sudah *deprecated*).
+- **Pembersihan kode, CSS, dan komentar:** hapus `<filter id="tinta">` di `src/app/layout.tsx`, aturan mati `.stempel`/`.batang` & token pasar cabai lama di `src/app/globals.css`, kelas tak terpakai di `src/components/ai-agent/ai-agent.css`, `JAMINAN`/komentar JSX mati/desimal SVG berlebih di `src/app/page.tsx`, import font `Inter` ganda & import tengah berkas & komentar demo di `src/app/masuk/page.tsx`, state `galat` mati di `src/components/JaringanPembeli.tsx` dan `src/components/ai-agent/AiAgent.tsx`, serta komentar boilerplate template.
+- **Penyelarasan warna & microcopy (2.045 penggantian di 33 berkas):** seragamkan seluruh hex/RGBA/ARGB/RGB ekspor PDF/XLSX dan email `scripts/proaktif.ts` ke palet Dasbor (`#161917`, `#1F2E21`, `#3D8B40`, `#27642A`, `#E5E8E3`, `#F6F8F5`, `#525652`, `#B3261E`); perbaiki label `pembeli aktif` → `pembeli teralokasi` pada `src/components/DataPanen.tsx`.
+- **Dokumentasi:** tulis ulang `README.md` (showcase GitHub + diagram Mermaid aktual bagian A–Y), buat `AUDIT_MENYELURUH_ZYVOPLAN.md`, dan perbarui `docs/technical/TECH_STACK.md` serta `docs/AI_USAGE.md`. Verifikasi: `npx tsc --noEmit` bersih dan `vitest run` **35/35 berkas (286/286 uji) lulus**.
+
 ### Animasi marquee hero & penyelarasan warna landing page dengan dasbor
 
 - `src/components/ScrollLanding.tsx`, `src/app/globals.css`, & `src/app/page.tsx`: menambahkan sistem koreografi animasi scroll tanpa dependensi baru — bilah progres tipis `#3D8B40 → #9BE08A` di tepi atas layar via `rAF`/`scaleX`, *parallax* halus pada foto latar hero (`data-parallax-hero`), gerak masuk hero berurutan (`.hero-enter`), serta *scroll-reveal* bertahap (`data-reveal="up" | "scale" | "left" | "right" | "fade"` dengan kurva `cubic-bezier(0.22, 1, 0.36, 1)`) di seluruh seksi landing page (aman tanpa JS lewat `html[data-motion-ready="true"]`, langsung membuka elemen untuk tautan hash `/#faq`, dan menghormati `prefers-reduced-motion`).

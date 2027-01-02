@@ -36,11 +36,11 @@ import { DropdownKategori } from "./TabKategori";
 const PAGE_SIZE = 10;
 
 const LEGENDA: { label: string; dot: string }[] = [
-  { label: "Menunggu Persetujuan", dot: "bg-[#121315]" },
+  { label: "Menunggu Persetujuan", dot: "bg-[#161917]" },
   { label: "Belum Dikirim", dot: "bg-[#858585]" },
-  { label: "Menunggu Balasan", dot: "border-[1.5px] border-[#3F7F20] bg-white" },
-  { label: "Sepakat", dot: "bg-[#57A530]" },
-  { label: "Ditolak", dot: "bg-[#C62828]" },
+  { label: "Menunggu Balasan", dot: "border-[1.5px] border-[#27642A] bg-white" },
+  { label: "Sepakat", dot: "bg-[#3D8B40]" },
+  { label: "Ditolak", dot: "bg-[#B3261E]" },
 ];
 
 type MenuBaris = {
@@ -89,11 +89,11 @@ function MenuAksiMelayang({
     (!o.pengiriman || o.pengiriman === "Barang disiapkan");
 
   const clsPrimer =
-    "mb-1 flex w-full cursor-pointer items-center gap-2 rounded-xl bg-[#121315] px-2.5 py-2 text-left text-xs font-semibold text-white transition-colors hover:bg-[#252C24] disabled:opacity-50";
+    "mb-1 flex w-full cursor-pointer items-center gap-2 rounded-xl bg-[#161917] px-2.5 py-2 text-left text-xs font-semibold text-white transition-colors hover:bg-[#1F2E21] disabled:opacity-50";
   const clsBiasa =
-    "flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[#121315] transition-colors hover:bg-[#F7F8F7]";
+    "flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[#161917] transition-colors hover:bg-[#F6F8F5]";
   const clsBahaya =
-    "flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[#C62828] transition-colors hover:bg-[#C62828]/5 disabled:opacity-50";
+    "flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[#B3261E] transition-colors hover:bg-[#B3261E]/5 disabled:opacity-50";
 
   return createPortal(
     <div
@@ -102,12 +102,12 @@ function MenuAksiMelayang({
       role="menu"
       aria-label={`Aksi penawaran ${o.id}`}
       style={{ left: posisi.left, top: posisi.top }}
-      className="fixed z-[65] flex w-52 flex-col gap-0.5 rounded-2xl border border-[#EFEFEF] bg-white p-1.5 shadow-[0_12px_32px_rgba(22,25,23,0.14)] sm:w-56"
+      className="fixed z-[65] flex w-52 flex-col gap-0.5 rounded-2xl border border-[#E5E8E3] bg-white p-1.5 shadow-[0_12px_32px_rgba(22,25,23,0.14)] sm:w-56"
     >
       <div className="truncate px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
         {st.label} · Aksi
       </div>
-      <div className="my-0.5 border-t border-[#EFEFEF]" />
+      <div className="my-0.5 border-t border-[#E5E8E3]" />
 
       {o.status === "persetujuan" && (
         <>
@@ -124,7 +124,7 @@ function MenuAksiMelayang({
             <IkonCentangTombol />
             <span>{sibuk ? "Memproses…" : "Setujui"}</span>
           </button>
-          <div className="my-0.5 border-t border-[#EFEFEF]" />
+          <div className="my-0.5 border-t border-[#E5E8E3]" />
           <button
             type="button"
             role="menuitem"
@@ -168,7 +168,7 @@ function MenuAksiMelayang({
             <IkonCentangTombol />
             <span>{sibuk ? "Memproses…" : "Tandai Sudah Dikirim"}</span>
           </button>
-          <div className="my-0.5 border-t border-[#EFEFEF]" />
+          <div className="my-0.5 border-t border-[#E5E8E3]" />
           {wa && (
             <a
               role="menuitem"
@@ -200,7 +200,7 @@ function MenuAksiMelayang({
               role="menuitem"
               href="/dasbor/jaringan-pembeli"
               onClick={onTutup}
-              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[#3F7F20] transition-colors hover:bg-[#57A530]/5"
+              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[#27642A] transition-colors hover:bg-[#3D8B40]/5"
             >
               <IkonWa />
               <span>Isi kontak dulu</span>
@@ -248,7 +248,7 @@ function MenuAksiMelayang({
             <IkonCentangTombol />
             <span>Sepakat</span>
           </button>
-          <div className="my-0.5 border-t border-[#EFEFEF]" />
+          <div className="my-0.5 border-t border-[#E5E8E3]" />
           {wa && (
             <a
               role="menuitem"
@@ -280,7 +280,7 @@ function MenuAksiMelayang({
               role="menuitem"
               href="/dasbor/jaringan-pembeli"
               onClick={onTutup}
-              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[#3F7F20] transition-colors hover:bg-[#57A530]/5"
+              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[#27642A] transition-colors hover:bg-[#3D8B40]/5"
             >
               <IkonWa />
               <span>Isi kontak dulu</span>
@@ -325,7 +325,7 @@ function MenuAksiMelayang({
             <IkonTruk />
             <span>Jadwal &amp; Pengiriman</span>
           </Link>
-          <div className="my-0.5 border-t border-[#EFEFEF]" />
+          <div className="my-0.5 border-t border-[#E5E8E3]" />
           <button
             type="button"
             role="menuitem"
@@ -472,24 +472,24 @@ export function TabelPenawaran({
   return (
     <section
       id="penawaran-kesepakatan"
-      className="flex flex-col rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+      className="flex flex-col rounded-[20px] border border-[#E5E8E3] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
     >
       {/* Header panel: satu mount DropdownKategori untuk mobile/tablet/desktop via CSS grid */}
       <div
         id="offer-panel-header"
-        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-t-[20px] border-b border-[#EFEFEF] bg-white p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-y-2 sm:px-5 sm:py-4 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:gap-x-2.5 xl:gap-y-1"
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-t-[20px] border-b border-[#E5E8E3] bg-white p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-y-2 sm:px-5 sm:py-4 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:gap-x-2.5 xl:gap-y-1"
       >
         <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-0.5 self-center sm:col-span-2 sm:flex-row sm:items-baseline sm:gap-2 xl:col-span-1 xl:col-start-1">
-          <h2 className="m-0 whitespace-nowrap font-rubik text-[15px] font-bold leading-tight text-[#121315] sm:text-[16px] sm:leading-[23px]">
+          <h2 className="m-0 whitespace-nowrap font-rubik text-[15px] font-bold leading-tight text-[#161917] sm:text-[16px] sm:leading-[23px]">
             Daftar Penawaran
           </h2>
-          <span className="whitespace-nowrap text-[11px] font-medium tabular-nums text-[#858585] sm:text-xs sm:text-[#3F4142]">
+          <span className="whitespace-nowrap text-[11px] font-medium tabular-nums text-[#858585] sm:text-xs sm:text-[#525652]">
             <span className="hidden sm:inline">· </span>
             <span id="table-result-count">{tampil.length} penawaran</span>
           </span>
         </div>
 
-        <div className="col-span-2 row-start-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11px] text-[#3F4142] xl:col-span-1 xl:col-start-1">
+        <div className="col-span-2 row-start-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11px] text-[#525652] xl:col-span-1 xl:col-start-1">
           {LEGENDA.map((l) => (
             <span key={l.label} className="inline-flex items-center gap-1.5">
               <span
@@ -523,7 +523,7 @@ export function TabelPenawaran({
               setHalaman(1);
             }}
             placeholder="Cari ID, pembeli, atau komoditas..."
-            className="w-full rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 py-2 pl-9 pr-4 text-xs text-[#121315] transition-colors placeholder:text-[#858585] hover:bg-white focus:border-[#3F7F20] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#57A530]/15 sm:py-1.5"
+            className="w-full rounded-full border border-[#E5E8E3] bg-[#F6F8F5]/70 py-2 pl-9 pr-4 text-xs text-[#161917] transition-colors placeholder:text-[#858585] hover:bg-white focus:border-[#27642A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/15 sm:py-1.5"
           />
         </div>
       </div>
@@ -532,7 +532,7 @@ export function TabelPenawaran({
       <div className="flex flex-col gap-3 bg-white p-3.5 @[720px]:hidden">
         {barisHalaman.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
-            <p className="m-0 text-xs text-[#3F4142]">
+            <p className="m-0 text-xs text-[#525652]">
               {daftar.length === 0
                 ? "Belum ada penawaran tersimpan. Buat penawaran pertama melalui Jaringan Pembeli."
                 : "Tidak ada penawaran yang cocok dengan filter saat ini."}
@@ -544,14 +544,14 @@ export function TabelPenawaran({
                   setCari("");
                   onKategori("semua");
                 }}
-                className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-4 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7]"
+                className="cursor-pointer rounded-full border border-[#E5E8E3] bg-white px-4 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35 hover:bg-[#F6F8F5]"
               >
                 Reset filter
               </button>
             ) : (
               <Link
                 href="/dasbor/jaringan-pembeli"
-                className="inline-flex items-center rounded-full bg-[#121315] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#252C24]"
+                className="inline-flex items-center rounded-full bg-[#161917] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1F2E21]"
               >
                 Buka Jaringan Pembeli
               </Link>
@@ -574,7 +574,7 @@ export function TabelPenawaran({
       <div id="view-semua" className="hidden overflow-x-auto @[720px]:block">
         <table className="w-full min-w-[960px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-[#EFEFEF] bg-[#F7F8F7]/60 text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">
+            <tr className="border-b border-[#E5E8E3] bg-[#F6F8F5]/60 text-[11px] font-semibold uppercase tracking-wider text-[#525652]">
               <th className="px-4 py-3">ID Penawaran</th>
               <th className="px-3 py-3">Pembeli</th>
               <th className="px-3 py-3">Komoditas</th>
@@ -590,13 +590,13 @@ export function TabelPenawaran({
           </thead>
           <tbody
             id="all-offers-tbody"
-            className="divide-y divide-[#EFEFEF] text-xs"
+            className="divide-y divide-[#E5E8E3] text-xs"
           >
             {barisHalaman.length === 0 ? (
               <tr>
                 <td colSpan={9} className="py-12 text-center">
                   <div className="flex flex-col items-center gap-3">
-                    <p className="m-0 text-xs text-[#3F4142]">
+                    <p className="m-0 text-xs text-[#525652]">
                       {daftar.length === 0
                         ? "Belum ada penawaran tersimpan. Buat penawaran pertama melalui Jaringan Pembeli."
                         : "Tidak ada penawaran yang cocok dengan filter saat ini."}
@@ -608,14 +608,14 @@ export function TabelPenawaran({
                           setCari("");
                           onKategori("semua");
                         }}
-                        className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-4 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7]"
+                        className="cursor-pointer rounded-full border border-[#E5E8E3] bg-white px-4 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35 hover:bg-[#F6F8F5]"
                       >
                         Reset filter
                       </button>
                     ) : (
                       <Link
                         href="/dasbor/jaringan-pembeli"
-                        className="inline-flex items-center rounded-full bg-[#121315] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#252C24]"
+                        className="inline-flex items-center rounded-full bg-[#161917] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1F2E21]"
                       >
                         Buka Jaringan Pembeli
                       </Link>
@@ -638,13 +638,13 @@ export function TabelPenawaran({
                 return (
                   <tr
                     key={o.id}
-                    className="group transition-colors hover:bg-[#F7F8F7]/75"
+                    className="group transition-colors hover:bg-[#F6F8F5]/75"
                   >
                     <td className="whitespace-nowrap px-4 py-3.5">
                       <button
                         type="button"
                         onClick={() => onDetail(o.id)}
-                        className="inline-flex cursor-pointer items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[#121315] transition-colors hover:border-[#57A530]/45 hover:text-[#3F7F20]"
+                        className="inline-flex cursor-pointer items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[#161917] transition-colors hover:border-[#3D8B40]/45 hover:text-[#27642A]"
                       >
                         {o.id}
                       </button>
@@ -654,12 +654,12 @@ export function TabelPenawaran({
                         <button
                           type="button"
                           onClick={() => onDetail(o.id)}
-                          className="cursor-pointer text-left font-semibold text-[#121315] transition-colors hover:text-[#3F7F20]"
+                          className="cursor-pointer text-left font-semibold text-[#161917] transition-colors hover:text-[#27642A]"
                         >
                           {o.pembeli}
                         </button>
                         <span
-                          className="max-w-[240px] truncate text-[11px] text-[#3F4142]"
+                          className="max-w-[240px] truncate text-[11px] text-[#525652]"
                           title={o.lokasiPembeli}
                         >
                           {o.lokasiPembeli}
@@ -668,30 +668,30 @@ export function TabelPenawaran({
                     </td>
                     <td className="px-3 py-3.5">
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#121315]">
+                        <span className="font-semibold text-[#161917]">
                           {o.komoditas}
                         </span>
                         {infoKomoditas && (
-                          <span className="text-[11px] tabular-nums text-[#3F4142]">
+                          <span className="text-[11px] tabular-nums text-[#525652]">
                             {infoKomoditas}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3.5 text-right font-medium tabular-nums text-[#121315]">
+                    <td className="whitespace-nowrap px-3 py-3.5 text-right font-medium tabular-nums text-[#161917]">
                       {`${o.volume.toLocaleString("id-ID")} kg`}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3.5 text-right tabular-nums text-[#3F4142]">
+                    <td className="whitespace-nowrap px-3 py-3.5 text-right tabular-nums text-[#525652]">
                       {formatRp(o.harga)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3.5 text-right font-bold tabular-nums text-[#121315]">
+                    <td className="whitespace-nowrap px-3 py-3.5 text-right font-bold tabular-nums text-[#161917]">
                       {formatRp(o.harga * o.volume)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3.5 text-[#3F4142]">
+                    <td className="whitespace-nowrap px-3 py-3.5 text-[#525652]">
                       <div className="flex flex-col gap-0.5">
                         <span>{o.tanggalButuh}</span>
                         {o.diterima && (
-                          <span className="text-[11px] text-[#3F7F20]">
+                          <span className="text-[11px] text-[#27642A]">
                             Diterima {o.diterima}
                           </span>
                         )}
@@ -720,7 +720,7 @@ export function TabelPenawaran({
                           e.stopPropagation();
                           bukaMenu(e.currentTarget, o);
                         }}
-                        className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-white text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.03)] transition-all hover:border-[#121315]/35 hover:bg-[#F7F8F7]"
+                        className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-white text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.03)] transition-all hover:border-[#161917]/35 hover:bg-[#F6F8F5]"
                       >
                         <IkonTitikTiga />
                       </button>
@@ -734,29 +734,29 @@ export function TabelPenawaran({
       </div>
 
       {/* Footer ringkasan & paginasi */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-b-[20px] border-t border-[#EFEFEF] bg-[#F7F8F7]/35 px-3.5 py-3 text-[11px] text-[#3F4142] sm:gap-3 sm:bg-[#F7F8F7]/45 sm:px-5 sm:py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-b-[20px] border-t border-[#E5E8E3] bg-[#F6F8F5]/35 px-3.5 py-3 text-[11px] text-[#525652] sm:gap-3 sm:bg-[#F6F8F5]/45 sm:px-5 sm:py-3.5">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <span>
             Menampilkan{" "}
             <strong
               id="offer-visible-count"
-              className="font-semibold tabular-nums text-[#121315]"
+              className="font-semibold tabular-nums text-[#161917]"
             >
               {rentangTeks}
             </strong>
           </span>
           <span
-            className="hidden h-4 w-px bg-[#EFEFEF] sm:block"
+            className="hidden h-4 w-px bg-[#E5E8E3] sm:block"
             aria-hidden="true"
           />
           <div className="hidden items-center gap-2 tabular-nums sm:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E8E3] bg-white px-2.5 py-0.5">
               <span
-                className="h-1.5 w-1.5 rounded-full bg-[#121315]"
+                className="h-1.5 w-1.5 rounded-full bg-[#161917]"
                 aria-hidden="true"
               />
               <span>
-                <strong className="font-semibold text-[#121315]">
+                <strong className="font-semibold text-[#161917]">
                   {totalVolume.toLocaleString("id-ID")} kg
                 </strong>{" "}
                 volume
@@ -767,9 +767,9 @@ export function TabelPenawaran({
 
         {/* Ringkasan volume di HP */}
         <div className="order-last w-full tabular-nums sm:hidden">
-          <div className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-inset ring-[#EFEFEF]">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-inset ring-[#E5E8E3]">
             <span className="text-[10.5px] font-medium">Total volume</span>
-            <strong className="text-xs font-bold text-[#121315]">
+            <strong className="text-xs font-bold text-[#161917]">
               {totalVolume.toLocaleString("id-ID")} kg
             </strong>
           </div>
@@ -777,7 +777,7 @@ export function TabelPenawaran({
 
         <nav
           aria-label="Navigasi halaman penawaran"
-          className="inline-flex shrink-0 items-center rounded-full border border-[#EFEFEF] bg-white p-0.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+          className="inline-flex shrink-0 items-center rounded-full border border-[#E5E8E3] bg-white p-0.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
         >
           <button
             type="button"
@@ -785,13 +785,13 @@ export function TabelPenawaran({
             aria-label="Halaman sebelumnya"
             disabled={tampil.length === 0 || halamanAman <= 1}
             onClick={() => setHalaman((p) => Math.max(1, p - 1))}
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#121315] transition-colors hover:bg-[#F7F8F7] disabled:pointer-events-none disabled:opacity-35"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#161917] transition-colors hover:bg-[#F6F8F5] disabled:pointer-events-none disabled:opacity-35"
           >
             <IkonChevronKiri />
           </button>
           <span
             id="offer-page-indicator"
-            className="border-x border-[#EFEFEF]/70 px-2.5 py-1 text-[11px] font-semibold leading-none tabular-nums text-[#121315]"
+            className="border-x border-[#E5E8E3]/70 px-2.5 py-1 text-[11px] font-semibold leading-none tabular-nums text-[#161917]"
           >
             {halamanAman} / {totalHalaman}
           </span>
@@ -801,7 +801,7 @@ export function TabelPenawaran({
             aria-label="Halaman berikutnya"
             disabled={tampil.length === 0 || halamanAman >= totalHalaman}
             onClick={() => setHalaman((p) => Math.min(totalHalaman, p + 1))}
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#121315] transition-colors hover:bg-[#F7F8F7] disabled:pointer-events-none disabled:opacity-35"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#161917] transition-colors hover:bg-[#F6F8F5] disabled:pointer-events-none disabled:opacity-35"
           >
             <IkonChevronKanan />
           </button>

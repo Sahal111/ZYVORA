@@ -273,6 +273,16 @@ describe("alur persetujuan lewat HTTP", () => {
     expect(t.prospect_offers.filter((o) => o.status === "disetujui")).toHaveLength(1);
   });
 
+  it("stok berkurang sebelum persetujuan: 409 tanpa mengubah status approval", async () => {
+    const a = api(offerFlow());
+    const first = await (await a.postRun(post({ inputText: "kirim harga 70000" }))).json();
+    t.harvest_lots[0].volume_kg = 500;
+    const res = await a.postApproval(post({ decision: "approve" }), first.approvalIds[0]);
+    expect(res.status).toBe(409);
+    expect(t.approvals[0].status).toBe("pending");
+    expect(t.prospect_offers[0].status).toBe("persetujuan");
+  });
+
   it("masukan tidak sah dan id tidak dikenal", async () => {
     const a = api([]);
     expect(

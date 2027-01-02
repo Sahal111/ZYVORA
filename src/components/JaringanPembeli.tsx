@@ -29,11 +29,11 @@ const masukTab = (p: ItemProspek, tab: string) =>
   );
 
 const DOT_STATUS: Record<string, string> = {
-  all: "bg-[#121315]",
+  all: "bg-[#161917]",
   prospect: "bg-amber-500",
-  qualified: "bg-[#57A530]",
-  verified: "bg-[#121315]",
-  active: "bg-[#57A530]",
+  qualified: "bg-[#3D8B40]",
+  verified: "bg-[#161917]",
+  active: "bg-[#3D8B40]",
   riwayat: "bg-[#9B9B9B]",
   tidak_aktif: "bg-[#ACB3AB]",
 };
@@ -79,7 +79,6 @@ export function JaringanPembeli({
   const [cari, setCari] = useState("");
   const [komoditasPilih, setKomoditasPilih] = useState("");
   const [buka, setBuka] = useState(false);
-  const [galat, setGalat] = useState("");
   const [sibukSimpan, mulaiSimpan] = useTransition();
 
   const [jenisUsaha, setJenisUsaha] = useState("Koperasi");
@@ -127,7 +126,7 @@ export function JaringanPembeli({
   const opsiStatus: OpsiDropdown[] = TAB.map(([id, teks]) => ({
     value: id,
     label: LABEL_STATUS_PILL[id] ?? teks,
-    dotClass: DOT_STATUS[id] ?? "bg-[#121315]",
+    dotClass: DOT_STATUS[id] ?? "bg-[#161917]",
     count: prospek.filter((p) => masukTab(p, id)).length,
   }));
   const countAktifStatus = prospek.filter((p) => masukTab(p, status)).length;
@@ -143,7 +142,6 @@ export function JaringanPembeli({
   }));
 
   const bukaModalTambah = () => {
-    setGalat("");
     setJenisUsaha("Koperasi");
     setKomoditasBaru("");
     setSumberBaru("Temuan Internet (Maps / Web)");
@@ -154,7 +152,7 @@ export function JaringanPembeli({
     <>
       <MobileNavDrawer />
 
-      {/* Mobile / Tablet Sticky Top Bar (< lg) — identical to Dashboard & Data Panen */}
+      {/* Mobile / Tablet Sticky Top Bar (< lg) */}
       <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
           <MobileMenuButton />
@@ -168,10 +166,10 @@ export function JaringanPembeli({
           {/* Mobile / Tablet Title & Primary CTA (Side-by-Side) */}
           <section className="flex items-center justify-between gap-2.5 lg:hidden">
             <div className="min-w-0">
-              <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#121315] sm:text-[22px]">
+              <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#161917] sm:text-[22px]">
                 Jaringan Pembeli
               </h1>
-              <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] sm:text-[13px]">
+              <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#525652] sm:text-[13px]">
                 Prospek, verifikasi &amp; pembeli aktif
               </p>
             </div>
@@ -179,11 +177,11 @@ export function JaringanPembeli({
               type="button"
               id="open-add-buyer-mobile"
               onClick={bukaModalTambah}
-              className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#121315] py-1 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(23,25,24,0.12)] transition-colors hover:bg-[#252C24] sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
+              className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(22,25,23,0.12)] transition-colors hover:bg-[#1F2E21] sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
             >
               <span>Tambah Prospek</span>
               <span
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:scale-105"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform group-hover:scale-105"
                 aria-hidden="true"
               >
                 <svg
@@ -204,12 +202,12 @@ export function JaringanPembeli({
           </section>
 
           {/* Desktop Header (lg+) */}
-          <header className="hidden flex-wrap items-center justify-between gap-4 border-b border-[#EFEFEF] pb-4 lg:flex">
+          <header className="hidden flex-wrap items-center justify-between gap-4 border-b border-[#E5E8E3] pb-4 lg:flex">
             <div className="flex min-w-0 flex-col gap-1">
-              <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] tracking-normal text-[#121315]">
+              <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] tracking-normal text-[#161917]">
                 Jaringan Pembeli
               </h1>
-              <p className="m-0 text-[14px] leading-5 text-[#3F4142]">
+              <p className="m-0 text-[14px] leading-5 text-[#525652]">
                 Kelola prospek temuan internet, verifikasi bukti usaha, dan
                 pembeli aktif terkonfirmasi.
               </p>
@@ -222,11 +220,11 @@ export function JaringanPembeli({
                 type="button"
                 id="open-add-buyer"
                 onClick={bukaModalTambah}
-                className="group inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#121315] py-1.5 pl-5 pr-1.5 text-[14px] font-semibold leading-5 text-white shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors hover:bg-[#252C24]"
+                className="group inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161917] py-1.5 pl-5 pr-1.5 text-[14px] font-semibold leading-5 text-white shadow-[0_6px_16px_rgba(22,25,23,0.14)] transition-colors hover:bg-[#1F2E21]"
               >
                 <span>Tambah Prospek</span>
                 <span
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:scale-105"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform group-hover:scale-105"
                   aria-hidden="true"
                 >
                   <svg
@@ -253,18 +251,18 @@ export function JaringanPembeli({
             className="grid grid-cols-3 gap-2 sm:gap-4"
           >
             {/* KPI 1: Pembeli Aktif */}
-            <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#EFEFEF] bg-white p-2.5 shadow-[0_2px_12px_rgba(18,19,21,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
+            <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#E5E8E3] bg-white p-2.5 shadow-[0_2px_12px_rgba(22,25,23,0.04)] transition-all hover:border-[#3D8B40]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
               <div
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(18,19,21,0.04),transparent_72%)]"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(22,25,23,0.04),transparent_72%)]"
                 aria-hidden="true"
               />
               <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-2">
-                <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-[#3F4142] sm:text-xs sm:tracking-wider">
+                <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-[#525652] sm:text-xs sm:tracking-wider">
                   <span className="sm:hidden">Aktif</span>
                   <span className="hidden sm:inline">Pembeli Aktif</span>
                 </span>
                 <span
-                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white transition-colors group-hover:bg-[#57A530] sm:h-8 sm:w-8"
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white transition-colors group-hover:bg-[#3D8B40] sm:h-8 sm:w-8"
                   aria-hidden="true"
                 >
                   <svg
@@ -281,17 +279,17 @@ export function JaringanPembeli({
                 </span>
               </div>
               <div className="relative z-10 flex min-w-0 flex-col gap-0.5 sm:gap-1">
-                <p className="m-0 min-w-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums text-[#121315] min-[390px]:text-[14px] sm:text-lg @[860px]:text-[22px]">
+                <p className="m-0 min-w-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums text-[#161917] min-[390px]:text-[14px] sm:text-lg @[860px]:text-[22px]">
                   {aktif} Mitra
                 </p>
-                <span className="truncate text-[9.5px] font-medium text-[#3F7F20] sm:hidden">
+                <span className="truncate text-[9.5px] font-medium text-[#27642A] sm:hidden">
                   Terkonfirmasi
                 </span>
                 <div className="hidden flex-wrap items-center justify-between gap-1 sm:flex">
-                  <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-xs font-semibold text-[#121315]">
+                  <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-0.5 text-xs font-semibold text-[#161917]">
                     Terkonfirmasi
                   </span>
-                  <span className="truncate text-xs text-[#3F4142]">
+                  <span className="truncate text-xs text-[#525652]">
                     Permintaan berlaku
                   </span>
                 </div>
@@ -299,18 +297,18 @@ export function JaringanPembeli({
             </article>
 
             {/* KPI 2: Perlu Ditinjau */}
-            <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#EFEFEF] bg-white p-2.5 shadow-[0_2px_12px_rgba(18,19,21,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
+            <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#E5E8E3] bg-white p-2.5 shadow-[0_2px_12px_rgba(22,25,23,0.04)] transition-all hover:border-[#3D8B40]/50 sm:gap-3 sm:rounded-[20px] sm:p-4">
               <div
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(18,19,21,0.04),transparent_72%)]"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_circle_at_92%_8%,rgba(22,25,23,0.04),transparent_72%)]"
                 aria-hidden="true"
               />
               <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-2">
-                <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-[#3F4142] sm:text-xs sm:tracking-wider">
+                <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-normal text-[#525652] sm:text-xs sm:tracking-wider">
                   <span className="sm:hidden">Ditinjau</span>
                   <span className="hidden sm:inline">Perlu Ditinjau</span>
                 </span>
                 <span
-                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white transition-colors group-hover:bg-[#57A530] sm:h-8 sm:w-8"
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white transition-colors group-hover:bg-[#3D8B40] sm:h-8 sm:w-8"
                   aria-hidden="true"
                 >
                   <svg
@@ -328,14 +326,14 @@ export function JaringanPembeli({
                 </span>
               </div>
               <div className="relative z-10 flex min-w-0 flex-col gap-0.5 sm:gap-1">
-                <p className="m-0 min-w-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums text-[#121315] min-[390px]:text-[14px] sm:text-lg @[860px]:text-[22px]">
+                <p className="m-0 min-w-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums text-[#161917] min-[390px]:text-[14px] sm:text-lg @[860px]:text-[22px]">
                   {perluDitinjau} Prospek
                 </p>
-                <span className="truncate text-[9.5px] text-[#3F4142] sm:hidden">
+                <span className="truncate text-[9.5px] text-[#525652] sm:hidden">
                   Belum verifikasi
                 </span>
                 <div className="hidden flex-wrap items-center justify-between gap-1 sm:flex">
-                  <span className="truncate text-xs tabular-nums text-[#3F4142]">
+                  <span className="truncate text-xs tabular-nums text-[#525652]">
                     {baru} Prospect · {terkualifikasi} Qualified
                   </span>
                 </div>
@@ -343,7 +341,7 @@ export function JaringanPembeli({
             </article>
 
             {/* KPI 3: Semua Prospek (Dark Obsidian-Forest Card) */}
-            <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] bg-gradient-to-br from-[#121315] via-[#121315] to-[#252C24] p-2.5 shadow-[0_10px_24px_rgba(18,19,21,0.16)] sm:gap-3 sm:rounded-[20px] sm:p-4">
+            <article className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] bg-gradient-to-br from-[#161917] via-[#161917] to-[#1F2E21] p-2.5 shadow-[0_10px_24px_rgba(22,25,23,0.16)] sm:gap-3 sm:rounded-[20px] sm:p-4">
               <div
                 className="pointer-events-none absolute -bottom-6 -right-6 h-28 w-28 rounded-full border border-white/10"
                 aria-hidden="true"
@@ -354,7 +352,7 @@ export function JaringanPembeli({
                   <span className="hidden sm:inline">Semua Prospek</span>
                 </span>
                 <span
-                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.4)] sm:h-8 sm:w-8"
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white shadow-[0_3px_10px_rgba(61,139,64,0.4)] sm:h-8 sm:w-8"
                   aria-hidden="true"
                 >
                   <svg
@@ -408,14 +406,14 @@ export function JaringanPembeli({
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="mt-0.5 shrink-0 text-[#3F4142] @[720px]:mt-0"
+                  className="mt-0.5 shrink-0 text-[#525652] @[720px]:mt-0"
                   aria-hidden="true"
                 >
                   <path d="M22 2 11 13" />
                   <path d="m22 2-7 20-4-9-9-4 20-7z" />
                 </svg>
-                <p className="m-0 text-[10.5px] leading-snug text-[#3F4142] sm:text-[11px] [text-wrap:balance]">
-                  <strong className="font-rubik font-semibold text-[#121315]">
+                <p className="m-0 text-[10.5px] leading-snug text-[#525652] sm:text-[11px] [text-wrap:balance]">
+                  <strong className="font-rubik font-semibold text-[#161917]">
                     Direct Outreach
                   </strong>{" "}
                   <span className="sm:hidden">: Hubungi pembeli setelah penawaran disetujui.</span>
@@ -433,13 +431,13 @@ export function JaringanPembeli({
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="mt-0.5 shrink-0 text-[#3F4142] @[720px]:mt-0"
+                  className="mt-0.5 shrink-0 text-[#525652] @[720px]:mt-0"
                   aria-hidden="true"
                 >
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
-                <p className="m-0 text-[10.5px] leading-snug text-[#3F4142] sm:text-[11px] [text-wrap:balance]">
-                  <strong className="font-rubik font-semibold text-[#121315]">
+                <p className="m-0 text-[10.5px] leading-snug text-[#525652] sm:text-[11px] [text-wrap:balance]">
+                  <strong className="font-rubik font-semibold text-[#161917]">
                     Aturan Prospek
                   </strong>{" "}
                   <span className="sm:hidden">: Prospek internet belum diverifikasi aplikasi.</span>
@@ -455,31 +453,31 @@ export function JaringanPembeli({
           {/* Row 4: Modern Buyer Network Table Panel */}
           <section
             id="daftar-pembeli"
-            className="flex flex-col rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+            className="flex flex-col rounded-[20px] border border-[#E5E8E3] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
           >
             {/* Panel Header with Integrated Search & Filter Dropdowns */}
-            <div className="flex flex-col gap-2.5 rounded-t-[20px] border-b border-[#EFEFEF] bg-white p-3.5 sm:gap-3 sm:px-5 sm:py-4 @[920px]:flex-row @[920px]:items-center @[920px]:justify-between">
+            <div className="flex flex-col gap-2.5 rounded-t-[20px] border-b border-[#E5E8E3] bg-white p-3.5 sm:gap-3 sm:px-5 sm:py-4 @[920px]:flex-row @[920px]:items-center @[920px]:justify-between">
               <div className="flex min-w-0 shrink-0 flex-col gap-1">
                 <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-                  <h2 className="m-0 truncate font-rubik text-sm font-bold tracking-normal text-[#121315] sm:text-[16px] sm:leading-[23px]">
+                  <h2 className="m-0 truncate font-rubik text-sm font-bold tracking-normal text-[#161917] sm:text-[16px] sm:leading-[23px]">
                     <span className="sm:hidden">Daftar Pembeli</span>
                     <span className="hidden sm:inline">Daftar Prospek &amp; Pembeli</span>
                   </h2>
-                  <span className="shrink-0 text-[11px] font-medium tabular-nums text-[#3F4142] sm:text-xs">
+                  <span className="shrink-0 text-[11px] font-medium tabular-nums text-[#525652] sm:text-xs">
                     · {total} Entitas
                   </span>
                 </div>
-                <div className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#3F4142] sm:flex">
+                <div className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#525652] sm:flex">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
                     <span>Prospect</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3D8B40]" aria-hidden="true" />
                     <span>Qualified</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#121315]" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#161917]" aria-hidden="true" />
                     <span>Verified</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -516,7 +514,7 @@ export function JaringanPembeli({
                     iconBare
                     showSelectedCount
                     popoverWidthClass="w-56"
-                    triggerClassName="px-3 py-2 hover:bg-[#F7F8F7]/40 hover:ring-[#121315]/25 max-sm:gap-1 max-sm:px-2.5 max-sm:text-[11px] sm:px-3.5"
+                    triggerClassName="px-3 py-2 hover:bg-[#F6F8F5]/40 hover:ring-[#161917]/25 max-sm:gap-1 max-sm:px-2.5 max-sm:text-[11px] sm:px-3.5"
                     leadingIcon={
                       <svg
                         width="13"
@@ -550,7 +548,7 @@ export function JaringanPembeli({
                     align="right"
                     iconBare
                     popoverWidthClass="w-52"
-                    triggerClassName="px-3 py-2 hover:bg-[#F7F8F7]/40 hover:ring-[#121315]/25 max-sm:gap-1 max-sm:px-2.5 max-sm:text-[11px] sm:px-3.5"
+                    triggerClassName="px-3 py-2 hover:bg-[#F6F8F5]/40 hover:ring-[#161917]/25 max-sm:gap-1 max-sm:px-2.5 max-sm:text-[11px] sm:px-3.5"
                     leadingIcon={
                       <svg
                         width="13"
@@ -581,7 +579,7 @@ export function JaringanPembeli({
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3F4142]"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#525652]"
                     aria-hidden="true"
                   >
                     <circle cx="11" cy="11" r="8" />
@@ -597,13 +595,13 @@ export function JaringanPembeli({
                     }}
                     aria-label="Cari pembeli"
                     placeholder="Cari usaha, lokasi, komoditas..."
-                    className="w-full rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/50 py-2 pl-9 pr-4 text-xs text-[#121315] transition-all placeholder:text-[#3F4142] hover:bg-[#F7F8F7]/75 focus:border-[#57A530] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#57A530]/15"
+                    className="w-full rounded-full border border-[#E5E8E3] bg-[#F6F8F5]/50 py-2 pl-9 pr-4 text-xs text-[#161917] transition-all placeholder:text-[#525652] hover:bg-[#F6F8F5]/75 focus:border-[#3D8B40] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/15"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Mobile & Narrow Container Card List (< 720px, matching Data Panen) */}
+            {/* Mobile & Narrow Container Card List (< 720px) */}
             <div
               id="buyer-mobile-list"
               className="flex flex-col gap-2.5 bg-white p-3 @[720px]:hidden"
@@ -622,7 +620,7 @@ export function JaringanPembeli({
             <div className="hidden overflow-x-auto @[720px]:block">
               <table className="w-full min-w-[740px] border-collapse text-left @[960px]:min-w-0">
                 <thead>
-                  <tr className="border-b border-[#EFEFEF] bg-[#F7F8F7]/40 text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                  <tr className="border-b border-[#E5E8E3] bg-[#F6F8F5]/40 text-[10.5px] font-semibold uppercase tracking-wider text-[#525652]">
                     <th className="py-3.5 pl-5 pr-3 font-semibold">Pembeli</th>
                     <th className="px-3 py-3.5 font-semibold">Komoditas</th>
                     <th className="px-3 py-3.5 font-semibold">
@@ -636,7 +634,7 @@ export function JaringanPembeli({
                 </thead>
                 <tbody
                   id="buyer-table-body"
-                  className="divide-y divide-[#EFEFEF]/70 text-xs"
+                  className="divide-y divide-[#E5E8E3]/70 text-xs"
                 >
                   {prospek.map((p) => (
                     <BarisProspek
@@ -657,7 +655,7 @@ export function JaringanPembeli({
             {tampilCount === 0 && (
               <div id="buyer-empty-state" className="px-5 py-8 text-center">
                 <div
-                  className="mx-auto mb-2.5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
+                  className="mx-auto mb-2.5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] text-[#525652]"
                   aria-hidden="true"
                 >
                   <svg
@@ -674,12 +672,12 @@ export function JaringanPembeli({
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
                   </svg>
                 </div>
-                <p className="m-0 font-rubik text-sm font-semibold text-[#121315]">
+                <p className="m-0 font-rubik text-sm font-semibold text-[#161917]">
                   {total === 0
                     ? "Belum ada prospek atau pembeli tersimpan"
                     : "Tidak ada prospek atau pembeli yang cocok"}
                 </p>
-                <p className="m-0 mt-1 text-xs text-[#3F4142]">
+                <p className="m-0 mt-1 text-xs text-[#525652]">
                   {total === 0
                     ? "Cari calon pembeli di Google Maps atau tambahkan prospek secara manual."
                     : "Coba ubah kata kunci pencarian atau pilih filter status dan komoditas lain."}
@@ -693,7 +691,7 @@ export function JaringanPembeli({
                       setCari("");
                       setHalaman(1);
                     }}
-                    className="mt-3 inline-flex cursor-pointer items-center rounded-full border border-[#EFEFEF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#57A530]"
+                    className="mt-3 inline-flex cursor-pointer items-center rounded-full border border-[#E5E8E3] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#3D8B40]"
                   >
                     Reset Filter
                   </button>
@@ -729,15 +727,15 @@ export function JaringanPembeli({
             tutup={() => setBuka(false)}
           >
             <div className="flex flex-col gap-3 p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] pb-3">
-                <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white sm:hidden">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E3] pb-3">
+                <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white sm:hidden">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></svg>
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="m-0 font-rubik text-[16px] font-bold leading-[23px] tracking-normal text-[#121315]">
+                  <h2 className="m-0 font-rubik text-[16px] font-bold leading-[23px] tracking-normal text-[#161917]">
                     Tambah Prospek Pembeli
                   </h2>
-                  <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] [text-wrap:balance] sm:text-xs">
+                  <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#525652] [text-wrap:balance] sm:text-xs">
                     Prospek baru masuk ke tahap Prospect hingga profil dan bukti
                     usaha diverifikasi.
                   </p>
@@ -747,7 +745,7 @@ export function JaringanPembeli({
                   id="close-add-buyer"
                   onClick={() => setBuka(false)}
                   aria-label="Tutup"
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F7F8F7] text-[#3F4142] ring-1 ring-inset ring-[#EFEFEF] transition-colors hover:bg-[#121315] hover:text-white hover:ring-[#121315]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F6F8F5] text-[#525652] ring-1 ring-inset ring-[#E5E8E3] transition-colors hover:bg-[#161917] hover:text-white hover:ring-[#161917]"
                 >
                   <svg
                     width="14"
@@ -792,7 +790,7 @@ export function JaringanPembeli({
                   <div>
                     <label
                       htmlFor="input-name"
-                      className="mb-1.5 block text-[11px] font-semibold text-[#121315]"
+                      className="mb-1.5 block text-[11px] font-semibold text-[#161917]"
                     >
                       Nama Usaha
                     </label>
@@ -802,11 +800,11 @@ export function JaringanPembeli({
                       type="text"
                       required
                       placeholder="Contoh: Koperasi Tani Makmur"
-                      className="w-full rounded-full bg-white px-3.5 py-2 text-xs text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#EFEFEF] focus:outline-none focus:ring-2 focus:ring-[#121315]/25"
+                      className="w-full rounded-full bg-white px-3.5 py-2 text-xs text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3] focus:outline-none focus:ring-2 focus:ring-[#161917]/25"
                     />
                   </div>
                   <div>
-                    <span className="mb-1.5 block text-[11px] font-semibold text-[#121315]">
+                    <span className="mb-1.5 block text-[11px] font-semibold text-[#161917]">
                       Jenis Usaha
                     </span>
                     <DropdownPil
@@ -844,7 +842,7 @@ export function JaringanPembeli({
                   <div>
                     <label
                       htmlFor="input-location"
-                      className="mb-1.5 block text-[11px] font-semibold text-[#121315]"
+                      className="mb-1.5 block text-[11px] font-semibold text-[#161917]"
                     >
                       Lokasi
                     </label>
@@ -854,11 +852,11 @@ export function JaringanPembeli({
                       type="text"
                       required
                       placeholder="Contoh: Bandung, Jawa Barat"
-                      className="w-full rounded-full bg-white px-3.5 py-2 text-xs text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#EFEFEF] focus:outline-none focus:ring-2 focus:ring-[#121315]/25"
+                      className="w-full rounded-full bg-white px-3.5 py-2 text-xs text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3] focus:outline-none focus:ring-2 focus:ring-[#161917]/25"
                     />
                   </div>
                   <div>
-                    <span className="mb-1.5 block text-[11px] font-semibold text-[#121315]">
+                    <span className="mb-1.5 block text-[11px] font-semibold text-[#161917]">
                       Komoditas Dibutuhkan
                     </span>
                     <DropdownPil
@@ -871,7 +869,6 @@ export function JaringanPembeli({
                       value={komoditasBaru}
                       onChange={(val) => {
                         setKomoditasBaru(val);
-                        if (galat) setGalat("");
                       }}
                       placeholder="Pilih komoditas"
                       align="right"
@@ -894,11 +891,11 @@ export function JaringanPembeli({
                       }
                     />
                     {komoditas.length === 0 && (
-                      <p className="m-0 mt-1 text-[11px] text-[#3F4142]">
+                      <p className="m-0 mt-1 text-[11px] text-[#525652]">
                         Belum ada komoditas.{" "}
                         <a
                           href="/profil"
-                          className="font-semibold text-[#3F7F20] underline"
+                          className="font-semibold text-[#27642A] underline"
                         >
                           Tambah di Profil
                         </a>
@@ -911,7 +908,7 @@ export function JaringanPembeli({
                   <div>
                     <label
                       htmlFor="input-volume"
-                      className="mb-1.5 block text-[11px] font-semibold text-[#121315]"
+                      className="mb-1.5 block text-[11px] font-semibold text-[#161917]"
                     >
                       Volume Kebutuhan (kg, belum dikonfirmasi)
                     </label>
@@ -922,11 +919,11 @@ export function JaringanPembeli({
                       min="1"
                       required
                       placeholder="250"
-                      className="w-full rounded-full bg-white px-3.5 py-2 text-xs tabular-nums text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#EFEFEF] focus:outline-none focus:ring-2 focus:ring-[#121315]/25"
+                      className="w-full rounded-full bg-white px-3.5 py-2 text-xs tabular-nums text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3] focus:outline-none focus:ring-2 focus:ring-[#161917]/25"
                     />
                   </div>
                   <div>
-                    <span className="mb-1.5 block text-[11px] font-semibold text-[#121315]">
+                    <span className="mb-1.5 block text-[11px] font-semibold text-[#161917]">
                       Sumber Informasi
                     </span>
                     <DropdownPil
@@ -960,25 +957,25 @@ export function JaringanPembeli({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 border-t border-[#EFEFEF] pt-3">
+                <div className="flex items-center justify-end gap-2 border-t border-[#E5E8E3] pt-3">
                   <button
                     type="button"
                     id="cancel-add-buyer"
                     onClick={() => setBuka(false)}
-                    className="cursor-pointer rounded-full bg-[#F7F8F7] px-4 py-2 text-xs font-semibold text-[#121315] ring-1 ring-inset ring-[#EFEFEF] transition-colors hover:bg-[#EFEFEF]/60"
+                    className="cursor-pointer rounded-full bg-[#F6F8F5] px-4 py-2 text-xs font-semibold text-[#161917] ring-1 ring-inset ring-[#E5E8E3] transition-colors hover:bg-[#E5E8E3]/60"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={sibukSimpan}
-                    className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#121315] py-1.5 pl-4 pr-1.5 max-sm:bg-[#3F7F20] max-sm:py-2 max-sm:pr-4 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(22,25,23,0.14)] transition-colors hover:bg-[#57A530] disabled:opacity-50"
+                    className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#161917] py-1.5 pl-4 pr-1.5 max-sm:bg-[#27642A] max-sm:py-2 max-sm:pr-4 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(22,25,23,0.14)] transition-colors hover:bg-[#3D8B40] disabled:opacity-50"
                   >
                     <span>
                       {sibukSimpan ? "Menyimpan…" : "Simpan sebagai Prospek"}
                     </span>
                     <span
-                      className="inline-flex max-sm:hidden h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:translate-x-0.5"
+                      className="inline-flex max-sm:hidden h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
                     >
                       <svg

@@ -1,25 +1,4 @@
-/* Subtle Command-Center Grid Backdrop */
-    .command-grid-bg {
-      background-image:
-        linear-gradient(to right, rgba(87, 165, 48, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(87, 165, 48, 0.06) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-/* Modern Premium Specular Translucent Glass */
-.glass-panel-active {
-      background: linear-gradient(160deg, rgba(56, 84, 48, 0.86) 0%, rgba(30, 40, 29, 0.88) 55%, rgba(16, 24, 17, 0.92) 100%);
-      backdrop-filter: blur(16px) saturate(150%);
-      -webkit-backdrop-filter: blur(16px) saturate(150%);
-      border: 1px solid rgba(255, 255, 255, 0.56);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.54),
-        inset 0 -1px 0 rgba(87, 165, 48, 0.28),
-        0 14px 32px -6px rgba(24, 36, 26, 0.42),
-        0 0 0 1px rgba(87, 165, 48, 0.32);
-    }
 .agen button { cursor: pointer; }
-.glass-frost-light { background: rgba(255,255,255,.6); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 8px 24px -6px rgba(18,31,26,.16); }
-.glass-frost-active { background: rgba(226,244,214,.85); backdrop-filter: blur(16px); border: 1px solid rgba(87,165,48,.55); box-shadow: 0 10px 28px -6px rgba(37,44,36,.22); }
 .agen :is(h1, h2, h3) { font-family: inherit; }
 
 /* Pin arsitektural modern: cakram matte datar berbingkai putih tipis + batang rambut presisi ke titik koordinat. */
@@ -67,7 +46,7 @@
   margin-left: -1px;
   border-radius: 9999px;
   background: linear-gradient(180deg, var(--w) 0%, color-mix(in srgb, var(--w) 65%, #161917) 100%);
-  box-shadow: 0 1px 2px rgba(18, 19, 21, 0.18);
+  box-shadow: 0 1px 2px rgba(22,25,23, 0.18);
 }
 .peniti .pin span {
   position: relative;
@@ -87,13 +66,13 @@
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  box-shadow: 0 4px 12px rgba(18, 19, 21, 0.22), 0 1px 2px rgba(18, 19, 21, 0.12);
+  box-shadow: 0 4px 12px rgba(22,25,23, 0.22), 0 1px 2px rgba(22,25,23, 0.12);
   transition: transform 180ms cubic-bezier(0.2, 0.85, 0.25, 1.25), box-shadow 180ms ease;
 }
 .peniti .pin:hover span,
 .peniti .pin:focus-visible span {
   transform: scale(1.14) translateY(-2px);
-  box-shadow: 0 8px 18px rgba(18, 19, 21, 0.28), 0 0 0 4px color-mix(in srgb, var(--w) 22%, transparent);
+  box-shadow: 0 8px 18px rgba(22,25,23, 0.28), 0 0 0 4px color-mix(in srgb, var(--w) 22%, transparent);
 }
 .peniti .pin:not(.pin-lahan) {
   animation: muncul-pin 420ms cubic-bezier(0.2, 0.85, 0.25, 1.15) var(--tunda) backwards;
@@ -102,7 +81,7 @@
   width: 30px;
   height: 30px;
   font-size: 10.5px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--w) 18%, transparent), 0 5px 14px rgba(18, 19, 21, 0.24);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--w) 18%, transparent), 0 5px 14px rgba(22,25,23, 0.24);
 }
 .peniti .pin-kira span {
   outline: 1.5px dashed var(--w);
@@ -114,7 +93,7 @@
 .peniti .pin-lahan span {
   width: 30px;
   height: 30px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--w) 20%, transparent), 0 6px 16px rgba(18, 19, 21, 0.26);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--w) 20%, transparent), 0 6px 16px rgba(22,25,23, 0.26);
 }
 .peniti .pin-tinggi {
   top: -78px;
@@ -126,7 +105,7 @@
 .nama { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 9.5px; font-weight: 600; line-height: 1; padding: 3.5px 7px; border-radius: 99px; background: rgba(255,255,255,.90); color: #161917; border: 1px solid rgba(229,232,227,.95); box-shadow: 0 2px 6px rgba(22,25,23,.10); backdrop-filter: blur(4px); }
 /* titik kecil di koordinat kota, supaya jelas nama itu milik titik yang mana */
 .nama-kota::before { content: ""; position: absolute; left: calc(50% - 2.5px); top: -9px; width: 5px; height: 5px; border-radius: 50%; background: #161917; box-shadow: 0 0 0 1.5px #fff; }
-.nama-pusat { background: #161917; color: #9BE08A; border: 1px solid rgba(87,165,48,.40); font-size: 10px; padding: 4px 8px; box-shadow: 0 4px 12px rgba(22,25,23,.20); }
+.nama-pusat { background: #161917; color: #9BE08A; border: 1px solid rgba(61,139,64,.40); font-size: 10px; padding: 4px 8px; box-shadow: 0 4px 12px rgba(22,25,23,.20); }
 .nama-pusat::before { display: none; }
 
 /* Callout hasil tool (harga/cuaca/draf) di atas peta: kaca putih ringan selaras label kota, Obsidian hanya untuk peringkat #1. */
@@ -145,15 +124,15 @@
   color: #161917;
   background: rgba(255, 255, 255, 0.93);
   border: 1px solid rgba(229, 232, 227, 0.95);
-  box-shadow: 0 5px 14px rgba(18, 19, 21, 0.11), 0 1px 2px rgba(18, 19, 21, 0.05);
+  box-shadow: 0 5px 14px rgba(22,25,23, 0.11), 0 1px 2px rgba(22,25,23, 0.05);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 .peta-callout.is-utama {
   background: #161917;
   color: #ffffff;
-  border-color: rgba(87, 165, 48, 0.45);
-  box-shadow: 0 8px 20px rgba(18, 19, 21, 0.22);
+  border-color: rgba(61,139,64, 0.45);
+  box-shadow: 0 8px 20px rgba(22,25,23, 0.22);
 }
 .peta-callout.is-galat {
   background: rgba(255, 255, 255, 0.95);
@@ -212,7 +191,7 @@
   100% { scale: 2.15; opacity: 0; }
 }
 
-/* Animasi AI Agent bekerja (selaras Obsidian #161917 + emerald #57A530 / #9BE08A). */
+/* Animasi AI Agent bekerja (selaras Obsidian #161917 + emerald #3D8B40 / #9BE08A). */
 .agent-scan-beam {
   position: relative;
   overflow: hidden;
@@ -223,7 +202,7 @@
   inset-inline: 0;
   top: 0;
   height: 2.5px;
-  background: linear-gradient(90deg, transparent 0%, #57A530 30%, #9BE08A 50%, #57A530 70%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, #3D8B40 30%, #9BE08A 50%, #3D8B40 70%, transparent 100%);
   background-size: 200% 100%;
   animation: agent-beam 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   pointer-events: none;
@@ -244,7 +223,7 @@
   position: absolute;
   inset: -4px;
   border-radius: 18px;
-  border: 2px solid #57A530;
+  border: 2px solid #3D8B40;
   pointer-events: none;
   animation: mascot-ring 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
 }

@@ -30,7 +30,7 @@ type Riak = {
 
 type Titik = { x: number; y: number };
 
-const PALET = ["#57A530", "#9BE08A", "#F2A413", "#57A530", "#9BE08A"];
+const PALET = ["#3D8B40", "#9BE08A", "#F2A413", "#3D8B40", "#9BE08A"];
 const NS = "http://www.w3.org/2000/svg";
 const SIKLUS_MS = 4600;
 
@@ -195,7 +195,7 @@ export function SinarBerpikir({ aktif }: { aktif: boolean }) {
           elSvg("path", {
             d: `M${robot.x},${robot.y} C${b.cx1},${b.cy1} ${b.cx2},${b.cy2} ${s.x},${s.y}`,
             fill: "none",
-            stroke: "#57A530",
+            stroke: "#3D8B40",
             "stroke-width": "1.4",
             "stroke-dasharray": "4 6",
             "stroke-linecap": "round",

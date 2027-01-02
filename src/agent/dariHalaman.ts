@@ -77,7 +77,7 @@ export async function setujuiDrafAgen(
       ok: false,
       galat: "Tanggal penawaran sudah lewat. Tolak, lalu buat draf baru.",
     };
-  // Dicek sebelum memutuskan, supaya persetujuan tidak terpakai sia-sia.
+  // Cek stok lebih awal sebelum validasi teks pesan agar pengguna tidak diminta memperbaiki draf yang stoknya kurang.
   const kurang = await cekStok(
     farmerId,
     String(a.params.commodity),

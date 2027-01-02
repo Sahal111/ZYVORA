@@ -22,14 +22,14 @@ export type OpsiPdf = {
 
 type RGB = [number, number, number];
 
-const C_DARK: RGB = [18, 19, 21]; // #121315
-const C_FOREST: RGB = [37, 44, 36]; // #252C24
-const C_GREEN: RGB = [87, 165, 48]; // #57A530
-const C_GREEN_DARK: RGB = [63, 127, 32]; // #3F7F20
+const C_DARK: RGB = [22, 25, 23]; // #161917
+const C_FOREST: RGB = [31, 46, 33]; // #1F2E21
+const C_GREEN: RGB = [61, 139, 40]; // #3D8B40
+const C_GREEN_DARK: RGB = [39, 100, 42]; // #27642A
 const C_GREEN_SOFT: RGB = [235, 245, 233]; // #EBF5E9
-const C_SURFACE: RGB = [247, 248, 247]; // #F7F8F7
+const C_SURFACE: RGB = [246, 248, 245]; // #F6F8F5
 const C_LINE: RGB = [229, 232, 227]; // #E5E8E3
-const C_MUTED: RGB = [92, 99, 93]; // #5C635D
+const C_MUTED: RGB = [82, 86, 82]; // #5C635D
 const C_WHITE: RGB = [255, 255, 255];
 
 function warnaStatus(status: string): RGB {

@@ -1,4 +1,3 @@
-// Ikon SVG selaras template referensi.
 export const IkonKalender = ({ className }: { className?: string }) => (
   <svg
     width="16"
@@ -121,7 +120,7 @@ export const IkonTambah = () => (
 
 export const IkonCari = () => (
   <svg
-    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3F4142]"
+    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#525652]"
     width="14"
     height="14"
     viewBox="0 0 24 24"

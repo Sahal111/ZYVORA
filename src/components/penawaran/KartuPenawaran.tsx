@@ -25,7 +25,7 @@ export function TombolKirim({
     return (
       <Link
         href="/dasbor/jaringan-pembeli"
-        className="inline-flex items-center gap-1 rounded-full border border-[#57A530]/35 bg-[#57A530]/5 px-3 py-1.5 text-xs font-semibold text-[#3F7F20] transition-colors hover:bg-[#57A530]/10"
+        className="inline-flex items-center gap-1 rounded-full border border-[#3D8B40]/35 bg-[#3D8B40]/5 px-3 py-1.5 text-xs font-semibold text-[#27642A] transition-colors hover:bg-[#3D8B40]/10"
       >
         Isi kontak dulu
       </Link>
@@ -33,8 +33,8 @@ export function TombolKirim({
   }
 
   const cls = ringkas
-    ? "inline-flex items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7]"
-    : "inline-flex items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-3 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7]";
+    ? "inline-flex items-center gap-1.5 rounded-full border border-[#E5E8E3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#161917] transition-colors hover:border-[#161917]/35 hover:bg-[#F6F8F5]"
+    : "inline-flex items-center gap-1.5 rounded-full border border-[#E5E8E3] bg-white px-3 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35 hover:bg-[#F6F8F5]";
 
   return (
     <>
@@ -77,14 +77,14 @@ export function KartuPenawaranMobile({
   }
 
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-[#EFEFEF] bg-[#F7F8F7]/50 p-3.5">
+    <article className="flex flex-col gap-3 rounded-2xl border border-[#E5E8E3] bg-[#F6F8F5]/50 p-3.5">
       {/* Baris 1: ID + Status + menu aksi ⋮ */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => onDetail(o.id)}
-            className="inline-flex shrink-0 cursor-pointer items-center rounded-full border border-[#EFEFEF] bg-white px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#121315] transition-colors hover:border-[#57A530]/45 hover:text-[#3F7F20]"
+            className="inline-flex shrink-0 cursor-pointer items-center rounded-full border border-[#E5E8E3] bg-white px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#161917] transition-colors hover:border-[#3D8B40]/45 hover:text-[#27642A]"
           >
             {o.id}
           </button>
@@ -109,7 +109,7 @@ export function KartuPenawaranMobile({
             e.stopPropagation();
             onBukaMenu(e.currentTarget, o);
           }}
-          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center self-start rounded-full border border-[#EFEFEF] bg-white text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.03)] transition-colors hover:border-[#121315]/35"
+          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center self-start rounded-full border border-[#E5E8E3] bg-white text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.03)] transition-colors hover:border-[#161917]/35"
         >
           <IkonTitikTiga />
         </button>
@@ -120,18 +120,18 @@ export function KartuPenawaranMobile({
         <button
           type="button"
           onClick={() => onDetail(o.id)}
-          className="m-0 block max-w-full cursor-pointer truncate text-left font-rubik text-[14px] font-bold leading-snug text-[#121315] transition-colors hover:text-[#3F7F20]"
+          className="m-0 block max-w-full cursor-pointer truncate text-left font-rubik text-[14px] font-bold leading-snug text-[#161917] transition-colors hover:text-[#27642A]"
         >
           {o.pembeli}
         </button>
-        <p className="m-0 mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] text-[#3F4142]">
+        <p className="m-0 mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] text-[#525652]">
           <span
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${
               o.status === "kesepakatan" || o.status === "terkirim"
-                ? "bg-[#57A530]"
+                ? "bg-[#3D8B40]"
                 : o.status === "ditolak"
-                  ? "bg-[#C62828]"
-                  : "bg-[#121315]"
+                  ? "bg-[#B3261E]"
+                  : "bg-[#161917]"
             }`}
             aria-hidden="true"
           />
@@ -140,13 +140,13 @@ export function KartuPenawaranMobile({
       </div>
 
       {/* Baris 3: Kotak putih 2x2 seimbang (tanpa teks terpotong) */}
-      <div className="rounded-xl border border-[#EFEFEF] bg-white px-3 py-2.5 tabular-nums">
+      <div className="rounded-xl border border-[#E5E8E3] bg-white px-3 py-2.5 tabular-nums">
         <div className="grid grid-cols-2 gap-3 pb-2.5">
           <div className="min-w-0">
             <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
               Komoditas
             </span>
-            <span className="mt-0.5 block truncate text-[13px] font-bold leading-tight text-[#121315]">
+            <span className="mt-0.5 block truncate text-[13px] font-bold leading-tight text-[#161917]">
               {o.komoditas}
             </span>
           </div>
@@ -157,8 +157,8 @@ export function KartuPenawaranMobile({
             <span
               className={`mt-0.5 block text-[13px] font-bold leading-tight ${
                 o.status === "kesepakatan"
-                  ? "text-[#3F7F20]"
-                  : "text-[#121315]"
+                  ? "text-[#27642A]"
+                  : "text-[#161917]"
               }`}
             >
               {formatRp(o.harga * o.volume)}
@@ -166,15 +166,15 @@ export function KartuPenawaranMobile({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 border-t border-[#EFEFEF] pt-2.5">
+        <div className="grid grid-cols-2 gap-3 border-t border-[#E5E8E3] pt-2.5">
           <div className="min-w-0">
             <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
               Volume &amp; Harga
             </span>
-            <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#121315]">
+            <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#161917]">
               {`${o.volume.toLocaleString("id-ID")} kg`}
               <span className="font-normal text-[#858585]"> · </span>
-              <span className="font-medium text-[#3F4142]">
+              <span className="font-medium text-[#525652]">
                 {`${formatRp(o.harga)}/kg`}
               </span>
             </span>
@@ -183,7 +183,7 @@ export function KartuPenawaranMobile({
             <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
               {o.diterima ? "Diterima" : "Dibutuhkan"}
             </span>
-            <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#121315]">
+            <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#161917]">
               {o.diterima ?? o.tanggalButuh}
             </span>
           </div>
@@ -192,7 +192,7 @@ export function KartuPenawaranMobile({
 
       {/* Baris 4 (opsional): catatan tanggal / harga tawar utuh tanpa terpotong */}
       {jejakRingkas.length > 0 && (
-        <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-0.5 text-[11px] font-medium tabular-nums text-[#3F4142]">
+        <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-0.5 text-[11px] font-medium tabular-nums text-[#525652]">
           {jejakRingkas.map((teks, i) => (
             <span key={teks} className="inline-flex items-center gap-2">
               {i > 0 && (

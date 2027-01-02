@@ -47,7 +47,7 @@ function DaftarPeringkat({ p, sibuk = false }: { p: any; sibuk?: boolean }) {
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className="flex flex-col gap-2 rounded-xl border border-[#EFEFEF] bg-white p-2.5"
+            className="flex flex-col gap-2 rounded-xl border border-[#E5E8E3] bg-white p-2.5"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -68,9 +68,9 @@ function DaftarPeringkat({ p, sibuk = false }: { p: any; sibuk?: boolean }) {
 
   if (!p) {
     return (
-      <div className="flex flex-col items-center gap-1.5 rounded-xl border border-dashed border-[#E5E8E3] bg-[#F7F8F7]/70 px-3 py-5 text-center">
+      <div className="flex flex-col items-center gap-1.5 rounded-xl border border-dashed border-[#E5E8E3] bg-[#F6F8F5]/70 px-3 py-5 text-center">
         <span
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#858585] ring-1 ring-inset ring-[#EFEFEF]"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#858585] ring-1 ring-inset ring-[#E5E8E3]"
           aria-hidden="true"
         >
           <svg
@@ -87,7 +87,7 @@ function DaftarPeringkat({ p, sibuk = false }: { p: any; sibuk?: boolean }) {
             <path d="m19 9-5 5-4-4-3 3" />
           </svg>
         </span>
-        <p className="m-0 text-[11px] leading-snug text-[#3F4142]">
+        <p className="m-0 text-[11px] leading-snug text-[#525652]">
           Belum ada hasil. Tanya agen untuk melihat peringkat tujuan jual.
         </p>
       </div>
@@ -188,7 +188,7 @@ function BarisDraf({ baris }: { baris: Persetujuan["baris"] }) {
             <span
               className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${
                 i === 0
-                  ? "bg-[#57A530]"
+                  ? "bg-[#3D8B40]"
                   : "border border-white/20 bg-white/10"
               }`}
             >
@@ -299,12 +299,12 @@ export function PanelAnalitik({
       >
         <section
           id="map-floating-popover"
-          className={`pointer-events-auto flex flex-col gap-3 overflow-hidden rounded-[20px] border bg-white/95 p-3 shadow-[0_14px_38px_rgba(18,19,21,0.14)] backdrop-blur-md sm:p-4 xl:max-h-full xl:ring-1 xl:ring-[#161917]/6 ${
-            sibuk ? "agent-scan-beam border-[#57A530]/40" : "border-[#E5E8E3]"
+          className={`pointer-events-auto flex flex-col gap-3 overflow-hidden rounded-[20px] border bg-white/95 p-3 shadow-[0_14px_38px_rgba(22,25,23,0.14)] backdrop-blur-md sm:p-4 xl:max-h-full xl:ring-1 xl:ring-[#161917]/6 ${
+            sibuk ? "agent-scan-beam border-[#3D8B40]/40" : "border-[#E5E8E3]"
           }`}
         >
           {/* Header Panel (tetap terlihat di atas saat isi di-scroll) */}
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#EFEFEF] pb-2.5">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E5E8E3] pb-2.5">
             <div className="flex items-center gap-2">
               <span
                 className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white"
@@ -370,13 +370,13 @@ export function PanelAnalitik({
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold tabular-nums ${
                   sibuk || persetujuan.aktif
                     ? "text-white"
-                    : "border border-[#57A530]/30 bg-[#EBF5E9] text-[#27642A]"
+                    : "border border-[#3D8B40]/30 bg-[#EBF5E9] text-[#27642A]"
                 }`}
                 style={
                   sibuk
                     ? {
                         backgroundColor: "#161917",
-                        border: "1px solid rgba(87, 165, 48, 0.45)",
+                        border: "1px solid rgba(61,139,64, 0.45)",
                       }
                     : persetujuan.aktif
                       ? {
@@ -409,7 +409,7 @@ export function PanelAnalitik({
                         ? "#F2A413"
                         : persetujuan.nada === "tolak"
                           ? "#E04F47"
-                          : "#57A530",
+                          : "#3D8B40",
                     }}
                     aria-hidden="true"
                   />
@@ -540,7 +540,7 @@ export function PanelAnalitik({
                   >
                     <span>Detail harga</span>
                     <span
-                      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:translate-x-0.5"
+                      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
                     >
                       <svg
@@ -566,7 +566,7 @@ export function PanelAnalitik({
             {adaDraf && (
               <div
                 id="persetujuan-card"
-                className="relative flex shrink-0 flex-col gap-2.5 overflow-hidden rounded-[16px] border border-white/10 bg-gradient-to-br from-[#121315] via-[#121315] to-[#252C24] p-3.5 text-white shadow-[0_10px_24px_rgba(18,19,21,0.16)]"
+                className="relative flex shrink-0 flex-col gap-2.5 overflow-hidden rounded-[16px] border border-white/10 bg-gradient-to-br from-[#161917] via-[#161917] to-[#1F2E21] p-3.5 text-white shadow-[0_10px_24px_rgba(22,25,23,0.16)]"
               >
                 <div
                   className="pointer-events-none absolute -bottom-8 -right-8 h-28 w-28 rounded-full border border-white/10"
@@ -575,7 +575,7 @@ export function PanelAnalitik({
                 <div className="relative z-10 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span
-                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#57A530]/25 text-[#9BE08A]"
+                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3D8B40]/25 text-[#9BE08A]"
                       aria-hidden="true"
                     >
                       <svg
@@ -641,19 +641,19 @@ export function PanelAnalitik({
 
             {/* Obrolan, tautan kirim WhatsApp/Email, langkah, & riwayat langsung di kartu putih (tanpa tumpuk kotak hitam) */}
             {adaDraf && keluaran && (
-              <div className="border-t border-[#EFEFEF] pt-3">{keluaran}</div>
+              <div className="border-t border-[#E5E8E3] pt-3">{keluaran}</div>
             )}
             {!adaDraf && keluaran}
           </div>
 
           {/* Footer tombol Setujui/Sesuaikan/Tolak hanya muncul saat memang menunggu keputusan petani */}
           {persetujuan.aktif && (
-            <div className="flex shrink-0 flex-col gap-2 rounded-[16px] border border-white/10 bg-[#161917] p-3 text-white shadow-[0_8px_20px_rgba(18,19,21,0.18)]">
+            <div className="flex shrink-0 flex-col gap-2 rounded-[16px] border border-white/10 bg-[#161917] p-3 text-white shadow-[0_8px_20px_rgba(22,25,23,0.18)]">
               <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   data-approval-action="approved"
-                  className="approval-action-btn rounded-full bg-[#3F7F20] py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#57A530] sm:py-1.5"
+                  className="approval-action-btn rounded-full bg-[#27642A] py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#3D8B40] sm:py-1.5"
                   onClick={() => putuskan({ decision: "approve" })}
                   disabled={!bisaPutus}
                   style={gayaTombol}
@@ -704,10 +704,10 @@ export function PanelAnalitik({
         >
           {/* Gelembung pikiran utama Obsidian */}
           <div
-            className="agent-thought-bob relative flex items-center gap-2.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-white shadow-[0_16px_36px_rgba(18,19,21,0.28)]"
+            className="agent-thought-bob relative flex items-center gap-2.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-white shadow-[0_16px_36px_rgba(22,25,23,0.28)]"
             style={{
               backgroundColor: "#161917",
-              border: "1px solid rgba(87, 165, 48, 0.45)",
+              border: "1px solid rgba(61,139,64, 0.45)",
             }}
           >
             <span
@@ -736,7 +736,7 @@ export function PanelAnalitik({
               className="agent-thought-orb h-2.5 w-2.5 rounded-full shadow-sm"
               style={{
                 backgroundColor: "#161917",
-                border: "1px solid rgba(87, 165, 48, 0.45)",
+                border: "1px solid rgba(61,139,64, 0.45)",
                 animationDelay: "0s",
               }}
             />
@@ -751,7 +751,7 @@ export function PanelAnalitik({
             <span
               className="agent-thought-orb mr-[-12px] h-1.5 w-1.5 rounded-full shadow-sm"
               style={{
-                backgroundColor: "#57A530",
+                backgroundColor: "#3D8B40",
                 animationDelay: "0.5s",
               }}
             />
@@ -795,7 +795,7 @@ export function PanelAnalitik({
             className="agent-sat-3 absolute bottom-0 right-4 inline-flex h-5 w-5 items-center justify-center rounded-full shadow-md"
             style={{
               backgroundColor: "#161917",
-              border: "1px solid rgba(87, 165, 48, 0.45)",
+              border: "1px solid rgba(61,139,64, 0.45)",
               color: "#9BE08A",
             }}
           >
@@ -812,9 +812,9 @@ export function PanelAnalitik({
         type="button"
         title={disematkan ? "Tutup Panel AI" : "Buka Panel AI & Riwayat"}
         aria-label={disematkan ? "Tutup Panel AI" : "Buka Panel AI & Riwayat"}
-        className={`relative hidden h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-2xl border bg-[#161917] shadow-[0_14px_34px_rgba(18,19,21,0.24)] transition-transform duration-150 hover:scale-105 xl:fixed xl:right-5 xl:top-1/2 xl:z-40 xl:flex xl:-translate-y-1/2 ${
+        className={`relative hidden h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-2xl border bg-[#161917] shadow-[0_14px_34px_rgba(22,25,23,0.24)] transition-transform duration-150 hover:scale-105 xl:fixed xl:right-5 xl:top-1/2 xl:z-40 xl:flex xl:-translate-y-1/2 ${
           sibuk
-            ? "agent-mascot-radar border-[#57A530]/60"
+            ? "agent-mascot-radar border-[#3D8B40]/60"
             : persetujuan.aktif
               ? "border-[#F2A413]/50"
               : "border-white/15"
@@ -827,7 +827,7 @@ export function PanelAnalitik({
           <span
             className={`absolute -right-1 -top-1 h-3.5 w-3.5 animate-pulse rounded-full ring-2 ring-white`}
             style={{
-              backgroundColor: persetujuan.aktif ? "#F2A413" : "#57A530",
+              backgroundColor: persetujuan.aktif ? "#F2A413" : "#3D8B40",
             }}
             aria-hidden="true"
           />

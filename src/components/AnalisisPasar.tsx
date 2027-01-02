@@ -232,7 +232,7 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
             {kpi.map((k) => (
               <article
                 key={k.id}
-                className={`${KARTU} ${k.gelap ? "border-[#161917] bg-[#161917] text-white shadow-[0_2px_6px_rgba(23,25,24,0.08)]" : "border-[#E5E8E3] bg-white text-[#161917] shadow-[0_1px_2px_rgba(23,25,24,0.04)]"}`}
+                className={`${KARTU} ${k.gelap ? "border-[#161917] bg-[#161917] text-white shadow-[0_2px_6px_rgba(22,25,23,0.08)]" : "border-[#E5E8E3] bg-white text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)]"}`}
               >
                 <div className="flex min-w-0 items-center justify-between gap-1 sm:gap-2">
                   <span
@@ -287,13 +287,13 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="mt-0.5 shrink-0 text-[#3F4142] @[720px]:mt-0"
+                  className="mt-0.5 shrink-0 text-[#525652] @[720px]:mt-0"
                   aria-hidden="true"
                 >
                   <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
                 </svg>
-                <p className="m-0 text-[10.5px] leading-snug text-[#3F4142] sm:text-[11px] [text-wrap:balance]">
-                  <strong className="font-rubik font-semibold text-[#121315]">
+                <p className="m-0 text-[10.5px] leading-snug text-[#525652] sm:text-[11px] [text-wrap:balance]">
+                  <strong className="font-rubik font-semibold text-[#161917]">
                     Cuaca {kota(data.asal)}
                   </strong>
                   {" · "}
@@ -331,15 +331,15 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="mt-0.5 shrink-0 text-[#3F4142] @[720px]:mt-0"
+                  className="mt-0.5 shrink-0 text-[#525652] @[720px]:mt-0"
                   aria-hidden="true"
                 >
                   <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7" />
                   <circle cx="5.5" cy="18.5" r="2.5" />
                   <circle cx="18.5" cy="18.5" r="2.5" />
                 </svg>
-                <p className="m-0 text-[10.5px] leading-snug tabular-nums text-[#3F4142] sm:text-[11px] [text-wrap:balance]">
-                  <strong className="font-rubik font-semibold text-[#121315]">
+                <p className="m-0 text-[10.5px] leading-snug tabular-nums text-[#525652] sm:text-[11px] [text-wrap:balance]">
+                  <strong className="font-rubik font-semibold text-[#161917]">
                     Biaya Distribusi (ASUMSI)
                   </strong>
                   {" · "}

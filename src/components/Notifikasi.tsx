@@ -58,8 +58,8 @@ const GAYA_TOAST: Record<
 > = {
   sukses: {
     borderColor: "rgba(255, 255, 255, 0.08)",
-    dotColor: "#57A530",
-    barColor: "#57A530",
+    dotColor: "#3D8B40",
+    barColor: "#3D8B40",
   },
   info: {
     borderColor: "rgba(255, 255, 255, 0.08)",
@@ -307,9 +307,9 @@ const GAYA_BANNER_TERANG: Record<
 > = {
   sukses: {
     bg: "#161917",
-    border: "rgba(87, 165, 48, 0.35)",
-    dot: "#57A530",
-    iconBg: "#57A530",
+    border: "rgba(61,139,64, 0.35)",
+    dot: "#3D8B40",
+    iconBg: "#3D8B40",
     iconColor: "#FFFFFF",
     bodyWithTitle: "rgba(255, 255, 255, 0.78)",
     bodyOnly: "rgba(255, 255, 255, 0.94)",
@@ -357,9 +357,9 @@ const GAYA_BANNER_GELAP: Record<
 > = {
   sukses: {
     bg: "rgba(255, 255, 255, 0.06)",
-    border: "rgba(87, 165, 48, 0.42)",
-    dot: "#57A530",
-    iconBg: "#57A530",
+    border: "rgba(61,139,64, 0.42)",
+    dot: "#3D8B40",
+    iconBg: "#3D8B40",
     iconColor: "#FFFFFF",
     bodyWithTitle: "rgba(255, 255, 255, 0.82)",
     bodyOnly: "rgba(255, 255, 255, 0.95)",

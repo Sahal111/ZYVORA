@@ -51,7 +51,7 @@ export default async function DasborLayout({
   }
 
   const logoIcon = (
-    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-[3px] ring-[#57A530]/20">
+    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-[3px] ring-[#3D8B40]/20">
       <Image
         src="/logo.png"
         alt=""

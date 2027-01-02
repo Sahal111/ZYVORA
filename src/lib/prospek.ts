@@ -459,14 +459,13 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
       });
       if (r.ok) ada = true;
       if (r.ok && r.baru) n++;
-      // Nomor usaha dari Google Maps; hanya mengisi yang masih kosong, termasuk prospek lama.
+      // Hanya mengisi baris komoditas ini agar tidak memicu reset verifikasi komoditas lain.
       if (r.ok && x.phone)
         await getSupabase().from("buyer_prospects").update({ phone: String(x.phone).slice(0, 30) })
-          .eq("farmer_id", farmerId).eq("name", String(x.title).trim()).eq("location", lokasi).is("phone", null);
-      // Prospek lama yang belum punya koordinat ikut dilengkapi.
+          .eq("farmer_id", farmerId).eq("name", String(x.title).trim()).eq("location", lokasi).eq("commodity", komoditas).is("phone", null);
       if (r.ok && titik.success)
         await getSupabase().from("buyer_prospects").update(titik.data)
-          .eq("farmer_id", farmerId).eq("name", String(x.title).trim()).eq("location", lokasi).is("lat", null);
+          .eq("farmer_id", farmerId).eq("name", String(x.title).trim()).eq("location", lokasi).eq("commodity", komoditas).is("lat", null);
     }
     return n
       ? { ok: true as const }

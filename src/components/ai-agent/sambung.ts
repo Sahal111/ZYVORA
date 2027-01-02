@@ -80,11 +80,11 @@ export function ringkasLangkah(steps: any[]): ItemLangkah[] {
 }
 
 export const PILL = {
-  menunggu: "inline-flex items-center rounded-full bg-white/95 text-[#252C24] px-2.5 py-0.5 text-[10px] font-semibold shrink-0",
-  setuju: "inline-flex items-center rounded-full bg-[#3F7F20] text-white px-2.5 py-0.5 text-[10px] font-semibold shrink-0",
-  tolak: "inline-flex items-center rounded-full bg-white text-[#C62828] px-2.5 py-0.5 text-[10px] font-semibold shrink-0",
+  menunggu: "inline-flex items-center rounded-full bg-white/95 text-[#1F2E21] px-2.5 py-0.5 text-[10px] font-semibold shrink-0",
+  setuju: "inline-flex items-center rounded-full bg-[#27642A] text-white px-2.5 py-0.5 text-[10px] font-semibold shrink-0",
+  tolak: "inline-flex items-center rounded-full bg-white text-[#B3261E] px-2.5 py-0.5 text-[10px] font-semibold shrink-0",
 };
-export const WARNA = ["bg-[#3F7F20]", "bg-[#252C24]", "bg-[#121315]"];
+export const WARNA = ["bg-[#27642A]", "bg-[#1F2E21]", "bg-[#161917]"];
 
 export type Persetujuan = {
   label: string;

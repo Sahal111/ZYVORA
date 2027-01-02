@@ -38,15 +38,15 @@ export function UnduhExcel({
       disabled={!deals.length}
       className={
         ringkas
-          ? "group inline-flex h-7 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#EFEFEF] bg-white py-0.5 pl-1 pr-3 text-[11px] font-semibold text-[#121315] shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-colors hover:border-[#57A530]/45 hover:bg-[#F7F8F7] disabled:cursor-not-allowed disabled:opacity-40 sm:h-auto sm:w-auto sm:gap-2 sm:py-1.5 sm:pl-1.5 sm:pr-4 sm:text-xs print:hidden"
-          : "group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#EFEFEF] bg-white py-1.5 pl-1.5 pr-4 text-[14px] font-semibold leading-5 text-[#121315] shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-colors hover:border-[#57A530]/45 hover:bg-[#F7F8F7] disabled:cursor-not-allowed disabled:opacity-40 print:hidden"
+          ? "group inline-flex h-7 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5E8E3] bg-white py-0.5 pl-1 pr-3 text-[11px] font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-colors hover:border-[#3D8B40]/45 hover:bg-[#F6F8F5] disabled:cursor-not-allowed disabled:opacity-40 sm:h-auto sm:w-auto sm:gap-2 sm:py-1.5 sm:pl-1.5 sm:pr-4 sm:text-xs print:hidden"
+          : "group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#E5E8E3] bg-white py-1.5 pl-1.5 pr-4 text-[14px] font-semibold leading-5 text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-colors hover:border-[#3D8B40]/45 hover:bg-[#F6F8F5] disabled:cursor-not-allowed disabled:opacity-40 print:hidden"
       }
     >
       <span
         className={
           ringkas
-            ? "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#57A530]/10 text-[#3F7F20] transition-colors group-hover:bg-[#57A530] group-hover:text-white sm:h-6 sm:w-6"
-            : "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#57A530]/10 text-[#3F7F20] transition-colors group-hover:bg-[#57A530] group-hover:text-white"
+            ? "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3D8B40]/10 text-[#27642A] transition-colors group-hover:bg-[#3D8B40] group-hover:text-white sm:h-6 sm:w-6"
+            : "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3D8B40]/10 text-[#27642A] transition-colors group-hover:bg-[#3D8B40] group-hover:text-white"
         }
         aria-hidden="true"
       >
@@ -80,16 +80,16 @@ export function Cetak({ ringkas = false }: { ringkas?: boolean }) {
       }
       className={
         ringkas
-          ? "group inline-flex h-7 w-full shrink-0 cursor-pointer items-center justify-between gap-1.5 whitespace-nowrap rounded-full bg-[#121315] py-0.5 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(23,25,24,0.12)] transition-colors hover:bg-[#252C24] sm:h-auto sm:w-auto sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs print:hidden"
-          : "group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#121315] py-1.5 pl-5 pr-1.5 text-[14px] font-semibold leading-5 text-white shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors hover:bg-[#252C24] print:hidden"
+          ? "group inline-flex h-7 w-full shrink-0 cursor-pointer items-center justify-between gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-0.5 pl-3 pr-1 text-[11px] font-semibold text-white shadow-[0_2px_6px_rgba(22,25,23,0.12)] transition-colors hover:bg-[#1F2E21] sm:h-auto sm:w-auto sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs print:hidden"
+          : "group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161917] py-1.5 pl-5 pr-1.5 text-[14px] font-semibold leading-5 text-white shadow-[0_6px_16px_rgba(22,25,23,0.14)] transition-colors hover:bg-[#1F2E21] print:hidden"
       }
     >
       <span>Unduh PDF</span>
       <span
         className={
           ringkas
-            ? "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:scale-105 sm:h-6 sm:w-6"
-            : "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:scale-105"
+            ? "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform group-hover:scale-105 sm:h-6 sm:w-6"
+            : "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform group-hover:scale-105"
         }
         aria-hidden="true"
       >

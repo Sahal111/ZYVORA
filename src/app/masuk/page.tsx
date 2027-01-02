@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { BannerNotif } from "@/components/Notifikasi";
 import { redirect } from "next/navigation";
+import { currentFarmer } from "../session";
 import { FormLupa } from "./FormLupa";
+import { FormMasuk } from "./FormMasuk";
 import { masukGoogle } from "./actions";
-
-const inter = Inter({ subsets: ["latin"] });
 
 function Ikon({ ukuran }: { ukuran: number }) {
   return <Image src="/logo.png" alt="" width={ukuran} height={ukuran} className="rounded-full" />;
 }
-import { currentFarmer } from "../session";
-import { FormMasuk } from "./FormMasuk";
 
 export const metadata: Metadata = { title: "Masuk | Zyvoplan by ZYVORA" };
 
@@ -33,7 +30,7 @@ export default async function Masuk({
   const reset = q.lupa !== undefined;
   return (
     <div
-      className={`${inter.className} relative flex min-h-dvh items-center justify-center overflow-hidden p-3 text-white`}
+      className="font-rubik relative flex min-h-dvh items-center justify-center overflow-hidden p-3 text-white"
     >
       <div aria-hidden="true" className="fixed inset-0">
         <Image
@@ -51,7 +48,7 @@ export default async function Masuk({
       <header className="fixed inset-x-0 top-0 z-20 px-4 py-4 sm:px-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-[#2E4A36] hover:opacity-80"
+          className="inline-flex items-center gap-1 text-[#1F2E21] hover:opacity-80"
         >
           <Ikon ukuran={24} />
           <span className="text-sm font-semibold tracking-tight">
@@ -104,9 +101,6 @@ export default async function Masuk({
               {baru || reset ? "Masuk di sini" : "Daftar di sini"}
             </Link>
           </p>
-          {/* <p className="m-0 text-center text-[11px] text-white/85">
-              Akun demo tercantum di README. Semua data di sini adalah contoh.
-            </p> */}
         </section>
       </main>
     </div>

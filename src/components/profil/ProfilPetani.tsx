@@ -520,7 +520,7 @@ export function ProfilPetani({
             href="/"
             className="mx-4 inline-flex items-center gap-3 rounded-[16px] border border-white/10 bg-white/[0.04] px-3 py-2.5 text-white transition-colors duration-[180ms] hover:bg-white/[0.08]"
           >
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-[3px] ring-[#57A530]/20">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-[3px] ring-[#3D8B40]/20">
               <Image
                 src="/logo.png"
                 alt=""
@@ -590,7 +590,7 @@ export function ProfilPetani({
 
       {/* Main Workspace Area */}
       <div className="flex min-w-0 flex-1 flex-col bg-white">
-        {/* Sticky Mobile / Tablet Top Bar (< lg) — selaras semua halaman dasbor */}
+        {/* Sticky Mobile / Tablet Top Bar (< lg) */}
         <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
@@ -707,7 +707,7 @@ export function ProfilPetani({
           <section
             id="profil-ringkasan"
             aria-label="Ringkasan Profil dan Pengaturan Sistem"
-            className="overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white shadow-[0_1px_2px_rgba(23,25,24,0.04)]"
+            className="overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
           >
             {/* Top Tier */}
             <div className="flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-4">
@@ -1002,7 +1002,7 @@ export function ProfilPetani({
                 <section
                   id="sec-pribadi"
                   aria-label="Informasi Pribadi"
-                  className="flex flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#5E9E4E]/45 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)] sm:gap-3.5 sm:p-5"
+                  className="flex flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#5E9E4E]/45 hover:shadow-[0_2px_8px_rgba(22,25,23,0.06)] sm:gap-3.5 sm:p-5"
                 >
                   <div className="flex items-center justify-between gap-2.5 border-b border-[#E5E8E3]/70 pb-3">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
@@ -1125,7 +1125,7 @@ export function ProfilPetani({
                 <section
                   id="sec-usaha"
                   aria-label="Informasi Usaha Tani"
-                  className="flex flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#5E9E4E]/45 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)] sm:gap-3.5 sm:p-5"
+                  className="flex flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#5E9E4E]/45 hover:shadow-[0_2px_8px_rgba(22,25,23,0.06)] sm:gap-3.5 sm:p-5"
                 >
                   <div className="flex items-center justify-between gap-2.5 border-b border-[#E5E8E3]/70 pb-3">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
@@ -1240,7 +1240,7 @@ export function ProfilPetani({
               <section
                 id="sec-konteks-ai"
                 aria-label="Bagaimana Profil Ini Membantu AI Agent"
-                className="flex flex-col gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-4 text-[#161917] shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#5E9E4E]/45 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)] sm:p-5 lg:col-span-4"
+                className="flex flex-col gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-4 text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#5E9E4E]/45 hover:shadow-[0_2px_8px_rgba(22,25,23,0.06)] sm:p-5 lg:col-span-4"
               >
                 <div className="flex flex-1 flex-col gap-4">
                   <div className="flex items-start gap-3">
@@ -1313,7 +1313,7 @@ export function ProfilPetani({
                 <div className="shrink-0 border-t border-[#E5E8E3] pt-3">
                   <Link
                     href="/dasbor/ai-agent"
-                    className="group inline-flex w-full items-center justify-between gap-2 rounded-full bg-[#161917] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors hover:bg-[#3D8B40]"
+                    className="group inline-flex w-full items-center justify-between gap-2 rounded-full bg-[#161917] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(22,25,23,0.10)] transition-colors hover:bg-[#3D8B40]"
                   >
                     <span>Buka AI Agent</span>
                     <span
@@ -1333,7 +1333,7 @@ export function ProfilPetani({
             <section
               id="sec-lahan"
               aria-label="Data Lahan"
-              className="flex flex-col gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:p-5"
+              className="flex flex-col gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:p-5"
             >
               <div className="flex flex-col justify-between gap-3 border-b border-[#E5E8E3]/70 pb-3 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -1367,7 +1367,7 @@ export function ProfilPetani({
                   onClick={() =>
                     setModal(profil ? { jenis: "lahan" } : { jenis: "profil" })
                   }
-                  className="group inline-flex w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-full bg-[#161917] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors hover:bg-[#3D8B40] sm:w-auto"
+                  className="group inline-flex w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-full bg-[#161917] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(22,25,23,0.10)] transition-colors hover:bg-[#3D8B40] sm:w-auto"
                 >
                   <span>Tambah Lahan</span>
                   <span
@@ -1541,7 +1541,7 @@ export function ProfilPetani({
             <section
               id="sec-komoditas"
               aria-label="Komoditas Pertanian"
-              className="flex flex-col gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:p-5"
+              className="flex flex-col gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:p-5"
             >
               <div className="flex flex-col justify-between gap-3 border-b border-[#E5E8E3]/70 pb-3 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -1581,7 +1581,7 @@ export function ProfilPetani({
                           : { jenis: "lahan" },
                     )
                   }
-                  className="group inline-flex w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-full bg-[#161917] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors hover:bg-[#3D8B40] sm:w-auto"
+                  className="group inline-flex w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-full bg-[#161917] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(22,25,23,0.10)] transition-colors hover:bg-[#3D8B40] sm:w-auto"
                 >
                   <span>Tambah Komoditas</span>
                   <span
@@ -1749,7 +1749,7 @@ export function ProfilPetani({
               <section
                 id="sec-keamanan"
                 aria-label="Kata Sandi dan Akun"
-                className="flex flex-col justify-between gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#5E9E4E]/45 hover:shadow-[0_4px_14px_rgba(23,25,24,0.06)] sm:p-5 xl:col-span-6"
+                className="flex flex-col justify-between gap-4 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#5E9E4E]/45 hover:shadow-[0_4px_14px_rgba(22,25,23,0.06)] sm:p-5 xl:col-span-6"
               >
                 <div className="flex flex-1 flex-col gap-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E8E3]/70 pb-3">
@@ -1782,7 +1782,7 @@ export function ProfilPetani({
                     <div className="flex flex-1 flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                       <div className="flex min-w-0 items-center gap-3">
                         <span
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E8E3]/80 bg-white text-[#525652] shadow-[0_1px_2px_rgba(23,25,24,0.03)]"
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E8E3]/80 bg-white text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.03)]"
                           aria-hidden="true"
                         >
                           <I n="mail" size={15} />
@@ -1807,7 +1807,7 @@ export function ProfilPetani({
                     <div className="flex flex-1 flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                       <div className="flex min-w-0 items-center gap-3">
                         <span
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E8E3]/80 bg-white text-[#525652] shadow-[0_1px_2px_rgba(23,25,24,0.03)]"
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E8E3]/80 bg-white text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.03)]"
                           aria-hidden="true"
                         >
                           <I n="kunci" size={15} />

@@ -11,4 +11,6 @@ it("hanya harga yang dianggap harga", () => {
   expect(baca("14,5 ribu per kg")).toEqual([14500]);
   expect(baca("total 1,5 juta")).toEqual([1500000]);
   expect(baca("harga 1,5 juta per kuintal")).toEqual([]);
+  expect(baca("kirim tahun 2026 tanggal 2027-01-05")).toEqual([]);
+  expect(baca("harga Rp 2000 dan 2000/kg serta 2.000")).toEqual([2000]);
 });

@@ -598,7 +598,7 @@ export function DasborPanel({
           </div>
           <Link
             href="/dasbor/ai-agent"
-            className="group inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-2.5 pr-1 text-[10.5px] leading-4 font-semibold text-white shadow-[0_2px_6px_rgba(23,25,24,0.12)] transition-colors duration-200 hover:bg-[#3D8B40] min-[390px]:gap-1.5 min-[390px]:pl-3 sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
+            className="group inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-2.5 pr-1 text-[10.5px] leading-4 font-semibold text-white shadow-[0_2px_6px_rgba(22,25,23,0.12)] transition-colors duration-200 hover:bg-[#3D8B40] min-[390px]:gap-1.5 min-[390px]:pl-3 sm:gap-2 sm:py-1.5 sm:pl-4 sm:pr-1.5 sm:text-xs"
           >
             <span>Jalankan AI Agent</span>
             <span
@@ -648,7 +648,7 @@ export function DasborPanel({
             />
             <Link
               href="/dasbor/ai-agent"
-              className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161917] py-1.5 pl-5 pr-1.5 text-[14px] leading-5 font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40]"
+              className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161917] py-1.5 pl-5 pr-1.5 text-[14px] leading-5 font-semibold text-white shadow-[0_1px_3px_rgba(22,25,23,0.10)] transition-colors duration-200 hover:bg-[#3D8B40]"
             >
               <span>Jalankan AI Agent</span>
               <span
@@ -684,7 +684,7 @@ export function DasborPanel({
         className="grid grid-cols-1 items-stretch gap-4 @[640px]:grid-cols-2 @[940px]:grid-cols-12"
       >
         {/* Grafik Harga per Komoditas */}
-        <article className="relative order-2 flex min-w-0 flex-col justify-start gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:gap-4 sm:p-5 @[640px]:order-1 @[640px]:col-span-2 @[940px]:col-span-8">
+        <article className="relative order-2 flex min-w-0 flex-col justify-start gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:gap-4 sm:p-5 @[640px]:order-1 @[640px]:col-span-2 @[940px]:col-span-8">
           <div className="flex flex-col gap-2.5 sm:gap-3">
             {/* Header with Icon Badge + Commodity Count + Trend Pill */}
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
@@ -1385,7 +1385,7 @@ export function DasborPanel({
         {/* Right rail on @[940px]+ (Stock above Actions); flat grid order on narrower containers */}
         <div className="contents @[940px]:order-2 @[940px]:col-span-4 @[940px]:flex @[940px]:flex-col @[940px]:gap-3">
           {/* Card 1: Stok Panen per Komoditas */}
-          <aside className="order-3 flex min-w-0 flex-col justify-between gap-2.5 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:p-4 @[640px]:order-2 @[640px]:col-span-1 @[940px]:order-none @[940px]:gap-2">
+          <aside className="order-3 flex min-w-0 flex-col justify-between gap-2.5 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:p-4 @[640px]:order-2 @[640px]:col-span-1 @[940px]:order-none @[940px]:gap-2">
             <div className="flex min-h-0 flex-col gap-2">
               <div className="flex flex-col gap-1.5 @[940px]:flex-row @[940px]:items-center @[940px]:justify-between @[940px]:gap-2">
                 <div className="flex items-center justify-between gap-2 @[940px]:block @[940px]:min-w-0">
@@ -1394,7 +1394,7 @@ export function DasborPanel({
                   </h2>
                   <Link
                     href="/dasbor/data-panen"
-                    className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-2.5 pr-1 text-[11px] font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40] @[940px]:hidden"
+                    className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-2.5 pr-1 text-[11px] font-semibold text-white shadow-[0_1px_3px_rgba(22,25,23,0.10)] transition-colors duration-200 hover:bg-[#3D8B40] @[940px]:hidden"
                   >
                     <span>Kelola Stok</span>
                     <span
@@ -1557,7 +1557,7 @@ export function DasborPanel({
 
             <Link
               href="/dasbor/data-panen"
-              className="group hidden w-full items-center justify-between gap-2 rounded-full bg-[#161917] py-1.5 pl-3 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40] @[940px]:inline-flex"
+              className="group hidden w-full items-center justify-between gap-2 rounded-full bg-[#161917] py-1.5 pl-3 pr-1.5 text-xs font-semibold text-white shadow-[0_1px_3px_rgba(22,25,23,0.10)] transition-colors duration-200 hover:bg-[#3D8B40] @[940px]:inline-flex"
             >
               <span>Kelola Stok Panen</span>
               <span
@@ -1585,7 +1585,7 @@ export function DasborPanel({
           <aside
             id="tindak-lanjut"
             aria-label="Perlu Ditindaklanjuti"
-            className="order-1 flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#E5E8E3] bg-white p-2.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:p-4 @[640px]:order-3 @[640px]:col-span-1 @[640px]:rounded-[20px] @[940px]:order-none @[940px]:flex-1"
+            className="order-1 flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#E5E8E3] bg-white p-2.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:p-4 @[640px]:order-3 @[640px]:col-span-1 @[640px]:rounded-[20px] @[940px]:order-none @[940px]:flex-1"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5 @[940px]:block">
@@ -1712,7 +1712,7 @@ export function DasborPanel({
           className="grid grid-cols-1 items-stretch gap-4 @[940px]:grid-cols-12"
         >
           {/* Left 5 cols: Regional Price Comparison with Independent Filter Toolbar */}
-          <article className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:gap-3 sm:p-5 @[940px]:col-span-5">
+          <article className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:gap-3 sm:p-5 @[940px]:col-span-5">
             <div className="flex flex-col gap-2">
               <div className="flex items-start justify-between gap-2 sm:gap-3">
                 <div className="min-w-0">
@@ -1992,7 +1992,7 @@ export function DasborPanel({
           {/* Right 7 cols: Ringkasan Analisis Pasar */}
           <article
             id="harga-pasar"
-            className="relative flex min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] sm:gap-3 sm:p-5 @[940px]:col-span-7"
+            className="relative flex min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:gap-3 sm:p-5 @[940px]:col-span-7"
           >
             <div className="relative z-10 flex flex-col gap-2.5 sm:gap-3">
               <div className="flex items-start justify-between gap-2">
@@ -2020,7 +2020,7 @@ export function DasborPanel({
                 </div>
                 <Link
                   href="/dasbor/analisis-pasar"
-                  className="group inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-2.5 pr-1 text-[11px] font-semibold text-white shadow-[0_1px_3px_rgba(23,25,24,0.10)] transition-colors duration-200 hover:bg-[#3D8B40] sm:gap-2 sm:pl-3 sm:text-xs"
+                  className="group inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] py-1 pl-2.5 pr-1 text-[11px] font-semibold text-white shadow-[0_1px_3px_rgba(22,25,23,0.10)] transition-colors duration-200 hover:bg-[#3D8B40] sm:gap-2 sm:pl-3 sm:text-xs"
                 >
                   <span>
                     Analisis

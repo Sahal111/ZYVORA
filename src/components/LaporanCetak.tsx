@@ -71,19 +71,19 @@ const JENIS = [
 type JenisId = (typeof JENIS)[number]["id"];
 
 function dotStatus(s: string) {
-  if (s === "Selesai" || s === "Diterima pembeli") return "bg-[#3F7F20]";
+  if (s === "Selesai" || s === "Diterima pembeli") return "bg-[#27642A]";
   if (
     s === "Sedang diantar" ||
     s === "Tiba di tujuan" ||
     s === "Dalam perjalanan"
   ) {
-    return "bg-[#57A530]";
+    return "bg-[#3D8B40]";
   }
-  if (s === "Barang disiapkan") return "bg-[#121315]";
+  if (s === "Barang disiapkan") return "bg-[#161917]";
   return "bg-[#858585]";
 }
 
-// Diselaraskan 1:1 dengan dropdown tanggal pada DataPanen.tsx
+// Dropdown tanggal bulanan/harian.
 function DropdownTanggalPanen({
   id,
   value,
@@ -389,7 +389,7 @@ function DropdownTanggalPanen({
                   onChange("");
                   onOpenChange(false);
                 }}
-                className="cursor-pointer text-[11px] font-semibold text-[#C62828] hover:underline"
+                className="cursor-pointer text-[11px] font-semibold text-[#B3261E] hover:underline"
               >
                 Hapus tanggal
               </button>
@@ -441,10 +441,10 @@ function StatusCetakDropdown({
         aria-haspopup="listbox"
         aria-expanded={buka}
         onClick={() => setBuka((v) => !v)}
-        className={`group inline-flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-full border bg-white pl-2.5 pr-3.5 text-xs font-semibold text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all ${
+        className={`group inline-flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-full border bg-white pl-2.5 pr-3.5 text-xs font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all ${
           buka
-            ? "border-[#121315]/40"
-            : "border-[#EFEFEF] hover:border-[#121315]/35"
+            ? "border-[#161917]/40"
+            : "border-[#E5E8E3] hover:border-[#161917]/35"
         }`}
       >
         <span className="flex min-w-0 items-center gap-2">
@@ -453,12 +453,12 @@ function StatusCetakDropdown({
             aria-hidden="true"
           />
           <span className="truncate">{terpilih.label}</span>
-          <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-[#121315]">
+          <span className="rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-[#161917]">
             {terpilih.count}
           </span>
         </span>
         <svg
-          className={`h-4 w-4 shrink-0 text-[#3F4142] transition-transform duration-200 ${buka ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-[#525652] transition-transform duration-200 ${buka ? "rotate-180" : ""}`}
           viewBox="0 0 20 20"
           fill="currentColor"
           aria-hidden="true"
@@ -475,13 +475,13 @@ function StatusCetakDropdown({
         <div
           role="listbox"
           aria-label="Filter status barang laporan"
-          className="dasbor-drawer-enter absolute bottom-full left-0 z-50 mb-1.5 w-full rounded-[20px] border border-[#EFEFEF] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)]"
+          className="dasbor-drawer-enter absolute bottom-full left-0 z-50 mb-1.5 w-full rounded-[20px] border border-[#E5E8E3] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)]"
         >
-          <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#EFEFEF] px-1 pb-1.5">
-            <span className="font-rubik text-[11px] font-bold text-[#121315]">
+          <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#E5E8E3] px-1 pb-1.5">
+            <span className="font-rubik text-[11px] font-bold text-[#161917]">
               Status Barang
             </span>
-            <span className="inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#3F4142]">
+            <span className="inline-flex items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-1.5 py-0.5 text-[10px] font-semibold text-[#525652]">
               {`${opsi.length} Opsi`}
             </span>
           </div>
@@ -500,13 +500,13 @@ function StatusCetakDropdown({
                   }}
                   className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
                     isSel
-                      ? "bg-[#121315] font-semibold text-white"
-                      : "font-medium text-[#121315] hover:bg-[#F7F8F7]"
+                      ? "bg-[#161917] font-semibold text-white"
+                      : "font-medium text-[#161917] hover:bg-[#F6F8F5]"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#57A530]" : o.dot}`}
+                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#3D8B40]" : o.dot}`}
                       aria-hidden="true"
                     />
                     <span className="truncate">{o.label}</span>
@@ -516,7 +516,7 @@ function StatusCetakDropdown({
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
                         isSel
                           ? "bg-white/15 text-white"
-                          : "border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
+                          : "border border-[#E5E8E3] bg-[#F6F8F5] text-[#525652]"
                       }`}
                     >
                       {o.count}
@@ -531,7 +531,7 @@ function StatusCetakDropdown({
                         strokeWidth="2.6"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="shrink-0 text-[#57A530]"
+                        className="shrink-0 text-[#3D8B40]"
                         aria-hidden="true"
                       >
                         <polyline points="20 6 9 17 4 12" />
@@ -586,7 +586,7 @@ export function LaporanCetak({
         value: "",
         label: "Semua status",
         count: semua.length,
-        dot: "bg-[#121315]",
+        dot: "bg-[#161917]",
       },
       ...[...hitung.entries()].map(([s, count]) => ({
         value: s,
@@ -647,14 +647,14 @@ export function LaporanCetak({
       onClick={(e) => {
         if (e.target === e.currentTarget) tutup();
       }}
-      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.25rem)] max-w-lg overflow-visible rounded-[20px] border-0 bg-transparent p-0 font-rubik text-[#121315] shadow-none backdrop:bg-[#121315]/45 backdrop:backdrop-blur-sm print:hidden"
+      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.25rem)] max-w-lg overflow-visible rounded-[20px] border-0 bg-transparent p-0 font-rubik text-[#161917] shadow-none backdrop:bg-[#161917]/45 backdrop:backdrop-blur-sm print:hidden"
     >
-      <div className="flex max-h-[88dvh] flex-col overflow-visible rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_24px_60px_rgba(18,19,21,0.18)]">
+      <div className="flex max-h-[88dvh] flex-col overflow-visible rounded-[20px] border border-[#E5E8E3] bg-white shadow-[0_24px_60px_rgba(22,25,23,0.18)]">
         {/* Header editorial */}
-        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[#EFEFEF] px-4 py-3.5 sm:px-5 sm:py-4">
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E5E8E3] px-4 py-3.5 sm:px-5 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <span
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white"
               aria-hidden="true"
             >
               <svg
@@ -676,11 +676,11 @@ export function LaporanCetak({
             <div className="min-w-0">
               <h2
                 id="judul-cetak"
-                className="m-0 font-rubik text-base font-bold leading-tight text-[#121315] sm:text-lg"
+                className="m-0 font-rubik text-base font-bold leading-tight text-[#161917] sm:text-lg"
               >
                 Unduh Laporan PDF
               </h2>
-              <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] sm:text-xs">
+              <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#525652] sm:text-xs">
                 Atur periode, jenis laporan, dan status barang.
               </p>
             </div>
@@ -689,7 +689,7 @@ export function LaporanCetak({
             type="button"
             onClick={tutup}
             aria-label="Tutup dialog unduh laporan"
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] transition-colors hover:border-[#121315] hover:bg-[#121315] hover:text-white sm:h-9 sm:w-9"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917] transition-colors hover:border-[#161917] hover:bg-[#161917] hover:text-white sm:h-9 sm:w-9"
           >
             <svg
               width="14"
@@ -718,9 +718,9 @@ export function LaporanCetak({
           className="stock-scroll flex flex-col gap-3.5 overflow-y-auto px-4 py-4 sm:gap-4 sm:px-5"
         >
           {/* Rentang tanggal (dropdown tanggal selaras Data Panen) */}
-          <div className="flex flex-col gap-2.5 rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/55 p-3">
+          <div className="flex flex-col gap-2.5 rounded-[16px] border border-[#E5E8E3] bg-[#F6F8F5]/55 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+              <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#525652]">
                 Rentang Tanggal
               </span>
               {(dari || sampai) && (
@@ -730,7 +730,7 @@ export function LaporanCetak({
                     setDari("");
                     setSampai("");
                   }}
-                  className="cursor-pointer text-[11px] font-semibold text-[#C62828] hover:underline"
+                  className="cursor-pointer text-[11px] font-semibold text-[#B3261E] hover:underline"
                 >
                   Reset
                 </button>
@@ -740,7 +740,7 @@ export function LaporanCetak({
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="laporan-tgl-dari"
-                  className="text-[11px] font-medium text-[#3F4142]"
+                  className="text-[11px] font-medium text-[#525652]"
                 >
                   Dari tanggal
                 </label>
@@ -759,7 +759,7 @@ export function LaporanCetak({
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="laporan-tgl-sampai"
-                  className="text-[11px] font-medium text-[#3F4142]"
+                  className="text-[11px] font-medium text-[#525652]"
                 >
                   Sampai tanggal
                 </label>
@@ -780,7 +780,7 @@ export function LaporanCetak({
 
           {/* Jenis laporan */}
           <div className="flex flex-col gap-2">
-            <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+            <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#525652]">
               Jenis Laporan
             </span>
             <div
@@ -799,14 +799,14 @@ export function LaporanCetak({
                     onClick={() => setJenis(item.id)}
                     className={`flex cursor-pointer flex-col items-start gap-0.5 rounded-[14px] border px-3 py-2.5 text-left transition-all ${
                       aktif
-                        ? "border-[#121315] bg-[#121315] text-white shadow-[0_4px_12px_rgba(18,19,21,0.14)]"
-                        : "border-[#EFEFEF] bg-white text-[#121315] hover:border-[#57A530]/45 hover:bg-[#F7F8F7]/60"
+                        ? "border-[#161917] bg-[#161917] text-white shadow-[0_4px_12px_rgba(22,25,23,0.14)]"
+                        : "border-[#E5E8E3] bg-white text-[#161917] hover:border-[#3D8B40]/45 hover:bg-[#F6F8F5]/60"
                     }`}
                   >
                     <span className="flex w-full items-center justify-between gap-1.5 text-xs font-bold">
                       <span>{item.nama}</span>
                       <span
-                        className={`h-2 w-2 shrink-0 rounded-full ${aktif ? "bg-[#57A530]" : "bg-[#EFEFEF]"}`}
+                        className={`h-2 w-2 shrink-0 rounded-full ${aktif ? "bg-[#3D8B40]" : "bg-[#E5E8E3]"}`}
                         aria-hidden="true"
                       />
                     </span>
@@ -823,7 +823,7 @@ export function LaporanCetak({
 
           {/* Status barang */}
           <div className="flex flex-col gap-2">
-            <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3F4142]">
+            <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#525652]">
               Status Barang
             </span>
             <StatusCetakDropdown
@@ -838,15 +838,15 @@ export function LaporanCetak({
             <label
               className={`flex cursor-pointer items-center justify-between gap-3 rounded-[14px] border px-3.5 py-2.5 transition-colors ${
                 grafik
-                  ? "border-[#57A530]/35 bg-[#57A530]/5"
-                  : "border-[#EFEFEF] bg-white hover:bg-[#F7F8F7]/60"
+                  ? "border-[#3D8B40]/35 bg-[#3D8B40]/5"
+                  : "border-[#E5E8E3] bg-white hover:bg-[#F6F8F5]/60"
               }`}
             >
               <span className="flex min-w-0 flex-col">
-                <span className="text-xs font-semibold text-[#121315]">
+                <span className="text-xs font-semibold text-[#161917]">
                   Sertakan grafik batang komoditas
                 </span>
-                <span className="text-[10.5px] text-[#3F4142]">
+                <span className="text-[10.5px] text-[#525652]">
                   Tampilkan perbandingan nilai komoditas di dalam PDF.
                 </span>
               </span>
@@ -859,7 +859,7 @@ export function LaporanCetak({
               <span
                 aria-hidden="true"
                 className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors ${
-                  grafik ? "bg-[#3F7F20]" : "bg-[#E5E8E3]"
+                  grafik ? "bg-[#27642A]" : "bg-[#E5E8E3]"
                 }`}
               >
                 <span
@@ -918,22 +918,22 @@ export function LaporanCetak({
           </div>
 
           {/* Footer tombol */}
-          <footer className="flex items-center justify-end gap-2 border-t border-[#EFEFEF] pt-3.5">
+          <footer className="flex items-center justify-end gap-2 border-t border-[#E5E8E3] pt-3.5">
             <button
               type="button"
               onClick={tutup}
-              className="inline-flex h-9 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-white px-4 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7] sm:h-10 sm:px-5"
+              className="inline-flex h-9 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-white px-4 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35 hover:bg-[#F6F8F5] sm:h-10 sm:px-5"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={terbalik || !r.deals.length || memuat}
-              className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#121315] py-1 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(18,19,21,0.14)] transition-colors hover:bg-[#252C24] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:pl-5"
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#161917] py-1 pl-4 pr-1.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(22,25,23,0.14)] transition-colors hover:bg-[#1F2E21] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:pl-5"
             >
               <span>{memuat ? "Menyiapkan…" : "Unduh PDF"}</span>
               <span
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white sm:h-7 sm:w-7"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white sm:h-7 sm:w-7"
                 aria-hidden="true"
               >
                 <svg

@@ -51,7 +51,7 @@ const FASE_META: Record<
     dot: "bg-[#9BE08A]",
     style: {
       backgroundColor: "#161917",
-      border: "1px solid rgba(87, 165, 48, 0.45)",
+      border: "1px solid rgba(61,139,64, 0.45)",
     },
   },
   menunggu: {
@@ -66,7 +66,7 @@ const FASE_META: Record<
   selesai: {
     label: "Selesai",
     cls: "border border-[#3D8B40]/25 bg-[#EBF5E9] text-[#27642A]",
-    dot: "bg-[#57A530]",
+    dot: "bg-[#3D8B40]",
   },
   gagal: {
     label: "Gagal",
@@ -98,7 +98,6 @@ function ModalSesuaikanHarga({
 }) {
   const toast = useToast();
   const [input, setInput] = useState(String(Math.round(hargaAwal)));
-  const [galat, setGalat] = useState("");
   const nilaiValid = bacaHarga(input);
 
   return (
@@ -111,7 +110,7 @@ function ModalSesuaikanHarga({
         if (e.target === e.currentTarget) onTutup();
       }}
       aria-labelledby="sesuaikan-harga-title"
-      className="m-auto w-[min(28rem,calc(100%-1.5rem))] overflow-hidden rounded-[20px] border border-[#EFEFEF] bg-white p-0 text-[#121315] shadow-[0_24px_60px_rgba(18,19,21,0.18)] backdrop:bg-[#121315]/40 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(28rem,calc(100%-1.5rem))] overflow-hidden rounded-[20px] border border-[#E5E8E3] bg-white p-0 text-[#161917] shadow-[0_24px_60px_rgba(22,25,23,0.18)] backdrop:bg-[#161917]/40 backdrop:backdrop-blur-sm"
     >
       <form
         onSubmit={(e) => {
@@ -127,15 +126,15 @@ function ModalSesuaikanHarga({
           onTutup();
         }}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#EFEFEF] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E3] px-5 py-4">
           <div className="min-w-0">
             <h2
               id="sesuaikan-harga-title"
-              className="m-0 font-rubik text-lg font-bold text-[#121315]"
+              className="m-0 font-rubik text-lg font-bold text-[#161917]"
             >
               Sesuaikan Harga Draf
             </h2>
-            <p className="m-0 mt-0.5 text-xs text-[#3F4142]">
+            <p className="m-0 mt-0.5 text-xs text-[#525652]">
               Masukkan harga bulat baru (Rp per kg) sebelum menyetujui draf.
             </p>
           </div>
@@ -143,7 +142,7 @@ function ModalSesuaikanHarga({
             type="button"
             onClick={onTutup}
             aria-label="Tutup dialog"
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#121315] transition-colors hover:bg-[#121315] hover:text-white"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917] transition-colors hover:bg-[#161917] hover:text-white"
           >
             <svg
               width="14"
@@ -164,7 +163,7 @@ function ModalSesuaikanHarga({
 
         <div className="flex flex-col gap-3 px-5 py-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#525652]">
               Harga baru per kg (Rp)
             </span>
             <input
@@ -173,16 +172,15 @@ function ModalSesuaikanHarga({
               value={input}
               onChange={(e) => {
                 setInput(e.target.value);
-                if (galat) setGalat("");
               }}
               placeholder="Contoh: 12500 atau 12.500"
-              className="w-full rounded-xl border border-[#EFEFEF] bg-white px-3.5 py-2.5 text-base font-semibold tabular-nums text-[#121315] transition-colors focus:border-[#3F7F20] focus:outline-none focus:ring-2 focus:ring-[#57A530]/15 sm:text-sm"
+              className="w-full rounded-xl border border-[#E5E8E3] bg-white px-3.5 py-2.5 text-base font-semibold tabular-nums text-[#161917] transition-colors focus:border-[#27642A] focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/15 sm:text-sm"
             />
           </label>
           {nilaiValid !== null && (
-            <p className="m-0 text-xs text-[#3F4142]">
+            <p className="m-0 text-xs text-[#525652]">
               Draf akan disetujui pada harga{" "}
-              <strong className="font-bold tabular-nums text-[#3F7F20]">
+              <strong className="font-bold tabular-nums text-[#27642A]">
                 {`${rp(nilaiValid)}/kg`}
               </strong>
               .
@@ -190,17 +188,17 @@ function ModalSesuaikanHarga({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-[#EFEFEF] bg-[#F7F8F7]/40 px-5 py-3">
+        <div className="flex items-center justify-end gap-2 border-t border-[#E5E8E3] bg-[#F6F8F5]/40 px-5 py-3">
           <button
             type="button"
             onClick={onTutup}
-            className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-4 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35"
+            className="cursor-pointer rounded-full border border-[#E5E8E3] bg-white px-4 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35"
           >
             Batal
           </button>
           <button
             type="submit"
-            className="cursor-pointer rounded-full bg-[#3F7F20] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
+            className="cursor-pointer rounded-full bg-[#27642A] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
           >
             Setujui Harga Baru
           </button>
@@ -434,11 +432,11 @@ export function AiAgent({
   const fase = FASE_META[kegiatan.fase];
 
   return (
-    <div className="agen flex min-h-dvh flex-col overflow-x-clip bg-white font-rubik text-[#121315] xl:h-dvh xl:overflow-hidden">
+    <div className="agen flex min-h-dvh flex-col overflow-x-clip bg-white font-rubik text-[#161917] xl:h-dvh xl:overflow-hidden">
       <MobileNavDrawer />
 
       {/* Mobile / Tablet Sticky Top Bar (< lg) */}
-      <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#EFEFEF] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+      <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
           <MobileMenuButton />
           <MobileBrand />
@@ -450,17 +448,17 @@ export function AiAgent({
         {/* Mobile / Tablet Title & Weather Strip (< lg) */}
         <section className="flex flex-col gap-2.5 lg:hidden">
           <div className="min-w-0">
-            <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#121315] sm:text-[22px]">
+            <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#161917] sm:text-[22px]">
               AI Agent Command Center
             </h1>
-            <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] sm:text-[13px]">
+            <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#525652] sm:text-[13px]">
               Pemetaan lahan &amp; pencocokan pembeli.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 rounded-[16px] border border-[#EFEFEF] bg-[#F7F8F7]/70 px-3 py-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 rounded-[16px] border border-[#E5E8E3] bg-[#F6F8F5]/70 px-3 py-2 text-[11px]">
             <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white"
               aria-hidden="true"
             >
               <svg
@@ -477,11 +475,11 @@ export function AiAgent({
               </svg>
             </span>
             <div className="min-w-0 flex-1 leading-tight">
-              <span className="font-bold text-[#121315]">{kota}</span>
+              <span className="font-bold text-[#161917]">{kota}</span>
               <span className="mx-1.5 text-[#ACB3AB]" aria-hidden="true">
                 ·
               </span>
-              <span className="font-medium text-[#3F7F20]">{cuaca}</span>
+              <span className="font-medium text-[#27642A]">{cuaca}</span>
             </div>
           </div>
         </section>
@@ -489,13 +487,13 @@ export function AiAgent({
         {/* Desktop Header (lg+) */}
         <header
           id="workspace-header"
-          className="hidden shrink-0 items-center justify-between gap-4 border-b border-[#EFEFEF] pb-4 lg:flex xl:pb-3"
+          className="hidden shrink-0 items-center justify-between gap-4 border-b border-[#E5E8E3] pb-4 lg:flex xl:pb-3"
         >
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] tracking-normal text-[#121315] xl:whitespace-nowrap">
+            <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] tracking-normal text-[#161917] xl:whitespace-nowrap">
               AI Agent Command Center
             </h1>
-            <p className="m-0 text-[14px] leading-5 text-[#3F4142]">
+            <p className="m-0 text-[14px] leading-5 text-[#525652]">
               Pemetaan lahan &amp; pencocokan pembeli.
             </p>
           </div>
@@ -515,7 +513,7 @@ export function AiAgent({
               <div className="flex min-w-0 items-center justify-between gap-2.5 sm:justify-start">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white"
                     aria-hidden="true"
                   >
                     <svg
@@ -534,11 +532,11 @@ export function AiAgent({
                     </svg>
                   </span>
                   <div className="min-w-0">
-                    <h2 className="m-0 font-rubik text-sm font-bold leading-tight text-[#121315] sm:text-base">
+                    <h2 className="m-0 font-rubik text-sm font-bold leading-tight text-[#161917] sm:text-base">
                       Peta Lahan &amp; Calon Pembeli
                     </h2>
                     {kegiatan.teks && (
-                      <p className="m-0 truncate text-[11px] font-medium text-[#3F4142]">
+                      <p className="m-0 truncate text-[11px] font-medium text-[#525652]">
                         {kegiatan.teks}
                       </p>
                     )}
@@ -644,20 +642,20 @@ export function AiAgent({
                 aria-label="Instruksi Cepat Petani"
                 className={`relative mx-auto flex w-full flex-col gap-2 overflow-y-auto rounded-[18px] border bg-white/95 px-3 py-2.5 shadow-[0_10px_28px_rgba(22,25,23,0.11)] backdrop-blur-xl transition-all sm:px-3.5 lg:max-h-[62%] lg:max-w-[520px] lg:bg-white/88 lg:ring-1 lg:hover:bg-white/95 ${
                   sibuk
-                    ? "agent-scan-beam border-[#57A530]/45 lg:ring-[#57A530]/20"
+                    ? "agent-scan-beam border-[#3D8B40]/45 lg:ring-[#3D8B40]/20"
                     : "border-[#E5E8E3] lg:border-white/85 lg:ring-[#161917]/8"
                 }`}
               >
                 <div className="flex flex-nowrap items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white shadow-[0_2px_8px_rgba(87,165,48,0.24)] transition-colors ${
-                        sibuk ? "bg-[#161917]" : "bg-[#57A530]"
+                      className={`relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white shadow-[0_2px_8px_rgba(61,139,64,0.24)] transition-colors ${
+                        sibuk ? "bg-[#161917]" : "bg-[#3D8B40]"
                       }`}
                       aria-hidden="true"
                     >
                       {sibuk && (
-                        <span className="absolute -inset-1 animate-ping rounded-full border border-[#57A530]/50" />
+                        <span className="absolute -inset-1 animate-ping rounded-full border border-[#3D8B40]/50" />
                       )}
                       <svg
                         width="11"
@@ -682,7 +680,7 @@ export function AiAgent({
                         className="hidden shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold leading-none text-white sm:inline-flex"
                         style={{
                           backgroundColor: "#161917",
-                          border: "1px solid rgba(87, 165, 48, 0.45)",
+                          border: "1px solid rgba(61,139,64, 0.45)",
                         }}
                       >
                         <span
@@ -718,7 +716,7 @@ export function AiAgent({
                     kirim(teks, utas.at(-1)?.id);
                   }}
                 >
-                  <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-3.5 transition-all focus-within:border-[#3D8B40] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#57A530]/20 sm:h-8">
+                  <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-3.5 transition-all focus-within:border-[#3D8B40] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#3D8B40]/20 sm:h-8">
                     <input
                       ref={inputRef}
                       id="agent-instruction-input"
@@ -751,7 +749,7 @@ export function AiAgent({
                           ? "Kirim pesan"
                           : "Mulai analisis"
                     }
-                    className={`group inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#161917] text-xs font-semibold text-white shadow-[0_4px_12px_rgba(22,25,23,0.15)] transition-all hover:bg-[#252C24] disabled:cursor-wait disabled:opacity-90 sm:h-8 sm:w-auto sm:gap-1.5 sm:pl-3.5 sm:pr-1 sm:text-[11.5px] ${
+                    className={`group inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#161917] text-xs font-semibold text-white shadow-[0_4px_12px_rgba(22,25,23,0.15)] transition-all hover:bg-[#1F2E21] disabled:cursor-wait disabled:opacity-90 sm:h-8 sm:w-auto sm:gap-1.5 sm:pl-3.5 sm:pr-1 sm:text-[11.5px] ${
                       sibuk ? "w-9 p-0" : "gap-1.5 pl-3 pr-1.5"
                     }`}
                     disabled={sibuk}
@@ -764,7 +762,7 @@ export function AiAgent({
                           : "Analisis"}
                     </span>
                     <span
-                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white transition-transform group-hover:translate-x-0.5"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
                     >
                       {sibuk ? (
@@ -794,7 +792,7 @@ export function AiAgent({
                   </button>
                 </form>
 
-                <div className="flex items-center gap-1.5 border-t border-[#EFEFEF] pt-1.5 sm:pt-2">
+                <div className="flex items-center gap-1.5 border-t border-[#E5E8E3] pt-1.5 sm:pt-2">
                   <span className="hidden shrink-0 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#858585] sm:inline">
                     Saran cepat
                   </span>
@@ -818,7 +816,7 @@ export function AiAgent({
                               className="h-1 w-1 shrink-0 rounded-full sm:h-1.5 sm:w-1.5"
                               style={{
                                 backgroundColor:
-                                  dipilih === i ? "#9BE08A" : "#57A530",
+                                  dipilih === i ? "#9BE08A" : "#3D8B40",
                               }}
                               aria-hidden="true"
                             />
@@ -883,7 +881,7 @@ export function AiAgent({
                             : sibuk
                               ? {
                                   backgroundColor: "#161917",
-                                  border: "1px solid rgba(87, 165, 48, 0.42)",
+                                  border: "1px solid rgba(61,139,64, 0.42)",
                                   color: "#FFFFFF",
                                 }
                               : {
@@ -919,7 +917,7 @@ export function AiAgent({
 
                       {persetujuan.diPenawaran && (
                         <Link
-                          className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#3F7F20] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#4A9128]"
+                          className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#27642A] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#4A9128]"
                           href="/dasbor/penawaran"
                         >
                           <span>Buka halaman Penawaran</span>
@@ -930,12 +928,12 @@ export function AiAgent({
                       {/* Tautan, bukan window.open otomatis: browser memblokir jendela yang dibuka setelah menunggu server. */}
                       {persetujuan.kirim && (
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                          <span className="mr-0.5 text-[#121315]">
+                          <span className="mr-0.5 text-[#161917]">
                             Belum terkirim:
                           </span>
                           {persetujuan.kirim.wa && (
                             <a
-                              className="rounded-full bg-[#3F7F20] px-3 py-1 text-white transition-colors hover:bg-[#4A9128]"
+                              className="rounded-full bg-[#27642A] px-3 py-1 text-white transition-colors hover:bg-[#4A9128]"
                               href={persetujuan.kirim.wa}
                               target="_blank"
                               rel="noreferrer"
@@ -945,7 +943,7 @@ export function AiAgent({
                           )}
                           {persetujuan.kirim.surel && (
                             <a
-                              className="rounded-full border border-[#3F7F20] bg-white px-3 py-1 text-[#3F7F20] transition-colors hover:bg-[#57A530]/5"
+                              className="rounded-full border border-[#27642A] bg-white px-3 py-1 text-[#27642A] transition-colors hover:bg-[#3D8B40]/5"
                               href={persetujuan.kirim.surel}
                               target="_blank"
                               rel="noreferrer"
@@ -956,7 +954,7 @@ export function AiAgent({
                           {!persetujuan.kirim.wa &&
                             !persetujuan.kirim.surel && (
                               <Link
-                                className="text-[#3F7F20] underline"
+                                className="text-[#27642A] underline"
                                 href="/dasbor/jaringan-pembeli"
                               >
                                 Isi kontak pembeli dulu
@@ -966,14 +964,14 @@ export function AiAgent({
                       )}
 
                       {langkah.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1 border-t border-[#EFEFEF] pt-2">
+                        <div className="flex flex-wrap items-center gap-1 border-t border-[#E5E8E3] pt-2">
                           <span className="mr-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
                             Langkah:
                           </span>
                           {langkah.map((item, idx) => (
                             <span
                               key={`${item.nama}-${item.detail ?? ""}-${idx}`}
-                              className="inline-flex items-center gap-1 text-[10px] font-medium text-[#3F4142]"
+                              className="inline-flex items-center gap-1 text-[10px] font-medium text-[#525652]"
                             >
                               {idx > 0 && (
                                 <span
@@ -983,7 +981,7 @@ export function AiAgent({
                                   →
                                 </span>
                               )}
-                              <span className="inline-flex items-center gap-1 rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2 py-0.5">
                                 <span>{item.nama}</span>
                                 {item.detail && (
                                   <span className="text-[#858585]">
@@ -1005,11 +1003,11 @@ export function AiAgent({
 
                   {daftarRiwayat.length > 0 && (
                     <details
-                      className={`group/riwayat text-xs text-[#121315] ${
-                        status !== null ? "border-t border-[#EFEFEF] pt-2" : ""
+                      className={`group/riwayat text-xs text-[#161917] ${
+                        status !== null ? "border-t border-[#E5E8E3] pt-2" : ""
                       }`}
                     >
-                      <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-2 rounded-lg bg-[#F7F8F7] px-2.5 py-1.5 text-[11px] font-semibold text-[#121315] transition-colors hover:bg-[#EFEFEF]/80">
+                      <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-2 rounded-lg bg-[#F6F8F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#161917] transition-colors hover:bg-[#E5E8E3]/80">
                         <span className="inline-flex min-w-0 items-center gap-1.5">
                           <svg
                             width="12"
@@ -1020,7 +1018,7 @@ export function AiAgent({
                             strokeWidth="2.1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            className="shrink-0 text-[#3F7F20]"
+                            className="shrink-0 text-[#27642A]"
                             aria-hidden="true"
                           >
                             <circle cx="12" cy="12" r="9" />
@@ -1029,7 +1027,7 @@ export function AiAgent({
                           <span className="truncate">Riwayat obrolan</span>
                         </span>
                         <span className="inline-flex shrink-0 items-center gap-1.5">
-                          <span className="rounded-full border border-[#EFEFEF] bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-[#3F4142]">
+                          <span className="rounded-full border border-[#E5E8E3] bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-[#525652]">
                             {daftarRiwayat.length}
                           </span>
                           <svg
@@ -1041,14 +1039,14 @@ export function AiAgent({
                             strokeWidth="2.2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            className="text-[#3F4142] transition-transform duration-200 group-open/riwayat:rotate-180"
+                            className="text-[#525652] transition-transform duration-200 group-open/riwayat:rotate-180"
                             aria-hidden="true"
                           >
                             <polyline points="6 9 12 15 18 9" />
                           </svg>
                         </span>
                       </summary>
-                      <ul className="m-0 mt-1.5 flex max-h-36 list-none flex-col gap-0.5 overflow-y-auto rounded-xl border border-[#EFEFEF] bg-[#F7F8F7]/60 p-1">
+                      <ul className="m-0 mt-1.5 flex max-h-36 list-none flex-col gap-0.5 overflow-y-auto rounded-xl border border-[#E5E8E3] bg-[#F6F8F5]/60 p-1">
                         {daftarRiwayat.map((r) => (
                           <li key={r.id}>
                             <button
@@ -1057,7 +1055,7 @@ export function AiAgent({
                               aria-current={utas.at(-1)?.id === r.id}
                               title={r.input_text}
                               onClick={() => bukaRiwayat(r)}
-                              className="w-full cursor-pointer truncate rounded-lg px-2.5 py-1.5 text-left text-[11px] font-medium text-[#121315] transition-colors hover:bg-white aria-[current=true]:bg-[#121315] aria-[current=true]:text-white disabled:opacity-50"
+                              className="w-full cursor-pointer truncate rounded-lg px-2.5 py-1.5 text-left text-[11px] font-medium text-[#161917] transition-colors hover:bg-white aria-[current=true]:bg-[#161917] aria-[current=true]:text-white disabled:opacity-50"
                             >
                               {r.input_text}
                             </button>

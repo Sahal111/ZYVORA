@@ -42,10 +42,10 @@ function metaStatusBarang(status: string): {
   if (status === "Selesai" || status === "Diterima pembeli") {
     return {
       label: status,
-      cls: "bg-[#3F7F20] text-white border border-[#3F7F20] shadow-[0_2px_6px_rgba(63,127,32,0.22)]",
+      cls: "bg-[#27642A] text-white border border-[#27642A] shadow-[0_2px_6px_rgba(39,100,42,0.22)]",
       dot: "bg-white ring-2 ring-white/25",
-      bar: "bg-[#3F7F20]",
-      hex: "#3F7F20",
+      bar: "bg-[#27642A]",
+      hex: "#27642A",
     };
   }
   if (
@@ -55,24 +55,24 @@ function metaStatusBarang(status: string): {
   ) {
     return {
       label: status,
-      cls: "bg-[#57A530]/5 border border-[#57A530]/30 text-[#3F7F20] shadow-[0_1px_2px_rgba(63,127,32,0.06)]",
-      dot: "bg-[#57A530] ring-2 ring-[#57A530]/20",
-      bar: "bg-[#57A530]",
-      hex: "#57A530",
+      cls: "bg-[#3D8B40]/5 border border-[#3D8B40]/30 text-[#27642A] shadow-[0_1px_2px_rgba(39,100,42,0.06)]",
+      dot: "bg-[#3D8B40] ring-2 ring-[#3D8B40]/20",
+      bar: "bg-[#3D8B40]",
+      hex: "#3D8B40",
     };
   }
   if (status === "Barang disiapkan") {
     return {
       label: status,
-      cls: "bg-white border border-[#121315]/15 text-[#121315] shadow-[0_1px_3px_rgba(18,19,21,0.06)]",
-      dot: "bg-[#121315] ring-2 ring-[#121315]/10",
-      bar: "bg-[#121315]",
-      hex: "#121315",
+      cls: "bg-white border border-[#161917]/15 text-[#161917] shadow-[0_1px_3px_rgba(22,25,23,0.06)]",
+      dot: "bg-[#161917] ring-2 ring-[#161917]/10",
+      bar: "bg-[#161917]",
+      hex: "#161917",
     };
   }
   return {
     label: status === "-" ? "Belum dijadwalkan" : status,
-    cls: "bg-[#F7F8F7] border border-[#EFEFEF] text-[#3F4142]",
+    cls: "bg-[#F6F8F5] border border-[#E5E8E3] text-[#525652]",
     dot: "bg-[#858585]",
     bar: "bg-[#ACB3AB]",
     hex: "#ACB3AB",
@@ -157,38 +157,38 @@ function BaganKomoditas({
   const isHover = pilih !== null;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-[#EFEFEF] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:p-5 lg:col-span-7 print:col-span-7 print:shadow-none">
+    <section className="flex flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:p-5 lg:col-span-7 print:col-span-7 print:shadow-none">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="m-0 font-rubik text-[14px] font-bold leading-tight text-[#121315] sm:text-[16px]">
+          <h2 className="m-0 font-rubik text-[14px] font-bold leading-tight text-[#161917] sm:text-[16px]">
             Nilai per komoditas
           </h2>
-          <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] sm:text-xs">
+          <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#525652] sm:text-xs">
             Kontribusi setiap komoditas terhadap nilai kesepakatan
           </p>
         </div>
-        <span className="inline-flex shrink-0 items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#3F4142] sm:text-[10.5px]">
+        <span className="inline-flex shrink-0 items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#525652] sm:text-[10.5px]">
           {`${data.length} komoditas`}
         </span>
       </div>
 
       {/* Ringkasan batang aktif / tersorot (tablet/desktop/print) */}
-      <div className="hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EFEFEF] bg-[#F7F8F7]/65 px-3 py-2 text-xs tabular-nums sm:flex print:flex">
+      <div className="hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8E3] bg-[#F6F8F5]/65 px-3 py-2 text-xs tabular-nums sm:flex print:flex">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-              idxAktif === 0 ? "bg-[#3F7F20]" : "bg-[#57A530]"
+              idxAktif === 0 ? "bg-[#27642A]" : "bg-[#3D8B40]"
             }`}
             aria-hidden="true"
           />
-          <span className="truncate font-bold text-[#121315]">{aktif.k}</span>
+          <span className="truncate font-bold text-[#161917]">{aktif.k}</span>
           <span className="whitespace-nowrap text-[11px] text-[#858585]">
             {`${aktif.volume.toLocaleString("id-ID")} kg · ${aktif.jumlah} kesepakatan`}
           </span>
         </div>
         <div className="flex shrink-0 items-baseline gap-1.5">
-          <span className="font-bold text-[#121315]">{rp(aktif.nilai)}</span>
-          <span className="text-[11px] font-semibold text-[#3F7F20]">
+          <span className="font-bold text-[#161917]">{rp(aktif.nilai)}</span>
+          <span className="text-[11px] font-semibold text-[#27642A]">
             {`${porsiAktif}%`}
           </span>
         </div>
@@ -211,31 +211,31 @@ function BaganKomoditas({
               onClick={() => setPilih((prev) => (prev === i ? null : i))}
               className={`flex w-full cursor-pointer flex-col gap-1.5 rounded-xl border p-2.5 text-left transition-colors ${
                 isAct
-                  ? "border-[#57A530]/35 bg-[#57A530]/5"
-                  : "border-[#EFEFEF] bg-[#F7F8F7]/50"
+                  ? "border-[#3D8B40]/35 bg-[#3D8B40]/5"
+                  : "border-[#E5E8E3] bg-[#F6F8F5]/50"
               }`}
             >
               <div className="flex items-baseline justify-between gap-2 tabular-nums">
-                <span className="min-w-0 truncate text-xs font-bold text-[#121315]">
+                <span className="min-w-0 truncate text-xs font-bold text-[#161917]">
                   {item.k}
                 </span>
-                <span className="shrink-0 text-xs font-bold text-[#121315]">
+                <span className="shrink-0 text-xs font-bold text-[#161917]">
                   {rp(item.nilai)}
                 </span>
               </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-inset ring-[#EFEFEF]">
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-inset ring-[#E5E8E3]">
                 <div
                   className={`h-full rounded-full ${
-                    i === 0 ? "bg-[#3F7F20]" : "bg-[#57A530]"
+                    i === 0 ? "bg-[#27642A]" : "bg-[#3D8B40]"
                   }`}
                   style={{ width: `${lebar}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between gap-2 text-[10.5px] tabular-nums text-[#3F4142]">
+              <div className="flex items-center justify-between gap-2 text-[10.5px] tabular-nums text-[#525652]">
                 <span>{`${item.volume.toLocaleString("id-ID")} kg · ${item.jumlah} kesepakatan`}</span>
                 <span
                   className={`font-semibold ${
-                    i === 0 ? "text-[#3F7F20]" : "text-[#858585]"
+                    i === 0 ? "text-[#27642A]" : "text-[#858585]"
                   }`}
                 >
                   {`${porsi}%`}
@@ -263,7 +263,7 @@ function BaganKomoditas({
           </defs>
 
           {/* Garis bantu horizontal putus-putus */}
-          <g stroke="#EFEFEF" strokeWidth="1" strokeDasharray="4 4">
+          <g stroke="#E5E8E3" strokeWidth="1" strokeDasharray="4 4">
             <line x1={LEFT} y1={TOP} x2={RIGHT} y2={TOP} />
             <line
               x1={LEFT}
@@ -295,7 +295,7 @@ function BaganKomoditas({
             height={HEIGHT + 14}
             rx="10"
             fill="url(#lapColGrad)"
-            stroke="#57A530"
+            stroke="#3D8B40"
             strokeOpacity={isHover ? 0.28 : 0.14}
             strokeWidth="1"
             className="transition-all duration-200"
@@ -366,7 +366,7 @@ function BaganKomoditas({
                   width={barW}
                   height={h}
                   rx="8"
-                  fill={i === 0 ? "#3F7F20" : "#57A530"}
+                  fill={i === 0 ? "#27642A" : "#3D8B40"}
                 />
                 {/* Potong sudut bawah batang agar rata dengan garis dasar */}
                 {h > 10 && (
@@ -375,7 +375,7 @@ function BaganKomoditas({
                     y={BASE - 8}
                     width={barW}
                     height={8}
-                    fill={i === 0 ? "#3F7F20" : "#57A530"}
+                    fill={i === 0 ? "#27642A" : "#3D8B40"}
                   />
                 )}
                 <text
@@ -384,7 +384,7 @@ function BaganKomoditas({
                   textAnchor="middle"
                   fontSize="10.5"
                   fontWeight={isAct ? "700" : "600"}
-                  fill={isAct ? "#3F7F20" : "#636863"}
+                  fill={isAct ? "#27642A" : "#636863"}
                   style={{ fontVariantNumeric: "tabular-nums" }}
                 >
                   {`${porsi}%`}
@@ -395,7 +395,7 @@ function BaganKomoditas({
                   textAnchor="middle"
                   fontSize="11"
                   fontWeight={isAct ? "700" : "500"}
-                  fill={isAct ? "#121315" : "#3F4142"}
+                  fill={isAct ? "#161917" : "#525652"}
                 >
                   {labelX}
                 </text>
@@ -441,17 +441,17 @@ function BaganStatus({
   const porsiAktif = aktif ? Math.round(aktif.frac * 100) : 100;
 
   return (
-    <section className="flex flex-col gap-3.5 rounded-[20px] border border-[#EFEFEF] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:gap-4 sm:p-5 lg:col-span-5 print:col-span-5 print:shadow-none">
+    <section className="flex flex-col gap-3.5 rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:gap-4 sm:p-5 lg:col-span-5 print:col-span-5 print:shadow-none">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="m-0 font-rubik text-[14px] font-bold leading-tight text-[#121315] sm:text-[16px]">
+          <h2 className="m-0 font-rubik text-[14px] font-bold leading-tight text-[#161917] sm:text-[16px]">
             Status barang
           </h2>
-          <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#3F4142] sm:text-xs">
+          <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#525652] sm:text-xs">
             Sebaran pengiriman dari kesepakatan aktif
           </p>
         </div>
-        <span className="inline-flex shrink-0 items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#3F4142] sm:text-[10.5px]">
+        <span className="inline-flex shrink-0 items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#525652] sm:text-[10.5px]">
           {`${totalDeals} total`}
         </span>
       </div>
@@ -471,7 +471,7 @@ function BaganStatus({
               cy="90"
               r={R}
               fill="none"
-              stroke="#F7F8F7"
+              stroke="#F6F8F5"
               strokeWidth="22"
             />
             <g transform="rotate(-90 90 90)">
@@ -502,10 +502,10 @@ function BaganStatus({
 
           {/* Angka tengah donat */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-            <span className="font-rubik text-[26px] font-bold leading-none tabular-nums text-[#121315]">
+            <span className="font-rubik text-[26px] font-bold leading-none tabular-nums text-[#161917]">
               {aktif ? aktif.jumlah : totalDeals}
             </span>
-            <span className="mt-1 max-w-full truncate text-[10.5px] font-semibold text-[#3F4142]">
+            <span className="mt-1 max-w-full truncate text-[10.5px] font-semibold text-[#525652]">
               {aktif ? `${porsiAktif}%` : "kesepakatan"}
             </span>
             {aktif && (
@@ -532,8 +532,8 @@ function BaganStatus({
                   onClick={() => setPilih((prev) => (prev === i ? null : i))}
                   className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors ${
                     isAct
-                      ? "border-[#121315]/20 bg-[#F7F8F7]"
-                      : "border-transparent hover:bg-[#F7F8F7]/70"
+                      ? "border-[#161917]/20 bg-[#F6F8F5]"
+                      : "border-transparent hover:bg-[#F6F8F5]/70"
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2">
@@ -543,7 +543,7 @@ function BaganStatus({
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <span className="block truncate text-xs font-semibold leading-tight text-[#121315]">
+                      <span className="block truncate text-xs font-semibold leading-tight text-[#161917]">
                         {s.meta.label}
                       </span>
                       <span className="block text-[10.5px] tabular-nums text-[#858585]">
@@ -551,7 +551,7 @@ function BaganStatus({
                       </span>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-[#EFEFEF] bg-white px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#121315]">
+                  <span className="shrink-0 rounded-full border border-[#E5E8E3] bg-white px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#161917]">
                     {s.jumlah}
                   </span>
                 </button>
@@ -602,11 +602,11 @@ function DropdownStatus({
         aria-expanded={buka}
         aria-label="Filter status barang"
         onClick={() => setBuka((v) => !v)}
-        className="group inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-[#EFEFEF] bg-white py-2 pl-2 pr-3 text-xs font-semibold text-[#121315] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#121315]/35 sm:w-auto sm:py-1.5 sm:pl-1.5"
+        className="group inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-[#E5E8E3] bg-white py-2 pl-2 pr-3 text-xs font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#161917]/35 sm:w-auto sm:py-1.5 sm:pl-1.5"
       >
         <span className="flex min-w-0 items-center gap-2">
           <span
-            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#EFEFEF]/80 bg-[#F7F8F7] text-[#121315] transition-colors group-hover:border-[#121315] group-hover:bg-[#121315] group-hover:text-white sm:h-6 sm:w-6"
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#E5E8E3]/80 bg-[#F6F8F5] text-[#161917] transition-colors group-hover:border-[#161917] group-hover:bg-[#161917] group-hover:text-white sm:h-6 sm:w-6"
             aria-hidden="true"
           >
             <svg
@@ -623,12 +623,12 @@ function DropdownStatus({
             </svg>
           </span>
           <span className="truncate">{terpilih.label}</span>
-          <span className="rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-[#121315]">
+          <span className="rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-[#161917]">
             {terpilih.count}
           </span>
         </span>
         <svg
-          className={`h-3 w-3 shrink-0 text-[#3F4142] transition-transform duration-200 group-hover:text-[#121315] sm:h-4 sm:w-4 ${buka ? "rotate-180" : ""}`}
+          className={`h-3 w-3 shrink-0 text-[#525652] transition-transform duration-200 group-hover:text-[#161917] sm:h-4 sm:w-4 ${buka ? "rotate-180" : ""}`}
           viewBox="0 0 20 20"
           fill="currentColor"
           aria-hidden="true"
@@ -645,13 +645,13 @@ function DropdownStatus({
         <div
           role="listbox"
           aria-label="Pilih status barang"
-          className="dasbor-drawer-enter absolute left-0 top-full z-40 mt-1.5 w-full rounded-[20px] border border-[#EFEFEF] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)] sm:w-64 xl:left-auto xl:right-0"
+          className="dasbor-drawer-enter absolute left-0 top-full z-40 mt-1.5 w-full rounded-[20px] border border-[#E5E8E3] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)] sm:w-64 xl:left-auto xl:right-0"
         >
-          <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#EFEFEF] px-1 pb-1.5">
-            <span className="font-rubik text-[11px] font-bold text-[#121315]">
+          <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#E5E8E3] px-1 pb-1.5">
+            <span className="font-rubik text-[11px] font-bold text-[#161917]">
               Status Barang
             </span>
-            <span className="inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#3F4142]">
+            <span className="inline-flex items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-1.5 py-0.5 text-[10px] font-semibold text-[#525652]">
               {opsi.length} Opsi
             </span>
           </div>
@@ -670,13 +670,13 @@ function DropdownStatus({
                   }}
                   className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
                     isSel
-                      ? "bg-[#121315] font-semibold text-white"
-                      : "font-medium text-[#121315] hover:bg-[#F7F8F7]"
+                      ? "bg-[#161917] font-semibold text-white"
+                      : "font-medium text-[#161917] hover:bg-[#F6F8F5]"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#57A530]" : o.dot}`}
+                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#3D8B40]" : o.dot}`}
                       aria-hidden="true"
                     />
                     <span className="truncate">{o.label}</span>
@@ -686,7 +686,7 @@ function DropdownStatus({
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
                         isSel
                           ? "bg-white/15 text-white"
-                          : "border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
+                          : "border border-[#E5E8E3] bg-[#F6F8F5] text-[#525652]"
                       }`}
                     >
                       {o.count}
@@ -701,7 +701,7 @@ function DropdownStatus({
                         strokeWidth="2.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="text-[#57A530]"
+                        className="text-[#3D8B40]"
                         aria-hidden="true"
                       >
                         <polyline points="20 6 9 17 4 12" />
@@ -764,7 +764,7 @@ export function LaporanPanel({
         value: "all",
         label: "Semua Status",
         count: deals.length,
-        dot: "bg-[#121315]",
+        dot: "bg-[#161917]",
       },
       ...ringkasanStatus.map((s) => {
         const meta = metaStatusBarang(s.status);
@@ -822,7 +822,7 @@ export function LaporanPanel({
       </div>
 
       {/* Header sticky mobile (< lg) — disembunyikan saat cetak */}
-      <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#EFEFEF] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden print:hidden">
+      <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden print:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
           <MobileMenuButton />
           <MobileBrand />
@@ -830,15 +830,15 @@ export function LaporanPanel({
         <KapsulWaktuCuaca compact />
       </header>
 
-      <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 font-rubik text-[#121315] sm:gap-5 sm:px-6 lg:px-8 lg:py-6 print:max-w-none print:p-0">
+      <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 font-rubik text-[#161917] sm:gap-5 sm:px-6 lg:px-8 lg:py-6 print:max-w-none print:p-0">
         <div className="@container flex min-w-0 flex-col gap-4 sm:gap-5">
           {/* Mobile / Tablet Title & Primary CTA */}
           <section className="flex items-start justify-between gap-3 lg:hidden print:hidden">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#121315] sm:text-[22px]">
+              <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#161917] sm:text-[22px]">
                 Laporan
               </h1>
-              <p className="m-0 text-[11px] leading-snug text-[#3F4142] sm:text-[13px]">
+              <p className="m-0 text-[11px] leading-snug text-[#525652] sm:text-[13px]">
                 Semua kesepakatan yang Anda catat. Nilai kesepakatan belum tentu
                 sudah dibayar.
               </p>
@@ -857,12 +857,12 @@ export function LaporanPanel({
           </section>
 
           {/* Desktop Header (lg+) */}
-          <header className="hidden flex-wrap items-center justify-between gap-4 border-b border-[#EFEFEF] pb-4 lg:flex print:hidden">
+          <header className="hidden flex-wrap items-center justify-between gap-4 border-b border-[#E5E8E3] pb-4 lg:flex print:hidden">
             <div className="flex min-w-0 flex-col gap-1">
-              <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] tracking-normal text-[#121315]">
+              <h1 className="m-0 font-rubik text-[26px] font-bold leading-[34px] tracking-normal text-[#161917]">
                 Laporan
               </h1>
-              <p className="m-0 text-[14px] leading-5 text-[#3F4142]">
+              <p className="m-0 text-[14px] leading-5 text-[#525652]">
                 Semua kesepakatan yang Anda catat. Nilai kesepakatan belum tentu
                 sudah dibayar.
               </p>
@@ -881,19 +881,19 @@ export function LaporanPanel({
             </div>
           </header>
 
-          {/* 4 Kartu KPI — selaras template mobile (banner gelap + 2 kartu ringkas + banner biaya kirim) */}
+          {/* 4 Kartu KPI (banner gelap + 2 kartu ringkas + banner biaya kirim) */}
           <section
             aria-label="Ringkasan"
             className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4 print:grid-cols-4 print:gap-3"
           >
             {/* KPI 1: Nilai kesepakatan (Dark Obsidian-Forest Hero Card) */}
-            <article className="relative col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-2.5 overflow-hidden rounded-[16px] bg-gradient-to-br from-[#121315] via-[#121315] to-[#252C24] p-3.5 shadow-[0_8px_20px_rgba(18,19,21,0.14)] sm:col-span-1 sm:flex-col sm:flex-nowrap sm:items-stretch sm:justify-between sm:rounded-[20px] sm:p-4 sm:shadow-[0_10px_24px_rgba(18,19,21,0.16)] print:col-span-1 print:flex-col print:flex-nowrap print:items-stretch print:border print:border-[#EFEFEF] print:bg-white print:bg-none print:shadow-none">
+            <article className="relative col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-2.5 overflow-hidden rounded-[16px] bg-gradient-to-br from-[#161917] via-[#161917] to-[#1F2E21] p-3.5 shadow-[0_8px_20px_rgba(22,25,23,0.14)] sm:col-span-1 sm:flex-col sm:flex-nowrap sm:items-stretch sm:justify-between sm:rounded-[20px] sm:p-4 sm:shadow-[0_10px_24px_rgba(22,25,23,0.16)] print:col-span-1 print:flex-col print:flex-nowrap print:items-stretch print:border print:border-[#E5E8E3] print:bg-white print:bg-none print:shadow-none">
               <div
                 className="pointer-events-none absolute -bottom-5 -right-5 h-24 w-24 rounded-full border border-white/10 sm:-bottom-6 sm:-right-6 sm:h-28 sm:w-28 print:hidden"
                 aria-hidden="true"
               />
               <div className="relative z-10 flex min-w-0 items-center gap-3 sm:justify-between sm:gap-2">
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white shadow-[0_3px_10px_rgba(87,165,48,0.4)] sm:order-2 print:hidden">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white shadow-[0_3px_10px_rgba(61,139,64,0.4)] sm:order-2 print:hidden">
                   <svg
                     width="14"
                     height="14"
@@ -910,19 +910,19 @@ export function LaporanPanel({
                   </svg>
                 </span>
                 <div className="min-w-0 sm:order-1">
-                  <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-white/75 sm:text-xs print:text-[#3F4142]">
+                  <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-white/75 sm:text-xs print:text-[#525652]">
                     Nilai kesepakatan
                   </span>
-                  <p className="m-0 mt-0.5 font-rubik text-lg font-bold leading-none tabular-nums text-white sm:hidden print:text-[#121315]">
+                  <p className="m-0 mt-0.5 font-rubik text-lg font-bold leading-none tabular-nums text-white sm:hidden print:text-[#161917]">
                     {rp(totalNilai)}
                   </p>
                 </div>
               </div>
               <div className="relative z-10 hidden flex-col gap-1.5 sm:flex print:flex">
-                <p className="m-0 truncate font-rubik text-[22px] font-bold leading-none tabular-nums text-white print:text-[#121315]">
+                <p className="m-0 truncate font-rubik text-[22px] font-bold leading-none tabular-nums text-white print:text-[#161917]">
                   {rp(totalNilai)}
                 </p>
-                <span className="inline-flex w-fit items-center whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white print:border-[#EFEFEF] print:bg-[#F7F8F7] print:text-[#3F4142]">
+                <span className="inline-flex w-fit items-center whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white print:border-[#E5E8E3] print:bg-[#F6F8F5] print:text-[#525652]">
                   Belum tentu lunas
                 </span>
               </div>
@@ -932,14 +932,14 @@ export function LaporanPanel({
             </article>
 
             {/* KPI 2: Volume disepakati */}
-            <article className="group relative flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4 print:shadow-none">
+            <article className="group relative flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#E5E8E3] bg-white p-3 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#3D8B40]/50 sm:gap-3 sm:rounded-[20px] sm:p-4 print:shadow-none">
               <div className="flex min-w-0 items-center justify-between gap-1.5 sm:gap-2">
-                <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-[#3F4142] sm:text-xs">
+                <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-[#525652] sm:text-xs">
                   <span className="sm:hidden">Volume</span>
                   <span className="hidden sm:inline">Volume disepakati</span>
                 </span>
                 <span
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white transition-colors group-hover:bg-[#57A530] sm:h-8 sm:w-8 print:hidden"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white transition-colors group-hover:bg-[#3D8B40] sm:h-8 sm:w-8 print:hidden"
                   aria-hidden="true"
                 >
                   <svg
@@ -958,10 +958,10 @@ export function LaporanPanel({
                 </span>
               </div>
               <div className="flex items-end justify-between gap-1 sm:flex-col sm:items-stretch sm:gap-1.5">
-                <p className="m-0 min-w-0 truncate font-rubik text-base font-bold leading-none tabular-nums text-[#121315] sm:text-[22px]">
+                <p className="m-0 min-w-0 truncate font-rubik text-base font-bold leading-none tabular-nums text-[#161917] sm:text-[22px]">
                   {`${totalVolume.toLocaleString("id-ID")} kg`}
                 </p>
-                <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2 py-0.5 text-[10px] font-semibold text-[#3F4142] sm:w-fit sm:px-2.5 sm:text-[11px]">
+                <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2 py-0.5 text-[10px] font-semibold text-[#525652] sm:w-fit sm:px-2.5 sm:text-[11px]">
                   <span className="sm:hidden">Total</span>
                   <span className="hidden sm:inline">Total volume</span>
                 </span>
@@ -969,14 +969,14 @@ export function LaporanPanel({
             </article>
 
             {/* KPI 3: Jumlah kesepakatan */}
-            <article className="group relative flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#EFEFEF] bg-white p-3 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#57A530]/50 sm:gap-3 sm:rounded-[20px] sm:p-4 print:shadow-none">
+            <article className="group relative flex min-w-0 flex-col justify-between gap-2 rounded-[16px] border border-[#E5E8E3] bg-white p-3 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#3D8B40]/50 sm:gap-3 sm:rounded-[20px] sm:p-4 print:shadow-none">
               <div className="flex min-w-0 items-center justify-between gap-1.5 sm:gap-2">
-                <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-[#3F7F20] sm:text-xs">
+                <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-[#27642A] sm:text-xs">
                   <span className="sm:hidden">Kesepakatan</span>
                   <span className="hidden sm:inline">Jumlah kesepakatan</span>
                 </span>
                 <span
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#57A530] text-white sm:h-8 sm:w-8 print:hidden"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3D8B40] text-white sm:h-8 sm:w-8 print:hidden"
                   aria-hidden="true"
                 >
                   <svg
@@ -993,12 +993,12 @@ export function LaporanPanel({
                 </span>
               </div>
               <div className="flex items-end justify-between gap-1 sm:flex-col sm:items-stretch sm:gap-1.5">
-                <p className="m-0 font-rubik text-base font-bold leading-none tabular-nums text-[#121315] sm:text-[22px]">
+                <p className="m-0 font-rubik text-base font-bold leading-none tabular-nums text-[#161917] sm:text-[22px]">
                   {deals.length}
                 </p>
-                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#57A530]/25 bg-[#57A530]/5 px-2 py-0.5 text-[10px] font-semibold text-[#3F7F20] sm:w-fit sm:gap-1.5 sm:px-2.5 sm:text-[11px]">
+                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#3D8B40]/25 bg-[#3D8B40]/5 px-2 py-0.5 text-[10px] font-semibold text-[#27642A] sm:w-fit sm:gap-1.5 sm:px-2.5 sm:text-[11px]">
                   <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57A530]"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3D8B40]"
                     aria-hidden="true"
                   />
                   {`${jmlSelesai} selesai`}
@@ -1007,10 +1007,10 @@ export function LaporanPanel({
             </article>
 
             {/* KPI 4: Biaya kirim tercatat (horizontal pada mobile, vertikal pada sm+) */}
-            <article className="group relative col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-2.5 rounded-[16px] border border-[#EFEFEF] bg-white p-3.5 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all hover:border-[#57A530]/50 sm:col-span-1 sm:flex-col sm:flex-nowrap sm:items-stretch sm:justify-between sm:gap-3 sm:rounded-[20px] sm:p-4 print:col-span-1 print:flex-col print:flex-nowrap print:items-stretch print:shadow-none">
+            <article className="group relative col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-2.5 rounded-[16px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all hover:border-[#3D8B40]/50 sm:col-span-1 sm:flex-col sm:flex-nowrap sm:items-stretch sm:justify-between sm:gap-3 sm:rounded-[20px] sm:p-4 print:col-span-1 print:flex-col print:flex-nowrap print:items-stretch print:shadow-none">
               <div className="flex min-w-0 items-center gap-3 sm:justify-between sm:gap-2">
                 <span
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white transition-colors group-hover:bg-[#57A530] sm:order-2 print:hidden"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#161917] text-white transition-colors group-hover:bg-[#3D8B40] sm:order-2 print:hidden"
                   aria-hidden="true"
                 >
                   <svg
@@ -1029,33 +1029,33 @@ export function LaporanPanel({
                   </svg>
                 </span>
                 <div className="min-w-0 sm:order-1">
-                  <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-[#3F4142] sm:text-xs">
+                  <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-[#525652] sm:text-xs">
                     <span className="sm:hidden">Biaya kirim</span>
                     <span className="hidden sm:inline">Biaya kirim tercatat</span>
                   </span>
-                  <p className="m-0 mt-0.5 font-rubik text-lg font-bold leading-none tabular-nums text-[#121315] sm:hidden">
+                  <p className="m-0 mt-0.5 font-rubik text-lg font-bold leading-none tabular-nums text-[#161917] sm:hidden">
                     {rp(ongkos)}
                   </p>
                 </div>
               </div>
               <div className="hidden flex-col gap-1.5 sm:flex print:flex">
-                <p className="m-0 truncate font-rubik text-[22px] font-bold leading-none tabular-nums text-[#121315]">
+                <p className="m-0 truncate font-rubik text-[22px] font-bold leading-none tabular-nums text-[#161917]">
                   {rp(ongkos)}
                 </p>
-                <span className="inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-semibold text-[#3F4142]">
+                <span className="inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#525652]">
                   Riwayat kirim
                 </span>
               </div>
-              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-1 text-[10.5px] font-semibold text-[#3F4142] sm:hidden print:hidden">
+              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-1 text-[10.5px] font-semibold text-[#525652] sm:hidden print:hidden">
                 Riwayat kirim
               </span>
             </article>
           </section>
 
           {!deals.length ? (
-            <section className="flex flex-col items-center gap-3 rounded-[20px] border border-[#EFEFEF] bg-white px-6 py-14 text-center shadow-[0_1px_2px_rgba(22,25,23,0.04)]">
+            <section className="flex flex-col items-center gap-3 rounded-[20px] border border-[#E5E8E3] bg-white px-6 py-14 text-center shadow-[0_1px_2px_rgba(22,25,23,0.04)]">
               <span
-                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] text-[#3F4142]"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] text-[#525652]"
                 aria-hidden="true"
               >
                 <svg
@@ -1072,13 +1072,13 @@ export function LaporanPanel({
                   <polyline points="14 2 14 8 20 8" />
                 </svg>
               </span>
-              <p className="m-0 max-w-md text-sm font-medium text-[#121315]">
+              <p className="m-0 max-w-md text-sm font-medium text-[#161917]">
                 Belum ada kesepakatan. Tandai penawaran sebagai “Sepakat” di
                 menu Penawaran.
               </p>
               <Link
                 href="/dasbor/penawaran"
-                className="inline-flex items-center gap-2 rounded-full bg-[#121315] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3F7F20] print:hidden"
+                className="inline-flex items-center gap-2 rounded-full bg-[#161917] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#27642A] print:hidden"
               >
                 <span>Buka Penawaran</span>
                 <svg
@@ -1108,18 +1108,18 @@ export function LaporanPanel({
               </div>
 
               {/* Panel Daftar Kesepakatan (layar) */}
-              <section className="flex flex-col rounded-[20px] border border-[#EFEFEF] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)] print:hidden">
-                <div className="flex flex-col gap-2.5 rounded-t-[20px] border-b border-[#EFEFEF] bg-white p-4 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3 sm:gap-y-2 sm:px-5 sm:py-4 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:gap-x-2.5 xl:gap-y-1">
+              <section className="flex flex-col rounded-[20px] border border-[#E5E8E3] bg-white shadow-[0_1px_2px_rgba(22,25,23,0.04)] print:hidden">
+                <div className="flex flex-col gap-2.5 rounded-t-[20px] border-b border-[#E5E8E3] bg-white p-4 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3 sm:gap-y-2 sm:px-5 sm:py-4 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:gap-x-2.5 xl:gap-y-1">
                   <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 sm:col-span-2 sm:row-start-1 xl:col-span-1 xl:col-start-1">
-                    <h2 className="m-0 font-rubik text-[15px] font-bold leading-tight text-[#121315] sm:text-[16px] sm:leading-[23px]">
+                    <h2 className="m-0 font-rubik text-[15px] font-bold leading-tight text-[#161917] sm:text-[16px] sm:leading-[23px]">
                       Daftar Kesepakatan
                     </h2>
-                    <span className="whitespace-nowrap text-[11px] font-medium tabular-nums text-[#858585] sm:text-xs sm:text-[#3F4142]">
+                    <span className="whitespace-nowrap text-[11px] font-medium tabular-nums text-[#858585] sm:text-xs sm:text-[#525652]">
                       {`· ${tampil.length} kesepakatan`}
                     </span>
                   </div>
 
-                  <p className="m-0 text-[11px] leading-snug text-[#3F4142] sm:col-span-2 sm:row-start-2 xl:col-span-1 xl:col-start-1">
+                  <p className="m-0 text-[11px] leading-snug text-[#525652] sm:col-span-2 sm:row-start-2 xl:col-span-1 xl:col-start-1">
                     Ketuk ID penawaran untuk melihat rincian di halaman
                     Penawaran.
                   </p>
@@ -1137,7 +1137,7 @@ export function LaporanPanel({
 
                   <div className="relative w-full min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-3 sm:mt-1 sm:max-w-xs xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:w-56 xl:self-center">
                     <svg
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3F4142]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#525652]"
                       width="14"
                       height="14"
                       viewBox="0 0 24 24"
@@ -1158,7 +1158,7 @@ export function LaporanPanel({
                       }}
                       placeholder="Cari ID, pembeli, atau komoditas..."
                       aria-label="Cari kesepakatan"
-                      className="w-full rounded-full border border-[#EFEFEF] bg-[#F7F8F7]/70 py-2 pl-9 pr-4 text-xs text-[#121315] transition-colors placeholder:text-[#858585] hover:bg-white focus:border-[#3F7F20] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#57A530]/15 sm:py-1.5"
+                      className="w-full rounded-full border border-[#E5E8E3] bg-[#F6F8F5]/70 py-2 pl-9 pr-4 text-xs text-[#161917] transition-colors placeholder:text-[#858585] hover:bg-white focus:border-[#27642A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/15 sm:py-1.5"
                     />
                   </div>
                 </div>
@@ -1167,7 +1167,7 @@ export function LaporanPanel({
                 <div className="flex flex-col gap-3 bg-white p-3.5 @[720px]:hidden">
                   {barisHalaman.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
-                      <p className="m-0 text-xs text-[#3F4142]">
+                      <p className="m-0 text-xs text-[#525652]">
                         Tidak ada kesepakatan yang cocok dengan filter saat ini.
                       </p>
                       {adaFilter && (
@@ -1177,7 +1177,7 @@ export function LaporanPanel({
                             setCari("");
                             setStatusFilter("all");
                           }}
-                          className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-4 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7]"
+                          className="cursor-pointer rounded-full border border-[#E5E8E3] bg-white px-4 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35 hover:bg-[#F6F8F5]"
                         >
                           Reset filter
                         </button>
@@ -1189,12 +1189,12 @@ export function LaporanPanel({
                       return (
                         <article
                           key={d.id}
-                          className="flex flex-col gap-3 rounded-2xl border border-[#EFEFEF] bg-[#F7F8F7]/50 p-3.5"
+                          className="flex flex-col gap-3 rounded-2xl border border-[#E5E8E3] bg-[#F6F8F5]/50 p-3.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <Link
                               href={`/dasbor/penawaran?lihat=${d.id}`}
-                              className="inline-flex shrink-0 items-center rounded-full border border-[#EFEFEF] bg-white px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#121315] transition-colors hover:border-[#57A530]/45 hover:text-[#3F7F20]"
+                              className="inline-flex shrink-0 items-center rounded-full border border-[#E5E8E3] bg-white px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#161917] transition-colors hover:border-[#3D8B40]/45 hover:text-[#27642A]"
                             >
                               {d.kode}
                             </Link>
@@ -1209,17 +1209,17 @@ export function LaporanPanel({
                             </span>
                           </div>
 
-                          <p className="m-0 truncate font-rubik text-[14px] font-bold leading-snug text-[#121315]">
+                          <p className="m-0 truncate font-rubik text-[14px] font-bold leading-snug text-[#161917]">
                             {d.pembeli}
                           </p>
 
-                          <div className="rounded-xl border border-[#EFEFEF] bg-white px-3 py-2.5 tabular-nums">
+                          <div className="rounded-xl border border-[#E5E8E3] bg-white px-3 py-2.5 tabular-nums">
                             <div className="grid grid-cols-2 gap-3 pb-2.5">
                               <div className="min-w-0">
                                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
                                   Komoditas
                                 </span>
-                                <span className="mt-0.5 block truncate text-[13px] font-bold leading-tight text-[#121315]">
+                                <span className="mt-0.5 block truncate text-[13px] font-bold leading-tight text-[#161917]">
                                   {d.komoditas}
                                 </span>
                               </div>
@@ -1227,22 +1227,22 @@ export function LaporanPanel({
                                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
                                   Nilai
                                 </span>
-                                <span className="mt-0.5 block text-[13px] font-bold leading-tight text-[#3F7F20]">
+                                <span className="mt-0.5 block text-[13px] font-bold leading-tight text-[#27642A]">
                                   {rp(d.nilai)}
                                 </span>
                               </div>
                             </div>
-                            <div className="grid grid-cols-2 gap-3 border-t border-[#EFEFEF] pt-2.5">
+                            <div className="grid grid-cols-2 gap-3 border-t border-[#E5E8E3] pt-2.5">
                               <div className="min-w-0">
                                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
                                   Volume &amp; Harga
                                 </span>
-                                <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#121315]">
+                                <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#161917]">
                                   {`${d.volume.toLocaleString("id-ID")} kg`}
                                   <span className="font-normal text-[#858585]">
                                     {" · "}
                                   </span>
-                                  <span className="font-medium text-[#3F4142]">
+                                  <span className="font-medium text-[#525652]">
                                     {`${rp(d.harga)}/kg`}
                                   </span>
                                 </span>
@@ -1251,7 +1251,7 @@ export function LaporanPanel({
                                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#858585]">
                                   Tanggal kirim
                                 </span>
-                                <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#121315]">
+                                <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#161917]">
                                   {d.kirim}
                                 </span>
                               </div>
@@ -1267,7 +1267,7 @@ export function LaporanPanel({
                 <div className="hidden overflow-x-auto @[720px]:block">
                   <table className="w-full min-w-[880px] border-collapse text-left">
                     <thead>
-                      <tr className="border-b border-[#EFEFEF] bg-[#F7F8F7]/60 text-[11px] font-semibold uppercase tracking-wider text-[#3F4142]">
+                      <tr className="border-b border-[#E5E8E3] bg-[#F6F8F5]/60 text-[11px] font-semibold uppercase tracking-wider text-[#525652]">
                         <th className="px-4 py-3">ID</th>
                         <th className="px-3 py-3">Pembeli</th>
                         <th className="px-3 py-3">Komoditas</th>
@@ -1278,12 +1278,12 @@ export function LaporanPanel({
                         <th className="px-4 py-3">Status barang</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EFEFEF] text-xs tabular-nums">
+                    <tbody className="divide-y divide-[#E5E8E3] text-xs tabular-nums">
                       {barisHalaman.length === 0 ? (
                         <tr>
                           <td colSpan={8} className="py-12 text-center">
                             <div className="flex flex-col items-center gap-3">
-                              <p className="m-0 text-xs text-[#3F4142]">
+                              <p className="m-0 text-xs text-[#525652]">
                                 Tidak ada kesepakatan yang cocok dengan filter
                                 saat ini.
                               </p>
@@ -1294,7 +1294,7 @@ export function LaporanPanel({
                                     setCari("");
                                     setStatusFilter("all");
                                   }}
-                                  className="cursor-pointer rounded-full border border-[#EFEFEF] bg-white px-4 py-1.5 text-xs font-semibold text-[#121315] transition-colors hover:border-[#121315]/35 hover:bg-[#F7F8F7]"
+                                  className="cursor-pointer rounded-full border border-[#E5E8E3] bg-white px-4 py-1.5 text-xs font-semibold text-[#161917] transition-colors hover:border-[#161917]/35 hover:bg-[#F6F8F5]"
                                 >
                                   Reset filter
                                 </button>
@@ -1308,32 +1308,32 @@ export function LaporanPanel({
                           return (
                             <tr
                               key={d.id}
-                              className="transition-colors hover:bg-[#F7F8F7]/75"
+                              className="transition-colors hover:bg-[#F6F8F5]/75"
                             >
                               <td className="whitespace-nowrap px-4 py-3.5">
                                 <Link
                                   href={`/dasbor/penawaran?lihat=${d.id}`}
-                                  className="inline-flex items-center rounded-full border border-[#EFEFEF] bg-[#F7F8F7] px-2.5 py-1 text-[11px] font-bold text-[#121315] transition-colors hover:border-[#57A530]/45 hover:text-[#3F7F20]"
+                                  className="inline-flex items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-1 text-[11px] font-bold text-[#161917] transition-colors hover:border-[#3D8B40]/45 hover:text-[#27642A]"
                                 >
                                   {d.kode}
                                 </Link>
                               </td>
-                              <td className="px-3 py-3.5 font-semibold text-[#121315]">
+                              <td className="px-3 py-3.5 font-semibold text-[#161917]">
                                 {d.pembeli}
                               </td>
-                              <td className="px-3 py-3.5 font-medium text-[#121315]">
+                              <td className="px-3 py-3.5 font-medium text-[#161917]">
                                 {d.komoditas}
                               </td>
-                              <td className="whitespace-nowrap px-3 py-3.5 text-right font-medium text-[#121315]">
+                              <td className="whitespace-nowrap px-3 py-3.5 text-right font-medium text-[#161917]">
                                 {`${d.volume.toLocaleString("id-ID")} kg`}
                               </td>
-                              <td className="whitespace-nowrap px-3 py-3.5 text-right text-[#3F4142]">
+                              <td className="whitespace-nowrap px-3 py-3.5 text-right text-[#525652]">
                                 {rp(d.harga)}
                               </td>
-                              <td className="whitespace-nowrap px-3 py-3.5 text-right font-bold text-[#121315]">
+                              <td className="whitespace-nowrap px-3 py-3.5 text-right font-bold text-[#161917]">
                                 {rp(d.nilai)}
                               </td>
-                              <td className="whitespace-nowrap px-3 py-3.5 text-[#3F4142]">
+                              <td className="whitespace-nowrap px-3 py-3.5 text-[#525652]">
                                 {d.kirim}
                               </td>
                               <td className="whitespace-nowrap px-4 py-3.5">
@@ -1356,25 +1356,25 @@ export function LaporanPanel({
                 </div>
 
                 {/* Footer ringkasan volume & paginasi */}
-                <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-b-[20px] border-t border-[#EFEFEF] bg-[#F7F8F7]/35 px-3.5 py-3 text-[11px] text-[#3F4142] sm:gap-3 sm:bg-[#F7F8F7]/45 sm:px-5 sm:py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-b-[20px] border-t border-[#E5E8E3] bg-[#F6F8F5]/35 px-3.5 py-3 text-[11px] text-[#525652] sm:gap-3 sm:bg-[#F6F8F5]/45 sm:px-5 sm:py-3.5">
                   <div className="flex min-w-0 flex-wrap items-center gap-3">
                     <span>
                       Menampilkan{" "}
-                      <strong className="font-semibold tabular-nums text-[#121315]">
+                      <strong className="font-semibold tabular-nums text-[#161917]">
                         {rentangTeks}
                       </strong>
                     </span>
                     <span
-                      className="hidden h-4 w-px bg-[#EFEFEF] sm:block"
+                      className="hidden h-4 w-px bg-[#E5E8E3] sm:block"
                       aria-hidden="true"
                     />
-                    <span className="hidden items-center gap-1.5 rounded-full border border-[#EFEFEF] bg-white px-2.5 py-0.5 tabular-nums sm:inline-flex">
+                    <span className="hidden items-center gap-1.5 rounded-full border border-[#E5E8E3] bg-white px-2.5 py-0.5 tabular-nums sm:inline-flex">
                       <span
-                        className="h-1.5 w-1.5 rounded-full bg-[#121315]"
+                        className="h-1.5 w-1.5 rounded-full bg-[#161917]"
                         aria-hidden="true"
                       />
                       <span>
-                        <strong className="font-semibold text-[#121315]">
+                        <strong className="font-semibold text-[#161917]">
                           {`${volumeTampil.toLocaleString("id-ID")} kg`}
                         </strong>{" "}
                         volume
@@ -1383,11 +1383,11 @@ export function LaporanPanel({
                   </div>
 
                   <div className="order-last w-full tabular-nums sm:hidden">
-                    <div className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-inset ring-[#EFEFEF]">
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-inset ring-[#E5E8E3]">
                       <span className="text-[10.5px] font-medium">
                         Total volume
                       </span>
-                      <strong className="text-xs font-bold text-[#121315]">
+                      <strong className="text-xs font-bold text-[#161917]">
                         {`${volumeTampil.toLocaleString("id-ID")} kg`}
                       </strong>
                     </div>
@@ -1395,14 +1395,14 @@ export function LaporanPanel({
 
                   <nav
                     aria-label="Navigasi halaman laporan"
-                    className="inline-flex shrink-0 items-center rounded-full border border-[#EFEFEF] bg-white p-0.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+                    className="inline-flex shrink-0 items-center rounded-full border border-[#E5E8E3] bg-white p-0.5 shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
                   >
                     <button
                       type="button"
                       aria-label="Halaman sebelumnya"
                       disabled={tampil.length === 0 || halamanAman <= 1}
                       onClick={() => setHalaman((p) => Math.max(1, p - 1))}
-                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#121315] transition-colors hover:bg-[#F7F8F7] disabled:pointer-events-none disabled:opacity-35"
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#161917] transition-colors hover:bg-[#F6F8F5] disabled:pointer-events-none disabled:opacity-35"
                     >
                       <svg
                         width="13"
@@ -1418,7 +1418,7 @@ export function LaporanPanel({
                         <polyline points="15 18 9 12 15 6" />
                       </svg>
                     </button>
-                    <span className="border-x border-[#EFEFEF]/70 px-2.5 py-1 text-[11px] font-semibold leading-none tabular-nums text-[#121315]">
+                    <span className="border-x border-[#E5E8E3]/70 px-2.5 py-1 text-[11px] font-semibold leading-none tabular-nums text-[#161917]">
                       {`${halamanAman} / ${totalHalaman}`}
                     </span>
                     <button
@@ -1430,7 +1430,7 @@ export function LaporanPanel({
                       onClick={() =>
                         setHalaman((p) => Math.min(totalHalaman, p + 1))
                       }
-                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#121315] transition-colors hover:bg-[#F7F8F7] disabled:pointer-events-none disabled:opacity-35"
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#161917] transition-colors hover:bg-[#F6F8F5] disabled:pointer-events-none disabled:opacity-35"
                     >
                       <svg
                         width="13"

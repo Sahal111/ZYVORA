@@ -160,7 +160,7 @@ export async function searchBuyers(
       commodity: input.commodity,
       foundNew: false,
       note: r.galat,
-      ...(await listOfferableBuyers(farmerId)),
+      ...(await listOfferableBuyers(farmerId, runId)),
     };
   }
   return {
@@ -168,18 +168,19 @@ export async function searchBuyers(
     commodity: input.commodity,
     foundNew: true,
     note: "Calon pembeli baru dari Google Maps (Apify) disimpan dengan status perlu_ditinjau (belum terverifikasi, belum tentu membeli jumlah besar).",
-    ...(await listOfferableBuyers(farmerId)),
+    ...(await listOfferableBuyers(farmerId, runId)),
   };
 }
 
 // Ambil harga dari pesan petani (mis. "70000", "70.000", "70rb", "14,5 ribu", "1,5 juta").
-// Bukan harga: volume (kg, ton, ...), harga per satuan selain kg, dan angka di bawah 1.000 (nomor, tanggal).
-// shortcut: angka >= 1.000 lain (mis. tahun) masih lolos; petani tetap melihat harganya saat menyetujui.
+// Bukan harga: volume (kg, ton, ...), harga per satuan selain kg, tahun 4 digit polos (1900–2100), dan angka di bawah 1.000.
 export function angkaDariTeks(teks: string): Set<number> {
   const out = new Set<number>();
   const re = /(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*(ribu|rb|k|juta|jt)?\b/gi;
   for (const m of teks.matchAll(re)) {
-    const sisa = teks.slice((m.index ?? 0) + m[0].length);
+    const awal = m.index ?? 0;
+    const sisa = teks.slice(awal + m[0].length);
+    const sebelum = teks.slice(Math.max(0, awal - 4), awal);
     // "/kg" berarti harga per kg; selain itu satuan berat menandai volume atau harga per satuan lain.
     if (/^\s*(?:(?:kilogram|kilo|kg|ton|kuintal|kwintal)\b|(?:\/|per\s)\s*(?:ton|kuintal|kwintal)\b)/i.test(sisa))
       continue;
@@ -190,6 +191,14 @@ export function angkaDariTeks(teks: string): Set<number> {
       ? Number(mentah.replace(/\./g, ""))
       : Number(mentah.replace(",", "."));
     const harga = Math.round(n * pengali);
+    const sepertiTahun =
+      !satuan &&
+      /^\d{4}$/.test(mentah) &&
+      harga >= 1900 &&
+      harga <= 2100 &&
+      !/rp\.?\s*$/i.test(sebelum) &&
+      !/^\s*(?:\/|per\s)\s*(?:kg|kilo|kilogram)\b/i.test(sisa);
+    if (sepertiTahun || (!satuan && /^-\d/.test(sisa))) continue;
     if (harga >= 1000) out.add(harga);
   }
   return out;

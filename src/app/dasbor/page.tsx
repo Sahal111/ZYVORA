@@ -270,7 +270,7 @@ export default async function Dasbor() {
           return (
             <article
               key={k.judul}
-              className="relative col-span-2 flex min-w-0 flex-row items-center justify-between gap-2 overflow-hidden rounded-[16px] border border-[#161917] bg-[#161917] p-2.5 text-white shadow-[0_2px_6px_rgba(23,25,24,0.08)] sm:p-3.5 @[940px]:col-span-1 @[940px]:flex-col @[940px]:items-stretch @[940px]:justify-between @[940px]:gap-2.5 @[940px]:rounded-[20px] @[940px]:p-3 @[1080px]:gap-3 @[1080px]:p-4"
+              className="relative col-span-2 flex min-w-0 flex-row items-center justify-between gap-2 overflow-hidden rounded-[16px] border border-[#161917] bg-[#161917] p-2.5 text-white shadow-[0_2px_6px_rgba(22,25,23,0.08)] sm:p-3.5 @[940px]:col-span-1 @[940px]:flex-col @[940px]:items-stretch @[940px]:justify-between @[940px]:gap-2.5 @[940px]:rounded-[20px] @[940px]:p-3 @[1080px]:gap-3 @[1080px]:p-4"
             >
               <div className="relative z-10 flex min-w-0 flex-col gap-0.5 @[940px]:contents">
                 <div className="flex min-w-0 items-center justify-between gap-1.5 @[1080px]:gap-2">
@@ -350,7 +350,7 @@ export default async function Dasbor() {
         return (
           <article
             key={k.judul}
-            className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#E5E8E3] bg-white p-2 shadow-[0_1px_2px_rgba(23,25,24,0.04)] transition-all duration-200 hover:border-[#5E9E4E]/50 hover:shadow-[0_2px_8px_rgba(23,25,24,0.06)] min-[390px]:p-2.5 sm:gap-2.5 sm:p-3.5 @[940px]:gap-2.5 @[940px]:rounded-[20px] @[940px]:p-3 @[1080px]:gap-3 @[1080px]:p-4"
+            className="group relative flex min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[16px] border border-[#E5E8E3] bg-white p-2 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all duration-200 hover:border-[#5E9E4E]/50 hover:shadow-[0_2px_8px_rgba(22,25,23,0.06)] min-[390px]:p-2.5 sm:gap-2.5 sm:p-3.5 @[940px]:gap-2.5 @[940px]:rounded-[20px] @[940px]:p-3 @[1080px]:gap-3 @[1080px]:p-4"
           >
             <div className="relative z-10 flex min-w-0 items-center justify-between gap-1 sm:gap-1.5 @[1080px]:gap-2">
               <span className="min-w-0 truncate text-[8.5px] font-semibold uppercase tracking-normal text-[#525652] min-[400px]:text-[9px] sm:text-[10.5px] sm:tracking-wider @[940px]:text-[10px] @[940px]:tracking-[0.015em] @[1080px]:text-xs @[1080px]:tracking-wider">
@@ -447,7 +447,7 @@ export default async function Dasbor() {
             className="group flex items-center justify-between gap-3 rounded-[16px] px-4 py-3 text-xs font-semibold text-white transition-all duration-[180ms] hover:brightness-110 sm:px-5 sm:py-3.5 sm:text-sm"
             style={{
               backgroundColor: "#161917",
-              border: "1px solid rgba(87, 165, 48, 0.35)",
+              border: "1px solid rgba(61,139,64, 0.35)",
               boxShadow: "0 8px 22px rgba(22, 25, 23, 0.14)",
             }}
           >
@@ -455,7 +455,7 @@ export default async function Dasbor() {
               <span
                 aria-hidden="true"
                 className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-                style={{ backgroundColor: "#57A530", color: "#FFFFFF" }}
+                style={{ backgroundColor: "#3D8B40", color: "#FFFFFF" }}
               >
                 <svg
                   width="13"

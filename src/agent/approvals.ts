@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { cekStok } from "../lib/panen";
 import { GALAT_ANGKA, pesanCocok, pesanPenawaran } from "../lib/prospek";
 import { getSupabase } from "../lib/supabase";
 
@@ -135,6 +136,17 @@ export async function decideApproval(id: string, d: Decision) {
   }
 
   const patchOffer = edited ?? (d.decision === "reject" ? { status: "ditolak" } : null);
+  if (d.decision !== "reject" && a.action === "send_offer") {
+    const { data: o } = await db
+      .from("prospect_offers")
+      .select("farmer_id")
+      .eq("id", a.params.offerId)
+      .maybeSingle();
+    if (o?.farmer_id) {
+      const kurang = await cekStok(o.farmer_id, String(a.params.commodity), Number(a.params.volumeKg));
+      if (kurang) throw new Error(kurang);
+    }
+  }
   const { error: e } = await db.rpc("decide_approval_tx", {
     p_id: id,
     p_status: patch.status,
