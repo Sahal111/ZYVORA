@@ -10,6 +10,7 @@ import {
   opsiCookie,
   signIn,
   signUp,
+  emailTerkonfirmasi,
   gantiSandi,
   kirimKodeReset,
   cabutSesi,
@@ -17,7 +18,7 @@ import {
 import { APP_URL, klienGoogleCookie } from "./google";
 
 export type MasukState = {
-  tunggu?: boolean;
+  tunggu?: string; // id akun yang menunggu konfirmasi email
   galat?: string;
   info?: string;
   surel?: string;
@@ -54,7 +55,11 @@ export async function masuk(
   redirect("/dasbor");
 }
 
-async function simpanSesi(sesi: { accessToken: string; refreshToken: string; expiresIn: number }) {
+async function simpanSesi(sesi: {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}) {
   const jar = await cookies();
   jar.set(SESSION_COOKIE, sesi.accessToken, opsiCookie(sesi.expiresIn));
   jar.set(REFRESH_COOKIE, sesi.refreshToken, opsiCookie(UMUR_REFRESH));
@@ -82,21 +87,39 @@ export async function daftar(
   if (galat || !surel.success) return { ...isian, galat };
 
   const meta = { full_name: nama };
-  const hasil = await signUp(surel.data, sandi, meta);
+  const hasil = await signUp(
+    surel.data,
+    sandi,
+    meta,
+    `${APP_URL}/masuk?terkonfirmasi=1`,
+  );
   if (!hasil.ok)
-    return { ...isian, galat: hasil.weak ? "Kata sandi terlalu lemah." : "Pendaftaran gagal. Coba lagi nanti." };
+    return {
+      ...isian,
+      galat: hasil.weak
+        ? "Kata sandi terlalu lemah."
+        : "Pendaftaran gagal. Coba lagi nanti.",
+    };
   if (!hasil.accessToken)
-        return {
-          tunggu: true,
-          info: `Cek email ${surel.data}, lalu klik tautan konfirmasi (boleh dari HP). Biarkan halaman ini terbuka, Anda akan masuk otomatis. Tidak ada email? Lihat folder spam. Sudah pernah daftar? Langsung masuk saja.`,
-        };
+    return {
+      tunggu: hasil.userId,
+      info: `Tautan konfirmasi telah dikirim ke ${surel.data}. Buka email tersebut untuk mengaktifkan akun Anda.`,
+    };
   await simpanSesi({ ...hasil, accessToken: hasil.accessToken });
   redirect("/dasbor");
 }
 
+
+export async function cekKonfirmasi(userId: string) {
+  return z.uuid().safeParse(userId).success && emailTerkonfirmasi(userId);
+}
+
 export async function keluar() {
   const jar = await cookies();
-  await cabutSesi(jar.get(SESSION_COOKIE)?.value, jar.get(REFRESH_COOKIE)?.value);
+  await cabutSesi(
+    jar.get(SESSION_COOKIE)?.value,
+    jar.get(REFRESH_COOKIE)?.value,
+  );
   jar.delete(SESSION_COOKIE);
   jar.delete(REFRESH_COOKIE);
   redirect("/masuk");

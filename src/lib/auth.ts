@@ -37,17 +37,34 @@ export async function signIn(email: string, password: string) {
 
 // Pendaftaran akun. Dengan verifikasi email aktif di Supabase, akun baru belum punya sesi sampai tautan di surel diklik.
 // Pesan galat Supabase tidak diteruskan apa adanya; kegagalan umum (sandi lemah, surel sudah ada) diberi pesan yang aman.
-export async function signUp(email: string, password: string, meta?: Record<string, string>) {
+export async function signUp(
+  email: string,
+  password: string,
+  meta?: Record<string, string>,
+  emailRedirectTo?: string,
+) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
   if (!url || !key)
     throw new Error("SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi di .env");
   const { data, error } = await createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
-  }).auth.signUp({ email, password, options: { data: meta } });
-  if (error) return { ok: false as const, weak: /password/i.test(error.message) };
+  }).auth.signUp({ email, password, options: { data: meta, emailRedirectTo } });
+  if (error)
+    return { ok: false as const, weak: /password/i.test(error.message) };
   // Surel yang sudah terdaftar tidak membocorkan keberadaan akun: hasilnya sama dengan pendaftaran baru.
-  return { ok: true as const, accessToken: data.session?.access_token ?? null, refreshToken: data.session?.refresh_token ?? "", expiresIn: data.session?.expires_in ?? 0 };
+  return {
+    ok: true as const,
+    userId: data.user?.id ?? "",
+    accessToken: data.session?.access_token ?? null,
+    refreshToken: data.session?.refresh_token ?? "",
+    expiresIn: data.session?.expires_in ?? 0,
+  };
+}
+
+export async function emailTerkonfirmasi(userId: string) {
+  const { data } = await getSupabase().auth.admin.getUserById(userId);
+  return !!data.user?.email_confirmed_at;
 }
 
 // Provider email berarti akun punya sandi; akun Google saja tidak punya sandi lama untuk diverifikasi.

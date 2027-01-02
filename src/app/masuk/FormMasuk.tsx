@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { BannerNotif } from "@/components/Notifikasi";
-import { daftar, masuk, type MasukState } from "./actions";
+import { daftar, masuk, cekKonfirmasi, type MasukState } from "./actions";
 
 export const PIL =
   "relative flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 transition-colors focus-within:border-white focus-within:bg-white/15";
@@ -74,18 +74,31 @@ export function FormMasuk({ baru }: { baru: boolean }) {
   // Disimpan di memori tab saja, karena React mengosongkan form setelah dikirim.
   const isian = useRef<FormData | null>(null);
 
-  useEffect(() => {
-    if (!state.tunggu) return;
-    let sisa = 30; // 30 x 10 detik = 5 menit
-    const t = setInterval(() => {
-      if (--sisa <= 0) clearInterval(t);
-      // Berhasil: server action memasang cookie lalu redirect ke /dasbor.
-      startTransition(async () => {
-        await masuk({}, isian.current!);
-      });
-    }, 10_000);
-    return () => clearInterval(t);
-  }, [state]);
+    const [masukOtomatis, setMasukOtomatis] = useState(false);
+
+    // Cek status tiap 3 detik (maks. 5 menit), lalu masuk sekali saja.
+    useEffect(() => {
+      const id = state.tunggu;
+      if (!id) return;
+      let sisa = 100;
+      let berhenti = false;
+      let t: ReturnType<typeof setTimeout>;
+      const cek = async () => {
+        const ok = await cekKonfirmasi(id).catch(() => false);
+        if (berhenti) return;
+        if (ok) {
+          setMasukOtomatis(true);
+          startTransition(async () => {
+            await masuk({}, isian.current!);
+          });
+        } else if (--sisa > 0) t = setTimeout(cek, 3000);
+      };
+      t = setTimeout(cek, 3000);
+      return () => {
+        berhenti = true;
+        clearTimeout(t);
+      };
+    }, [state]);
 
   return (
     <form
@@ -151,7 +164,18 @@ export function FormMasuk({ baru }: { baru: boolean }) {
 
       {state.info && (
         <BannerNotif varian="sukses" gelap ringkas role="status">
-          {state.info}
+          {masukOtomatis
+            ? "Email terkonfirmasi. Mengalihkan ke dasbor…"
+            : state.info}
+          {state.tunggu && !masukOtomatis && (
+            <span className="mt-2 flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="size-3 shrink-0 animate-spin rounded-full border-2 border-white/30 border-t-white"
+              />
+              Menunggu konfirmasi…
+            </span>
+          )}
         </BannerNotif>
       )}
 

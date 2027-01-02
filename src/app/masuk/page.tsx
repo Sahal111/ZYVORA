@@ -22,6 +22,8 @@ export default async function Masuk({
     lupa?: string;
     diubah?: string;
     gagal?: string;
+    terkonfirmasi?: string;
+    error?: string;
   }>;
 }) {
   if (await currentFarmer()) redirect("/dasbor");
@@ -29,9 +31,7 @@ export default async function Masuk({
   const baru = q.daftar !== undefined;
   const reset = q.lupa !== undefined;
   return (
-    <div
-      className="font-rubik relative flex min-h-dvh items-center justify-center overflow-hidden p-3 text-white"
-    >
+    <div className="font-rubik relative flex min-h-dvh items-center justify-center overflow-hidden p-3 text-white">
       <div aria-hidden="true" className="fixed inset-0">
         <Image
           src="/landing/masuk.jpg"
@@ -51,9 +51,7 @@ export default async function Masuk({
           className="inline-flex items-center gap-1 text-[#1F2E21] hover:opacity-80"
         >
           <Ikon ukuran={24} />
-          <span className="text-sm font-semibold tracking-tight">
-            Zyvoplan
-          </span>
+          <span className="text-sm font-semibold tracking-tight">Zyvoplan</span>
         </Link>
       </header>
 
@@ -74,6 +72,12 @@ export default async function Masuk({
               Sandi sudah diganti. Silakan masuk.
             </BannerNotif>
           )}
+          {q.terkonfirmasi && !q.error && (
+            <BannerNotif varian="sukses" gelap ringkas role="status">
+              Email berhasil dikonfirmasi. Silakan kembali ke perangkat tempat
+              Anda mendaftar, atau masuk di sini.
+            </BannerNotif>
+          )}
           {reset ? <FormLupa /> : <FormMasuk key={String(baru)} baru={baru} />}
 
           {q.gagal && (
@@ -91,7 +95,7 @@ export default async function Masuk({
               </button>
             </form>
           )}
-          
+
           <p className="m-0 text-center text-xs">
             {baru || reset ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
             <Link
