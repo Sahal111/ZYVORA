@@ -9,13 +9,32 @@ const MENU = [
   ["tentang", "Tentang"],
   ["cara-kerja", "Cara Kerja"],
   ["fitur", "Fitur"],
-];
+  ["ai-agent-showcase", "AI Agent"],
+  ["faq", "FAQ"],
+] as const;
+
+const MENU_IDS: readonly string[] = MENU.map(([id]) => id);
+const MENU_KEY = MENU_IDS.join(",");
+
+function tentukanAktif(ids: readonly string[]) {
+  const doc = document.documentElement;
+  if (window.innerHeight + window.scrollY >= doc.scrollHeight - 24) {
+    return ids[ids.length - 1];
+  }
+  const garis = Math.min(220, window.innerHeight * 0.32);
+  let id = ids[0];
+  for (const m of ids) {
+    const el = document.getElementById(m);
+    if (el && el.getBoundingClientRect().top <= garis) id = m;
+  }
+  return id;
+}
 
 export function NavLanding() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
-  const [aktif, setAktif] = useState("beranda");
+  const [aktif, setAktif] = useState<string>("beranda");
 
   useEffect(() => {
     let last = window.scrollY;
@@ -25,17 +44,23 @@ export function NavLanding() {
       if (y <= 80 || y < last - 4) setHidden(false);
       else if (y > 120 && y > last + 6) setHidden(true);
       last = y;
-      let id = "beranda";
-      for (const [m] of MENU) {
-        const el = document.getElementById(m);
-        if (el && el.offsetTop <= y + 180) id = m;
-      }
-      setAktif(id);
+      setAktif(tentukanAktif(MENU_IDS));
+    };
+    const onHash = () => {
+      const h = window.location.hash.slice(1);
+      if (MENU_IDS.includes(h)) setAktif(h);
+      else onScroll();
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, [MENU_KEY]);
 
   useEffect(() => {
     if (!open) return;
@@ -88,12 +113,14 @@ export function NavLanding() {
               </span>
             </a>
 
-            <ul className="m-0 hidden list-none gap-1 p-0 lg:flex">
+            <ul className="m-0 hidden list-none items-center gap-0.5 p-0 lg:flex xl:gap-1">
               {MENU.map(([id, nama]) => (
                 <li key={id}>
                   <a
                     href={`#${id}`}
-                    className={`block rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                    onClick={() => setAktif(id)}
+                    aria-current={aktif === id ? "location" : undefined}
+                    className={`block whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] transition-colors xl:px-3.5 xl:text-sm ${
                       aktif === id
                         ? "bg-white font-semibold text-[#161917] shadow-sm"
                         : "font-medium text-white/75 hover:bg-white/[0.08] hover:text-white"
@@ -179,7 +206,11 @@ export function NavLanding() {
                     <a
                       key={id}
                       href={`#${id}`}
-                      onClick={() => setOpen(false)}
+                      aria-current={isAct ? "location" : undefined}
+                      onClick={() => {
+                        setAktif(id);
+                        setOpen(false);
+                      }}
                       className={`flex items-center justify-between rounded-full px-3.5 py-2.5 text-xs transition-colors ${
                         isAct
                           ? "bg-white font-semibold text-[#161917]"

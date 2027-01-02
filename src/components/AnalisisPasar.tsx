@@ -44,13 +44,6 @@ function Ikon({ children, className = "h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" }: { child
   );
 }
 
-const IKON_KALENDER = (
-  <>
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <path d="M16 2v4M8 2v4M3 10h18" />
-  </>
-);
-
 export function AnalisisPasar({ data }: { data: Analisis }) {
   const [bawaan] = useState(
     // Buka komoditas pertama yang datanya masih berlaku.
@@ -138,27 +131,12 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
 
   const kpi = [
     {
-      id: "kpi-producer",
-      judul: "Harga Produsen",
-      nilai: akhir.produsen === null ? "Belum ada data" : perKg(akhir.produsen),
-      lencana: akhir.produsen === null ? "Sumber hanya eceran" : bulan(akhir.bulan),
-      ket: "Tingkat petani",
-      ikon: <path d="M23 6l-9.5 9.5-5-5L1 18M17 6h6v6" />,
-    },
-    {
-      id: "kpi-wholesale",
-      judul: "Harga Grosir",
-      nilai: perKg(d.grosirAsumsi ? eceranKini * data.faktorGrosir : akhir.grosir),
-      lencana: d.grosirAsumsi ? "ASUMSI" : "Data grosir",
-      ket: d.grosirAsumsi ? `Eceran × ${data.faktorGrosir}` : kota(d.wilayah),
-      ikon: <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10" />,
-    },
-    {
       id: "kpi-retail",
       judul: "Harga Eceran",
       nilai: perKg(eceranKini),
       lencana: "Bukan harga petani",
       ket: d.kini ? `${sumberData(d.kini.sumber)} · ${tgl(d.kini.date)}` : bulan(akhir.bulan),
+      utama: true,
       ikon: (
         <>
           <circle cx="9" cy="21" r="1" />
@@ -166,6 +144,15 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
         </>
       ),
+    },
+    {
+      id: "kpi-wholesale",
+      judul: "Harga Grosir",
+      nilai: perKg(d.grosirAsumsi ? eceranKini * data.faktorGrosir : akhir.grosir),
+      lencana: d.grosirAsumsi ? "ASUMSI" : "Data grosir",
+      asumsi: d.grosirAsumsi,
+      ket: d.grosirAsumsi ? `Eceran × ${data.faktorGrosir}` : kota(d.wilayah),
+      ikon: <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10" />,
     },
     {
       id: "kpi-source",
@@ -227,42 +214,68 @@ export function AnalisisPasar({ data }: { data: Analisis }) {
 
           <section
             aria-label="Ringkasan Harga Pasar"
-            className="grid grid-cols-2 gap-2 sm:gap-4 @[860px]:grid-cols-4"
+            className="grid grid-cols-2 gap-2.5 sm:gap-4 @[640px]:grid-cols-3"
           >
             {kpi.map((k) => (
               <article
                 key={k.id}
-                className={`${KARTU} ${k.gelap ? "border-[#161917] bg-[#161917] text-white shadow-[0_2px_6px_rgba(22,25,23,0.08)]" : "border-[#E5E8E3] bg-white text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)]"}`}
+                className={`${KARTU} group relative overflow-hidden p-3.5 transition-colors ${
+                  k.utama ? "col-span-2 @[640px]:col-span-1" : ""
+                } ${
+                  k.gelap
+                    ? "border-[#161917] bg-[#161917] text-white shadow-[0_8px_20px_rgba(22,25,23,0.12)]"
+                    : "border-[#E5E8E3] bg-white text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] hover:border-[#3D8B40]/45"
+                }`}
               >
-                <div className="flex min-w-0 items-center justify-between gap-1 sm:gap-2">
+                {k.gelap && (
+                  <div
+                    className="pointer-events-none absolute -bottom-6 -right-6 h-24 w-24 rounded-full border border-white/[0.08]"
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="relative z-10 flex min-w-0 items-center justify-between gap-2">
                   <span
-                    className={`min-w-0 truncate text-[9px] font-semibold uppercase sm:text-xs sm:tracking-wider ${k.gelap ? "text-white/80" : "text-[#525652]"}`}
+                    className={`min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider sm:text-xs ${k.gelap ? "text-white/80" : "text-[#525652]"}`}
                   >
                     {k.judul}
                   </span>
                   <span
-                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white sm:h-8 sm:w-8 ${k.gelap ? "border border-white/15 bg-[#3D8B40]" : "bg-[#161917]"}`}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white transition-colors sm:h-8 sm:w-8 ${
+                      k.gelap
+                        ? "border border-white/15 bg-[#3D8B40]"
+                        : "bg-[#161917] group-hover:bg-[#3D8B40]"
+                    }`}
                     aria-hidden="true"
                   >
-                    <Ikon>{k.ikon}</Ikon>
+                    <Ikon className="h-3.5 w-3.5">{k.ikon}</Ikon>
                   </span>
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5 sm:gap-1">
+                <div className="relative z-10 flex min-w-0 flex-col gap-1.5">
                   <p
                     id={k.id}
-                    className="m-0 truncate font-rubik text-[13px] font-bold leading-tight tabular-nums min-[390px]:text-[14px] sm:text-lg @[860px]:text-[21px]"
+                    className={`m-0 truncate font-rubik font-bold leading-tight tabular-nums ${
+                      k.utama
+                        ? "text-[22px] sm:text-[23px] @[860px]:text-[25px]"
+                        : "text-[16px] sm:text-[20px] @[860px]:text-[22px]"
+                    }`}
                     title={k.nilai}
                   >
                     {k.nilai}
                   </p>
-                  <div className="flex flex-wrap items-center justify-between gap-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <span
-                      className={`${LENCANA} max-sm:px-1.5 max-sm:text-[9px] ${k.gelap ? "bg-white/10 text-white ring-1 ring-inset ring-white/20" : LENCANA_NETRAL}`}
+                      className={`${LENCANA} max-sm:px-2 max-sm:text-[10px] ${
+                        k.gelap
+                          ? "bg-white/10 text-[#9BE08A] ring-1 ring-inset ring-white/15"
+                          : k.asumsi
+                            ? "border border-[#F2A413]/40 bg-[#FCEBC2]/75 text-[#5C3D00]"
+                            : LENCANA_NETRAL
+                      }`}
                     >
                       {k.lencana}
                     </span>
                     <span
-                      className={`truncate text-[9.5px] sm:text-xs ${k.gelap ? "text-white/75" : "text-[#525652]"}`}
+                      className={`truncate text-[10.5px] sm:text-xs ${k.gelap ? "text-white/75" : "text-[#525652]"}`}
                     >
                       {k.ket}
                     </span>

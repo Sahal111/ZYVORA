@@ -355,8 +355,8 @@ const TANYA = [
   ],
   [
     "Data Harga",
-    "Mengapa Harga Produsen, Grosir, dan Eceran ditampilkan terpisah?",
-    "Harga pada setiap tingkat rantai pasok memiliki karakteristik yang berbeda. Pemisahan kategori harga membantu pengguna memahami konteks data dan menghindari perbandingan yang tidak sesuai. Harga eceran, misalnya, tidak dapat langsung dianggap sebagai harga jual yang diterima petani.",
+    "Mengapa Harga Eceran dan Harga Grosir ditampilkan terpisah?",
+    "Harga eceran dan grosir memiliki konteks yang berbeda. Data yang tersedia saat ini adalah harga eceran acuan, sehingga estimasi harga grosir diberi label ASUMSI. Pemisahan ini membantu pengguna agar tidak menganggap harga eceran sebagai harga jual yang diterima petani.",
   ],
   [
     "Transparansi",
