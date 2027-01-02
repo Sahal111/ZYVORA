@@ -83,7 +83,9 @@ const jawabanDari = (r: any, p: any) => {
   const pesan = [...r.steps]
     .reverse()
     .find((s: any) => s.kind === "message" && s.text)?.text;
-  return pesan ? lengkapiJawaban(bersihkanJawaban(pesan), p) : "";
+  if (pesan) return lengkapiJawaban(bersihkanJawaban(pesan), p);
+  // Ketikan "setuju" di chat tidak menyetujui apa pun; arahkan ke tombol.
+  return r.run.status === "awaiting_approval" ? "Belum disetujui. Silakan klik tombol Setujui di kartu Persetujuan Draf." : "";
 };
 
 // <dialog> bawaan untuk ubah harga draf tanpa window.prompt/alert/confirm.
