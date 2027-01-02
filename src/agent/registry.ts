@@ -96,7 +96,7 @@ export const TOOLS = [
     name: "list_buyers",
     description:
       "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). phone = nomor telepon, belum tentu terdaftar di WhatsApp; berikan bila petani memintanya. volumeKg, pricePerKg, needDate = catatan petani yang BELUM dikonfirmasi pembeli; null = belum diketahui. Bila kebutuhanTerkonfirmasi=true, volumeKg adalah permintaan yang dicatat petani sebagai dikonfirmasi pembeli (berlaku sampai berlakuSampai), cocokKg = bagian yang tertutup stok, jarakKm = garis lurus dari lahan; daftar sudah diurutkan dari yang paling cocok. " +
-      "drafObrolanIni = draf dari obrolan ini yang belum disetujui. buyers kosong = belum ada calon pembeli berkontak. tidakBisaDitawari = pembeli milik petani yang tidak bisa dibuatkan draf, beserta alasannya.",
+      "drafObrolanIni = draf dari obrolan ini yang belum dikirim; status persetujuan = belum disetujui, disetujui = sudah disetujui. buyers kosong = belum ada calon pembeli berkontak. tidakBisaDitawari = pembeli milik petani yang tidak bisa dibuatkan draf, beserta alasannya.",
     risk: "low",
     schema: z.object({}),
     run: (_a, ctx) => listOfferableBuyers(ctx.farmerId, ctx.runId),

@@ -384,6 +384,7 @@ describe("draf dari giliran sebelumnya", () => {
     expect(t.prospect_offers[0]).toMatchObject({ run_id: RUN, status: "persetujuan" });
     expect((await send()).ok).toBe(true);
     expect(t.prospect_offers[0].status).toBe("disetujui");
+    expect(await callTool("list_buyers", {}, ctx)).toMatchObject({ result: { buyers: [{ drafObrolanIni: [{ offerId: OFFER, status: "disetujui" }] }] } });
   });
 
   it.each([

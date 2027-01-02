@@ -94,9 +94,10 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
   const draf = runIds.length
     ? await getSupabase()
         .from("prospect_offers")
-        .select("id,prospect_id,commodity,volume_kg,price_per_kg")
+        .select("id,prospect_id,commodity,volume_kg,price_per_kg,status")
         .eq("farmer_id", farmerId)
-        .eq("status", "persetujuan")
+        // "disetujui" ikut: tanpa itu model mengira drafnya hilang saat petani bilang "kirim".
+        .in("status", ["persetujuan", "disetujui"])
         .eq("is_current", true)
         .in("run_id", runIds)
     : { data: [], error: null };
@@ -120,7 +121,7 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
       tahap: p.tahap,
       drafObrolanIni: (draf.data ?? [])
         .filter((d) => d.prospect_id === p.id)
-        .map((d) => ({ offerId: Number(d.id), commodity: d.commodity, volumeKg: Number(d.volume_kg), pricePerKg: Number(d.price_per_kg) })),
+        .map((d) => ({ offerId: Number(d.id), status: d.status, commodity: d.commodity, volumeKg: Number(d.volume_kg), pricePerKg: Number(d.price_per_kg) })),
       kebutuhanTerkonfirmasi: !!p.cocok,
       // Permintaan terkonfirmasi menggantikan catatan lama.
       ...(p.cocok && { volumeKg: Number(p.demand_kg), needDate: null, berlakuSampai: p.demand_until, ...p.cocok }),
