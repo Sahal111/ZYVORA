@@ -674,9 +674,7 @@ function susunTahapDetail(detail: DetailJadwal): TahapStepper[] {
   const ambilDone =
     adaNilai(detail.jadwal.pengambilan) &&
     !detail.jadwal.pengambilan.toLowerCase().includes("menunggu");
-  const kirimDone =
-    statusLower.includes("diterima pembeli") ||
-    statusLower.includes("selesai dipanen");
+    const kirimDone = statusLower.includes("diterima pembeli");
   const kirimAktif =
     !kirimDone &&
     (statusLower.includes("dalam perjalanan") ||

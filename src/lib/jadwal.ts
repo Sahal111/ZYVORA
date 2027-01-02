@@ -369,10 +369,28 @@ export function buatDetail(data: DataJadwal, ref: string): DetailJadwal | null {
       ...dasar,
       title: `Jadwal Panen · ${h.commodity}`,
       eyebrow: `Status: ${h.status}`,
-      pesanan: { kesepakatan: "Perencanaan Lahan", pembeli: "Stok Internal Petani", komoditas: h.commodity, volume: `Est. ${h.estVol} (Aktual: ${h.actVol})` },
-      jadwal: { panen: h.estDate, persiapan: "Menyusul setelah panen", pengambilan: "—", pengiriman: "—" },
+      pesanan: {
+        kesepakatan: "Perencanaan Lahan",
+        pembeli: "Stok Internal Petani",
+        komoditas: h.commodity,
+        volume: h.actVol === "—" ? `Est. ${h.estVol}` : `Aktual: ${h.actVol}`,
+      },
+      jadwal: {
+        panen: h.estDate,
+        persiapan:
+          h.actVol === "—"
+            ? "Menyusul setelah panen"
+            : "Menunggu pesanan pembeli",
+        pengambilan: "—",
+        pengiriman: "—",
+      },
       distribusi: { asal: h.location, tujuan: "-", transport: "-", biaya: "-" },
-      docs: { prePhoto: h.status === "Selesai dipanen", loadPhoto: false, handoverProof: false, buyerConfirm: false },
+      docs: {
+        prePhoto: h.status === "Selesai dipanen",
+        loadPhoto: false,
+        handoverProof: false,
+        buyerConfirm: false,
+      },
     };
   }
 
