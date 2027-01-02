@@ -91,6 +91,12 @@ export type LandInput = z.input<typeof landSchema>;
 
 // Hanya field yang diubah petani yang disimpan; sisanya mengikuti profil/server.
 export const settingsSchema = z.object({
+  ai: z
+    .object({
+      proaktif: z.boolean("Pilihan agen otomatis tidak sah"),
+    })
+    .partial()
+    .optional(),
   privasi: z
     .object({
       lokasi: z.boolean("Izin lokasi tidak sah"),

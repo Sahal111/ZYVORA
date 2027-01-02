@@ -1,0 +1,220 @@
+diff --git a/.env.example b/.env.example
+index aa46d82..36acc94 100644
+--- a/.env.example
++++ b/.env.example
+@@ -25,5 +25,5 @@ BAPANAS_PROVINCES=
+ # Opsional: email dari agen proaktif (App Password Gmail)
+ SMTP_USER=
+ SMTP_PASS=
+-# Opsional: User UID Supabase peserta agen proaktif, dipisah koma
++# Opsional, untuk uji: batasi agen proaktif ke User UID ini (dipisah koma). Kosong = semua petani.
+ PROAKTIF_USER_IDS=
+diff --git a/.github/workflows/agen-proaktif.yml b/.github/workflows/agen-proaktif.yml
+index c0a7f99..29f3a4d 100644
+--- a/.github/workflows/agen-proaktif.yml
++++ b/.github/workflows/agen-proaktif.yml
+@@ -13,7 +13,7 @@ concurrency: agen-proaktif
+ jobs:
+   proaktif:
+     runs-on: ubuntu-latest
+-    timeout-minutes: 15
++    timeout-minutes: 60
+     steps:
+       - uses: actions/checkout@v5
+       - uses: actions/setup-node@v5
+diff --git a/README.md b/README.md
+index 9fceff0..f9c918e 100644
+--- a/README.md
++++ b/README.md
+@@ -79,7 +79,7 @@ Masuk lewat [halaman masuk](https://zyvoplan.vercel.app/masuk). Akun ini dipakai
+ | **Penawaran** | Melacak proses jual | Draf (agen atau manual), persetujuan, kirim sendiri, catat kesepakatan | `prospect_offers` | Inti proses penjualan |
+ | **Jadwal pengiriman** | Melacak barang | Disiapkan, diantar, tiba, diterima | `farmer_schedules` | Tindak lanjut kesepakatan |
+ | **Laporan** | Rekap | Ekspor PDF dan Excel | Penawaran dan jadwal | Arsip hasil penjualan |
+-| **Agen proaktif** (perlu dikonfigurasi) | Petani tidak harus memulai | GitHub Actions harian menyiapkan draf bila stok siap, email opsional | Stok dan pembeli berkontak | Draf tetap menunggu persetujuan |
++| **Agen proaktif** (perlu dikonfigurasi) | Petani tidak harus memulai | GitHub Actions harian menyiapkan draf bila stok siap, email opsional; aktif untuk semua petani dan bisa dimatikan di Profil | Stok dan pembeli berkontak | Draf tetap menunggu persetujuan |
+ 
+ ## Tampilan aplikasi
+ 
+@@ -745,7 +745,7 @@ npm run build
+ | `BAPANAS_PROVINCES` | Daftar provinsi impor Bapanas (dipisah koma) | Tidak | `Jawa Barat` |
+ | `SMTP_USER` | Alamat Gmail untuk email agen proaktif | Tidak | `<email-gmail>` |
+ | `SMTP_PASS` | App Password Gmail untuk SMTP | Tidak | `<app-password>` |
+-| `PROAKTIF_USER_IDS` | Daftar User UID peserta agen proaktif | Tidak | `<uid1>,<uid2>` |
++| `PROAKTIF_USER_IDS` | Untuk uji: batasi agen proaktif ke UID ini; kosong berarti semua petani | Tidak | `<uid1>,<uid2>` |
+ | `API_PORT` | Port lokal untuk `npm run api` | Tidak (bawaan `3001`) | `3001` |
+ | `FARMER_NAME` | Nama petani untuk CLI `npm run agent` | Tidak | `Pak Dedi (dummy)` |
+ 
+diff --git a/scripts/proaktif.ts b/scripts/proaktif.ts
+index 66f18e3..9e5fb28 100644
+--- a/scripts/proaktif.ts
++++ b/scripts/proaktif.ts
+@@ -1,8 +1,8 @@
+-// Agen proaktif. Pemakaian: PROAKTIF_USER_IDS="uid1,uid2" npm run proaktif
+-// Hanya akun yang ada di daftar (persetujuan petani). ID = User UID di Supabase Authentication.
++// Agen proaktif. Pemakaian: npm run proaktif (semua petani yang tidak mematikannya di Profil).
++// Untuk uji, batasi dengan PROAKTIF_USER_IDS="uid1,uid2" (User UID di Supabase Authentication).
+ import "dotenv/config";
+ import { createTransport } from "nodemailer";
+-import { jalankanProaktif, type BeriTahu } from "../src/agent/proaktif";
++import { jalankanProaktif, peserta, type BeriTahu } from "../src/agent/proaktif";
+ import { modelAgen } from "../src/api/instance";
+ 
+ // Email memakai tabel dan style inline karena Gmail mengabaikan sebagian besar CSS lain.
+@@ -19,7 +19,7 @@ function htmlEmail(komoditas: string, url: string) {
+ <p style="margin:0 0 12px;font-size:19px;font-weight:bold">Draf penawaran ${k} siap diperiksa</p>
+ <p style="margin:0 0 20px">Agen menyiapkan draf ini untuk Anda. <b>Belum ada yang dikirim ke pembeli</b> sebelum Anda menyetujuinya.</p>
+ ${tombol}
+-<p style="margin:24px 0 0;font-size:12px;color:#525652">Anda menerima email ini karena akun Anda terdaftar di agen otomatis Zyvoplan.</p>
++<p style="margin:24px 0 0;font-size:12px;color:#525652">Anda menerima email ini karena agen otomatis aktif. Anda bisa mematikannya di halaman Profil.</p>
+ </td></tr></table>
+ </td></tr></table>`;
+ }
+@@ -42,10 +42,9 @@ function pengirim(): BeriTahu | undefined {
+ 
+ async function main() {
+   const ids = (process.env.PROAKTIF_USER_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+-  if (!ids.length) return console.log("PROAKTIF_USER_IDS kosong; tidak ada yang dikerjakan.");
+   const model = modelAgen();
+   const kirim = pengirim();
+-  for (const id of new Set(ids)) {
++  for (const id of await peserta(ids)) {
+     // Satu akun yang gagal tidak menghentikan yang lain. Log Actions bisa dibaca orang lain: ID dipotong.
+     try {
+       const r = await jalankanProaktif(id, model, Number(process.env.DAILY_RUN_LIMIT) || undefined, kirim);
+diff --git a/src/agent/proaktif.test.ts b/src/agent/proaktif.test.ts
+index d057653..0717e86 100644
+--- a/src/agent/proaktif.test.ts
++++ b/src/agent/proaktif.test.ts
+@@ -1,7 +1,7 @@
+ import { beforeEach, expect, it, vi } from "vitest";
+ import { setSupabaseForTests } from "../lib/supabase";
+ import { fakeSupabase } from "../test/fakeSupabase";
+-import { jalankanProaktif, saring } from "./proaktif";
++import { jalankanProaktif, peserta, saring } from "./proaktif";
+ import { callTool } from "./registry";
+ 
+ const FID = "00000000-0000-4000-8000-0000000000f1";
+@@ -85,3 +85,14 @@ it("email hanya saat menunggu persetujuan; gagal kirim tidak menggagalkan run",
+   expect(r).toEqual({ status: "awaiting_approval", alasan: `${K}, email gagal: EAUTH` });
+   expect(kirim).toHaveBeenCalledWith("a@b.c", K);
+ });
++
++it("peserta: semua petani berakun, kecuali yang mematikan", async () => {
++  t.farmers.push(
++    { id: "2", user_id: "b", settings: { ai: { proaktif: false } } },
++    { id: "3", user_id: "c", settings: { privasi: { lokasi: false } } },
++    { id: "4", user_id: null },
++  );
++  setSupabaseForTests(fakeSupabase(t));
++  expect(await peserta()).toEqual([UID, "c"]);
++  expect(await peserta(["b", "c"])).toEqual(["c"]);
++});
+diff --git a/src/agent/proaktif.ts b/src/agent/proaktif.ts
+index d41fa8f..4f07f15 100644
+--- a/src/agent/proaktif.ts
++++ b/src/agent/proaktif.ts
+@@ -57,6 +57,17 @@ export async function saring(farmerId: string, userId: string): Promise<{ komodi
+   return { lewati: "tidak ada stok siap dengan pembeli berkontak tanpa penawaran terbuka" };
+ }
+ 
++// Semua petani berakun ikut, kecuali yang mematikannya di Profil. `hanya` (PROAKTIF_USER_IDS) membatasi saat uji.
++export async function peserta(hanya: string[] = []) {
++  // shortcut: satu kali ambil dibatasi 1000 baris oleh Supabase; tambah paging bila petani mendekati itu.
++  const rows = await baca<{ user_id: string | null; settings: { ai?: { proaktif?: boolean } } | null }>(
++    getSupabase().from("farmers").select("user_id,settings"),
++  );
++  return rows.flatMap((r) =>
++    r.user_id && r.settings?.ai?.proaktif !== false && (!hanya.length || hanya.includes(r.user_id)) ? [r.user_id] : [],
++  );
++}
++
+ export type BeriTahu = (email: string, komoditas: string) => Promise<unknown>;
+ 
+ // Draf sudah tersimpan: email yang gagal tidak boleh menggagalkan run. Galat tidak dicetak utuh karena bisa memuat alamat.
+diff --git a/src/components/profil/ProfilPetani.tsx b/src/components/profil/ProfilPetani.tsx
+index 691b21a..0d14dbe 100644
+--- a/src/components/profil/ProfilPetani.tsx
++++ b/src/components/profil/ProfilPetani.tsx
+@@ -71,7 +71,7 @@ type ProfilData = {
+   }[];
+   approvedAgreements: number;
+   lotDipanen: number;
+-  settings?: { privasi?: { lokasi?: boolean } } | null;
++  settings?: { privasi?: { lokasi?: boolean }; ai?: { proaktif?: boolean } } | null;
+ };
+ 
+ type Props = {
+@@ -342,6 +342,29 @@ export function ProfilPetani({
+   >("idle");
+   const [galatLokasi, setGalatLokasi] = useState("");
+ 
++  const [otomatis, setOtomatis] = useState(
++    profil?.settings?.ai?.proaktif !== false,
++  );
++  const [menyimpanOtomatis, setMenyimpanOtomatis] = useState(false);
++
++  const ubahOtomatis = async (next: boolean) => {
++    setOtomatis(next);
++    setMenyimpanOtomatis(true);
++    try {
++      const r = await simpanPengaturan({ ai: { proaktif: next } });
++      if (!r.ok) throw new Error(r.errors.join(". "));
++      toast.sukses(
++        next ? "Agen otomatis diaktifkan." : "Agen otomatis dimatikan.",
++      );
++      router.refresh();
++    } catch {
++      setOtomatis(!next);
++      toast.galat("Gagal menyimpan pilihan agen otomatis.");
++    } finally {
++      setMenyimpanOtomatis(false);
++    }
++  };
++
+   useEffect(() => {
+     if (!bukaMenu && !modal) return;
+     const onKey = (e: KeyboardEvent) => {
+@@ -1938,6 +1961,26 @@ export function ProfilPetani({
+                       </span>
+                     </label>
+ 
++                    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white p-3.5 shadow-sm">
++                      <div className="flex min-w-0 flex-col gap-0.5">
++                        <span className="text-[13px] font-semibold text-[#161917]">
++                          Agen otomatis harian
++                        </span>
++                        <span className="text-[11px] leading-relaxed text-[#525652]">
++                          Menyiapkan draf penawaran saat stok siap, lalu
++                          mengabari lewat email. Tidak ada yang dikirim ke
++                          pembeli tanpa persetujuan Anda.
++                        </span>
++                      </div>
++                      <input
++                        type="checkbox"
++                        checked={otomatis}
++                        disabled={!profil || menyimpanOtomatis}
++                        onChange={(e) => ubahOtomatis(e.target.checked)}
++                        className="h-5 w-5 shrink-0 accent-[#3D8B40]"
++                      />
++                    </label>
++
+                     <div className="grid grid-cols-1 gap-2 rounded-2xl border border-white/10 bg-white/[0.08] p-2">
+                       <div className="flex items-center justify-between gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-sm">
+                         <div className="flex min-w-0 items-center gap-2.5">
+diff --git a/src/lib/profile.ts b/src/lib/profile.ts
+index 338d9cd..0f7df11 100644
+--- a/src/lib/profile.ts
++++ b/src/lib/profile.ts
+@@ -91,6 +91,12 @@ export type LandInput = z.input<typeof landSchema>;
+ 
+ // Hanya field yang diubah petani yang disimpan; sisanya mengikuti profil/server.
+ export const settingsSchema = z.object({
++  ai: z
++    .object({
++      proaktif: z.boolean("Pilihan agen otomatis tidak sah"),
++    })
++    .partial()
++    .optional(),
+   privasi: z
+     .object({
+       lokasi: z.boolean("Izin lokasi tidak sah"),

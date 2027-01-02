@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { setSupabaseForTests } from "../lib/supabase";
 import { fakeSupabase } from "../test/fakeSupabase";
-import { jalankanProaktif, saring } from "./proaktif";
+import { jalankanProaktif, peserta, saring } from "./proaktif";
 import { callTool } from "./registry";
 
 const FID = "00000000-0000-4000-8000-0000000000f1";
@@ -84,4 +84,15 @@ it("email hanya saat menunggu persetujuan; gagal kirim tidak menggagalkan run", 
   const r = await jalankanProaktif(UID, ajukan, 20, kirim);
   expect(r).toEqual({ status: "awaiting_approval", alasan: `${K}, email gagal: EAUTH` });
   expect(kirim).toHaveBeenCalledWith("a@b.c", K);
+});
+
+it("peserta: semua petani berakun, kecuali yang mematikan", async () => {
+  t.farmers.push(
+    { id: "2", user_id: "b", settings: { ai: { proaktif: false } } },
+    { id: "3", user_id: "c", settings: { privasi: { lokasi: false } } },
+    { id: "4", user_id: null },
+  );
+  setSupabaseForTests(fakeSupabase(t));
+  expect(await peserta()).toEqual([UID, "c"]);
+  expect(await peserta(["b", "c"])).toEqual(["c"]);
 });

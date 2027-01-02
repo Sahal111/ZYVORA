@@ -1,8 +1,8 @@
-// Agen proaktif. Pemakaian: PROAKTIF_USER_IDS="uid1,uid2" npm run proaktif
-// Hanya akun yang ada di daftar (persetujuan petani). ID = User UID di Supabase Authentication.
+// Agen proaktif. Pemakaian: npm run proaktif (semua petani yang tidak mematikannya di Profil).
+// Untuk uji, batasi dengan PROAKTIF_USER_IDS="uid1,uid2" (User UID di Supabase Authentication).
 import "dotenv/config";
 import { createTransport } from "nodemailer";
-import { jalankanProaktif, type BeriTahu } from "../src/agent/proaktif";
+import { jalankanProaktif, peserta, type BeriTahu } from "../src/agent/proaktif";
 import { modelAgen } from "../src/api/instance";
 
 // Email memakai tabel dan style inline karena Gmail mengabaikan sebagian besar CSS lain.
@@ -19,7 +19,7 @@ function htmlEmail(komoditas: string, url: string) {
 <p style="margin:0 0 12px;font-size:19px;font-weight:bold">Draf penawaran ${k} siap diperiksa</p>
 <p style="margin:0 0 20px">Agen menyiapkan draf ini untuk Anda. <b>Belum ada yang dikirim ke pembeli</b> sebelum Anda menyetujuinya.</p>
 ${tombol}
-<p style="margin:24px 0 0;font-size:12px;color:#525652">Anda menerima email ini karena akun Anda terdaftar di agen otomatis Zyvoplan.</p>
+<p style="margin:24px 0 0;font-size:12px;color:#525652">Anda menerima email ini karena agen otomatis aktif. Anda bisa mematikannya di halaman Profil.</p>
 </td></tr></table>
 </td></tr></table>`;
 }
@@ -42,10 +42,9 @@ function pengirim(): BeriTahu | undefined {
 
 async function main() {
   const ids = (process.env.PROAKTIF_USER_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (!ids.length) return console.log("PROAKTIF_USER_IDS kosong; tidak ada yang dikerjakan.");
   const model = modelAgen();
   const kirim = pengirim();
-  for (const id of new Set(ids)) {
+  for (const id of await peserta(ids)) {
     // Satu akun yang gagal tidak menghentikan yang lain. Log Actions bisa dibaca orang lain: ID dipotong.
     try {
       const r = await jalankanProaktif(id, model, Number(process.env.DAILY_RUN_LIMIT) || undefined, kirim);

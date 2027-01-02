@@ -57,6 +57,17 @@ export async function saring(farmerId: string, userId: string): Promise<{ komodi
   return { lewati: "tidak ada stok siap dengan pembeli berkontak tanpa penawaran terbuka" };
 }
 
+// Semua petani berakun ikut, kecuali yang mematikannya di Profil. `hanya` (PROAKTIF_USER_IDS) membatasi saat uji.
+export async function peserta(hanya: string[] = []) {
+  // shortcut: satu kali ambil dibatasi 1000 baris oleh Supabase; tambah paging bila petani mendekati itu.
+  const rows = await baca<{ user_id: string | null; settings: { ai?: { proaktif?: boolean } } | null }>(
+    getSupabase().from("farmers").select("user_id,settings"),
+  );
+  return rows.flatMap((r) =>
+    r.user_id && r.settings?.ai?.proaktif !== false && (!hanya.length || hanya.includes(r.user_id)) ? [r.user_id] : [],
+  );
+}
+
 export type BeriTahu = (email: string, komoditas: string) => Promise<unknown>;
 
 // Draf sudah tersimpan: email yang gagal tidak boleh menggagalkan run. Galat tidak dicetak utuh karena bisa memuat alamat.

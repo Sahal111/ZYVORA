@@ -71,7 +71,7 @@ type ProfilData = {
   }[];
   approvedAgreements: number;
   lotDipanen: number;
-  settings?: { privasi?: { lokasi?: boolean } } | null;
+  settings?: { privasi?: { lokasi?: boolean }; ai?: { proaktif?: boolean } } | null;
 };
 
 type Props = {
@@ -341,6 +341,29 @@ export function ProfilPetani({
     "idle" | "menyimpan" | "tersimpan" | "gagal"
   >("idle");
   const [galatLokasi, setGalatLokasi] = useState("");
+
+  const [otomatis, setOtomatis] = useState(
+    profil?.settings?.ai?.proaktif !== false,
+  );
+  const [menyimpanOtomatis, setMenyimpanOtomatis] = useState(false);
+
+  const ubahOtomatis = async (next: boolean) => {
+    setOtomatis(next);
+    setMenyimpanOtomatis(true);
+    try {
+      const r = await simpanPengaturan({ ai: { proaktif: next } });
+      if (!r.ok) throw new Error(r.errors.join(". "));
+      toast.sukses(
+        next ? "Agen otomatis diaktifkan." : "Agen otomatis dimatikan.",
+      );
+      router.refresh();
+    } catch {
+      setOtomatis(!next);
+      toast.galat("Gagal menyimpan pilihan agen otomatis.");
+    } finally {
+      setMenyimpanOtomatis(false);
+    }
+  };
 
   useEffect(() => {
     if (!bukaMenu && !modal) return;
@@ -1936,6 +1959,26 @@ export function ProfilPetani({
                         />
                         <span className="relative h-6 w-10 rounded-full bg-[#E5E8E3] transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-checked:bg-[#3D8B40] peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-[#3D8B40]/40" />
                       </span>
+                    </label>
+
+                    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white p-3.5 shadow-sm">
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <span className="text-[13px] font-semibold text-[#161917]">
+                          Agen otomatis harian
+                        </span>
+                        <span className="text-[11px] leading-relaxed text-[#525652]">
+                          Menyiapkan draf penawaran saat stok siap, lalu
+                          mengabari lewat email. Tidak ada yang dikirim ke
+                          pembeli tanpa persetujuan Anda.
+                        </span>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={otomatis}
+                        disabled={!profil || menyimpanOtomatis}
+                        onChange={(e) => ubahOtomatis(e.target.checked)}
+                        className="h-5 w-5 shrink-0 accent-[#3D8B40]"
+                      />
                     </label>
 
                     <div className="grid grid-cols-1 gap-2 rounded-2xl border border-white/10 bg-white/[0.08] p-2">
