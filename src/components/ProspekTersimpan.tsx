@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -476,26 +478,76 @@ function DatePickerPermintaan({
   const [open, setOpen] = useState(false);
   const initView = parseIsoDate(initialIso);
   const [view, setView] = useState({ y: initView.y, m: initView.m });
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+
+  const hitungPosisi = useCallback(() => {
+    const tr = wrapRef.current?.getBoundingClientRect();
+    const pop = popRef.current;
+    if (!tr || !pop) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pw = pop.offsetWidth || 292;
+    const ph = pop.offsetHeight || 336;
+    const margin = 12;
+    if (vw < 480) {
+      setPos({
+        left: Math.max(margin, (vw - pw) / 2),
+        top: Math.max(margin, (vh - ph) / 2),
+      });
+      return;
+    }
+    const left = Math.min(
+      Math.max(margin, tr.right - pw),
+      vw - pw - margin,
+    );
+    const ruangBawah = vh - tr.bottom - margin;
+    const ruangAtas = tr.top - margin;
+    const top =
+      ruangBawah >= ph + 8 || ruangBawah >= ruangAtas
+        ? Math.min(tr.bottom + 8, vh - ph - margin)
+        : Math.max(margin, tr.top - ph - 8);
+    setPos({ left, top });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPos(null);
+      return;
+    }
+    hitungPosisi();
+    window.addEventListener("resize", hitungPosisi);
+    window.addEventListener("scroll", hitungPosisi, true);
+    return () => {
+      window.removeEventListener("resize", hitungPosisi);
+      window.removeEventListener("scroll", hitungPosisi, true);
+    };
+  }, [open, view.y, view.m, hitungPosisi]);
 
   useEffect(() => {
     if (!open) return;
     const onDocClick = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        !wrapRef.current?.contains(target) &&
+        !popRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault();
         e.stopPropagation();
         setOpen(false);
       }
     };
     document.addEventListener("mousedown", onDocClick);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     return () => {
       document.removeEventListener("mousedown", onDocClick);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
 
@@ -573,13 +625,25 @@ function DatePickerPermintaan({
       </button>
 
       {open && (
-        <div
-          id="record-demand-cal-popover"
-          role="dialog"
-          aria-label="Pilih tanggal berlaku sampai"
-          className="dasbor-drawer-enter absolute right-0 top-full z-50 mt-2 w-[304px] max-w-[calc(100vw-3rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)]"
-        >
-          <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#E5E8E3] pb-3">
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[70] bg-[#161917]/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none"
+          />
+          <div
+            ref={popRef}
+            id="record-demand-cal-popover"
+            role="dialog"
+            aria-label="Pilih tanggal berlaku sampai"
+            style={
+              pos
+                ? { top: pos.top, left: pos.left, visibility: "visible" }
+                : { top: 0, left: 0, visibility: "hidden" }
+            }
+            className="fixed z-[80] w-[292px] max-w-[calc(100vw-1.5rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_20px_48px_rgba(22,25,23,0.18),0_4px_12px_rgba(22,25,23,0.06)]"
+          >
+            <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#E5E8E3] pb-2.5">
             <div className="flex items-center gap-2.5">
               <span
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3D8B40]/10 text-[#27642A]"
@@ -655,7 +719,7 @@ function DatePickerPermintaan({
             </div>
           </div>
 
-          <div className="mb-3 grid grid-cols-3 gap-1 rounded-full border border-[#E5E8E3] bg-[#F6F8F5] p-1">
+          <div className="mb-2.5 grid grid-cols-3 gap-1 rounded-full border border-[#E5E8E3] bg-[#F6F8F5] p-0.5">
             {[7, 14, 30].map((hari) => {
               const target = tambahHariIso(todayIso, hari);
               const aktif = iso === target;
@@ -676,13 +740,13 @@ function DatePickerPermintaan({
             })}
           </div>
 
-          <div className="rounded-[16px] border border-[#E5E8E3]/80 bg-[#F6F8F5]/60 p-2.5">
-            <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
+          <div className="rounded-[14px] border border-[#E5E8E3]/80 bg-[#F6F8F5]/60 p-2">
+            <div className="mb-1 grid grid-cols-7 gap-0.5 text-center text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
               {HARI_HEADER.map((h) => (
                 <span key={h}>{h}</span>
               ))}
             </div>
-            <div className="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
+            <div className="grid grid-cols-7 gap-0.5 text-center text-xs tabular-nums">
               {Array.from({ length: mondayOffset }).map((_, i) => (
                 <span key={`empty-${i}`} aria-hidden="true" />
               ))}
@@ -698,7 +762,7 @@ function DatePickerPermintaan({
                     type="button"
                     disabled={isPast}
                     onClick={() => pilihIso(cellIso)}
-                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-xs transition-all ${
+                    className={`mx-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-xs transition-all sm:h-7 sm:w-7 ${
                       isPast
                         ? "cursor-not-allowed text-[#9B9B9B]/55"
                         : isSelected
@@ -715,7 +779,7 @@ function DatePickerPermintaan({
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E5E8E3] pt-3 text-[11px]">
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#E5E8E3] pt-2.5 text-[11px]">
             <span className="text-[#525652]">
               Dipilih:{" "}
               <strong className="font-semibold tabular-nums text-[#161917]">
@@ -725,12 +789,13 @@ function DatePickerPermintaan({
             <button
               type="button"
               onClick={() => pilihIso(tambahHariIso(todayIso, 14))}
-              className="cursor-pointer font-semibold text-[#27642A] transition-colors hover:text-[#4A9128]"
+              className="cursor-pointer font-semibold text-[#27642A] transition-colors hover:text-[#3D8B40]"
             >
               14 Hari
             </button>
           </div>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );
