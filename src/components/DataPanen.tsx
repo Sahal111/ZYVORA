@@ -2396,9 +2396,8 @@ export function DataPanen({
                   <input
                     id="add-harvest-volume"
                     name="volume_kg"
-                    type="number"
-                    step="any"
-                    min="1"
+                    type="text"
+                    inputMode="decimal"
                     required
                     placeholder="250"
                     className="w-full rounded-full bg-white px-3.5 py-1.5 text-xs tabular-nums text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] ring-1 ring-inset ring-[#E5E8E3] placeholder:text-[#626662] focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/25"

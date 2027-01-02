@@ -238,7 +238,8 @@ const Baru = z
     location: z.string().trim().min(1).max(120),
     status: z.enum(STATUS_LOT),
     grade: z.enum(MUTU),
-    volume_kg: z.coerce.number().positive().max(100000),
+    // "6.000" berarti enam ribu, bukan 6.
+    volume_kg: z.preprocess((v) => (typeof v === "string" ? bacaKg(v) : v), z.coerce.number().positive().max(100000)),
     harvest_date: z.iso.date(),
   })
   .refine(
