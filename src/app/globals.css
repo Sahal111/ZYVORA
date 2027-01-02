@@ -138,6 +138,14 @@ html[data-motion-ready="true"] [data-reveal].is-revealed {
   }
 }
 
+/* Biarkan pil putih melampaui tepi kanan sidebar agar tidak terpotong garis anti-alias 1px. */
+@media (min-width: 1024px) and (min-height: 680px) {
+  #dashboard-sidebar {
+    overflow: visible;
+    z-index: 20;
+  }
+}
+
 /* Navigasi sidebar gelap dengan lekukan putih (curved cutout). */
 .sidebar-nav-item {
   position: relative;
@@ -177,6 +185,8 @@ html[data-motion-ready="true"] [data-reveal].is-revealed {
   background-color: #FFFFFF;
   color: #161917;
   font-weight: 600;
+  margin-right: -2px;
+  padding-right: 16px;
 }
 .sidebar-nav-item.is-active .sidebar-nav-icon {
   background-color: #3D8B40;
@@ -189,32 +199,32 @@ html[data-motion-ready="true"] [data-reveal].is-revealed {
   content: "";
   position: absolute;
   right: 0;
-  width: 20px;
-  height: 20px;
-  background: transparent;
+  width: 22px;
+  height: 22px;
+  background-repeat: no-repeat;
+  background-size: 22px 22px;
   pointer-events: none;
 }
 .sidebar-nav-item.is-active::before,
 .sidebar-indikator::before {
   top: -20px;
-  border-bottom-right-radius: 20px;
-  box-shadow: 6px 6px 0 6px #FFFFFF;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M0 20A20 20 0 0 0 20 0H22V22H0Z' fill='%23ffffff'/%3E%3C/svg%3E");
 }
 .sidebar-nav-item.is-active::after,
 .sidebar-indikator::after {
   bottom: -20px;
-  border-top-right-radius: 20px;
-  box-shadow: 6px -6px 0 6px #FFFFFF;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M0 2A20 20 0 0 1 20 22H22V0H0Z' fill='%23ffffff'/%3E%3C/svg%3E");
 }
 
-/* Satu penanda putih yang meluncur, supaya lekukannya tidak patah saat pindah menu. */
+/* Satu penanda putih yang meluncur; right: -2px menutup celah subpiksel saat animasi. */
 .sidebar-indikator {
   position: absolute;
   top: 0;
   left: 14px;
-  right: 0;
+  right: -2px;
   border-radius: 9999px 0 0 9999px;
   background-color: #FFFFFF;
+  will-change: transform;
   pointer-events: none;
   transition: transform 0.36s cubic-bezier(0.2, 0, 0, 1), height 0.36s cubic-bezier(0.2, 0, 0, 1);
 }
