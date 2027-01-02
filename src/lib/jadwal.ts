@@ -239,17 +239,48 @@ export function ubahBuktiPengiriman(data: DataJadwal, id: string, kunci: KunciBu
   };
 }
 
-export function kirimPesanan(data: DataJadwal, id: string, tanggal: string, angkut?: { transport: string; biaya: number; asal?: string; tujuan?: string }): DataJadwal {
+export function kirimPesanan(
+  data: DataJadwal,
+  id: string,
+  tanggal: string,
+  angkut?: {
+    transport: string;
+    biaya: number;
+    asal?: string;
+    tujuan?: string;
+    eta?: string;
+  },
+): DataJadwal {
   const order = data.prepOrders.find((o) => o.id === id);
   if (!order || !order.steps.every((s) => s.done)) return data;
   const shipmentId = id.replace("ORD", "SHP");
   const kirim: PengirimanAktif = {
-    id: shipmentId, dealId: order.dealId, buyer: order.buyer, commodity: order.commodity, volume: `${order.totalVol} kg`,
-    origin: angkut?.asal || order.storage, destination: angkut?.tujuan || order.buyer, departDate: labelTanggal(tanggal, true), etaDate: "-", transport: angkut?.transport.trim() || "-",
-    cost: angkut?.transport === "Diambil pembeli" ? "Rp0" : angkut && angkut.biaya > 0 ? `Rp${angkut.biaya.toLocaleString("id-ID")}` : "-",
+    id: shipmentId,
+    dealId: order.dealId,
+    buyer: order.buyer,
+    commodity: order.commodity,
+    volume: `${order.totalVol} kg`,
+    origin: angkut?.asal || order.storage,
+    destination: angkut?.tujuan || order.buyer,
+    departDate: labelTanggal(tanggal, true),
+    etaDate: angkut?.eta ? labelTanggal(angkut.eta, true) : "-",
+    transport: angkut?.transport.trim() || "-",
+    cost:
+      angkut?.transport === "Diambil pembeli"
+        ? "Rp0"
+        : angkut && angkut.biaya > 0
+          ? `Rp${angkut.biaya.toLocaleString("id-ID")}`
+          : "-",
     status: "Dalam perjalanan",
-    docs: { prePhoto: false, loadPhoto: false, handoverProof: false, buyerConfirm: false },
-    timeline: [{ time: labelTanggal(tanggal, true), text: "Dikirim oleh petani" }],
+    docs: {
+      prePhoto: false,
+      loadPhoto: false,
+      handoverProof: false,
+      buyerConfirm: false,
+    },
+    timeline: [
+      { time: labelTanggal(tanggal, true), text: "Dikirim oleh petani" },
+    ],
   };
   return {
     ...data,
@@ -257,7 +288,16 @@ export function kirimPesanan(data: DataJadwal, id: string, tanggal: string, angk
     activeShipments: [kirim, ...data.activeShipments],
     calendarEvents: data.calendarEvents.map((e) =>
       e.refType === "persiapan" && e.refId === id
-        ? { ...e, day: Number(tanggal.slice(8, 10)), dateLabel: labelTanggal(tanggal), title: `Pengiriman ${order.dealId}`, type: "Pengiriman", status: kirim.status, refType: "pengiriman", refId: shipmentId }
+        ? {
+            ...e,
+            day: Number(tanggal.slice(8, 10)),
+            dateLabel: labelTanggal(tanggal),
+            title: `Pengiriman ${order.dealId}`,
+            type: "Pengiriman",
+            status: kirim.status,
+            refType: "pengiriman",
+            refId: shipmentId,
+          }
         : e,
     ),
   };

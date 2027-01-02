@@ -1596,13 +1596,15 @@ function FormKirim({
     biaya: number;
     asal?: string;
     tujuan?: string;
+    eta?: string;
   }) => void;
 }) {
   const idPrefix = `angkutan-${useId().replace(/:/g, "")}`;
   const perkiraan = perkiraanOngkir(rute?.jarakKm ?? null);
   const [transport, setTransport] = useState("");
   const [biaya, setBiaya] = useState(String(perkiraan ?? ""));
-  const [galatAngkut, setGalatAngkut] = useState(false);
+    const [galatAngkut, setGalatAngkut] = useState(false);
+    const [eta, setEta] = useState("");
 
   return (
     <form
@@ -1620,6 +1622,7 @@ function FormKirim({
           biaya: Number(biaya),
           asal: rute?.asal,
           tujuan: rute?.tujuan,
+          eta,
         });
       }}
     >
@@ -1663,6 +1666,19 @@ function FormKirim({
         </div>
       </label>
 
+      <label className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-5">
+        <span className="text-[10.5px] font-semibold leading-none text-[#161917] sm:text-[11px]">
+          Estimasi Tiba (opsional)
+        </span>
+        <input
+          type="date"
+          min={tanggalJakarta()}
+          value={eta}
+          onChange={(e) => setEta(e.target.value)}
+          className="h-9 w-full rounded-full border border-[#E5E8E3] bg-white px-3 text-[11px] font-semibold text-[#161917] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3D8B40] sm:h-10 sm:text-xs"
+        />
+      </label>
+      
       <div className="col-span-2 sm:col-span-3">
         <button
           type="submit"
