@@ -818,7 +818,7 @@ export function CariProspek({
       const r = await cariDiInternet(komoditas);
       if (r.ok) {
         setGalat("");
-        onToast?.(`Pencarian Google Maps untuk "${komoditas}" selesai.`);
+        onToast?.(`Pencarian Google Maps untuk "${komoditas}" selesai. Hasil baru dari ${r.wilayah}.`);
       } else if (r.galat.startsWith("Tidak ada calon pembeli")) {
         // Bukan kegagalan, jadi tidak ditampilkan sebagai galat.
         setGalat("");

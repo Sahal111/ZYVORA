@@ -318,9 +318,9 @@ describe("search_buyers", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("memakai lokasi profil bila admin2 kosong dan mengembalikan daftar pembeli terbaru", async () => {
-    const spy = vi.spyOn(prospek, "cariProspek").mockResolvedValueOnce({ ok: true });
+    const spy = vi.spyOn(prospek, "cariProspek").mockResolvedValueOnce({ ok: true, wilayah: "TASIKMALAYA" });
     const r = await callTool("search_buyers", { commodity: "Chili (red, curly)" }, ctx);
-    expect(spy).toHaveBeenCalledWith(FID, "TASIKMALAYA", "Chili (red, curly)");
+    expect(spy).toHaveBeenCalledWith(FID, "TASIKMALAYA", "Chili (red, curly)", true);
     expect(r).toMatchObject({
       ok: true,
       result: {
@@ -334,13 +334,13 @@ describe("search_buyers", () => {
 
   it("menerima admin2 yang dikenal dan menolak wilayah tidak dikenal sebelum memanggil Apify", async () => {
     t.markets = [{ admin1: "JAWA BARAT", admin2: "KOTA BANDUNG" }];
-    const spy = vi.spyOn(prospek, "cariProspek").mockResolvedValueOnce({ ok: true });
+    const spy = vi.spyOn(prospek, "cariProspek").mockResolvedValueOnce({ ok: true, wilayah: "KOTA BANDUNG" });
     const buruk = await callTool("search_buyers", { commodity: "Chili (red, curly)", admin2: "KABUPATEN BANDUNG" }, ctx);
     expect(buruk.ok).toBe(false);
     expect(spy).not.toHaveBeenCalled();
     const ok = await callTool("search_buyers", { commodity: "Chili (red, curly)", admin2: "KOTA BANDUNG" }, ctx);
     expect(ok).toMatchObject({ ok: true, result: { wilayah: "KOTA BANDUNG", foundNew: true } });
-    expect(spy).toHaveBeenCalledWith(FID, "KOTA BANDUNG", "Chili (red, curly)");
+    expect(spy).toHaveBeenCalledWith(FID, "KOTA BANDUNG", "Chili (red, curly)", false);
   });
 
   it("hasil kosong bukan galat; kuota/token gagal diteruskan sebagai galat", async () => {

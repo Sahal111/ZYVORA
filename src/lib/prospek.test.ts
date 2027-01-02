@@ -15,6 +15,8 @@ import {
   ubahPenawaranProspek,
   ubahStatusProspek,
 } from "./prospek";
+let daerah = ["Kota Bogor"];
+vi.mock("./wilayahCari", () => ({ wilayahCari: async () => daerah }));
 vi.mock("./panen", () => ({ cekStok: async () => null }));
 
 const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: null }) }));
@@ -35,7 +37,7 @@ afterEach(() => {
 it("menyimpan hasil Google Maps dan melewati yang tanpa nama", async () => {
   vi.stubEnv("APIFY_TOKEN", "x");
   vi.stubGlobal("fetch", async () => Response.json([{ title: "Grosir A", address: "Bogor" }, {}]));
-  expect(await cariProspek(1, "Kota Bogor", "Cabai")).toEqual({ ok: true });
+  expect(await cariProspek(1, "Kota Bogor", "Cabai")).toEqual({ ok: true, wilayah: "Kota Bogor" });
   expect(upsert).toHaveBeenCalledTimes(1);
   expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ name: "Grosir A", type: "Usaha" }), expect.anything());
 });
@@ -50,12 +52,22 @@ it("hasil Google Maps yang sudah tersimpan tidak dihitung sebagai calon baru", a
   });
 });
 
+it("pindah ke wilayah terdekat bila kosong", async () => {
+  vi.stubEnv("APIFY_TOKEN", "x");
+  daerah = ["Kota Bogor", "Kota Depok", "Kota Bandung"];
+  const fetch = vi.fn(async (_u: string, i: RequestInit) => Response.json(String(i.body).includes("Depok") ? [{ title: "Grosir Cabai" }] : []));
+  vi.stubGlobal("fetch", fetch);
+  expect(await cariProspek(1, "Kota Bogor", "Cabai Merah")).toEqual({ ok: true, wilayah: "Kota Depok" });
+  expect(fetch).toHaveBeenCalledTimes(2);
+  daerah = ["Kota Bogor"];
+});
+
 it("menggilir kata kunci pencarian", async () => {
   vi.stubEnv("APIFY_TOKEN", "x");
   const fetch = vi.fn(async (_u: string, _i: RequestInit) => Response.json([]));
   vi.stubGlobal("fetch", fetch);
-  for (jumlahCari of [1, 2, 5]) await cariProspek(1, "Kota Bogor", "Cabai");
-  expect(fetch.mock.calls.map((c) => JSON.parse(String(c[1].body)).searchStringsArray[0])).toEqual(["grosir Cabai", "pasar induk Cabai", "grosir Cabai"]);
+  for (jumlahCari of [1, 2, 5]) await cariProspek(1, "Kota Bogor", "Cabai Merah");
+  expect(fetch.mock.calls.map((c) => JSON.parse(String(c[1].body)).searchStringsArray[0])).toEqual(["grosir cabai", "pasar induk cabai", "grosir cabai"]);
   jumlahCari = 1;
 });
 

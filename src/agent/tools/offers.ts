@@ -153,7 +153,7 @@ export async function searchBuyers(
   if (input.admin2) await assertKnownOptions({ admin2List: [input.admin2] });
   const wilayah = input.admin2 || (await getFarmer(farmerId)).admin2;
   if (!wilayah) throw new Error("Lokasi petani belum diisi di profil");
-  const r = await cariProspek(farmerId, wilayah, input.commodity);
+  const r = await cariProspek(farmerId, wilayah, input.commodity, !input.admin2);
   if (!r.ok) {
     // Tidak ada hasil baru ≠ galat Apify; kembalikan daftar yang ada agar agen bisa lanjut.
     if (!r.galat.startsWith("Tidak ada calon pembeli"))
@@ -167,7 +167,7 @@ export async function searchBuyers(
     };
   }
   return {
-    wilayah,
+    wilayah: r.wilayah,
     commodity: input.commodity,
     foundNew: true,
     note: "Calon pembeli baru dari Google Maps (Apify) disimpan dengan status perlu_ditinjau (belum terverifikasi, belum tentu membeli jumlah besar).",

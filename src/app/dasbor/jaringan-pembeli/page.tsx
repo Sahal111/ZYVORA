@@ -6,6 +6,9 @@ import { requireFarmer } from "../../session";
 
 export const metadata = { title: "Jaringan Pembeli | Zyvoplan by ZYVORA" };
 
+// Pencarian pembeli bisa mencoba beberapa wilayah.
+export const maxDuration = 300;
+
 export default async function Halaman() {
     const petani = await requireFarmer();
     const [daftar, komoditas, bahan] = await Promise.all([daftarProspek(petani.id), komoditasPetani(petani.id), bahanCocok(petani.id)]);
