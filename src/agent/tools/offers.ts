@@ -259,8 +259,8 @@ async function sumberHarga(
   const cocokEstimasi = (stepRes.data ?? []).some((s) => {
     const o = (s.result as { response?: { output?: { commodity?: string; usang?: boolean; ranking?: { suggestedPrice?: number; usang?: boolean }[] } } })?.response?.output;
     const dari = String(o?.commodity ?? "").trim().toLowerCase();
-    // Data "Cabai Merah" sudah lama, jadi estimasi jenis keriting atau besar sah untuknya.
-    return (dari === komoditas || (komoditas === "cabai merah" && /^cabai merah (keriting|besar)$/.test(dari))) &&
+    // Estimasi jenis/mutu (mis. "Beras Kualitas Medium") sah untuk komoditas induknya ("Beras").
+    return (dari === komoditas || dari.startsWith(`${komoditas} `)) &&
       // Usang dinilai per kota; hasil lama tanpa tanda per kota memakai tanda keseluruhan.
       (o?.ranking ?? []).some((r) => !(r.usang ?? o?.usang) && Number(r.suggestedPrice) === input.pricePerKg);
   });

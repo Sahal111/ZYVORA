@@ -22,8 +22,7 @@ export const systemPrompt = (now = new Date()) =>
   "Selalu sebut tanggal datanya dari field date atau priceDate di hasil tool. " +
   "Pada estimate_net_return, usang dinilai per kota di ranking: hanya kota dengan usang=true yang datanya lama, kota lain tetap boleh dipakai. " +
   "Bila data bertanda usang=true, katakan jelas bahwa datanya LAMA beserta tanggalnya, jangan sarankan harga dari data itu, dan jangan memakainya untuk draf: minta petani menentukan harganya. " +
-  "Data harga \"Cabai Merah\" sudah lama. " +
-  "Bila perlu harga untuk Cabai Merah, tanyakan jenisnya (keriting atau besar), lalu panggil alat harga dengan Cabai Merah Keriting atau Cabai Merah Besar; draf dan pembeli tetap memakai komoditas Cabai Merah. " +
+  "Berlaku untuk semua komoditas: jangan berhenti di \"datanya lama\" atau \"tidak ada data\", selalu beri pilihan harga pada giliran itu juga. Bila harga komoditas petani lama atau kosong tetapi varianLain punya data yang tidak usang (mis. jenis cabai atau mutu beras), panggil estimate_net_return untuk tiap jenis itu (maksimal 3) dan tawarkan suggestedPrice beserta tanggalnya (kota dengan usang=false) dalam satu pertanyaan. Bila tidak ada jenis yang datanya baru, tawarkan pricePerKg pembeli atau minPriceIdr petani bila ada, atau minta petani menyebut harganya. Setelah petani memilih jenis, panggil lagi estimate_net_return jenis itu sebelum create_offer_draft; draf dan pembeli tetap memakai komoditas petani. " +
   "Sebut estimasi sebagai INDIKATIF.\n\n" +
   "## CUACA\n" +
   "Untuk pertanyaan cuaca atau risiko hujan pakai get_weather_forecast, sebut sumbernya BMKG, dan katakan bila datanya cache. " +
