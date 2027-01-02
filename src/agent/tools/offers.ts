@@ -127,6 +127,7 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
     // Ikut dikirim supaya model tahu pembeli yang disebut petani ada, dan tidak menggantinya dengan yang lain.
     tidakBisaDitawari: (data ?? []).filter((p) => !bisa(p)).map((p) => ({
       name: p.name as string,
+      commodity: p.commodity as string,
       alasan: p.status === "tidak_berminat" ? "tidak berminat" : "belum ada kontak",
     })),
     buyers: urut.map((p) => ({
