@@ -263,22 +263,22 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  Start([Pengguna membuka /]) --> HasSession{Cookie zy_session valid?}
-  HasSession -- Ya --> Dasbor[/dasbor]
-  HasSession -- "Tidak (atau refresh)" --> Refresh{Refresh token valid?}
-  Refresh -- Ya --> Dasbor
-  Refresh -- Tidak --> Auth["/masuk (Email/Sandi atau Google OAuth)"]
-  Auth --> Mode{Sudah punya akun?}
-  Mode -- Belum --> Daftar["Daftar (min 8 karakter, konfirmasi email opsional)"]
-  Daftar --> EmailOk{Email langsung aktif?}
-  EmailOk -- Tidak --> CekEmail["Tunggu verifikasi email Supabase"]
-  EmailOk -- Ya --> Dasbor
-  Mode -- Ya --> Masuk["Verifikasi kredensial di Supabase Auth"]
-  Masuk --> LoginOk{Berhasil?}
-  LoginOk -- Tidak --> ErrAuth["BannerNotif galat"]
-  LoginOk -- Ya --> Dasbor
-  Dasbor --> CekProf{Baris farmers lengkap?}
-  CekProf -- Belum --> Banner["Banner pengingat lengkapi /profil"]
+  Start(["Pengguna membuka /"]) --> HasSession{"Cookie zy_session valid?"}
+  HasSession -- "Ya" --> Dasbor["/dasbor"]
+  HasSession -- "Tidak (atau refresh)" --> Refresh{"Refresh token valid?"}
+  Refresh -- "Ya" --> Dasbor
+  Refresh -- "Tidak" --> Auth["/masuk (Email/Sandi atau Google OAuth)"]
+  Auth --> Mode{"Sudah punya akun?"}
+  Mode -- "Belum" --> Daftar["Daftar (min 8 karakter, konfirmasi email opsional)"]
+  Daftar --> EmailOk{"Email langsung aktif?"}
+  EmailOk -- "Tidak" --> CekEmail["Tunggu verifikasi email Supabase"]
+  EmailOk -- "Ya" --> Dasbor
+  Mode -- "Ya" --> Masuk["Verifikasi kredensial di Supabase Auth"]
+  Masuk --> LoginOk{"Berhasil?"}
+  LoginOk -- "Tidak" --> ErrAuth["BannerNotif galat"]
+  LoginOk -- "Ya" --> Dasbor
+  Dasbor --> CekProf{"Baris farmers lengkap?"}
+  CekProf -- "Belum" --> Banner["Banner pengingat lengkapi /profil"]
   Banner --> Profil["/profil (Identitas, consent_at, Lahan, Tanam, Foto)"]
   Profil --> Dasbor
 ```
@@ -287,44 +287,44 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  Input(["Perintah petani di /dasbor/ai-agent"]) --> Limit{"create_run_daily_limit\n(batas harian WIB)"}
-  Limit -- Penuh --> R429["HTTP 429: Batas harian tercapai"]
-  Limit -- Lolos --> Loop["Loop Agen (maks. 12 panggilan model)"]
+  Input(["Perintah petani di /dasbor/ai-agent"]) --> Limit{"create_run_daily_limit<br/>(batas harian WIB)"}
+  Limit -- "Penuh" --> R429["HTTP 429: Batas harian tercapai"]
+  Limit -- "Lolos" --> Loop["Loop Agen (maks. 12 panggilan model)"]
   Loop --> LLM["Gemini generateContent + 10 tool declarations"]
-  LLM --> CallTool{Ada functionCall?}
-  CallTool -- Tidak --> Done["status: completed + teks jawaban"]
-  CallTool -- Ya --> Zod{"Validasi zod +\nassertKnownOptions"}
-  Zod -- Gagal --> ToolErr["Kembalikan pesan galat tool ke LLM"] --> Loop
-  Zod -- Lolos --> Type{Jenis tool?}
-  Type -- search_buyers --> ApifyQ{"Klaim kuota RPC\n(5/hari) & bukan [Otomatis]"}
-  ApifyQ -- Lolos --> SavePros["Simpan buyer_prospects (perlu_ditinjau)"] --> Loop
-  ApifyQ -- Ditolak --> ToolErr
-  Type -- create_offer_draft --> ValidHarga{"Cek sumber harga &\ncekStok"}
-  ValidHarga -- Sah --> DraftRow["Simpan prospect_offers (persetujuan)"] --> Loop
-  ValidHarga -- Tidak --> ToolErr
-  Type -- send_offer --> CheckApp{"Ada approval\napproved/edited & hash cocok?"}
-  CheckApp -- Belum --> Stop["Buat approvals (pending)\nstatus: awaiting_approval"]
-  CheckApp -- Ya --> MarkApp["Ubah status ke disetujui\n(sent_at tetap null)"] --> Loop
-  Type -- Tool baca lain --> ReadData["DB / BMKG Cache / Fungsi Murni"] --> Loop
-  Stop --> Decide{"Keputusan petani:\nSetujui / Ubah / Tolak"}
-  Decide -- Tolak --> Rej["decide_approval_tx (rejected)"]
+  LLM --> CallTool{"Ada functionCall?"}
+  CallTool -- "Tidak" --> Done["status: completed + teks jawaban"]
+  CallTool -- "Ya" --> Zod{"Validasi zod +<br/>assertKnownOptions"}
+  Zod -- "Gagal" --> ToolErr["Kembalikan pesan galat tool ke LLM"] --> Loop
+  Zod -- "Lolos" --> Type{"Jenis tool?"}
+  Type -- "search_buyers" --> ApifyQ{"Klaim kuota RPC<br/>(5/hari) & bukan [Otomatis]"}
+  ApifyQ -- "Lolos" --> SavePros["Simpan buyer_prospects (perlu_ditinjau)"] --> Loop
+  ApifyQ -- "Ditolak" --> ToolErr
+  Type -- "create_offer_draft" --> ValidHarga{"Cek sumber harga &<br/>cekStok"}
+  ValidHarga -- "Sah" --> DraftRow["Simpan prospect_offers (persetujuan)"] --> Loop
+  ValidHarga -- "Tidak" --> ToolErr
+  Type -- "send_offer" --> CheckApp{"Ada approval<br/>approved/edited & hash cocok?"}
+  CheckApp -- "Belum" --> Stop["Buat approvals (pending)<br/>status: awaiting_approval"]
+  CheckApp -- "Ya" --> MarkApp["Ubah status ke disetujui<br/>(sent_at tetap null)"] --> Loop
+  Type -- "Tool baca lain" --> ReadData["DB / BMKG Cache / Fungsi Murni"] --> Loop
+  Stop --> Decide{"Keputusan petani:<br/>Setujui / Ubah / Tolak"}
+  Decide -- "Tolak" --> Rej["decide_approval_tx (rejected)"]
   Decide -- "Setujui / Ubah" --> ReRun["decide_approval_tx + lanjutkan runAgent"] --> Loop
-  MarkApp --> ManualSend["Petani kirim manual via WhatsApp/Email\nlalu tandai terkirim"]
+  MarkApp --> ManualSend["Petani kirim manual via WhatsApp/Email<br/>lalu tandai terkirim"]
   ManualSend --> Deal{"Sepakat?"}
-  Deal -- Ya --> StockTrigger["Trigger DB 0041 (cek stok atomik)\n+ 0044 (kurangi demand aktif)"]
+  Deal -- "Ya" --> StockTrigger["Trigger DB 0041 (cek stok atomik)<br/>+ 0044 (kurangi demand aktif)"]
 ```
 
 ### I.3 Alur Notifikasi Aktual
 
 ```mermaid
 flowchart TD
-  Event["Kejadian Aplikasi"] --> Jenis{Jenis kejadian?}
+  Event["Kejadian Aplikasi"] --> Jenis{"Jenis kejadian?"}
   Jenis -- "Aksi UI / Run AI selesai / Error" --> Toast["ToastProvider (popover=manual di Top Layer)"]
   Toast --> Tampil["Tampil in-app Obsidian (tutup otomatis / tombol x)"]
   Jenis -- "Status statis / Peringatan halaman" --> Banner["BannerNotif inline di halaman"]
   Jenis -- "Cron Agen Proaktif (08.00 WIB)" --> SmtpCheck{"SMTP_USER & SMTP_PASS terisi?"}
-  SmtpCheck -- Ya --> Email["Kirim email HTML via Gmail SMTP (nodemailer)"]
-  SmtpCheck -- Tidak --> Log["Hanya simpan run & approval di DB"]
+  SmtpCheck -- "Ya" --> Email["Kirim email HTML via Gmail SMTP (nodemailer)"]
+  SmtpCheck -- "Tidak" --> Log["Hanya simpan run & approval di DB"]
   Jenis -- "Browser Push / Service Worker" --> NA["Belum diimplementasikan"]
 ```
 
@@ -582,31 +582,31 @@ Diagram khusus alur **AI Agent** di `src/agent/runner.ts` dari instruksi petani 
 ```mermaid
 flowchart TD
   Start(["1. Petani kirim perintah (/dasbor/ai-agent atau cron)"]) --> Auth["2. Cek sesi & kepemilikan lanjutanDari"]
-  Auth --> Quota{"3. create_run_daily_limit\n(kuota harian WIB)"}
-  Quota -- Penuh --> Stop429["HTTP 429: Batas harian tercapai"]
-  Quota -- Lolos --> Replay["4. Replay memori obrolan\n(lanjutanDari maks. 6 run / 30 menit)"]
+  Auth --> Quota{"3. create_run_daily_limit<br/>(kuota harian WIB)"}
+  Quota -- "Penuh" --> Stop429["HTTP 429: Batas harian tercapai"]
+  Quota -- "Lolos" --> Replay["4. Replay memori obrolan<br/>(lanjutanDari maks. 6 run / 30 menit)"]
   Replay --> Loop["5. Loop Agen (MAX_MODEL_CALLS = 12)"]
-  Loop --> LLM["6. Gemini generateContent\n(+ fallback model 408/429/5xx/timeout 30s)"]
+  Loop --> LLM["6. Gemini generateContent<br/>(+ fallback model 408/429/5xx/timeout 30s)"]
   LLM --> Parse{"7. Ada functionCall?"}
-  Parse -- Tidak --> Final["12. Simpan status completed\n& kirim jawaban teks"]
-  Parse -- Ya --> Valid{"8. Validasi zod +\nassertKnownOptions"}
-  Valid -- Gagal --> ErrTool["Kembalikan pesan galat tool ke LLM"] --> Loop
-  Valid -- Lolos --> Route{"9. Kategori tool?"}
-  Route -- "7 tool baca\n(profil, harga, tren, pembeli, estimasi, cuaca, pesanan)" --> ExecRead["Eksekusi kueri DB / BMKG cache / pricing murni"] --> LogStep["Catat tool_result ke agent_steps\n+ stream NDJSON ke Peta 3D & UI"] --> Loop
-  Route -- "search_buyers (Apify)" --> ApifyGate{"Bukan [Otomatis] &\nclaim_prospect_search lolos?"}
-  ApifyGate -- Tidak --> ErrTool
-  ApifyGate -- Ya --> SaveP["Simpan buyer_prospects (perlu_ditinjau)\nfilter commodity saat isi phone/lat"] --> LogStep
-  Route -- "create_offer_draft" --> DraftGate{"Cek sumber harga\n(bebas tahun 1900-2100 polos) & cekStok"}
-  DraftGate -- Tidak --> ErrTool
-  DraftGate -- Ya --> SaveD["Simpan prospect_offers (persetujuan)"] --> LogStep
-  Route -- "send_offer (risiko tinggi)" --> AppGate{"10. Ada approval approved/edited\ndengan SHA-256 params_hash cocok?"}
-  AppGate -- Belum --> Wait["Buat approvals (pending)\nstatus: awaiting_approval & BERHENTI"]
-  Wait --> Human{"11. Keputusan Petani:\nSetujui / Ubah / Tolak"}
-  Human -- Tolak --> Rej["decide_approval_tx (rejected)\nrun berhenti"]
-  Human -- "Setujui / Ubah" --> PreStock{"cekStok di decideApproval()\nsebelum commit"}
-  PreStock -- Kurang --> Err409["HTTP 409 / gagal tanpa ubah status approval"]
-  PreStock -- Cukup --> Commit["decide_approval_tx -> lanjutkan Loop"] --> Loop
-  AppGate -- Ya --> Mark["Update prospect_offers -> disetujui\n(sent_at: null, tanpa kirim otomatis)"] --> LogStep
+  Parse -- "Tidak" --> Final["12. Simpan status completed<br/>& kirim jawaban teks"]
+  Parse -- "Ya" --> Valid{"8. Validasi zod +<br/>assertKnownOptions"}
+  Valid -- "Gagal" --> ErrTool["Kembalikan pesan galat tool ke LLM"] --> Loop
+  Valid -- "Lolos" --> Route{"9. Kategori tool?"}
+  Route -- "7 tool baca (profil, harga, tren, pembeli, estimasi, cuaca, pesanan)" --> ExecRead["Eksekusi kueri DB / BMKG cache / pricing murni"] --> LogStep["Catat tool_result ke agent_steps<br/>+ stream NDJSON ke Peta 3D & UI"] --> Loop
+  Route -- "search_buyers (Apify)" --> ApifyGate{"Bukan [Otomatis] &<br/>claim_prospect_search lolos?"}
+  ApifyGate -- "Tidak" --> ErrTool
+  ApifyGate -- "Ya" --> SaveP["Simpan buyer_prospects (perlu_ditinjau)<br/>filter commodity saat isi phone/lat"] --> LogStep
+  Route -- "create_offer_draft" --> DraftGate{"Cek sumber harga<br/>(bebas tahun 1900-2100 polos) & cekStok"}
+  DraftGate -- "Tidak" --> ErrTool
+  DraftGate -- "Ya" --> SaveD["Simpan prospect_offers (persetujuan)"] --> LogStep
+  Route -- "send_offer (risiko tinggi)" --> AppGate{"10. Ada approval approved/edited<br/>dengan SHA-256 params_hash cocok?"}
+  AppGate -- "Belum" --> Wait["Buat approvals (pending)<br/>status: awaiting_approval & BERHENTI"]
+  Wait --> Human{"11. Keputusan Petani:<br/>Setujui / Ubah / Tolak"}
+  Human -- "Tolak" --> Rej["decide_approval_tx (rejected)<br/>run berhenti"]
+  Human -- "Setujui / Ubah" --> PreStock{"cekStok di decideApproval()<br/>sebelum commit"}
+  PreStock -- "Kurang" --> Err409["HTTP 409 / gagal tanpa ubah status approval"]
+  PreStock -- "Cukup" --> Commit["decide_approval_tx -> lanjutkan Loop"] --> Loop
+  AppGate -- "Ya" --> Mark["Update prospect_offers -> disetujui<br/>(sent_at: null, tanpa kirim otomatis)"] --> LogStep
 ```
 
 ### Arsitektur AI Agent & Daftar 10 Tools
