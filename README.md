@@ -8,6 +8,11 @@
 
 [![Buka Aplikasi](https://img.shields.io/badge/Buka_Aplikasi_%E2%86%92-zyvoplan.vercel.app-3D8B40?style=for-the-badge&labelColor=161917)](https://zyvoplan.vercel.app)
 [![Akun Demo](https://img.shields.io/badge/Akun_Demo-Coba_Sekarang-1F2E21?style=for-the-badge&labelColor=161917)](#akun-demo)
+[![CI Tes](https://github.com/Sahal111/ZYVORA/actions/workflows/tes.yml/badge.svg)](https://github.com/Sahal111/ZYVORA/actions/workflows/tes.yml)
+
+<br/>
+
+<img src="public/readme/metrics-strip.svg" alt="Ringkasan teknis Zyvoplan: 10 Agent Tools, 21 Tabel PostgreSQL dengan RLS, 3 tingkat risiko aksi, dan 288 unit tests lulus di 35 file" width="100%" />
 
 <br/>
 
@@ -17,7 +22,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3D8B40?style=flat-square&labelColor=161917&logo=supabase&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Google-Gemini-27642A?style=flat-square&labelColor=161917&logo=googlegemini&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-peta_3D-1F2E21?style=flat-square&labelColor=161917&logo=threedotjs&logoColor=white)
-[![Tes](https://github.com/Sahal111/ZYVORA/actions/workflows/tes.yml/badge.svg)](https://github.com/Sahal111/ZYVORA/actions/workflows/tes.yml)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-27642A?style=flat-square&labelColor=161917&logo=tailwindcss&logoColor=9BE08A)
 
 <br/>
 
@@ -54,6 +59,12 @@ Aplikasi pencatatan pertanian menyimpan apa yang sudah terjadi. Zyvoplan membant
 
 Petani menulis perintah dalam bahasa Indonesia. Agen memilih *tool* yang diperlukan, mengambil data, menghitung perbandingan, lalu menyiapkan draf penawaran. Sebelum penawaran disetujui, sistem **berhenti di server** dan menunggu petani.
 
+<br/>
+
+<img src="public/readme/agent-pillars.svg" alt="Tiga pilar Zyvoplan: Penyusunan Rencana, Integrasi 10 Tool Nyata, dan Gerbang Persetujuan" width="100%" />
+
+<br/>
+
 ### Masalah yang diangkat
 
 | Permasalahan petani | Jawaban Zyvoplan |
@@ -66,12 +77,26 @@ Petani menulis perintah dalam bahasa Indonesia. Agen memilih *tool* yang diperlu
 
 ### Akun demo
 
-> [!TIP]
-> Masuk lewat [halaman masuk](https://zyvoplan.vercel.app/masuk). Akun ini dipakai bersama: mohon jangan mengubah kata sandi dan jangan memasukkan data pribadi.
-
-| Email | Kata sandi |
-|---|---|
-| `awrhel25@gmail.com` | `admin123` |
+<table>
+  <tr>
+    <td width="58%" valign="middle">
+      <p><b>Coba langsung tanpa mendaftar</b><br/>
+      Masuk lewat <a href="https://zyvoplan.vercel.app/masuk">halaman masuk</a>. Akun ini dipakai bersama: mohon jangan mengubah kata sandi dan jangan memasukkan data pribadi.</p>
+    </td>
+    <td width="42%" valign="middle">
+      <table>
+        <tr>
+          <td><b>Email</b></td>
+          <td><code>awrhel25@gmail.com</code></td>
+        </tr>
+        <tr>
+          <td><b>Kata sandi</b></td>
+          <td><code>admin123</code></td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
 
 <img src="public/readme/divider.svg" alt="" width="100%" />
 
@@ -111,27 +136,27 @@ Petani menulis perintah dalam bahasa Indonesia. Agen memilih *tool* yang diperlu
 <table>
   <tr>
     <td colspan="2">
-      <b>AI Agent</b><br/>
+      <b>AI Agent</b> — <sub>Peta 3D lahan &amp; calon pembeli, obrolan perintah, dan langkah eksekusi <i>tool</i> secara langsung.</sub><br/><br/>
       <img src="screenshots/ai-agent.png" alt="Halaman AI Agent" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <b>Dasbor</b><br/>
+      <b>Dasbor</b> — <sub>Ringkasan stok, harga, dan tindakan harian.</sub><br/><br/>
       <img src="screenshots/dasbor.png" alt="Dasbor" width="100%" />
     </td>
     <td width="50%" valign="top">
-      <b>Analisis pasar</b><br/>
+      <b>Analisis pasar</b> — <sub>Perbandingan kota, tren, lonjakan, dan estimasi bersih.</sub><br/><br/>
       <img src="screenshots/analisis-pasar.png" alt="Analisis pasar" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <b>Jaringan pembeli</b><br/>
+      <b>Jaringan pembeli</b> — <sub>Tahap Prospect → Qualified → Verified → Active.</sub><br/><br/>
       <img src="screenshots/jaringan-pembeli.png" alt="Jaringan pembeli" width="100%" />
     </td>
     <td width="50%" valign="top">
-      <b>Penawaran</b><br/>
+      <b>Penawaran</b> — <sub>Draf, persetujuan, tautan kirim, dan pencatatan hasil.</sub><br/><br/>
       <img src="screenshots/penawaran.png" alt="Penawaran" width="100%" />
     </td>
   </tr>
@@ -237,13 +262,15 @@ flowchart TD
   classDef ext fill:#F6F8F5,stroke:#8A8F86,color:#525652,stroke-width:1.5px
 ```
 
-1. **Daftar atau masuk** dengan email atau Google. Akun tanpa profil petani diarahkan ke halaman profil.
-2. **Lengkapi profil** berisi lokasi, lahan, komoditas, dan harga minimal.
-3. **Catat panen.** Hanya lot berstatus siap yang bisa ditawarkan.
-4. **Lihat harga pasar**, lalu pilih: meminta AI Agent atau mengelola pembeli sendiri.
-5. **Tinjau draf.** Petani menyetujui, mengubah harga, atau menolak.
-6. **Kirim sendiri** lewat tautan WhatsApp atau email, lalu tandai terkirim.
-7. **Catat hasil.** Balasan pembeli terjadi di luar aplikasi; kesepakatan dicatat petani, lalu dijadwalkan dan dilaporkan.
+| Tahap | Langkah petani |
+|---|---|
+| `01` | **Daftar atau masuk** dengan email atau Google. Akun tanpa profil petani diarahkan ke halaman profil. |
+| `02` | **Lengkapi profil** berisi lokasi, lahan, komoditas, dan harga minimal. |
+| `03` | **Catat panen.** Hanya lot berstatus siap yang bisa ditawarkan. |
+| `04` | **Lihat harga pasar**, lalu pilih: meminta AI Agent atau mengelola pembeli sendiri. |
+| `05` | **Tinjau draf.** Petani menyetujui, mengubah harga, atau menolak. |
+| `06` | **Kirim sendiri** lewat tautan WhatsApp atau email, lalu tandai terkirim. |
+| `07` | **Catat hasil.** Balasan pembeli terjadi di luar aplikasi; kesepakatan dicatat petani, lalu dijadwalkan dan dilaporkan. |
 
 <img src="public/readme/divider.svg" alt="" width="100%" />
 
@@ -661,33 +688,39 @@ flowchart TD
 
 ### Daftar tool
 
+<img src="public/readme/risk-gate.svg" alt="Tiga tingkat risiko tool AI Agent: low 7 tool otomatis, medium 2 tool tervalidasi, dan high 1 tool wajib izin petani dengan hash SHA-256" width="100%" />
+
+<br/>
+
 | Tool | Fungsi | Risiko |
 |---|---|---|
-| `get_farmer_profile` | Profil, lahan, stok, jadwal panen | low |
-| `get_price_snapshot` | Harga eceran terbaru per kota | low |
-| `get_price_trend` | Tren bulanan dan lonjakan | low |
-| `list_buyers` | Calon pembeli berkontak | low |
-| `estimate_net_return` | Peringkat kota menurut estimasi bersih | low |
-| `get_weather_forecast` | Prakiraan BMKG 1 sampai 3 hari | low |
-| `get_order_status` | Status pesanan yang sudah sepakat | low |
-| `search_buyers` | Cari pembeli baru lewat Apify | medium |
-| `create_offer_draft` | Simpan draf penawaran | medium |
-| `send_offer` | Setujui penawaran untuk dikirim | **high** |
+| `get_farmer_profile` | Profil, lahan, stok, jadwal panen | ![low](https://img.shields.io/badge/low-3D8B40?style=flat-square) |
+| `get_price_snapshot` | Harga eceran terbaru per kota | ![low](https://img.shields.io/badge/low-3D8B40?style=flat-square) |
+| `get_price_trend` | Tren bulanan dan lonjakan | ![low](https://img.shields.io/badge/low-3D8B40?style=flat-square) |
+| `list_buyers` | Calon pembeli berkontak | ![low](https://img.shields.io/badge/low-3D8B40?style=flat-square) |
+| `estimate_net_return` | Peringkat kota menurut estimasi bersih | ![low](https://img.shields.io/badge/low-3D8B40?style=flat-square) |
+| `get_weather_forecast` | Prakiraan BMKG 1 sampai 3 hari | ![low](https://img.shields.io/badge/low-3D8B40?style=flat-square) |
+| `get_order_status` | Status pesanan yang sudah sepakat | ![low](https://img.shields.io/badge/low-3D8B40?style=flat-square) |
+| `search_buyers` | Cari pembeli baru lewat Apify | ![medium](https://img.shields.io/badge/medium-F2A413?style=flat-square) |
+| `create_offer_draft` | Simpan draf penawaran | ![medium](https://img.shields.io/badge/medium-F2A413?style=flat-square) |
+| `send_offer` | Setujui penawaran untuk dikirim | ![HIGH](https://img.shields.io/badge/HIGH-161917?style=flat-square&labelColor=3D8B40) |
 
 > [!IMPORTANT]
 > Meski bernama `send_offer`, tool ini **tidak mengirim pesan**. Ia menandai penawaran disetujui; petani yang mengirimnya.
 
 ### Keamanan dan validasi
 
-- **Autentikasi:** Supabase Auth, token di cookie `httpOnly`, diverifikasi pada setiap permintaan.
-- **Otorisasi:** identitas petani diambil dari sesi, bukan dari input atau model. Run milik orang lain dijawab 404.
-- **RLS:** aktif di semua tabel tanpa *policy* publik. Server memakai *service role* yang melewati RLS, sehingga cek kepemilikan di kode adalah penjaga utama.
-- **Validasi:** `zod` untuk argumen tool dan isi API.
-- **Risiko dan persetujuan:** tiga tingkat risiko; `send_offer` wajib disetujui.
-- **Harga tidak boleh dikarang:** draf ditolak bila harga tidak berasal dari pesan petani, estimasi terbaru, catatan harga pembeli, atau harga minimal.
-- **Batas harian:** run agen (bawaan 20), pencarian pembeli (5), penyusunan pesan dengan AI (20).
-- **Lainnya:** cek asal permintaan pada route POST, *Content Security Policy*, dan log `agent_steps`.
-- **Rahasia:** disimpan di `.env` atau *secrets* hosting.
+| Lapisan | Implementasi |
+|---|---|
+| **Autentikasi** | Supabase Auth, token di cookie `httpOnly`, diverifikasi pada setiap permintaan. |
+| **Otorisasi** | Identitas petani diambil dari sesi, bukan dari input atau model. Run milik orang lain dijawab 404. |
+| **RLS** | Aktif di semua tabel tanpa *policy* publik. Server memakai *service role* yang melewati RLS, sehingga cek kepemilikan di kode adalah penjaga utama. |
+| **Validasi** | `zod` untuk argumen tool dan isi API. |
+| **Risiko dan persetujuan** | Tiga tingkat risiko; `send_offer` wajib disetujui. |
+| **Harga tidak boleh dikarang** | Draf ditolak bila harga tidak berasal dari pesan petani, estimasi terbaru, catatan harga pembeli, atau harga minimal. |
+| **Batas harian** | Run agen (bawaan `20`), pencarian pembeli (`5`), penyusunan pesan dengan AI (`20`). |
+| **Lainnya** | Cek asal permintaan pada route POST, *Content Security Policy*, dan log `agent_steps`. |
+| **Rahasia** | Disimpan di `.env` atau *secrets* hosting. |
 
 > [!WARNING]
 > Keterbatasan: CSP masih mengizinkan skrip *inline*, belum ada audit keamanan independen, dan uji lintas akun pada database nyata belum didokumentasikan.
@@ -713,8 +746,11 @@ flowchart TD
 
 ### Contoh skenario
 
-**Situasi:** petani di Garut memperkirakan 2 ton cabai rawit siap panen minggu depan.
+<img src="public/readme/scenario-card.svg" alt="Alur 7 langkah skenario petani Garut dengan 2 ton cabai rawit merah" width="100%" />
 
+<br/>
+
+**Situasi:** petani di Garut memperkirakan 2 ton cabai rawit siap panen minggu depan.  
 **Tujuan:** mencari peluang jual yang lebih baik.
 
 **Perintah:**
@@ -739,23 +775,23 @@ flowchart TD
 
 | Kelompok | Teknologi |
 |---|---|
-| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4, Three.js |
-| Backend | Server Actions dan Route Handlers, TypeScript, `zod`, jsPDF, generator `.xlsx` internal, Nodemailer |
-| AI / LLM | Google Gemini (`@google/genai`), loop agen buatan sendiri |
-| Database | Supabase: PostgreSQL, Auth, Storage |
-| Development | Vitest, `tsx`, GitHub Actions, Vercel (region `fra1`) |
+| **Frontend** | ![Next.js 16](https://img.shields.io/badge/Next.js-16_(App_Router)-3D8B40?style=flat-square&labelColor=161917) ![React 19](https://img.shields.io/badge/React-19-27642A?style=flat-square&labelColor=161917) ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-3D8B40?style=flat-square&labelColor=161917) ![Three.js](https://img.shields.io/badge/Three.js-Peta_3D-1F2E21?style=flat-square&labelColor=161917) |
+| **Backend** | ![Server Actions](https://img.shields.io/badge/Server_Actions_%26_Routes-Next.js-1F2E21?style=flat-square&labelColor=161917) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-27642A?style=flat-square&labelColor=161917) ![zod](https://img.shields.io/badge/zod-validasi-3D8B40?style=flat-square&labelColor=161917) `jsPDF` · generator `.xlsx` internal · `Nodemailer` |
+| **AI / LLM** | ![Google Gemini](https://img.shields.io/badge/Google_Gemini-%40google%2Fgenai-3D8B40?style=flat-square&labelColor=161917) · loop agen buatan sendiri |
+| **Database** | ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%C2%B7_Auth_%C2%B7_Storage-3D8B40?style=flat-square&labelColor=161917) |
+| **Development** | ![Vitest](https://img.shields.io/badge/Vitest-288_tests-3D8B40?style=flat-square&labelColor=161917) ![tsx](https://img.shields.io/badge/tsx-skrip-1F2E21?style=flat-square&labelColor=161917) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI_%26_Cron-27642A?style=flat-square&labelColor=161917) ![Vercel](https://img.shields.io/badge/Vercel-fra1-161917?style=flat-square&labelColor=3D8B40) |
 
 ### Integrasi eksternal
 
 | Layanan | Tujuan | Dikirim → diterima | Dipakai di | Status |
 |---|---|---|---|---|
-| Supabase | Data, akun, foto | Data pengguna ↔ data pengguna | Seluruh server | Wajib |
-| Google Gemini | Otak agen dan penyempurnaan pesan | Perintah dan hasil tool → langkah dan teks | `src/agent`, `src/lib/prospek.ts` | Butuh API key |
-| BMKG | Cuaca lahan | Kode wilayah → prakiraan (cache 3 jam) | `weather.ts` | Tanpa key |
-| Apify | Cari pembeli; impor Bapanas | Komoditas dan wilayah → usaha atau harga | `prospek.ts`, `import_bapanas.ts` | Opsional, berbayar |
-| WFP via HDX | Harga eceran bulanan | Unduhan CSV | Skrip impor, GitHub Actions | Terjadwal |
-| Gmail SMTP | Pemberitahuan agen proaktif | Email → petani | `scripts/proaktif.ts` | Opsional |
-| WhatsApp / Gmail web | Petani mengirim penawaran | Tautan berisi pesan | `src/lib/kontak.ts` | Tautan saja, bukan API |
+| **Supabase** | Data, akun, foto | Data pengguna ↔ data pengguna | Seluruh server | ![Wajib](https://img.shields.io/badge/Wajib-3D8B40?style=flat-square) |
+| **Google Gemini** | Otak agen dan penyempurnaan pesan | Perintah dan hasil tool → langkah dan teks | `src/agent`, `src/lib/prospek.ts` | ![Butuh API key](https://img.shields.io/badge/Butuh_API_key-27642A?style=flat-square) |
+| **BMKG** | Cuaca lahan | Kode wilayah → prakiraan (cache 3 jam) | `weather.ts` | ![Tanpa key](https://img.shields.io/badge/Tanpa_key-5E9E4E?style=flat-square) |
+| **Apify** | Cari pembeli; impor Bapanas | Komoditas dan wilayah → usaha atau harga | `prospek.ts`, `import_bapanas.ts` | ![Opsional](https://img.shields.io/badge/Opsional%2C_berbayar-F2A413?style=flat-square) |
+| **WFP via HDX** | Harga eceran bulanan | Unduhan CSV | Skrip impor, GitHub Actions | ![Terjadwal](https://img.shields.io/badge/Terjadwal-1F2E21?style=flat-square) |
+| **Gmail SMTP** | Pemberitahuan agen proaktif | Email → petani | `scripts/proaktif.ts` | ![Opsional](https://img.shields.io/badge/Opsional-8A8F86?style=flat-square) |
+| **WhatsApp / Gmail web** | Petani mengirim penawaran | Tautan berisi pesan | `src/lib/kontak.ts` | ![Tautan saja](https://img.shields.io/badge/Tautan_saja%2C_bukan_API-8A8F86?style=flat-square) |
 
 Keaktifan integrasi di produksi bergantung pada konfigurasi.
 
@@ -823,11 +859,11 @@ npm run build
 
 | Variabel | Kegunaan | Wajib | Contoh Nilai |
 |---|---|---|---|
-| `SUPABASE_URL` | URL proyek Supabase | Ya | `https://xxxxxxxxxxxx.supabase.co` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Secret key Supabase (server & skrip saja) | Ya | `<secret-key-supabase>` |
-| `SUPABASE_ANON_KEY` | Kunci publik/anon Supabase untuk login Auth | Ya | `<anon-key-supabase>` |
-| `GEMINI_API_KEY` | API key Google Gemini | Ya (untuk agen) | `<gemini-api-key>` |
-| `GEMINI_MODEL` | Model Gemini utama | Ya (untuk agen) | `gemini-3.1-flash-lite` |
+| `SUPABASE_URL` | URL proyek Supabase | ![Ya](https://img.shields.io/badge/Ya-3D8B40?style=flat-square) | `https://xxxxxxxxxxxx.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret key Supabase (server & skrip saja) | ![Ya](https://img.shields.io/badge/Ya-3D8B40?style=flat-square) | `<secret-key-supabase>` |
+| `SUPABASE_ANON_KEY` | Kunci publik/anon Supabase untuk login Auth | ![Ya](https://img.shields.io/badge/Ya-3D8B40?style=flat-square) | `<anon-key-supabase>` |
+| `GEMINI_API_KEY` | API key Google Gemini | ![Ya](https://img.shields.io/badge/Ya_(agen)-27642A?style=flat-square) | `<gemini-api-key>` |
+| `GEMINI_MODEL` | Model Gemini utama | ![Ya](https://img.shields.io/badge/Ya_(agen)-27642A?style=flat-square) | `gemini-3.1-flash-lite` |
 | `GEMINI_FALLBACK_MODEL` | Model cadangan saat galat sementara | Tidak | `gemini-3.5-flash-lite` |
 | `GEMINI_THINKING` | Level *thinking* (`MINIMAL`/`LOW`/`MEDIUM`/`HIGH`) | Tidak | `MINIMAL` |
 | `DAILY_RUN_LIMIT` | Batas run agen per akun per hari WIB | Tidak (bawaan `20`) | `20` |

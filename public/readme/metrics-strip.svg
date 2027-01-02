@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" width="1200" height="120" role="img" aria-label="Ringkasan teknis Zyvoplan: 10 Agent Tools, 21 Tabel PostgreSQL dengan RLS, batas 12 panggilan model, dan 288 unit tests lulus">
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="0" y="4" width="286" height="112" rx="18" fill="#161917" stroke="#3D8B40" stroke-opacity="0.35" stroke-width="1.2"/>
+    <circle cx="24" cy="28" r="4" fill="#9BE08A"/>
+    <text x="36" y="32" font-size="10.5" font-weight="700" letter-spacing="0.9" fill="#9BE08A">AGENT TOOLS</text>
+    <text x="24" y="76" font-size="38" font-weight="800" fill="#FFFFFF">10</text>
+    <text x="24" y="99" font-size="12" fill="#A7AEA6">Registry tunggal + validasi zod</text>
+
+    <rect x="304" y="4" width="286" height="112" rx="18" fill="#214E24" stroke="#5E9E4E" stroke-opacity="0.45" stroke-width="1.2"/>
+    <circle cx="328" cy="28" r="4" fill="#9BE08A"/>
+    <text x="340" y="32" font-size="10.5" font-weight="700" letter-spacing="0.9" fill="#D5F4CE">BASIS DATA</text>
+    <text x="328" y="76" font-size="38" font-weight="800" fill="#FFFFFF">21</text>
+    <text x="328" y="99" font-size="12" fill="#D5F4CE">Tabel PostgreSQL + RLS aktif</text>
+
+    <rect x="608" y="4" width="286" height="112" rx="18" fill="#161917" stroke="#F2A413" stroke-opacity="0.45" stroke-width="1.2"/>
+    <circle cx="632" cy="28" r="4" fill="#F2A413"/>
+    <text x="644" y="32" font-size="10.5" font-weight="700" letter-spacing="0.9" fill="#FCEBC2">TINGKAT RISIKO</text>
+    <text x="632" y="76" font-size="38" font-weight="800" fill="#FFFFFF">3</text>
+    <text x="632" y="99" font-size="12" fill="#A7AEA6">low · medium · high (approval)</text>
+
+    <rect x="912" y="4" width="288" height="112" rx="18" fill="#161917" stroke="#3D8B40" stroke-opacity="0.35" stroke-width="1.2"/>
+    <circle cx="936" cy="28" r="4" fill="#9BE08A"/>
+    <text x="948" y="32" font-size="10.5" font-weight="700" letter-spacing="0.9" fill="#9BE08A">AUTOMATED TESTS</text>
+    <text x="936" y="76" font-size="38" font-weight="800" fill="#FFFFFF">288</text>
+    <text x="936" y="99" font-size="12" fill="#A7AEA6">35 file uji lulus · Vitest</text>
+  </g>
+</svg>
