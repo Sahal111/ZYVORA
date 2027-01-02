@@ -26,7 +26,15 @@ export type TitikPeta = {
   lng: number;
 };
 export type DataPeta = {
-  lahan: { lat: number; lng: number; desa: string; dariProfil?: boolean }[];
+  lahan: {
+    lat: number;
+    lng: number;
+    desa: string;
+    dariProfil?: boolean;
+    lokasi?: string;
+    areaHa?: number;
+    commodities?: string[];
+  }[];
   titik: TitikPeta[];
   tanpaLokasi: number;
   tempat: string; // kabupaten/kota petani
@@ -34,10 +42,10 @@ export type DataPeta = {
 };
 
 export function PanduanPetaDropdown({
-  sumberLahan,
+  labelSumber,
   adaPerkiraan,
 }: {
-  sumberLahan: "Profil" | "BMKG";
+  labelSumber: string;
   adaPerkiraan: boolean;
 }) {
   const [buka, setBuka] = useState(false);
@@ -205,7 +213,7 @@ export function PanduanPetaDropdown({
                 className="h-1.5 w-1.5 rounded-full bg-[#3D8B40]"
                 aria-hidden="true"
               />
-              {`Lahan: ${sumberLahan}`}
+              {labelSumber}
             </span>
           </div>
 
@@ -461,14 +469,31 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
       new T.Vector3(X(t.lng), permukaan(X(t.lng), Z(t.lat)), Z(t.lat));
     const label = Object.fromEntries(TAB_PEMBELI);
     const semua: Penanda[] = [
-      ...lahan.map((l) => ({
-        pos: posisi(l),
-        jenis: "lahan" as const,
-        baris: [
-          l.dariProfil ? `Lahan Anda: ${l.desa}` : `Lahan Anda: Desa ${huruf(l.desa)}`,
-          l.dariProfil ? "Koordinat yang Anda isi di Profil." : "Titik desa menurut BMKG, bukan titik petak lahan.",
-        ],
-      })),
+      ...lahan.map((l) =>
+        l.dariProfil
+          ? {
+              pos: posisi(l),
+              jenis: "lahan" as const,
+              baris: [
+                `Lahan: ${l.desa}`,
+                ...(l.lokasi ? [l.lokasi] : []),
+                ...(l.areaHa
+                  ? [
+                      `Luas: ${l.areaHa} ha${l.commodities?.length ? ` · ${l.commodities.join(", ")}` : ""}`,
+                    ]
+                  : []),
+                "Koordinat petak lahan dari Profil.",
+              ],
+            }
+          : {
+              pos: posisi(l),
+              jenis: "lokasi" as const,
+              baris: [
+                `Lokasi Anda: Desa ${huruf(l.desa)}`,
+                "Alamat domisili menurut BMKG, bukan titik petak lahan.",
+              ],
+            },
+      ),
       ...data.titik.map((t) => ({
         pos: posisi(t),
         jenis: t.tahap,
@@ -551,7 +576,9 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
       const nextPos = kamera.position.clone().add(geser).lerp(nextTarget, 0.45);
       terbangKe(nextPos, nextTarget);
     });
-    const lapisNama = buatNama(nama.current!, kamera, permukaan, lahan[0] && [data.tempat, lahan[0].lng, lahan[0].lat]);
+    // ponytail: label data.tempat (domisili) hanya menempel ke pin lokasi domisili, bukan petak lahan pertama
+    const titikLokasi = lahan.find((l) => !l.dariProfil);
+    const lapisNama = buatNama(nama.current!, kamera, permukaan, titikLokasi && [data.tempat, titikLokasi.lng, titikLokasi.lat]);
     const zoom = (f: number) => {
       const baseTarget = tujuanKamera ? tujuanKamera.target.clone() : kendali.target.clone();
       const basePos = tujuanKamera ? tujuanKamera.pos.clone() : kamera.position.clone();
@@ -562,7 +589,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
     };
     atur.current = {
       tab: (t) => {
-        lapisPeniti.saring((p) => p.jenis === "lahan" || (kini.current !== DIAM && masukTab({ tahap: p.jenis, riwayat: !!p.riwayat }, t)));
+        lapisPeniti.saring((p) => p.jenis === "lahan" || p.jenis === "lokasi" || (kini.current !== DIAM && masukTab({ tahap: p.jenis, riwayat: !!p.riwayat }, t)));
         berubah = true;
       },
       zoom,

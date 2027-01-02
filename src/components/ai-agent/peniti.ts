@@ -2,8 +2,8 @@
 import type * as T from "three";
 import type { Tahap } from "@/lib/matching";
 
-export const WARNA: Record<string, string> = { lahan: "#4F46E5", prospect: "#64748B", qualified: "#2563EB", verified: "#7C3AED", active: "#2E9E1F", riwayat: "#D98E04", tidak_aktif: "#B3261E" };
-export type Penanda = { pos: T.Vector3; jenis: Tahap | "lahan"; riwayat?: boolean; baris: string[] };
+export const WARNA: Record<string, string> = { lahan: "#27642A", lokasi: "#4F46E5", prospect: "#64748B", qualified: "#2563EB", verified: "#7C3AED", active: "#2E9E1F", riwayat: "#D98E04", tidak_aktif: "#B3261E" };
+export type Penanda = { pos: T.Vector3; jenis: Tahap | "lahan" | "lokasi"; riwayat?: boolean; baris: string[] };
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -24,8 +24,8 @@ export function buatPeniti(wadah: HTMLElement, semua: Penanda[], kamera: T.Camer
       const v = p.pos.clone().project(kamera);
       const x = ((v.x + 1) / 2) * lebar, y = ((1 - v.y) / 2) * tinggi;
       if (v.z > 1 || x < -40 || x > lebar + 40 || y < -40 || y > tinggi + 60) continue;
-      const lahan = p.jenis === "lahan";
-      const g = grup.find((g) => g.lahan === lahan && Math.hypot(g.x - x, g.y - y) < 46);
+      const lahan = p.jenis === "lahan" || p.jenis === "lokasi";
+      const g = grup.find((g) => g.lahan === lahan && (!lahan || g.isi[0].jenis === p.jenis) && Math.hypot(g.x - x, g.y - y) < 46);
       if (g) g.isi.push(p);
       else grup.push({ x, y, isi: [p], lahan });
     }
@@ -67,11 +67,19 @@ export function buatPeniti(wadah: HTMLElement, semua: Penanda[], kamera: T.Camer
           ikon.setAttribute("stroke-linecap", "round");
           ikon.setAttribute("stroke-linejoin", "round");
           ikon.setAttribute("aria-hidden", "true");
-          const p1 = document.createElementNS(NS, "path");
-          p1.setAttribute("d", "m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z");
-          const p2 = document.createElementNS(NS, "polyline");
-          p2.setAttribute("points", "9 22 9 13 15 13 15 22");
-          ikon.append(p1, p2);
+          if (jenis === "lahan") {
+            const p1 = document.createElementNS(NS, "path");
+            p1.setAttribute("d", "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z");
+            const p2 = document.createElementNS(NS, "path");
+            p2.setAttribute("d", "M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12");
+            ikon.append(p1, p2);
+          } else {
+            const p1 = document.createElementNS(NS, "path");
+            p1.setAttribute("d", "m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z");
+            const p2 = document.createElementNS(NS, "polyline");
+            p2.setAttribute("points", "9 22 9 13 15 13 15 22");
+            ikon.append(p1, p2);
+          }
           t.append(ikon);
         } else {
           // textContent: nama usaha berasal dari luar

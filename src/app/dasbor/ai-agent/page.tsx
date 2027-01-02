@@ -86,11 +86,23 @@ export default async function Halaman() {
   });
   const stok = Object.fromEntries(profil.crops.map((c) => [c.commodity, c.stokSiapJualKg]));
   const ditawarkan = Object.fromEntries(sedangDitawarkan(prospek.flatMap((p) => p.prospect_offers)));
-  // Koordinat yang diisi petani di profil lebih tepat daripada titik desa BMKG.
+  // Pisahkan koordinat petak lahan dari Profil dan titik alamat domisili dari BMKG.
   const petak = profil.lands.flatMap((l) => {
     const t = titikDariKoordinat(l.coords);
-    return t ? [{ ...t, desa: l.name, dariProfil: true }] : [];
+    return t
+      ? [
+          {
+            ...t,
+            desa: l.name,
+            lokasi: l.location,
+            areaHa: l.areaHa,
+            commodities: l.commodities,
+            dariProfil: true,
+          },
+        ]
+      : [];
   });
-  const lahan = petak.length ? petak : cuaca?.point ? [cuaca.point] : [];
+  const lokasi = cuaca?.point ? [{ ...cuaca.point, dariProfil: false }] : [];
+  const lahan = [...petak, ...lokasi];
   return <AiAgent riwayat={obrolan} runMenunggu={menunggu.data?.id ?? null} kota={huruf(petani.admin2)} cuaca={ringkasCuaca(cuaca)} saran={saran} stok={stok} ditawarkan={ditawarkan} peta={{ lahan, titik, tanpaLokasi: prospek.length - titik.length, tempat: huruf(petani.admin2), kota: kotaPasar }} />;
 }

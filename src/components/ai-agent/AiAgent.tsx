@@ -630,7 +630,14 @@ export function AiAgent({
                   <span>{fase.label}</span>
                 </span>
                 <PanduanPetaDropdown
-                  sumberLahan={peta.lahan[0]?.dariProfil ? "Profil" : "BMKG"}
+                  labelSumber={
+                    peta.lahan.some((l) => l.dariProfil) &&
+                    peta.lahan.some((l) => !l.dariProfil)
+                      ? "Lahan: Profil · Lokasi: BMKG"
+                      : peta.lahan.some((l) => l.dariProfil)
+                        ? "Lahan: Profil"
+                        : "Lokasi: BMKG"
+                  }
                   adaPerkiraan={peta.titik.some((t) => t.perkiraan)}
                 />
               </div>

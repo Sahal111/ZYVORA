@@ -859,7 +859,7 @@ export function CariProspek({
                 Temukan Prospek Baru lewat Google Maps
               </span>
             </p>
-            <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#525652] [text-wrap:balance]">
+            <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#525652]">
               {pilihan.length > 0 ? (
                 <>
                   <span className="sm:hidden">
@@ -871,99 +871,95 @@ export function CariProspek({
                   </span>
                 </>
               ) : (
-                "Isi daftar komoditas di halaman Profil terlebih dahulu agar dapat mencari prospek."
+                "Tambahkan komoditas di halaman Profil untuk mulai mencari prospek di Google Maps."
               )}
             </p>
           </div>
         </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            cari();
-          }}
-          className="flex w-full shrink-0 items-center gap-2 @[780px]:w-auto @[780px]:min-w-[380px]"
-        >
-          <div className="min-w-0 flex-1 sm:min-w-[210px]">
-            <DropdownPil
-              id="prospect-commodity"
-              ariaLabel="Pilih komoditas untuk dicari di Google Maps"
-              popoverTitle="Komoditas Prospek"
-              badgeText={`${pilihan.length} Pilihan`}
-              options={opsi}
-              value={komoditas}
-              onChange={(val) => {
-                setKomoditas(val);
-                setGalat("");
-              }}
-              placeholder={
-                pilihan.length ? "Pilih komoditas" : "Isi komoditas di Profil"
-              }
-              disabled={pilihan.length === 0 || sibuk}
-              popoverWidthClass="w-full sm:w-60"
-              leadingIcon={
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-                </svg>
-              }
-            />
-          </div>
-
-          <button
-            type="submit"
-            id="search-google-maps-btn"
-            disabled={sibuk || !komoditas}
-            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] px-4 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(22,25,23,0.08)] transition-colors hover:bg-[#1F2E21] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="shrink-0"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <span>
-              {sibuk ? (
-                "Mencari…"
-              ) : (
-                <>
-                  Cari<span className="hidden sm:inline"> di Google Maps</span>
-                </>
-              )}
-            </span>
-          </button>
-        </form>
-      </div>
-
-      {pilihan.length === 0 && (
-        <p className="m-0 text-[11px] text-[#525652]">
-          Belum ada komoditas di akun Anda.{" "}
+        {pilihan.length === 0 ? (
           <a
             href="/profil"
-            className="font-semibold text-[#27642A] hover:underline"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start whitespace-nowrap rounded-full bg-[#161917] px-4 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(22,25,23,0.08)] transition-colors hover:bg-[#1F2E21] @[780px]:self-center"
           >
-            Tambah di Profil →
+            <span>Tambah di Profil</span>
+            <span aria-hidden="true">→</span>
           </a>
-        </p>
-      )}
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              cari();
+            }}
+            className="flex w-full shrink-0 items-center gap-2 @[780px]:w-auto @[780px]:min-w-[380px]"
+          >
+            <div className="min-w-0 flex-1 sm:min-w-[210px]">
+              <DropdownPil
+                id="prospect-commodity"
+                ariaLabel="Pilih komoditas untuk dicari di Google Maps"
+                popoverTitle="Komoditas Prospek"
+                badgeText={`${pilihan.length} Pilihan`}
+                options={opsi}
+                value={komoditas}
+                onChange={(val) => {
+                  setKomoditas(val);
+                  setGalat("");
+                }}
+                placeholder="Pilih komoditas"
+                disabled={sibuk}
+                popoverWidthClass="w-full sm:w-60"
+                leadingIcon={
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                  </svg>
+                }
+              />
+            </div>
+
+            <button
+              type="submit"
+              id="search-google-maps-btn"
+              disabled={sibuk || !komoditas}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#161917] px-4 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(22,25,23,0.08)] transition-colors hover:bg-[#1F2E21] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="shrink-0"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <span>
+                {sibuk ? (
+                  "Mencari…"
+                ) : (
+                  <>
+                    Cari<span className="hidden sm:inline"> di Google Maps</span>
+                  </>
+                )}
+              </span>
+            </button>
+          </form>
+        )}
+      </div>
 
       {galat && (
         <BannerNotif varian="galat" ringkas>
