@@ -178,6 +178,10 @@ describe("komoditas dan profil dinamis (DEC-039)", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toMatch(/tidak dikenal.*Chili \(red, curly\)/);
   });
+  it("beda huruf besar/kecil tetap diterima", async () => {
+    const r = await callTool("get_price_snapshot", { commodity: " shallot ", admin2List: ["KOTA BANDUNG"] });
+    expect(r).toMatchObject({ ok: true });
+  });
   it("komoditas lain yang punya data harga diterima", async () => {
     const r = await callTool("get_price_snapshot", {
       commodity: "Shallot",

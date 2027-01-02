@@ -21,10 +21,14 @@ export async function assertKnownOptions(args: unknown) {
   const a = (args ?? {}) as { commodity?: unknown; admin2List?: unknown };
   if (typeof a.commodity === "string") {
     const ok = await knownCommodities();
-    if (!ok.includes(a.commodity))
+    // Model sering menulis huruf kecil; pakai ejaan database supaya query tool tetap cocok.
+    const nama = a.commodity.trim().toLowerCase();
+    const sah = ok.find((k) => k.toLowerCase() === nama);
+    if (!sah)
       throw new Error(
         `Komoditas "${a.commodity}" tidak dikenal. Pilihan: ${show(ok)}`,
       );
+    a.commodity = sah;
   }
   if (Array.isArray(a.admin2List)) {
     const ok = await knownRegions();
