@@ -91,18 +91,21 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
   const urut = semua.map((p) => ({ ...p, cocok: bahan && cocokkan(p, bahan.stok, bahan.lahan) })).sort(urutCocok);
   // Riwayat obrolan hanya berupa teks, jadi offerId draf yang belum disetujui diambil lewat sini.
   const runIds = runId ? [runId, ...(await runSebelumnya(runId))] : [];
-  const draf = runIds.length
-    ? await getSupabase()
-        .from("prospect_offers")
-        .select("id,prospect_id,commodity,volume_kg,price_per_kg,status")
-        .eq("farmer_id", farmerId)
-        // "disetujui" ikut: tanpa itu model mengira drafnya hilang saat petani bilang "kirim".
-        .in("status", ["persetujuan", "disetujui"])
-        .eq("is_current", true)
-        .in("run_id", runIds)
-    : { data: [], error: null };
+  const draf = await getSupabase()
+    .from("prospect_offers")
+    .select("id,prospect_id,commodity,volume_kg,price_per_kg,status,run_id")
+    .eq("farmer_id", farmerId)
+    // "disetujui" ikut: tanpa itu model mengira drafnya hilang saat petani bilang "kirim".
+    .in("status", ["persetujuan", "disetujui"])
+    .eq("is_current", true);
   if (draf.error) throw new Error(draf.error.message);
   return {
+    // Semua draf, dari obrolan mana pun atau halaman Penawaran. Tanpa offerId: hanya untuk menjawab pertanyaan.
+    semuaDrafBelumTerkirim: (draf.data ?? []).map((d) => ({
+      pembeli: (data ?? []).find((p) => p.id === d.prospect_id)?.name ?? null,
+      commodity: d.commodity, volumeKg: Number(d.volume_kg), pricePerKg: Number(d.price_per_kg),
+      status: d.status === "persetujuan" ? "menunggu persetujuan" : "disetujui, belum dikirim",
+    })),
     // Ikut dikirim supaya model tahu pembeli yang disebut petani ada, dan tidak menggantinya dengan yang lain.
     tidakBisaDitawari: (data ?? []).filter((p) => !bisa(p)).map((p) => ({
       name: p.name as string,
@@ -120,7 +123,7 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
       ...kebutuhan(p),
       tahap: p.tahap,
       drafObrolanIni: (draf.data ?? [])
-        .filter((d) => d.prospect_id === p.id)
+        .filter((d) => d.prospect_id === p.id && runIds.includes(d.run_id))
         .map((d) => ({ offerId: Number(d.id), status: d.status, commodity: d.commodity, volumeKg: Number(d.volume_kg), pricePerKg: Number(d.price_per_kg) })),
       kebutuhanTerkonfirmasi: !!p.cocok,
       // Permintaan terkonfirmasi menggantikan catatan lama.
