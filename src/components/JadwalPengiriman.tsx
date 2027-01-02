@@ -1,8 +1,10 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -14,6 +16,7 @@ import {
   geserBulan,
   hitungKpi,
   kirimPesanan,
+  labelTanggal,
   perbaruiTahapanPersiapan,
   selesaikanPengiriman,
   tandaiTiba,
@@ -332,10 +335,10 @@ function PillDropdown({
         aria-controls={`${idPrefix}-popover`}
         aria-label={ariaLabel}
         onClick={() => setBuka((v) => !v)}
-        className={`group inline-flex cursor-pointer items-center justify-between gap-1.5 rounded-full border bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all ${
+        className={`group inline-flex h-8 cursor-pointer items-center justify-between gap-2 rounded-full border bg-white pl-1.5 pr-3 text-xs font-semibold text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3D8B40]/30 ${
           buka
-            ? "border-[#161917]/40"
-            : "border-[#E5E8E3] hover:border-[#161917]/35"
+            ? "border-[#27642A]/50 ring-2 ring-[#3D8B40]/10"
+            : "border-[#E5E8E3] hover:border-[#161917]/30"
         } ${fullWidthMobile ? "w-full sm:w-auto" : ""}`}
       >
         <span className="flex min-w-0 items-center gap-1.5">
@@ -359,7 +362,7 @@ function PillDropdown({
           )}
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-[#525652] transition-transform duration-200 group-hover:text-[#161917] ${buka ? "rotate-180" : ""}`}
+          className={`h-3.5 w-3.5 shrink-0 text-[#525652] transition-transform duration-200 group-hover:text-[#161917] ${buka ? "rotate-180 text-[#161917]" : ""}`}
         />
       </button>
 
@@ -368,7 +371,7 @@ function PillDropdown({
           id={`${idPrefix}-popover`}
           role="listbox"
           aria-label={ariaLabel}
-          className={`dasbor-drawer-enter absolute top-full z-40 mt-1.5 w-60 max-w-[calc(100vw-2.5rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)] ${
+          className={`dasbor-drawer-enter absolute top-full z-50 mt-2 w-60 max-w-[calc(100vw-2.5rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-2 shadow-[0_18px_40px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)] ${
             fullWidthMobile
               ? "left-0 w-full sm:left-auto sm:right-0 sm:w-60"
               : align === "left"
@@ -376,11 +379,11 @@ function PillDropdown({
                 : "right-0"
           }`}
         >
-          <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#E5E8E3] px-1 pb-1.5">
+          <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-[#E5E8E3]/80 px-1.5 pb-2">
             <span className="font-rubik text-[11px] font-bold text-[#161917]">
               {title}
             </span>
-            <span className="inline-flex items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-1.5 py-0.5 text-[10px] font-semibold text-[#525652]">
+            <span className="inline-flex items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2 py-0.5 text-[10px] font-semibold text-[#525652]">
               {badgeText}
             </span>
           </div>
@@ -397,7 +400,7 @@ function PillDropdown({
                     onChange(opsi.value);
                     setBuka(false);
                   }}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors ${
                     isSel
                       ? "bg-[#161917] font-semibold text-white"
                       : "font-medium text-[#161917] hover:bg-[#F6F8F5]"
@@ -405,7 +408,7 @@ function PillDropdown({
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#3D8B40]" : (opsi.dot ?? "bg-[#858585]")}`}
+                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#9BE08A]" : (opsi.dot ?? "bg-[#858585]")}`}
                       aria-hidden="true"
                     />
                     <span className="truncate">{opsi.label}</span>
@@ -427,7 +430,7 @@ function PillDropdown({
                         n="check"
                         size={13}
                         strokeWidth={2.6}
-                        className="shrink-0 text-[#3D8B40]"
+                        className="shrink-0 text-[#9BE08A]"
                       />
                     )}
                   </span>
@@ -556,7 +559,7 @@ function BulanTahunPicker({
                     <span>{label}</span>
                     {ada && (
                       <span
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3D8B40]"
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${isSel ? "bg-[#9BE08A]" : "bg-[#3D8B40]"}`}
                         aria-hidden="true"
                       />
                     )}
@@ -619,7 +622,7 @@ function BulanTahunPicker({
                     <span>{t}</span>
                     {ada && (
                       <span
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3D8B40]"
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${isSel ? "bg-[#9BE08A]" : "bg-[#3D8B40]"}`}
                         aria-hidden="true"
                       />
                     )}
@@ -1477,6 +1480,16 @@ function AngkutanDropdown({
     };
   }, [buka]);
 
+  const [openUp, setOpenUp] = useState(false);
+
+  useLayoutEffect(() => {
+    if (!buka) return;
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const ruangBawah = window.innerHeight - rect.bottom;
+    setOpenUp(ruangBawah < 232 && rect.top > ruangBawah);
+  }, [buka]);
+
   return (
     <div
       ref={rootRef}
@@ -1492,24 +1505,24 @@ function AngkutanDropdown({
         aria-label="Angkutan"
         aria-invalid={invalid || undefined}
         onClick={() => setBuka((v) => !v)}
-        className={`group inline-flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-full border bg-white pl-2 pr-3 text-left text-[11px] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3D8B40] sm:h-10 sm:text-xs ${
+        className={`group inline-flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-full border bg-white pl-2 pr-3 text-left text-xs shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3D8B40]/30 ${
           invalid
             ? "border-[#B3261E]/60"
             : buka
-              ? "border-[#161917]/40"
-              : "border-[#E5E8E3] hover:border-[#161917]/35"
+              ? "border-[#27642A]/50 ring-2 ring-[#3D8B40]/10"
+              : "border-[#E5E8E3] hover:border-[#161917]/30"
         }`}
       >
         <span className="flex min-w-0 items-center gap-2">
           <span
-            className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
               buka
                 ? "border-[#161917] bg-[#161917] text-white"
                 : "border-[#E5E8E3]/80 bg-[#F6F8F5] text-[#161917] group-hover:border-[#161917] group-hover:bg-[#161917] group-hover:text-white"
             }`}
             aria-hidden="true"
           >
-            <I n="truck" size={10} strokeWidth={2.2} />
+            <I n="truck" size={11} strokeWidth={2.2} />
           </span>
           <span
             className={`truncate whitespace-nowrap ${
@@ -1522,7 +1535,7 @@ function AngkutanDropdown({
           </span>
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-[#525652] transition-transform duration-200 group-hover:text-[#161917] ${buka ? "rotate-180" : ""}`}
+          className={`h-3.5 w-3.5 shrink-0 text-[#525652] transition-transform duration-200 group-hover:text-[#161917] ${buka ? "rotate-180 text-[#161917]" : ""}`}
         />
       </button>
 
@@ -1531,13 +1544,15 @@ function AngkutanDropdown({
           id={`${idPrefix}-popover`}
           role="listbox"
           aria-label="Pilih angkutan"
-          className="dasbor-drawer-enter absolute left-0 top-full z-50 mt-1.5 w-[230px] max-w-[calc(100vw-3rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-2 shadow-[0_16px_36px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)] sm:w-full sm:min-w-[240px]"
+          className={`dasbor-drawer-enter absolute left-0 z-50 w-full min-w-[220px] max-w-[calc(100vw-3rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-2 shadow-[0_18px_40px_rgba(22,25,23,0.14),0_2px_8px_rgba(22,25,23,0.04)] ${
+            openUp ? "bottom-full mb-2" : "top-full mt-2"
+          }`}
         >
-          <div className="mb-1 flex items-center justify-between gap-2 border-b border-[#E5E8E3] px-1 pb-1.5">
+          <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-[#E5E8E3]/80 px-1.5 pb-2">
             <span className="font-rubik text-[11px] font-bold text-[#161917]">
               Pilih Angkutan
             </span>
-            <span className="inline-flex items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-1.5 py-0.5 text-[10px] font-semibold text-[#525652]">
+            <span className="inline-flex items-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2 py-0.5 text-[10px] font-semibold text-[#525652]">
               {`${ANGKUT.length} Opsi`}
             </span>
           </div>
@@ -1555,25 +1570,19 @@ function AngkutanDropdown({
                     setBuka(false);
                     btnRef.current?.focus();
                   }}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
                     isSel
                       ? "bg-[#161917] font-semibold text-white"
                       : "font-medium text-[#161917] hover:bg-[#F6F8F5]"
                   }`}
                 >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${isSel ? "bg-[#3D8B40]" : "bg-[#858585]"}`}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{a}</span>
-                  </span>
+                  <span className="truncate">{a}</span>
                   {isSel && (
                     <I
                       n="check"
                       size={13}
                       strokeWidth={2.6}
-                      className="shrink-0 text-[#3D8B40]"
+                      className="shrink-0 text-[#9BE08A]"
                     />
                   )}
                 </button>
@@ -1581,6 +1590,316 @@ function AngkutanDropdown({
             })}
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+const HARI_ETA = ["Sn", "Sl", "Rb", "Km", "Jm", "Sb", "Mg"];
+
+function DatePickerEta({
+  idPrefix,
+  minIso,
+  value,
+  onChange,
+}: {
+  idPrefix: string;
+  minIso: string;
+  value: string;
+  onChange: (iso: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [viewYm, setViewYm] = useState(() => (value || minIso).slice(0, 7));
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+
+  const hitungPosisi = useCallback(() => {
+    const tr = wrapRef.current?.getBoundingClientRect();
+    const pop = popRef.current;
+    if (!tr || !pop) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pw = pop.offsetWidth || 288;
+    const ph = pop.offsetHeight || 312;
+    const margin = 12;
+    if (vw < 480) {
+      setPos({
+        left: Math.max(margin, (vw - pw) / 2),
+        top: Math.max(margin, (vh - ph) / 2),
+      });
+      return;
+    }
+    const left = Math.min(Math.max(margin, tr.left), vw - pw - margin);
+    const ruangBawah = vh - tr.bottom - margin;
+    const ruangAtas = tr.top - margin;
+    const top =
+      ruangBawah >= ph + 8 || ruangBawah >= ruangAtas
+        ? Math.min(tr.bottom + 8, vh - ph - margin)
+        : Math.max(margin, tr.top - ph - 8);
+    setPos({ left, top });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPos(null);
+      return;
+    }
+    setViewYm((value || minIso).slice(0, 7));
+  }, [open, value, minIso]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    hitungPosisi();
+    window.addEventListener("resize", hitungPosisi);
+    window.addEventListener("scroll", hitungPosisi, true);
+    return () => {
+      window.removeEventListener("resize", hitungPosisi);
+      window.removeEventListener("scroll", hitungPosisi, true);
+    };
+  }, [open, viewYm, hitungPosisi]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        !wrapRef.current?.contains(target) &&
+        !popRef.current?.contains(target)
+      ) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        btnRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [open]);
+
+  const [y, m] = viewYm.split("-").map(Number);
+  const firstWeekdayUtc = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const mondayOffset = (firstWeekdayUtc + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const prevDisabled = viewYm <= minIso.slice(0, 7);
+
+  const pilih = (iso: string) => {
+    onChange(iso);
+    setOpen(false);
+    btnRef.current?.focus();
+  };
+
+  return (
+    <div ref={wrapRef} className="relative w-full min-w-0">
+      <div
+        className={`group flex h-10 w-full items-center justify-between gap-1 rounded-full border bg-white pl-2 pr-3 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all ${
+          open
+            ? "border-[#27642A]/50 ring-2 ring-[#3D8B40]/10"
+            : "border-[#E5E8E3] hover:border-[#161917]/30"
+        }`}
+      >
+        <button
+          ref={btnRef}
+          type="button"
+          id={`${idPrefix}-btn`}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={`${idPrefix}-popover`}
+          aria-label="Estimasi tiba"
+          onClick={() => setOpen((v) => !v)}
+          className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-xs focus:outline-none"
+        >
+          <span
+            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
+              open
+                ? "border-[#161917] bg-[#161917] text-white"
+                : "border-[#E5E8E3]/80 bg-[#F6F8F5] text-[#161917] group-hover:border-[#161917] group-hover:bg-[#161917] group-hover:text-white"
+            }`}
+            aria-hidden="true"
+          >
+            <I n="calendar" size={11} strokeWidth={2.1} />
+          </span>
+          <span
+            className={`truncate whitespace-nowrap tabular-nums ${
+              value
+                ? "font-semibold text-[#161917]"
+                : "font-medium text-[#858585]"
+            }`}
+          >
+            {value ? labelTanggal(value, true) : "Pilih tanggal"}
+          </span>
+        </button>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {value && (
+            <button
+              type="button"
+              aria-label="Hapus tanggal"
+              onClick={() => onChange("")}
+              className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[#858585] transition-colors hover:bg-[#F6F8F5] hover:text-[#161917]"
+            >
+              <I n="x" size={11} strokeWidth={2.4} />
+            </button>
+          )}
+          <ChevronDown
+            className={`pointer-events-none h-3.5 w-3.5 shrink-0 text-[#525652] transition-transform duration-200 group-hover:text-[#161917] ${open ? "rotate-180 text-[#161917]" : ""}`}
+          />
+        </div>
+      </div>
+
+      {open && (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[70] bg-[#161917]/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none"
+          />
+          <div
+            ref={popRef}
+            id={`${idPrefix}-popover`}
+            role="dialog"
+            aria-label="Pilih estimasi tiba"
+            style={
+              pos
+                ? { top: pos.top, left: pos.left, visibility: "visible" }
+                : { top: 0, left: 0, visibility: "hidden" }
+            }
+            className="fixed z-[80] w-[288px] max-w-[calc(100vw-1.5rem)] rounded-[20px] border border-[#E5E8E3] bg-white p-3.5 shadow-[0_20px_48px_rgba(22,25,23,0.18),0_4px_12px_rgba(22,25,23,0.06)]"
+          >
+            <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#E5E8E3]/80 pb-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EBF5E9] text-[#27642A]"
+                  aria-hidden="true"
+                >
+                  <I n="calendar" size={14} strokeWidth={2.1} />
+                </span>
+                <div className="min-w-0">
+                  <p className="m-0 text-[10px] font-semibold uppercase leading-tight tracking-wider text-[#525652]">
+                    Estimasi Tiba
+                  </p>
+                  <p className="m-0 mt-0.5 truncate font-rubik text-sm font-bold leading-tight text-[#161917]">
+                    {`${NAMA_BULAN[m - 1]} ${y}`}
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Bulan sebelumnya"
+                  disabled={prevDisabled}
+                  onClick={() => setViewYm((cur) => geserBulan(cur, -1))}
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917] transition-colors hover:bg-[#161917] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <I n="chevronLeft" size={12} strokeWidth={2.2} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Bulan berikutnya"
+                  onClick={() => setViewYm((cur) => geserBulan(cur, 1))}
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917] transition-colors hover:bg-[#161917] hover:text-white"
+                >
+                  <I n="chevronRight" size={12} strokeWidth={2.2} />
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-[16px] border border-[#E5E8E3]/80 bg-[#F6F8F5]/70 p-2.5">
+              <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
+                {HARI_ETA.map((h) => (
+                  <span key={h}>{h}</span>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
+                {Array.from({ length: mondayOffset }).map((_, i) => (
+                  <span key={`empty-${i}`} aria-hidden="true" />
+                ))}
+                {Array.from({ length: daysInMonth }).map((_, i) => {
+                  const day = i + 1;
+                  const iso = `${viewYm}-${String(day).padStart(2, "0")}`;
+                  const isPast = iso < minIso;
+                  const isSelected = iso === value;
+                  const isToday = iso === minIso;
+                  const base =
+                    "inline-flex h-8 w-8 items-center justify-center rounded-full text-xs transition-all ";
+                  if (isPast) {
+                    return (
+                      <button
+                        key={iso}
+                        type="button"
+                        disabled
+                        className={`${base}cursor-not-allowed text-[#525652]/30`}
+                      >
+                        {day}
+                      </button>
+                    );
+                  }
+                  if (isSelected) {
+                    return (
+                      <button
+                        key={iso}
+                        type="button"
+                        onClick={() => pilih(iso)}
+                        className={`${base}cursor-pointer bg-[#3D8B40] font-semibold text-white shadow-[0_2px_6px_rgba(61,139,64,0.3)]`}
+                      >
+                        {day}
+                      </button>
+                    );
+                  }
+                  if (isToday) {
+                    return (
+                      <button
+                        key={iso}
+                        type="button"
+                        onClick={() => pilih(iso)}
+                        className={`${base}cursor-pointer bg-[#EBF5E9] font-semibold text-[#27642A] ring-1 ring-inset ring-[#3D8B40]/30 hover:bg-[#3D8B40]/15`}
+                      >
+                        {day}
+                      </button>
+                    );
+                  }
+                  return (
+                    <button
+                      key={iso}
+                      type="button"
+                      onClick={() => pilih(iso)}
+                      className={`${base}cursor-pointer font-medium text-[#161917] hover:bg-white hover:text-[#27642A] hover:shadow-sm`}
+                    >
+                      {day}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#E5E8E3]/80 pt-2.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => pilih("")}
+                className="cursor-pointer font-medium text-[#525652] transition-colors hover:text-[#161917]"
+              >
+                Kosongkan
+              </button>
+              <button
+                type="button"
+                onClick={() => pilih(minIso)}
+                className="cursor-pointer font-semibold text-[#27642A] transition-colors hover:text-[#3D8B40]"
+              >
+                Hari Ini
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
@@ -1599,16 +1918,19 @@ function FormKirim({
     eta?: string;
   }) => void;
 }) {
-  const idPrefix = `angkutan-${useId().replace(/:/g, "")}`;
+  const uid = useId().replace(/:/g, "");
+  const idPrefix = `angkutan-${uid}`;
+  const etaPrefix = `eta-${uid}`;
+  const minEta = tanggalJakarta();
   const perkiraan = perkiraanOngkir(rute?.jarakKm ?? null);
   const [transport, setTransport] = useState("");
   const [biaya, setBiaya] = useState(String(perkiraan ?? ""));
-    const [galatAngkut, setGalatAngkut] = useState(false);
-    const [eta, setEta] = useState("");
+  const [galatAngkut, setGalatAngkut] = useState(false);
+  const [eta, setEta] = useState("");
 
   return (
     <form
-      className="grid grid-cols-2 items-end gap-2.5 rounded-[16px] border border-[#3D8B40]/25 bg-[#3D8B40]/5 p-3 sm:grid-cols-12 sm:gap-3 sm:p-3.5"
+      className="flex flex-col gap-3 rounded-[16px] border border-[#3D8B40]/25 bg-[#EBF5E9]/45 p-3.5 sm:p-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (!transport) {
@@ -1626,81 +1948,88 @@ function FormKirim({
         });
       }}
     >
-      <div className="col-span-1 flex min-w-0 flex-col gap-1.5 sm:col-span-5">
-        <label
-          htmlFor={`${idPrefix}-btn`}
-          className="text-[10.5px] font-semibold leading-none text-[#161917] sm:text-[11px]"
-        >
-          Pilih Angkutan
-        </label>
-        <AngkutanDropdown
-          idPrefix={idPrefix}
-          value={transport}
-          invalid={galatAngkut}
-          onChange={(val) => {
-            setTransport(val);
-            setGalatAngkut(false);
-            setBiaya(val === "Diambil pembeli" ? "0" : String(perkiraan ?? ""));
-          }}
-        />
-      </div>
-
-      <label className="col-span-1 flex min-w-0 flex-col gap-1.5 sm:col-span-4">
-        <span className="text-[10.5px] font-semibold leading-none text-[#161917] sm:text-[11px]">
-          Biaya Kirim
-        </span>
-        <div className="relative flex items-center">
-          <span className="pointer-events-none absolute left-3 text-[10.5px] font-semibold text-[#525652] sm:text-[11px]">
-            Rp
-          </span>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            value={biaya}
-            onChange={(e) => setBiaya(e.target.value)}
-            placeholder="50000"
-            aria-label="Biaya kirim dalam rupiah"
-            className="h-9 w-full rounded-full border border-[#E5E8E3] bg-white pl-8 pr-3 text-[11px] font-semibold tabular-nums text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] [appearance:textfield] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3D8B40] sm:h-10 sm:pl-9 sm:text-xs [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-6 lg:col-span-3">
+          <label
+            htmlFor={`${idPrefix}-btn`}
+            className="text-[11px] font-semibold leading-none text-[#161917]"
+          >
+            Pilih Angkutan
+          </label>
+          <AngkutanDropdown
+            idPrefix={idPrefix}
+            value={transport}
+            invalid={galatAngkut}
+            onChange={(val) => {
+              setTransport(val);
+              setGalatAngkut(false);
+              setBiaya(
+                val === "Diambil pembeli" ? "0" : String(perkiraan ?? ""),
+              );
+            }}
           />
         </div>
-      </label>
 
-      <label className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-5">
-        <span className="text-[10.5px] font-semibold leading-none text-[#161917] sm:text-[11px]">
-          Estimasi Tiba (opsional)
-        </span>
-        <input
-          type="date"
-          min={tanggalJakarta()}
-          value={eta}
-          onChange={(e) => setEta(e.target.value)}
-          className="h-9 w-full rounded-full border border-[#E5E8E3] bg-white px-3 text-[11px] font-semibold text-[#161917] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3D8B40] sm:h-10 sm:text-xs"
-        />
-      </label>
-      
-      <div className="col-span-2 sm:col-span-3">
-        <button
-          type="submit"
-          className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#27642A] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128] sm:h-10"
-        >
-          <I n="send" size={13} strokeWidth={2.2} />
-          <span>Kirim Sekarang</span>
-        </button>
+        <label className="flex min-w-0 flex-col gap-1.5 sm:col-span-6 lg:col-span-3">
+          <span className="text-[11px] font-semibold leading-none text-[#161917]">
+            Biaya Kirim
+          </span>
+          <div className="relative flex items-center">
+            <span className="pointer-events-none absolute left-2 inline-flex h-6 items-center justify-center rounded-full border border-[#E5E8E3]/80 bg-[#F6F8F5] px-2 text-[10px] font-bold text-[#525652]">
+              Rp
+            </span>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={biaya}
+              onChange={(e) => setBiaya(e.target.value)}
+              placeholder="50000"
+              aria-label="Biaya kirim dalam rupiah"
+              className="h-10 w-full rounded-full border border-[#E5E8E3] bg-white pl-12 pr-3.5 text-xs font-semibold tabular-nums text-[#161917] shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-all [appearance:textfield] hover:border-[#161917]/30 focus:border-[#27642A]/50 focus:outline-none focus:ring-2 focus:ring-[#3D8B40]/15 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            />
+          </div>
+        </label>
+
+        <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-6 lg:col-span-3">
+          <label
+            htmlFor={`${etaPrefix}-btn`}
+            className="text-[11px] font-semibold leading-none text-[#161917]"
+          >
+            Estimasi Tiba (opsional)
+          </label>
+          <DatePickerEta
+            idPrefix={etaPrefix}
+            minIso={minEta}
+            value={eta}
+            onChange={setEta}
+          />
+        </div>
+
+        <div className="sm:col-span-6 lg:col-span-3">
+          <button
+            type="submit"
+            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#27642A] px-4 text-xs font-semibold text-white shadow-[0_2px_6px_rgba(39,100,42,0.22)] transition-colors hover:bg-[#3D8B40] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3D8B40]/40"
+          >
+            <I n="send" size={13} strokeWidth={2.2} />
+            <span>Kirim Sekarang</span>
+          </button>
+        </div>
       </div>
 
       {galatAngkut && (
-        <div className="col-span-2 sm:col-span-12">
-          <BannerNotif varian="galat" ringkas>
-            Pilih jenis angkutan terlebih dahulu.
-          </BannerNotif>
-        </div>
+        <BannerNotif varian="galat" ringkas>
+          Pilih jenis angkutan terlebih dahulu.
+        </BannerNotif>
       )}
 
-      <p className="col-span-2 m-0 text-[10.5px] leading-snug text-[#525652] sm:col-span-12">
-        {perkiraan == null
-          ? "Jarak belum diketahui; isi biaya sendiri."
-          : `Perkiraan (ASUMSI): ±${rute!.jarakKm} km garis lurus × Rp${TARIF_PER_KM.toLocaleString("id-ID")}/km. Ubah sesuai ongkos asli.`}
+      <p className="m-0 flex items-center gap-1.5 border-t border-[#3D8B40]/15 pt-2.5 text-[11px] leading-snug text-[#525652]">
+        <I n="info" size={12} className="shrink-0 text-[#27642A]" />
+        <span>
+          {perkiraan == null
+            ? "Jarak belum diketahui; isi biaya sendiri."
+            : `Perkiraan (ASUMSI): ±${rute!.jarakKm} km garis lurus × Rp${TARIF_PER_KM.toLocaleString("id-ID")}/km. Ubah sesuai ongkos asli.`}
+        </span>
       </p>
     </form>
   );
@@ -2757,7 +3086,7 @@ export function JadwalPengiriman({
                       return (
                         <article
                           key={o.id}
-                          className="flex flex-col gap-3 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-colors hover:border-[#161917]/20 sm:p-5"
+                          className="flex flex-col gap-3.5 rounded-[20px] border border-[#E5E8E3] bg-white p-4 shadow-[0_1px_2px_rgba(22,25,23,0.04)] transition-colors hover:border-[#161917]/20 sm:p-5"
                         >
                           <div className="flex items-start justify-between gap-2 sm:flex-wrap sm:gap-3">
                             <div className="flex min-w-0 flex-col gap-1.5">
@@ -2824,7 +3153,7 @@ export function JadwalPengiriman({
 
                           <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
                             {/* Volume & Progress */}
-                            <div className="flex flex-col justify-between gap-2.5 rounded-[16px] border border-[#E5E8E3] bg-[#F6F8F5]/65 p-3 lg:col-span-4">
+                            <div className="flex flex-col justify-between gap-2.5 rounded-[16px] border border-[#E5E8E3] bg-[#F6F8F5]/65 p-3.5 lg:col-span-4">
                               <div className="flex items-baseline justify-between gap-2">
                                 <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#525652]">
                                   Kesiapan Stok
@@ -2869,7 +3198,7 @@ export function JadwalPengiriman({
                             </div>
 
                             {/* Interactive 4-Step Checklist */}
-                            <div className="flex flex-col justify-between gap-2.5 rounded-[16px] border border-[#E5E8E3] bg-[#F6F8F5]/35 p-3 lg:col-span-8">
+                            <div className="flex flex-col justify-between gap-2.5 rounded-[16px] border border-[#E5E8E3] bg-[#F6F8F5]/35 p-3.5 lg:col-span-8">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#525652]">
                                   Tahapan Persiapan
@@ -2882,10 +3211,10 @@ export function JadwalPengiriman({
                                 {o.steps.map((s, idx) => (
                                   <label
                                     key={s.label}
-                                    className={`flex cursor-pointer items-center gap-2 rounded-xl border bg-white px-2.5 py-2 transition-colors ${
+                                    className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${
                                       s.done
-                                        ? "border-[#3D8B40]/35 text-[#525652]"
-                                        : "border-[#E5E8E3] text-[#161917] hover:border-[#3D8B40]/45"
+                                        ? "border-[#3D8B40]/30 bg-[#EBF5E9]/45 text-[#161917]"
+                                        : "border-[#E5E8E3] bg-white text-[#525652] hover:border-[#3D8B40]/45 hover:text-[#161917]"
                                     }`}
                                   >
                                     <input
@@ -2919,11 +3248,7 @@ export function JadwalPengiriman({
                                         />
                                       )}
                                     </span>
-                                    <span
-                                      className={`text-[11px] font-medium leading-tight ${
-                                        s.done ? "line-through" : ""
-                                      }`}
-                                    >
+                                    <span className="text-[11px] font-semibold leading-tight">
                                       {s.label}
                                     </span>
                                   </label>
