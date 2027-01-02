@@ -6,7 +6,7 @@ import {
 import { idKesepakatan, statusKirim, tanggalKirim } from "@/lib/jadwal";
 import { muatJadwal } from "@/lib/jadwalDb";
 import { daftarProspek } from "@/lib/prospek";
-import { requireFarmer } from "../../session";
+import { requireFarmer } from "../../../session";
 
 export const metadata = { title: "Laporan | Zyvoplan by ZYVORA" };
 

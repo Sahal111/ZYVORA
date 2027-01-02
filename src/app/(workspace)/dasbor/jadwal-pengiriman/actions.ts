@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { simpanJadwalDb } from "@/lib/jadwalDb";
-import { requireFarmer } from "../../session";
+import { requireFarmer } from "../../../session";
 
 export async function simpanJadwalPetani(data: unknown, versi: string | null) {
   const petani = await requireFarmer();

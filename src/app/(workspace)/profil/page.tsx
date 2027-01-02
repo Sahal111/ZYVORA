@@ -5,7 +5,7 @@ import { ProfilPetani } from "@/components/profil/ProfilPetani";
 import { hasilTani } from "@/lib/komoditas";
 import { awalMusim, muatPanen, totalDipanen } from "@/lib/panen";
 import { getProfile, daftarWilayah } from "@/lib/profile";
-import { currentFarmer, requireUser } from "../session";
+import { currentFarmer, requireUser } from "../../session";
 
 export const metadata: Metadata = {
   title: "Profil & Pengaturan | Zyvoplan by ZYVORA",

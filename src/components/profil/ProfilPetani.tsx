@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -21,12 +20,11 @@ import {
   ubahAktifKomoditas,
   ubahSandi,
 } from "@/app/profil/actions";
-import { Inisial } from "@/components/Inisial";
+import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "../DasborShell";
 import {
   KapsulWaktuCuaca,
   type CuacaHeader,
 } from "@/components/KapsulWaktuCuaca";
-import { MenuDasbor } from "@/components/MenuDasbor";
 import { BannerNotif, useToast } from "@/components/Notifikasi";
 import { DropdownProfil, DropdownTanggalProfil } from "./DropdownProfil";
 import { PilihDesa } from "./PilihDesa";
@@ -328,7 +326,6 @@ export function ProfilPetani({
   const [tab, setTab] = useState<
     "identitas" | "lahan" | "komoditas" | "akun"
   >("identitas");
-  const [bukaMenu, setBukaMenu] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
   const [lahanTerbuka, setLahanTerbuka] = useState<Set<string>>(() => new Set());
 
@@ -366,16 +363,13 @@ export function ProfilPetani({
   };
 
   useEffect(() => {
-    if (!bukaMenu && !modal) return;
+    if (!modal) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (modal) setModal(null);
-        else setBukaMenu(false);
-      }
+      if (e.key === "Escape") setModal(null);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [bukaMenu, modal]);
+  }, [modal]);
 
   const nama = profil?.name ?? (akun.name || "Pengguna baru");
   const admin1 = profil?.admin1 ?? "";
@@ -532,172 +526,19 @@ export function ProfilPetani({
     : null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-white font-rubik text-[#161917] lg:flex-row">
-      {/* Sidebar Desktop — selaras src/app/dasbor/layout.tsx */}
-      <aside
-        id="dashboard-sidebar"
-        className="sidebar-scroll hidden w-[244px] shrink-0 flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#161917] py-5 lg:sticky lg:top-4 lg:my-4 lg:ml-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:rounded-[20px]"
-      >
-        <div className="flex flex-col gap-5">
-          <Link
-            href="/"
-            className="mx-4 inline-flex items-center gap-3 rounded-[16px] border border-white/10 bg-white/[0.04] px-3 py-2.5 text-white transition-colors duration-[180ms] hover:bg-white/[0.08]"
-          >
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-[3px] ring-[#3D8B40]/20">
-              <Image
-                src="/logo.png"
-                alt=""
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-full object-contain"
-              />
-            </span>
-            <span className="flex min-w-0 flex-col leading-none">
-              <span className="truncate font-rubik text-[14px] font-bold leading-tight tracking-wide text-white">
-                Zyvoplan
-              </span>
-              <span className="mt-0.5 truncate text-[11px] font-medium leading-tight tracking-[0.02em] text-white/65">
-                by ZYVORA
-              </span>
-            </span>
-          </Link>
+    <div className="flex min-h-dvh flex-1 flex-col bg-white font-rubik text-[#161917]">
+      <MobileNavDrawer />
 
-          <MenuDasbor />
+      {/* Sticky Mobile / Tablet Top Bar (< lg) */}
+      <header className="sticky top-0 z-40 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <MobileMenuButton />
+          <MobileBrand />
         </div>
+        <KapsulWaktuCuaca compact cuaca={cuacaHeader} />
+      </header>
 
-        <div className="mx-4 mt-5 flex flex-col gap-3 rounded-[16px] border border-white/10 bg-white/[0.04] p-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="relative shrink-0">
-              <Inisial
-                nama={nama}
-                className="h-10 w-10 rounded-full ring-1 ring-white/20"
-              />
-              <span
-                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#5E9E4E] ring-2 ring-[#161917]"
-                title="Akun Aktif"
-                aria-hidden="true"
-              />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col leading-none">
-              <span className="truncate text-[14px] font-semibold leading-5 text-white">
-                {nama}
-              </span>
-              <span className="mt-1.5 inline-flex items-center gap-1 truncate text-[11px] text-white/70">
-                <I n="pin" size={11} strokeWidth={2.2} className="shrink-0 text-[#5E9E4E]" />
-                <span className="truncate">{daerah}</span>
-              </span>
-            </div>
-          </div>
-          <div className="h-px bg-white/10" aria-hidden="true" />
-          <form action={keluar}>
-            <button
-              type="submit"
-              className="group inline-flex w-full cursor-pointer items-center justify-between rounded-full bg-white/10 py-1.5 pl-3 pr-1.5 text-[12px] font-semibold uppercase leading-4 tracking-wider text-white transition-colors duration-200 hover:bg-[#3D8B40]"
-            >
-              <span>Keluar</span>
-              <span
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15"
-                aria-hidden="true"
-              >
-                <I
-                  n="keluar"
-                  size={13}
-                  strokeWidth={2.2}
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </span>
-            </button>
-          </form>
-        </div>
-      </aside>
-
-      {/* Main Workspace Area */}
-      <div className="flex min-w-0 flex-1 flex-col bg-white">
-        {/* Sticky Mobile / Tablet Top Bar (< lg) */}
-        <header className="sticky top-0 z-50 flex h-[60px] w-full items-center justify-between gap-2 border-b border-[#E5E8E3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <button
-              type="button"
-              id="mobile-menu-toggle"
-              aria-label={bukaMenu ? "Tutup menu navigasi" : "Buka menu navigasi"}
-              aria-expanded={bukaMenu}
-              aria-controls="mobile-nav-drawer"
-              onClick={() => setBukaMenu((b) => !b)}
-              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E5E8E3] bg-white text-[#161917] transition-colors hover:bg-[#F6F8F5] lg:hidden"
-            >
-              <I n={bukaMenu ? "tutup" : "menu"} size={17} strokeWidth={2.1} />
-            </button>
-            <Link
-              href="/"
-              className="inline-flex min-w-0 items-center gap-2 text-[#161917]"
-            >
-              <Image
-                src="/logo.png"
-                alt=""
-                width={28}
-                height={28}
-                className="h-7 w-7 shrink-0 rounded-full object-contain"
-              />
-              <span className="flex min-w-0 flex-col leading-none">
-                <span className="truncate font-rubik text-xs font-bold text-[#161917]">
-                  Zyvoplan
-                </span>
-                <span className="mt-0.5 truncate text-[10px] font-medium text-[#525652]">
-                  by ZYVORA
-                </span>
-              </span>
-            </Link>
-          </div>
-          <KapsulWaktuCuaca compact cuaca={cuacaHeader} />
-        </header>
-
-        {/* Floating Obsidian Mobile Navigation Drawer */}
-        {bukaMenu && (
-          <>
-            <div
-              aria-hidden="true"
-              onClick={() => setBukaMenu(false)}
-              className="fixed inset-0 z-40 bg-[#161917]/25 backdrop-blur-[1px] lg:hidden"
-            />
-            <div
-              id="mobile-nav-drawer"
-              role="dialog"
-              aria-label="Menu Navigasi Mobile"
-              className="dasbor-drawer-enter sidebar-scroll fixed inset-x-4 top-[68px] z-50 flex max-h-[calc(100dvh-84px)] flex-col gap-3 overflow-y-auto rounded-[20px] border border-white/10 bg-[#161917] p-4 text-white shadow-[0_20px_44px_rgba(22,25,23,0.34)] lg:hidden"
-            >
-              <MenuDasbor
-                variant="drawer"
-                onNavigate={() => setBukaMenu(false)}
-              />
-              <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <Inisial
-                    nama={nama}
-                    className="h-9 w-9 shrink-0 rounded-full ring-1 ring-white/20"
-                  />
-                  <span className="flex min-w-0 flex-col leading-tight">
-                    <span className="truncate text-xs font-semibold text-white">
-                      {nama}
-                    </span>
-                    <span className="truncate text-[10px] text-white/65">
-                      {daerah}
-                    </span>
-                  </span>
-                </div>
-                <form action={keluar}>
-                  <button
-                    type="submit"
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/20"
-                  >
-                    Keluar
-                  </button>
-                </form>
-              </div>
-            </div>
-          </>
-        )}
-
-        <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
+      <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-4 px-4 pb-8 pt-4 sm:gap-5 sm:px-6 lg:px-8 lg:py-6">
           {/* Mobile Title (< lg) */}
           <section className="flex flex-col gap-0.5 lg:hidden">
             <h1 className="m-0 font-rubik text-[19px] font-bold leading-tight tracking-tight text-[#161917] sm:text-[22px]">
@@ -2110,7 +1951,6 @@ export function ProfilPetani({
             </div>
           )}
         </main>
-      </div>
 
       {/* Shared Clean Modal matching template */}
       {modal && metaModal && (

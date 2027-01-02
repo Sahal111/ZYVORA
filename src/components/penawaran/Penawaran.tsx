@@ -6,7 +6,7 @@ import {
   setujuiPenawaran,
   tandaiTerkirim,
   ubahPenawaran,
-} from "@/app/dasbor/jaringan-pembeli/actions";
+} from "@/app/(workspace)/dasbor/jaringan-pembeli/actions";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "../DasborShell";
 import { KapsulWaktuCuaca } from "../KapsulWaktuCuaca";
 import { BannerNotif, useToast } from "../Notifikasi";

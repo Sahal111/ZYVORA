@@ -4,7 +4,7 @@ import { muatJadwal } from "@/lib/jadwalDb";
 import { rutePengiriman } from "@/lib/prospek";
 import { getProfile } from "@/lib/profile";
 import { redirect } from "next/navigation";
-import { currentFarmer, requireUser } from "../../session";
+import { currentFarmer, requireUser } from "../../../session";
 
 export const metadata = { title: "Jadwal & Pengiriman | Zyvoplan by ZYVORA" };
 

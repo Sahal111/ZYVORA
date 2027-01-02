@@ -17,7 +17,7 @@ import {
 } from "@/lib/prospek";
 import { drafAgen, setujuiDrafAgen, tolakDrafAgen } from "@/agent/dariHalaman";
 import { modelAgen } from "@/api/instance";
-import { requireFarmer } from "../../session";
+import { requireFarmer } from "../../../session";
 
 export async function simpanProspek(form: FormData) {
   const petani = await requireFarmer();

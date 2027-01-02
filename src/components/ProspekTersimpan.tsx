@@ -29,7 +29,7 @@ import {
   simpanDrafPenawaran,
   simpanKontak,
   ubahStatus,
-} from "@/app/dasbor/jaringan-pembeli/actions";
+} from "@/app/(workspace)/dasbor/jaringan-pembeli/actions";
 
 type OfferProspek = {
   id: number;

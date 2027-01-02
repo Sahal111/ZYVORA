@@ -28,7 +28,7 @@ import {
   type Rute,
 } from "@/lib/jadwal";
 import { perkiraanOngkir, TARIF_PER_KM } from "@/lib/matching";
-import { simpanJadwalPetani } from "@/app/dasbor/jadwal-pengiriman/actions";
+import { simpanJadwalPetani } from "@/app/(workspace)/dasbor/jadwal-pengiriman/actions";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 import { KapsulWaktuCuaca } from "./KapsulWaktuCuaca";
 import { BannerNotif, useToast } from "./Notifikasi";

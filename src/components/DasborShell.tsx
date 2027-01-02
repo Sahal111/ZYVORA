@@ -126,7 +126,8 @@ export function DasborShell({
     path === "/dasbor/penawaran" ||
     path === "/dasbor/laporan" ||
     path === "/dasbor/ai-agent" ||
-    path === "/dasbor/jadwal-pengiriman";
+    path === "/dasbor/jadwal-pengiriman" ||
+    path === "/profil";
 
   useEffect(() => {
     setOpen(false);

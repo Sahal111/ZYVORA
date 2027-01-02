@@ -2,7 +2,7 @@ import { JaringanPembeli } from "@/components/JaringanPembeli";
 import { sedangDitawarkan } from "@/lib/panen";
 import { cocokkan, jarakTerdekat, urutCocok } from "@/lib/matching";
 import { bahanCocok, daftarProspek, komoditasPetani } from "@/lib/prospek";
-import { requireFarmer } from "../../session";
+import { requireFarmer } from "../../../session";
 
 export const metadata = { title: "Jaringan Pembeli | Zyvoplan by ZYVORA" };
 

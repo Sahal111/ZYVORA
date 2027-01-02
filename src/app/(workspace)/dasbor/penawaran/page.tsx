@@ -4,7 +4,7 @@ import { idKesepakatan, statusKirim } from "@/lib/jadwal";
 import { muatJadwal } from "@/lib/jadwalDb";
 import { sedangDitawarkan } from "@/lib/panen";
 import { daftarProspek } from "@/lib/prospek";
-import { requireFarmer } from "../../session";
+import { requireFarmer } from "../../../session";
 
 export const metadata = { title: "Penawaran | Zyvoplan by ZYVORA" };
 

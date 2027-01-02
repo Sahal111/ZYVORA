@@ -9,7 +9,7 @@ import { ambilAnalisis } from "@/lib/analisis";
 import { muatPanen, ringkasPanen } from "@/lib/panen";
 import { dataUsang } from "@/lib/pricing";
 import { daftarProspek, hariIni, komoditasPetani } from "@/lib/prospek";
-import { currentFarmer, requireUser } from "../session";
+import { currentFarmer, requireUser } from "../../session";
 
 export default async function Dasbor() {
   await requireUser();

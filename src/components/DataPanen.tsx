@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { hapus, simpanLot, ubahStatus } from "@/app/dasbor/data-panen/actions";
+import { hapus, simpanLot, ubahStatus } from "@/app/(workspace)/dasbor/data-panen/actions";
 import {
   bacaKg,
   MUTU,

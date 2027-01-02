@@ -7,7 +7,7 @@ import { semuaPasar } from "@/lib/profile";
 import { daftarProspek } from "@/lib/prospek";
 import { titikDariKoordinat } from "@/lib/wilayah";
 import { getSupabase } from "@/lib/supabase";
-import { requireFarmer } from "../../session";
+import { requireFarmer } from "../../../session";
 
 export const metadata = { title: "AI Agent | Zyvoplan by ZYVORA" };
 

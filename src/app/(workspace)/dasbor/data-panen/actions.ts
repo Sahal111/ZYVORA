@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { hapusLot, tambahLot, ubahStatusLot } from "@/lib/panen";
-import { requireFarmer } from "../../session";
+import { requireFarmer } from "../../../session";
 
 export async function simpanLot(data: unknown) {
   const hasil = await tambahLot((await requireFarmer()).id, data);

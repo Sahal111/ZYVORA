@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { simpanProspek } from "@/app/dasbor/jaringan-pembeli/actions";
+import { simpanProspek } from "@/app/(workspace)/dasbor/jaringan-pembeli/actions";
 import {
   masukTab as cocokTab,
   riwayatJual,

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LaporanCetak } from "./LaporanCetak";
-import { Cetak, UnduhExcel } from "@/app/dasbor/laporan/Cetak";
+import { Cetak, UnduhExcel } from "@/app/(workspace)/dasbor/laporan/Cetak";
 import { MobileBrand, MobileMenuButton, MobileNavDrawer } from "./DasborShell";
 import { KapsulWaktuCuaca } from "./KapsulWaktuCuaca";
 
