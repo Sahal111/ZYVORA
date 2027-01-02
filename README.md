@@ -2,7 +2,9 @@
 
 Agen AI yang membantu petani memutuskan **jual ke mana dan di harga berapa**, dengan **persetujuan manusia** sebelum aksi berisiko.
 
-> **Status: dalam pengembangan.** Agen dan gerbang persetujuan tersambung ke web. Halaman AI Agent, Analisis Pasar, Data Panen, Jaringan Pembeli, Penawaran, dan Jadwal & Pengiriman memakai data akun. Beranda Beranda dasbor dan Laporan juga memakai data akun; deployment belum diverifikasi. Lihat [status per fitur](docs/development/TASKS.md).
+**Aplikasi:** https://zyvoplan.vercel.app
+
+> **Status: dalam pengembangan.** Agen dan gerbang persetujuan tersambung ke web, dan halaman dasbor memakai data akun. Lihat [status per fitur](docs/development/TASKS.md).
 >
 > Karya lomba **Tech League 2026, cabang Software Development** (GDGoC IPB University). Tema: *Agentic Era: Human-AI Collaboration in the Digital Economy*.
 
@@ -12,23 +14,43 @@ Petani kecil sering menjual ke tengkulak tanpa gambaran harga pasar antar kota, 
 
 ## 2. Fitur utama
 
-**Cara kerja:** petani bertanya → agen memanggil tool (harga, tren, pembeli, peringkat, cuaca) → menyusun draf → berhenti → petani setuju/ubah/tolak → pengiriman **disimulasikan** → langkah tercatat.
+**Cara kerja:** petani bertanya → agen memanggil tool (harga, tren, pembeli, peringkat, cuaca) → menyusun draf → berhenti → petani setuju/ubah/tolak → petani mengirim sendiri lewat WhatsApp atau email → langkah tercatat.
 
 **Sudah diimplementasikan:**
 - Data harga pangan WFP (345.339 observasi, 27 komoditas, 222 pasar) dan skrip impor.
-- Loop agen buatan sendiri dengan 9 tool dan Gemini; komoditas dan wilayah mengikuti data di database.
+- Loop agen buatan sendiri dengan 10 tool dan Gemini; komoditas dan wilayah mengikuti data di database.
 - Pendaftaran petani dengan konfirmasi surel, profil per komoditas, dan batas pertanyaan harian per akun.
 - Peringkat kota (indikatif, memakai ASUMSI) dan cuaca BMKG dengan cache.
 - Gerbang persetujuan di server, audit langkah, route API Next.js.
+- Agen proaktif harian (GitHub Actions, 08.00 WIB) untuk akun yang terdaftar: menyiapkan draf, berhenti di persetujuan, dan memberi tahu lewat email bila SMTP diisi.
 - Buyer Network (sebagian): prospek manual, pencarian usaha lewat Google Maps (Apify), draf penawaran, kirim sendiri lewat WhatsApp atau email (tawar-menawar terjadi di sana), pencatatan kesepakatan, dan jadwal pengiriman.
 
 **Arah produk (belum diimplementasikan):**
 - **Hybrid Buyer Network (lanjutan):** pendaftaran mandiri buyer dan status *Prospect → Qualified → Verified → Active*. *Active* hanya bila ada demand terkonfirmasi.
 - **Hybrid Outreach (lanjutan):** pengiriman dari sistem dan *Buyer Invitation* (mengajak buyer mendaftar), keduanya dengan persetujuan petani.
 
+### Arsitektur
+
+```mermaid
+flowchart LR
+  P[Petani] --> W[Web Next.js di Vercel]
+  J[Jadwal GitHub Actions] --> R
+  W --> R[Loop agen]
+  R <--> G[Gemini]
+  R --> T[10 tool]
+  T --> D[(Supabase)]
+  T --> B[BMKG]
+  T --> A[Apify Google Maps]
+  T --> K{Aksi berisiko tinggi?}
+  K -- ya --> S[Berhenti, tunggu persetujuan petani]
+  S -- setuju atau ubah --> R
+```
+
+Rincian dan diagram lain: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md), [DIAGRAMS.md](docs/architecture/DIAGRAMS.md).
+
 ## 3. Teknologi
 
-TypeScript (Node.js 22), Supabase (PostgreSQL), `@supabase/supabase-js`, `@google/genai` (Gemini), `zod`, Next.js, React, Tailwind CSS, `csv-parse`, `dotenv`, `tsx`, `vitest`. Rencana: Vercel dan nodemailer (email lewat SMTP Gmail, T-049, belum dipasang). Rincian dan lisensi: [TECH_STACK.md](docs/technical/TECH_STACK.md).
+TypeScript (Node.js 22), Supabase (PostgreSQL), `@supabase/supabase-js`, `@google/genai` (Gemini), `zod`, Next.js, React, Tailwind CSS, `csv-parse`, `dotenv`, `tsx`, `vitest`, `three`, `jspdf`, `nodemailer` (email lewat SMTP Gmail). Hosting: Vercel. Rincian dan lisensi: [TECH_STACK.md](docs/technical/TECH_STACK.md).
 
 ## 4. Prasyarat sistem
 
@@ -51,6 +73,10 @@ Salin `.env.example` menjadi `.env`, lalu isi:
 | `GEMINI_FALLBACK_MODEL` | Opsional: model cadangan bila model utama kelebihan beban. Bawaan di `.env.example`: `gemini-3.5-flash-lite` | Ya (`npm run agent`) |
 | `GEMINI_THINKING` | Opsional: `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`. `MINIMAL` dikenali model lite | Ya |
 | `DAILY_RUN_LIMIT` | Opsional: batas pertanyaan per akun per hari (bawaan 20) | Ya (`npm run api`) |
+| `APP_URL` | Alamat web untuk kembali setelah login Google dan tautan di email | Ya di hosting |
+| `APIFY_TOKEN` | Opsional: pencarian calon pembeli dan impor Bapanas | Ya |
+| `SMTP_USER`, `SMTP_PASS` | Opsional: Gmail dan App Password untuk email agen proaktif | Ya (`npm run proaktif`) |
+| `PROAKTIF_USER_IDS` | Opsional: User UID akun yang ikut agen proaktif, dipisah koma | Ya (`npm run proaktif`) |
 
 **Jangan commit `.env`.** Secret key melewati semua pengamanan database dan hanya boleh dipakai di server atau skrip.
 
@@ -64,7 +90,7 @@ npm install
 cp .env.example .env              # lalu isi nilainya
 ```
 
-Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan semua berkas di `supabase/migrations/` berurutan, lalu `supabase/seed.sql`. Panduan langkah demi langkah: [STARTER.md](STARTER.md).
+Siapkan database (sekali saja): di Supabase **SQL Editor**, jalankan semua berkas di `supabase/migrations/` berurutan, lalu `supabase/seed.sql`.
 
 Impor data harga. Dataset penuh ada dalam bentuk terkompres:
 ```bash
@@ -107,7 +133,7 @@ export TOKEN=$(curl -s "$SUPABASE_URL/auth/v1/token?grant_type=password" \
 
 curl -s -X POST http://127.0.0.1:3001/api/runs \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"text":"Harga cabai hari ini dan buyer terbaik?"}'
+  -d '{"inputText":"Harga cabai hari ini dan buyer terbaik?"}'
 ```
 
 Token berlaku sekitar 1 jam. Pakai `export` agar variabel terbaca proses anak.
@@ -126,7 +152,7 @@ Angka "net" dan "usulan" bersifat **indikatif** dan memakai **ASUMSI** (susut 5%
 
 ## 8. Kredensial demo
 
-Akun demo untuk juri (data sintetis berlabel `(dummy)`, DEC-038):
+Buka https://zyvoplan.vercel.app/masuk. Akun demo untuk juri (data sintetis berlabel `(dummy)`, DEC-038):
 
 - Surel: `test@gmail.com`
 - Kata sandi: diberikan terpisah kepada juri, tidak ditulis di repositori.
