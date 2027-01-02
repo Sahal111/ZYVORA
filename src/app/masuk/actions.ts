@@ -17,6 +17,7 @@ import {
 import { APP_URL, klienGoogleCookie } from "./google";
 
 export type MasukState = {
+  tunggu?: boolean;
   galat?: string;
   info?: string;
   surel?: string;
@@ -85,9 +86,10 @@ export async function daftar(
   if (!hasil.ok)
     return { ...isian, galat: hasil.weak ? "Kata sandi terlalu lemah." : "Pendaftaran gagal. Coba lagi nanti." };
   if (!hasil.accessToken)
-    return {
-      info: `Cek email ${surel.data}, lalu klik tautan konfirmasi sebelum masuk. Tidak ada? Lihat folder spam. Sudah pernah daftar? Langsung masuk saja.`,
-    };
+        return {
+          tunggu: true,
+          info: `Cek email ${surel.data}, lalu klik tautan konfirmasi (boleh dari HP). Biarkan halaman ini terbuka, Anda akan masuk otomatis. Tidak ada email? Lihat folder spam. Sudah pernah daftar? Langsung masuk saja.`,
+        };
   await simpanSesi({ ...hasil, accessToken: hasil.accessToken });
   redirect("/dasbor");
 }

@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { BannerNotif } from "@/components/Notifikasi";
 import { daftar, masuk, type MasukState } from "./actions";
 
@@ -65,8 +71,30 @@ export function FormMasuk({ baru }: { baru: boolean }) {
     baru ? daftar : masuk,
     {},
   );
+  // Disimpan di memori tab saja, karena React mengosongkan form setelah dikirim.
+  const isian = useRef<FormData | null>(null);
+
+  useEffect(() => {
+    if (!state.tunggu) return;
+    let sisa = 30; // 30 x 10 detik = 5 menit
+    const t = setInterval(() => {
+      if (--sisa <= 0) clearInterval(t);
+      // Berhasil: server action memasang cookie lalu redirect ke /dasbor.
+      startTransition(async () => {
+        await masuk({}, isian.current!);
+      });
+    }, 10_000);
+    return () => clearInterval(t);
+  }, [state]);
+
   return (
-    <form action={aksi} className="flex flex-col gap-3">
+    <form
+      action={(data) => {
+        isian.current = data;
+        aksi(data);
+      }}
+      className="flex flex-col gap-3"
+    >
       {baru && (
         <label className={PIL}>
           <span className="sr-only">Nama lengkap</span>
@@ -104,7 +132,13 @@ export function FormMasuk({ baru }: { baru: boolean }) {
         autoComplete={baru ? "new-password" : "current-password"}
         minLength={baru ? 8 : undefined}
       />
-      {baru && <KolomSandi name="konfirmasi" label="Konfirmasi kata sandi" autoComplete="new-password" />}
+      {baru && (
+        <KolomSandi
+          name="konfirmasi"
+          label="Konfirmasi kata sandi"
+          autoComplete="new-password"
+        />
+      )}
 
       {!baru && (
         <Link
