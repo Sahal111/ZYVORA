@@ -81,6 +81,23 @@ Masuk lewat [halaman masuk](https://zyvoplan.vercel.app/masuk). Akun ini dipakai
 | **Laporan** | Rekap | Ekspor PDF dan Excel | Penawaran dan jadwal | Arsip hasil penjualan |
 | **Agen proaktif** (perlu dikonfigurasi) | Petani tidak harus memulai | GitHub Actions harian menyiapkan draf bila stok siap, email opsional | Stok dan pembeli berkontak | Draf tetap menunggu persetujuan |
 
+## Tampilan aplikasi
+
+### AI Agent
+![Halaman AI Agent](screenshots/ai-agent.png)
+
+### Dasbor
+![Dasbor](screenshots/dasbor.png)
+
+### Analisis pasar
+![Analisis pasar](screenshots/analisis-pasar.png)
+
+### Jaringan pembeli
+![Jaringan pembeli](screenshots/jaringan-pembeli.png)
+
+### Penawaran
+![Penawaran](screenshots/penawaran.png)
+
 ## Arsitektur sistem
 
 ```mermaid
