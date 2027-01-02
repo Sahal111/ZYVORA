@@ -395,10 +395,19 @@ describe("draf dari giliran sebelumnya", () => {
     expect(r).toMatchObject({ ok: true, result: { priceSource: "petani" } });
   });
 
+  it("draf dari obrolan lain diambil: kartu lama ditutup, kartu baru menunggu tombol petani", async () => {
+    t.agent_runs[1].parsed = { lanjutanDari: null };
+    t.agent_runs[0].status = "awaiting_approval";
+    t.approvals.push({ id: "a", run_id: OTHER_RUN, action: "send_offer", status: "pending", params: { offerId: OFFER } });
+    expect((await send()).ok).toBe(false);
+    expect(t.prospect_offers[0]).toMatchObject({ run_id: RUN, status: "persetujuan" });
+    expect(t.approvals[0].status).toBe("rejected");
+    expect(t.agent_runs[0].status).toBe("rejected");
+    expect(t.approvals[1]).toMatchObject({ run_id: RUN, status: "pending" });
+  });
+
   it.each([
-    ["obrolan baru", () => (t.agent_runs[1].parsed = { lanjutanDari: null })],
     ["run milik akun lain", () => (t.agent_runs[0].user_id = "user-2")],
-    ["masih menunggu di kartu lama", () => t.approvals.push({ id: "a", run_id: OTHER_RUN, action: "send_offer", status: "pending", params: { offerId: OFFER } })],
   ])("%s: draf tidak dipindah", async (_n, siapkan) => {
     siapkan();
     expect((await send()).ok).toBe(false);

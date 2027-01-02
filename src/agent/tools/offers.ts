@@ -52,12 +52,18 @@ async function runSebelumnya(runId: string) {
   return (await rantaiObrolan(data.user_id, induk)).map((r) => r.id);
 }
 
-// Draf yang dibuat di giliran sebelumnya dipindahkan ke run ini, supaya kartu persetujuan dan halaman Penawaran menunjuk run yang sama.
-// Draf yang persetujuannya masih menunggu tidak dipindah: kartu lamanya masih berlaku.
+// Draf dari obrolan lain atau halaman Penawaran dipindahkan ke run ini, supaya kartu persetujuannya muncul di obrolan ini.
+// Kartu lama yang masih menunggu ditutup; persetujuan tetap harus ditekan petani di kartu baru.
 async function ambilDraf(offerId: number, runId: string, farmerId: string) {
-  const lama = await runSebelumnya(runId);
-  if (!lama.length) return;
   const db = getSupabase();
+  const pemilik = async (id: string) => {
+    const { data, error } = await db.from("agent_runs").select("user_id,input_text").eq("id", id).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data;
+  };
+  const ini = await pemilik(runId);
+  // Run jadwal hanya boleh mengajukan drafnya sendiri.
+  if (!ini?.user_id || String(ini.input_text ?? "").startsWith(AWALAN_OTOMATIS)) return;
   const { data: o, error } = await db
     .from("prospect_offers")
     .select("run_id")
@@ -65,15 +71,26 @@ async function ambilDraf(offerId: number, runId: string, farmerId: string) {
     .eq("farmer_id", farmerId)
     .eq("status", "persetujuan")
     .eq("is_current", true)
-    .in("run_id", lama)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!o) return;
-  const tunggu = await db.from("approvals").select("params").eq("run_id", o.run_id).eq("action", "send_offer").eq("status", "pending");
-  if (tunggu.error) throw new Error(tunggu.error.message);
-  if ((tunggu.data ?? []).some((a) => Number(a.params?.offerId) === offerId))
-    throw new Error("Draf ini sudah menunggu persetujuan dari pesan sebelumnya. Setujui di halaman Penawaran.");
-  const pindah = await db.from("prospect_offers").update({ run_id: runId }).eq("id", offerId).eq("farmer_id", farmerId).eq("run_id", o.run_id).eq("status", "persetujuan");
+  if (!o || o.run_id === runId) return;
+  if (o.run_id) {
+    if ((await pemilik(o.run_id))?.user_id !== ini.user_id) return;
+    const tunggu = await db.from("approvals").select("id,params").eq("run_id", o.run_id).eq("action", "send_offer").eq("status", "pending");
+    if (tunggu.error) throw new Error(tunggu.error.message);
+    const semua = tunggu.data ?? [];
+    const lama = semua.filter((a) => Number(a.params?.offerId) === offerId);
+    for (const a of lama) {
+      const tutup = await db.from("approvals").update({ status: "rejected", decided_at: new Date().toISOString() }).eq("id", a.id).eq("status", "pending");
+      if (tutup.error) throw new Error(tutup.error.message);
+    }
+    if (lama.length && lama.length === semua.length) {
+      const selesai = await db.from("agent_runs").update({ status: "rejected" }).eq("id", o.run_id).eq("status", "awaiting_approval");
+      if (selesai.error) throw new Error(selesai.error.message);
+    }
+  }
+  const q = db.from("prospect_offers").update({ run_id: runId }).eq("id", offerId).eq("farmer_id", farmerId).eq("status", "persetujuan");
+  const pindah = await (o.run_id ? q.eq("run_id", o.run_id) : q.is("run_id", null));
   if (pindah.error) throw new Error(pindah.error.message);
 }
 
@@ -100,8 +117,9 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
     .eq("is_current", true);
   if (draf.error) throw new Error(draf.error.message);
   return {
-    // Semua draf, dari obrolan mana pun atau halaman Penawaran. Tanpa offerId: hanya untuk menjawab pertanyaan.
+    // Semua draf, dari obrolan mana pun atau halaman Penawaran.
     semuaDrafBelumTerkirim: (draf.data ?? []).map((d) => ({
+      offerId: Number(d.id),
       pembeli: (data ?? []).find((p) => p.id === d.prospect_id)?.name ?? null,
       commodity: d.commodity, volumeKg: Number(d.volume_kg), pricePerKg: Number(d.price_per_kg),
       status: d.status === "persetujuan" ? "menunggu persetujuan" : "disetujui, belum dikirim",
