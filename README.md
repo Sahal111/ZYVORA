@@ -755,22 +755,19 @@ erDiagram
 
 ---
 
-## Keterbatasan sistem
+## Batasan dan pengembangan lanjutan
 
-> [!WARNING]
-> Daftar berikut merangkum batasan implementasi dan keamanan saat ini secara transparan.
+**Keputusan desain**
+- **Kendali di tangan petani.** AI Agent menyiapkan draf, petani yang menyetujui dan mengirim lewat WhatsApp atau email. Balasan pembeli dicatat petani.
+- **Estimasi transparan.** Perhitungan memakai asumsi susut, faktor grosir, dan ongkos angkut, sehingga bersifat indikatif.
+- **Pembeli diverifikasi dulu.** Hasil pencarian Apify berstatus perlu ditinjau sebelum dipakai.
+- **Otomasi terbatas.** Agen proaktif tidak boleh mencari pembeli baru.
+- **Cuaca jangka pendek.** Prakiraan BMKG dipakai untuk 3 hari ke depan.
 
-**Batas kemampuan AI Agent**
-- Tidak mengirim pesan dan tidak menerima balasan pembeli.
-- Estimasi memakai asumsi susut, faktor grosir, dan ongkos angkut; bukan jaminan harga.
-- Prakiraan cuaca hanya sampai 3 hari.
-- Hasil Apify belum terverifikasi.
-- Agen proaktif tidak boleh mencari pembeli baru.
-
-**Keamanan**
-- CSP masih mengizinkan skrip *inline*.
-- Belum ada audit keamanan independen.
-- Uji lintas akun pada database nyata belum didokumentasikan.
+**Pengembangan lanjutan**
+- Memperketat CSP dengan *nonce* agar skrip *inline* tidak lagi diizinkan.
+- Mendokumentasikan uji lintas akun pada database nyata.
+- Melakukan audit keamanan independen.
 
 ---
 
