@@ -966,7 +966,7 @@ export function AiAgent({
                                 className="text-[#27642A] underline"
                                 href="/dasbor/jaringan-pembeli"
                               >
-                                Isi kontak pembeli dulu
+                                Isi nomor HP atau email
                               </Link>
                             )}
                         </div>

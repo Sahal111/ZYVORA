@@ -156,7 +156,9 @@ export function bacaPersetujuan(r: any): Persetujuan {
       : o
         ? o.status === "terkirim"
           ? "Pesan penawaran sudah Anda kirim. Menunggu balasan pembeli."
-          : "Penawaran disetujui, pesan belum dikirim. Kirim lewat WhatsApp atau email."
+          : tautanWa(kontak?.phone, o.message) || tautanEmail(kontak?.email, o.message)
+            ? "Penawaran disetujui, pesan belum dikirim. Kirim lewat WhatsApp atau email."
+            : `Penawaran disetujui, pesan belum dikirim. ${kontak?.phone ? `${kontak.phone} bukan nomor HP (tanpa WhatsApp): telepon langsung, atau isi nomor HP/email.` : "Kontak pembeli belum ada."}`
         : "Keputusan Anda dicatat.",
     baris,
     pesan: p.message,

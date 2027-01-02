@@ -12,3 +12,7 @@ export const tautanWa = (phone: string | null, pesan: string) => {
 // Langsung ke jendela tulis Gmail di browser; petani tetap menekan kirim sendiri.
 export const tautanEmail = (email: string | null, pesan: string) =>
   email ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent("Penawaran hasil panen")}&body=${encodeURIComponent(pesan)}` : null;
+
+// Lewat mana pesan bisa dikirim; dipakai agen supaya tidak menyuruh WhatsApp ke telepon kantor.
+export const kirimLewat = (phone: string | null, email: string | null) =>
+  [nomorWa(phone) && "WhatsApp", email && "email"].filter(Boolean).join(" atau ") || "telepon saja (bukan nomor HP, tidak ada email)";

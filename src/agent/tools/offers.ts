@@ -2,6 +2,7 @@ import { cocokkan, tahapPembeli, urutCocok } from "../../lib/matching";
 import { getSupabase } from "../../lib/supabase";
 import { cekStok } from "../../lib/panen";
 import { bahanCocok, cariProspek, hariIni, pesanPenawaran, tanggalButuh } from "../../lib/prospek";
+import { kirimLewat } from "../../lib/kontak";
 import { findApproval, hashParams, rantaiObrolan } from "../approvals";
 import { getFarmer, getFarmerMinPrice } from "./context";
 import { assertKnownOptions } from "./options";
@@ -33,6 +34,7 @@ async function pembeliMilik(farmerId: string, prospectId: number) {
     commodity: String(data.commodity),
     need_date: tanggalButuh(data),
     price_per_kg: kebutuhan(data).pricePerKg,
+    kirimLewat: kirimLewat(data.phone, data.email),
   };
 }
 
@@ -144,6 +146,7 @@ export async function listOfferableBuyers(farmerId: string, runId?: string, komo
       commodity: p.commodity,
       phone: p.phone,
       email: p.email,
+      kirimLewat: kirimLewat(p.phone, p.email),
       // null = belum diketahui; jangan ditebak sebagai kebutuhan pembeli.
       ...kebutuhan(p),
       tahap: p.tahap,
@@ -385,6 +388,9 @@ export async function sendOffer(
   const approval = await findApproval(runId, "send_offer", hashParams(offer));
   if (approval?.status !== "approved" && approval?.status !== "edited")
     throw new Error("Persetujuan tidak cocok dengan isi penawaran saat ini");
+  const baris = await getSupabase().from("prospect_offers").select("prospect_id").eq("id", offerId).single();
+  if (baris.error) throw new Error(baris.error.message);
+  const { kirimLewat: saluran } = await pembeliMilik(farmerId, Number(baris.data.prospect_id));
   // Satu update bersyarat: isi berubah atau sudah diproses di tempat lain = tidak ada baris yang berubah.
   const { data, error } = await getSupabase()
     .from("prospect_offers")
@@ -403,7 +409,8 @@ export async function sendOffer(
   return {
     approved: true,
     delivered: false,
-    note: "Petani mengirim pesannya sendiri lewat WhatsApp atau email di halaman Penawaran.",
+    kirimLewat: saluran,
+    note: "Pesan belum terkirim; petani menghubungi pembeli sendiri sesuai kirimLewat.",
     ...offer,
   };
 }
