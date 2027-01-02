@@ -1,32 +1,52 @@
 <div align="center">
 
-<img src="public/logo.png" alt="Logo Zyvoplan" width="96" />
+<a href="https://zyvoplan.vercel.app">
+  <img src="public/readme/hero-banner.svg" alt="Zyvoplan — AI Perencana Penjualan Hasil Panen · by ZYVORA. Dari informasi panen menjadi rencana jual, dengan keputusan akhir tetap di tangan petani." width="100%" />
+</a>
 
-# Zyvoplan
+<br/>
 
-**AI Perencana Penjualan Hasil Panen** · by **ZYVORA**
+[![Buka Aplikasi](https://img.shields.io/badge/Buka_Aplikasi_%E2%86%92-zyvoplan.vercel.app-3D8B40?style=for-the-badge&labelColor=161917)](https://zyvoplan.vercel.app)
+[![Akun Demo](https://img.shields.io/badge/Akun_Demo-Coba_Sekarang-1F2E21?style=for-the-badge&labelColor=161917)](#akun-demo)
 
-Dari informasi panen menjadi rencana jual, dengan keputusan akhir tetap di tangan petani.
+<br/>
 
-![Next.js](https://img.shields.io/badge/Next.js-16-161917?logo=nextdotjs)
-![React](https://img.shields.io/badge/React-19-161917?logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-161917?logo=typescript)
-![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3D8B40?logo=supabase&logoColor=white)
-![Gemini](https://img.shields.io/badge/Google-Gemini-27642A?logo=googlegemini&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-peta_3D-161917?logo=threedotjs)
+![Next.js](https://img.shields.io/badge/Next.js-16-3D8B40?style=flat-square&labelColor=161917&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-3D8B40?style=flat-square&labelColor=161917&logo=react&logoColor=9BE08A)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-27642A?style=flat-square&labelColor=161917&logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3D8B40?style=flat-square&labelColor=161917&logo=supabase&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google-Gemini-27642A?style=flat-square&labelColor=161917&logo=googlegemini&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-peta_3D-1F2E21?style=flat-square&labelColor=161917&logo=threedotjs&logoColor=white)
 [![Tes](https://github.com/Sahal111/ZYVORA/actions/workflows/tes.yml/badge.svg)](https://github.com/Sahal111/ZYVORA/actions/workflows/tes.yml)
 
-### [Buka Aplikasi →](https://zyvoplan.vercel.app)
+<br/>
 
-[Tentang](#tentang-zyvoplan) · [Fitur](#fitur-utama) · [Arsitektur](#arsitektur-sistem) · [Perjalanan](#perjalanan-pengguna) · [AI Agent](#cara-kerja-ai-agent) · [Basis Data](#basis-data) · [Teknologi](#teknologi) · [Instalasi](#instalasi)
+<table>
+  <tr>
+    <td align="center"><a href="#tentang-zyvoplan"><b>Tentang</b></a></td>
+    <td align="center"><a href="#fitur-utama"><b>Fitur</b></a></td>
+    <td align="center"><a href="#tampilan-aplikasi"><b>Tampilan</b></a></td>
+    <td align="center"><a href="#arsitektur-sistem"><b>Arsitektur</b></a></td>
+    <td align="center"><a href="#perjalanan-pengguna"><b>Perjalanan</b></a></td>
+    <td align="center"><a href="#cara-kerja-ai-agent"><b>AI Agent</b></a></td>
+    <td align="center"><a href="#basis-data"><b>Basis Data</b></a></td>
+    <td align="center"><a href="#teknologi"><b>Teknologi</b></a></td>
+    <td align="center"><a href="#instalasi"><b>Instalasi</b></a></td>
+  </tr>
+</table>
 
 <img src="public/landing/hero.jpg" alt="Lahan pertanian dataran tinggi" width="100%" />
 
 </div>
 
+<br/>
+
 Zyvoplan adalah AI Agent yang membantu petani merencanakan penjualan hasil panen melalui analisis referensi harga pasar, pencarian calon pembeli, serta perbandingan estimasi biaya dan peluang penjualan.
 
+> [!NOTE]
 > Karya **Tech League 2026, cabang Software Development** (GDGoC IPB University).
+
+<img src="public/readme/divider.svg" alt="" width="100%" />
 
 ## Tentang Zyvoplan
 
@@ -46,11 +66,14 @@ Petani menulis perintah dalam bahasa Indonesia. Agen memilih *tool* yang diperlu
 
 ### Akun demo
 
+> [!TIP]
+> Masuk lewat [halaman masuk](https://zyvoplan.vercel.app/masuk). Akun ini dipakai bersama: mohon jangan mengubah kata sandi dan jangan memasukkan data pribadi.
+
 | Email | Kata sandi |
 |---|---|
 | `awrhel25@gmail.com` | `admin123` |
 
-Masuk lewat [halaman masuk](https://zyvoplan.vercel.app/masuk). Akun ini dipakai bersama: mohon jangan mengubah kata sandi dan jangan memasukkan data pribadi.
+<img src="public/readme/divider.svg" alt="" width="100%" />
 
 ## Fitur utama
 
@@ -81,27 +104,53 @@ Masuk lewat [halaman masuk](https://zyvoplan.vercel.app/masuk). Akun ini dipakai
 | **Laporan** | Rekap | Ekspor PDF dan Excel | Penawaran dan jadwal | Arsip hasil penjualan |
 | **Agen proaktif** (perlu dikonfigurasi) | Petani tidak harus memulai | GitHub Actions harian menyiapkan draf bila stok siap, email opsional; aktif untuk semua petani dan bisa dimatikan di Profil | Stok dan pembeli berkontak | Draf tetap menunggu persetujuan |
 
+<img src="public/readme/divider.svg" alt="" width="100%" />
+
 ## Tampilan aplikasi
 
-### AI Agent
-![Halaman AI Agent](screenshots/ai-agent.png)
+<table>
+  <tr>
+    <td colspan="2">
+      <b>AI Agent</b><br/>
+      <img src="screenshots/ai-agent.png" alt="Halaman AI Agent" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Dasbor</b><br/>
+      <img src="screenshots/dasbor.png" alt="Dasbor" width="100%" />
+    </td>
+    <td width="50%" valign="top">
+      <b>Analisis pasar</b><br/>
+      <img src="screenshots/analisis-pasar.png" alt="Analisis pasar" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Jaringan pembeli</b><br/>
+      <img src="screenshots/jaringan-pembeli.png" alt="Jaringan pembeli" width="100%" />
+    </td>
+    <td width="50%" valign="top">
+      <b>Penawaran</b><br/>
+      <img src="screenshots/penawaran.png" alt="Penawaran" width="100%" />
+    </td>
+  </tr>
+</table>
 
-### Dasbor
-![Dasbor](screenshots/dasbor.png)
-
-### Analisis pasar
-![Analisis pasar](screenshots/analisis-pasar.png)
-
-### Jaringan pembeli
-![Jaringan pembeli](screenshots/jaringan-pembeli.png)
-
-### Penawaran
-![Penawaran](screenshots/penawaran.png)
+<img src="public/readme/divider.svg" alt="" width="100%" />
 
 ## Arsitektur sistem
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Antarmuka-EBF5E9?style=flat-square&labelColor=3D8B40" alt="Antarmuka" />
+  <img src="https://img.shields.io/badge/Server-FFFFFF?style=flat-square&labelColor=161917" alt="Server" />
+  <img src="https://img.shields.io/badge/AI_Agent-FCEBC2?style=flat-square&labelColor=F2A413" alt="AI Agent" />
+  <img src="https://img.shields.io/badge/Database-161917?style=flat-square&labelColor=3D8B40" alt="Database" />
+  <img src="https://img.shields.io/badge/Eksternal-F6F8F5?style=flat-square&labelColor=8A8F86" alt="Eksternal" />
+</p>
+
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "curve": "basis"}, "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "primaryColor": "#EBF5E9", "primaryTextColor": "#161917", "primaryBorderColor": "#3D8B40", "lineColor": "#5E9E4E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#F6F8F5", "clusterBorder": "#5E9E4E", "titleColor": "#161917"}}}%%
 flowchart LR
   U(["Petani"]):::ui --> UI["Antarmuka web"]:::ui
   subgraph BE["Server Next.js"]
@@ -139,11 +188,11 @@ flowchart LR
   GHA --> SRC
   GHA --> EXT
   GHA --> MAIL
-  classDef ui fill:#E8F5E3,stroke:#3D8B40,color:#161917
-  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917
-  classDef ai fill:#FFF4DC,stroke:#F2A413,color:#161917
-  classDef db fill:#E3EEF8,stroke:#3B6EA5,color:#161917
-  classDef ext fill:#F1F1EF,stroke:#8A8F86,color:#161917
+  classDef ui fill:#EBF5E9,stroke:#3D8B40,color:#161917,stroke-width:1.5px
+  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917,stroke-width:1.5px
+  classDef ai fill:#FCEBC2,stroke:#F2A413,color:#161917,stroke-width:1.5px
+  classDef db fill:#161917,stroke:#3D8B40,color:#FFFFFF,stroke-width:1.5px
+  classDef ext fill:#F6F8F5,stroke:#8A8F86,color:#525652,stroke-width:1.5px
 ```
 
 | Komponen | Fungsi dan komunikasi |
@@ -155,10 +204,12 @@ flowchart LR
 | Layanan eksternal | BMKG untuk cuaca, Apify untuk mencari usaha, Gemini juga memperhalus pesan penawaran |
 | GitHub Actions | Impor harga terjadwal dan agen proaktif (email lewat Gmail SMTP bila diisi) |
 
+<img src="public/readme/divider.svg" alt="" width="100%" />
+
 ## Perjalanan pengguna
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "curve": "basis"}, "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "primaryColor": "#EBF5E9", "primaryTextColor": "#161917", "primaryBorderColor": "#3D8B40", "lineColor": "#5E9E4E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#F6F8F5", "clusterBorder": "#5E9E4E", "titleColor": "#161917"}}}%%
 flowchart TD
   A["Buka Zyvoplan"]:::ui --> B["Daftar atau masuk"]:::ui
   B --> C["Lengkapi profil, lahan, komoditas"]:::ui
@@ -179,11 +230,11 @@ flowchart TD
   M -- "Ya" --> N["Jadwal, pengiriman, laporan"]:::ui
   M -- "Belum" --> L
   M -- "Batal" --> X["Penawaran ditolak"]:::ext
-  classDef ui fill:#E8F5E3,stroke:#3D8B40,color:#161917
-  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917
-  classDef ai fill:#FFF4DC,stroke:#F2A413,color:#161917
-  classDef db fill:#E3EEF8,stroke:#3B6EA5,color:#161917
-  classDef ext fill:#F1F1EF,stroke:#8A8F86,color:#161917
+  classDef ui fill:#EBF5E9,stroke:#3D8B40,color:#161917,stroke-width:1.5px
+  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917,stroke-width:1.5px
+  classDef ai fill:#FCEBC2,stroke:#F2A413,color:#161917,stroke-width:1.5px
+  classDef db fill:#161917,stroke:#3D8B40,color:#FFFFFF,stroke-width:1.5px
+  classDef ext fill:#F6F8F5,stroke:#8A8F86,color:#525652,stroke-width:1.5px
 ```
 
 1. **Daftar atau masuk** dengan email atau Google. Akun tanpa profil petani diarahkan ke halaman profil.
@@ -194,12 +245,14 @@ flowchart TD
 6. **Kirim sendiri** lewat tautan WhatsApp atau email, lalu tandai terkirim.
 7. **Catat hasil.** Balasan pembeli terjadi di luar aplikasi; kesepakatan dicatat petani, lalu dijadwalkan dan dilaporkan.
 
+<img src="public/readme/divider.svg" alt="" width="100%" />
+
 ## Use case
 
 Aktor manusia yang punya akun hanya **petani**. Pembeli berada di luar sistem: ia menerima pesan dari petani, dan balasannya dicatat oleh petani.
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "curve": "basis"}, "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "primaryColor": "#EBF5E9", "primaryTextColor": "#161917", "primaryBorderColor": "#3D8B40", "lineColor": "#5E9E4E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#F6F8F5", "clusterBorder": "#5E9E4E", "titleColor": "#161917"}}}%%
 flowchart LR
   PT(["Petani"]):::ui
   AI(["AI Agent"]):::ai
@@ -230,17 +283,19 @@ flowchart LR
   AI --- U6
   U7 -. "pesan dikirim petani" .- PB
   PB -. "balasan di luar aplikasi" .- U8
-  classDef ui fill:#E8F5E3,stroke:#3D8B40,color:#161917
-  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917
-  classDef ai fill:#FFF4DC,stroke:#F2A413,color:#161917
-  classDef db fill:#E3EEF8,stroke:#3B6EA5,color:#161917
-  classDef ext fill:#F1F1EF,stroke:#8A8F86,color:#161917
+  classDef ui fill:#EBF5E9,stroke:#3D8B40,color:#161917,stroke-width:1.5px
+  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917,stroke-width:1.5px
+  classDef ai fill:#FCEBC2,stroke:#F2A413,color:#161917,stroke-width:1.5px
+  classDef db fill:#161917,stroke:#3D8B40,color:#FFFFFF,stroke-width:1.5px
+  classDef ext fill:#F6F8F5,stroke:#8A8F86,color:#525652,stroke-width:1.5px
 ```
+
+<img src="public/readme/divider.svg" alt="" width="100%" />
 
 ## Flowchart sistem
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "curve": "basis"}, "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "primaryColor": "#EBF5E9", "primaryTextColor": "#161917", "primaryBorderColor": "#3D8B40", "lineColor": "#5E9E4E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#F6F8F5", "clusterBorder": "#5E9E4E", "titleColor": "#161917"}}}%%
 flowchart TD
   S(["Perintah ke AI Agent"]):::ui --> O{"Asal permintaan dan sesi sah?"}
   O -- "Tidak" --> X1["Ditolak: 403 atau 401"]:::ext
@@ -262,20 +317,24 @@ flowchart TD
   C --> OUT(["Hasil ditampilkan"]):::ui
   F1 --> OUT
   T --> OUT
-  classDef ui fill:#E8F5E3,stroke:#3D8B40,color:#161917
-  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917
-  classDef ai fill:#FFF4DC,stroke:#F2A413,color:#161917
-  classDef db fill:#E3EEF8,stroke:#3B6EA5,color:#161917
-  classDef ext fill:#F1F1EF,stroke:#8A8F86,color:#161917
+  classDef ui fill:#EBF5E9,stroke:#3D8B40,color:#161917,stroke-width:1.5px
+  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917,stroke-width:1.5px
+  classDef ai fill:#FCEBC2,stroke:#F2A413,color:#161917,stroke-width:1.5px
+  classDef db fill:#161917,stroke:#3D8B40,color:#FFFFFF,stroke-width:1.5px
+  classDef ext fill:#F6F8F5,stroke:#8A8F86,color:#525652,stroke-width:1.5px
 ```
 
-Setiap permintaan diperiksa sebelum kuota terpakai. Data yang kurang tidak menghentikan server: model menjelaskannya dalam jawaban, dan galat *tool* dikembalikan ke model. Bila masih ada persetujuan lain yang menunggu di run yang sama, penolakan satu aksi tidak mengakhiri run. Penawaran manual dari halaman Jaringan Pembeli tidak melewati loop agen, tetapi tetap diperiksa stoknya.
+> [!NOTE]
+> Setiap permintaan diperiksa sebelum kuota terpakai. Data yang kurang tidak menghentikan server: model menjelaskannya dalam jawaban, dan galat *tool* dikembalikan ke model. Bila masih ada persetujuan lain yang menunggu di run yang sama, penolakan satu aksi tidak mengakhiri run. Penawaran manual dari halaman Jaringan Pembeli tidak melewati loop agen, tetapi tetap diperiksa stoknya.
+
+<img src="public/readme/divider.svg" alt="" width="100%" />
 
 ## Diagram sekuens
 
 ### Registrasi dan login
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "actorBkg": "#161917", "actorBorder": "#3D8B40", "actorTextColor": "#FFFFFF", "actorLineColor": "#5E9E4E", "signalColor": "#3D8B40", "signalTextColor": "#3D8B40", "labelBoxBkgColor": "#EBF5E9", "labelBoxBorderColor": "#3D8B40", "labelTextColor": "#161917", "loopTextColor": "#3D8B40", "activationBorderColor": "#3D8B40", "activationBkgColor": "#EBF5E9", "sequenceNumberColor": "#FFFFFF", "noteBkgColor": "#FCEBC2", "noteBorderColor": "#F2A413", "noteTextColor": "#161917"}}}%%
 sequenceDiagram
   actor U as Petani
   participant F as Halaman /masuk
@@ -300,6 +359,7 @@ sequenceDiagram
 ### Proses AI Agent
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "actorBkg": "#161917", "actorBorder": "#3D8B40", "actorTextColor": "#FFFFFF", "actorLineColor": "#5E9E4E", "signalColor": "#3D8B40", "signalTextColor": "#3D8B40", "labelBoxBkgColor": "#EBF5E9", "labelBoxBorderColor": "#3D8B40", "labelTextColor": "#161917", "loopTextColor": "#3D8B40", "activationBorderColor": "#3D8B40", "activationBkgColor": "#EBF5E9", "sequenceNumberColor": "#FFFFFF", "noteBkgColor": "#FCEBC2", "noteBorderColor": "#F2A413", "noteTextColor": "#161917"}}}%%
 sequenceDiagram
   actor U as Petani
   participant F as Frontend
@@ -327,6 +387,7 @@ sequenceDiagram
 ### Pencarian dan evaluasi pembeli
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "actorBkg": "#161917", "actorBorder": "#3D8B40", "actorTextColor": "#FFFFFF", "actorLineColor": "#5E9E4E", "signalColor": "#3D8B40", "signalTextColor": "#3D8B40", "labelBoxBkgColor": "#EBF5E9", "labelBoxBorderColor": "#3D8B40", "labelTextColor": "#161917", "loopTextColor": "#3D8B40", "activationBorderColor": "#3D8B40", "activationBkgColor": "#EBF5E9", "sequenceNumberColor": "#FFFFFF", "noteBkgColor": "#FCEBC2", "noteBorderColor": "#F2A413", "noteTextColor": "#161917"}}}%%
 sequenceDiagram
   actor U as Petani
   participant F as Frontend
@@ -354,6 +415,7 @@ sequenceDiagram
 ### Persetujuan dan eksekusi penawaran
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "actorBkg": "#161917", "actorBorder": "#3D8B40", "actorTextColor": "#FFFFFF", "actorLineColor": "#5E9E4E", "signalColor": "#3D8B40", "signalTextColor": "#3D8B40", "labelBoxBkgColor": "#EBF5E9", "labelBoxBorderColor": "#3D8B40", "labelTextColor": "#161917", "loopTextColor": "#3D8B40", "activationBorderColor": "#3D8B40", "activationBkgColor": "#EBF5E9", "sequenceNumberColor": "#FFFFFF", "noteBkgColor": "#FCEBC2", "noteBorderColor": "#F2A413", "noteTextColor": "#161917"}}}%%
 sequenceDiagram
   actor U as Petani
   participant F as Frontend
@@ -377,6 +439,8 @@ sequenceDiagram
   end
 ```
 
+<img src="public/readme/divider.svg" alt="" width="100%" />
+
 ## Basis data
 
 21 tabel dengan *Row Level Security* aktif, didefinisikan di [`supabase/migrations`](supabase/migrations). Diagram hanya memuat kolom penting. `user_id` menunjuk akun Supabase Auth tanpa *foreign key* di skema.
@@ -384,6 +448,7 @@ sequenceDiagram
 ### Petani, panen, pasar, dan pembeli
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "primaryColor": "#EBF5E9", "primaryTextColor": "#161917", "primaryBorderColor": "#3D8B40", "lineColor": "#5E9E4E", "attributeBackgroundColorOdd": "#F6F8F5", "attributeBackgroundColorEven": "#FFFFFF", "tertiaryColor": "#EBF5E9", "textColor": "#161917"}}}%%
 erDiagram
   farmers ||--o{ farmer_crops : punya
   farmers ||--o{ farmer_lands : punya
@@ -487,6 +552,7 @@ erDiagram
 ### Agen dan persetujuan
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "primaryColor": "#EBF5E9", "primaryTextColor": "#161917", "primaryBorderColor": "#3D8B40", "lineColor": "#5E9E4E", "attributeBackgroundColorOdd": "#F6F8F5", "attributeBackgroundColorEven": "#FFFFFF", "tertiaryColor": "#EBF5E9", "textColor": "#161917"}}}%%
 erDiagram
   agent_runs ||--o{ agent_steps : mencatat
   agent_runs ||--o{ approvals : meminta
@@ -536,14 +602,17 @@ erDiagram
   }
 ```
 
-Tabel tanpa relasi: `app_settings` (parameter asumsi) dan `weather_cache` (cache BMKG). `buyers`, `offers`, dan `outbox` adalah tabel warisan versi awal.
+> [!NOTE]
+> Tabel tanpa relasi: `app_settings` (parameter asumsi) dan `weather_cache` (cache BMKG). `buyers`, `offers`, dan `outbox` adalah tabel warisan versi awal.
+
+<img src="public/readme/divider.svg" alt="" width="100%" />
 
 ## Cara kerja AI Agent
 
 Chatbot menjawab lalu selesai. Agen Zyvoplan **bekerja berulang**: memilih *tool*, membaca hasilnya, menentukan langkah berikutnya, dan berhenti saat butuh izin.
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "curve": "basis"}, "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "primaryColor": "#EBF5E9", "primaryTextColor": "#161917", "primaryBorderColor": "#3D8B40", "lineColor": "#5E9E4E", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#F6F8F5", "clusterBorder": "#5E9E4E", "titleColor": "#161917"}}}%%
 flowchart TD
   I["Instruksi petani"]:::ui --> V{"Sesi, kepemilikan, kuota"}
   V -- "Gagal" --> E["Ditolak"]:::ext
@@ -565,11 +634,11 @@ flowchart TD
   L --> N{"Sudah 12 panggilan model?"}
   N -- "Belum" --> M
   N -- "Sudah" --> E2["Run gagal"]:::ext
-  classDef ui fill:#E8F5E3,stroke:#3D8B40,color:#161917
-  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917
-  classDef ai fill:#FFF4DC,stroke:#F2A413,color:#161917
-  classDef db fill:#E3EEF8,stroke:#3B6EA5,color:#161917
-  classDef ext fill:#F1F1EF,stroke:#8A8F86,color:#161917
+  classDef ui fill:#EBF5E9,stroke:#3D8B40,color:#161917,stroke-width:1.5px
+  classDef srv fill:#FFFFFF,stroke:#161917,color:#161917,stroke-width:1.5px
+  classDef ai fill:#FCEBC2,stroke:#F2A413,color:#161917,stroke-width:1.5px
+  classDef db fill:#161917,stroke:#3D8B40,color:#FFFFFF,stroke-width:1.5px
+  classDef ext fill:#F6F8F5,stroke:#8A8F86,color:#525652,stroke-width:1.5px
 ```
 
 ### Cara kerja
@@ -605,7 +674,8 @@ flowchart TD
 | `create_offer_draft` | Simpan draf penawaran | medium |
 | `send_offer` | Setujui penawaran untuk dikirim | **high** |
 
-Meski bernama `send_offer`, tool ini **tidak mengirim pesan**. Ia menandai penawaran disetujui; petani yang mengirimnya.
+> [!IMPORTANT]
+> Meski bernama `send_offer`, tool ini **tidak mengirim pesan**. Ia menandai penawaran disetujui; petani yang mengirimnya.
 
 ### Keamanan dan validasi
 
@@ -619,19 +689,27 @@ Meski bernama `send_offer`, tool ini **tidak mengirim pesan**. Ia menandai penaw
 - **Lainnya:** cek asal permintaan pada route POST, *Content Security Policy*, dan log `agent_steps`.
 - **Rahasia:** disimpan di `.env` atau *secrets* hosting.
 
-Keterbatasan: CSP masih mengizinkan skrip *inline*, belum ada audit keamanan independen, dan uji lintas akun pada database nyata belum didokumentasikan.
+> [!WARNING]
+> Keterbatasan: CSP masih mengizinkan skrip *inline*, belum ada audit keamanan independen, dan uji lintas akun pada database nyata belum didokumentasikan.
 
-### Transparansi
-
-Langkah agen tampil langsung di layar dan tersimpan di `agent_runs`, `agent_steps` (nama *tool*, argumen, hasil, durasi), dan `approvals`.
-
-### Batas kemampuan
-
-- Tidak mengirim pesan dan tidak menerima balasan pembeli.
-- Estimasi memakai asumsi susut, faktor grosir, dan ongkos angkut; bukan jaminan harga.
-- Prakiraan cuaca hanya sampai 3 hari.
-- Hasil Apify belum terverifikasi.
-- Agen proaktif tidak boleh mencari pembeli baru.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Transparansi</h3>
+      <p>Langkah agen tampil langsung di layar dan tersimpan di <code>agent_runs</code>, <code>agent_steps</code> (nama <i>tool</i>, argumen, hasil, durasi), dan <code>approvals</code>.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Batas kemampuan</h3>
+      <ul>
+        <li>Tidak mengirim pesan dan tidak menerima balasan pembeli.</li>
+        <li>Estimasi memakai asumsi susut, faktor grosir, dan ongkos angkut; bukan jaminan harga.</li>
+        <li>Prakiraan cuaca hanya sampai 3 hari.</li>
+        <li>Hasil Apify belum terverifikasi.</li>
+        <li>Agen proaktif tidak boleh mencari pembeli baru.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ### Contoh skenario
 
@@ -654,6 +732,8 @@ Langkah agen tampil langsung di layar dan tersimpan di `agent_runs`, `agent_step
 7. Setelah lot siap, agen menyusun draf dan menunggu persetujuan.
 
 **Hasil:** perbandingan kota beserta estimasi, daftar calon pembeli yang perlu diperiksa, dan (bila stok siap) draf penawaran. Semua angka adalah estimasi, bukan jaminan harga atau transaksi.
+
+<img src="public/readme/divider.svg" alt="" width="100%" />
 
 ## Teknologi
 
@@ -679,6 +759,8 @@ Langkah agen tampil langsung di layar dan tersimpan di `agent_runs`, `agent_step
 
 Keaktifan integrasi di produksi bergantung pada konfigurasi.
 
+<img src="public/readme/divider.svg" alt="" width="100%" />
+
 ## Struktur repository
 
 ```text
@@ -695,6 +777,8 @@ data/           data harga sumber
 public/         logo, gambar, kode wilayah
 .github/        tes, impor harga (WFP dan Bapanas), agen proaktif
 ```
+
+<img src="public/readme/divider.svg" alt="" width="100%" />
 
 ## Instalasi
 
@@ -735,6 +819,8 @@ npm run build
 <details>
 <summary><b>Variabel lingkungan</b></summary>
 
+<br/>
+
 | Variabel | Kegunaan | Wajib | Contoh Nilai |
 |---|---|---|---|
 | `SUPABASE_URL` | URL proyek Supabase | Ya | `https://xxxxxxxxxxxx.supabase.co` |
@@ -756,8 +842,22 @@ npm run build
 
 </details>
 
+<img src="public/readme/divider.svg" alt="" width="100%" />
+
 ## Penutup
+
+<a href="https://zyvoplan.vercel.app">
+  <img src="public/readme/footer-banner.svg" alt="Zyvoplan by ZYVORA — AI sebagai pekerja yang mengumpulkan data dan menyiapkan langkah, petani tetap menjadi pengambil keputusan." width="100%" />
+</a>
+
+<br/>
 
 Zyvoplan, produk dari **ZYVORA**, menempatkan AI sebagai pekerja yang mengumpulkan data dan menyiapkan langkah, sementara petani tetap menjadi pengambil keputusan.
 
+<div align="center">
+
+<img src="public/logo.png" alt="Logo Zyvoplan" width="32" /><br/>
+
 **Lisensi:** belum ada berkas `LICENSE`. Data wilayah dari `cahyadsn/wilayah` ([MIT](public/wilayah/LICENSE.txt)). Harga: WFP via HDX (CC BY-IGO) dan Badan Pangan Nasional. Cuaca: BMKG.
+
+</div>
