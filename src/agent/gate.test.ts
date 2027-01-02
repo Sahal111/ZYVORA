@@ -274,6 +274,17 @@ describe("create_offer_draft", () => {
       result: { priceSource: "minimal" },
     });
   });
+  it("estimasi Cabai Merah Keriting sah untuk draf Cabai Merah, bukan untuk komoditas lain", async () => {
+    t.agent_runs[0].input_text = "buat draf cabai";
+    t.buyer_prospects[0].commodity = "Cabai Merah";
+    t.agent_steps = [{ run_id: RUN, seq: 1, kind: "tool_result", tool_name: "estimate_net_return",
+      result: { response: { output: { commodity: "Cabai Merah Keriting", usang: false, ranking: [{ suggestedPrice: 61000 }] } } } }];
+    const draf = { ...args, commodity: "Cabai Merah", volumeKg: 10, pricePerKg: 61000 };
+    const r = await callTool("create_offer_draft", draf, ctx);
+    expect(r.ok ? "" : r.error).not.toContain("tidak berasal dari");
+    t.buyer_prospects[0].commodity = "Beras";
+    expect(await callTool("create_offer_draft", { ...draf, commodity: "Beras" }, ctx)).toMatchObject({ ok: false });
+  });
   it("komoditas beda dengan kebutuhan pembeli: ditolak sebelum draf ditulis", async () => {
     t.buyer_prospects[0].commodity = "Beras";
     const r = await callTool("create_offer_draft", args, ctx);
@@ -404,6 +415,18 @@ describe("draf dari giliran sebelumnya", () => {
     expect(t.approvals[0].status).toBe("rejected");
     expect(t.agent_runs[0].status).toBe("rejected");
     expect(t.approvals[1]).toMatchObject({ run_id: RUN, status: "pending" });
+  });
+
+  it("stok kurang: kartu lama tidak ditutup", async () => {
+    t.approvals.push({ id: "a", run_id: OTHER_RUN, action: "send_offer", status: "pending", params: { offerId: OFFER } });
+    t.prospect_offers[0].volume_kg = 10_000_000;
+    expect((await send()).ok).toBe(false);
+    expect(t.approvals[0].status).toBe("pending");
+    expect(t.prospect_offers[0].run_id).toBe(OTHER_RUN);
+  });
+
+  it("list_buyers bisa disaring per komoditas", async () => {
+    expect(await callTool("list_buyers", { komoditas: "Beras" }, ctx)).toMatchObject({ ok: true, result: { buyers: [] } });
   });
 
   it.each([

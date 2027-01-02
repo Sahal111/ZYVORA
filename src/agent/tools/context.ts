@@ -64,6 +64,12 @@ export async function getFarmerMinPrice(
   if (crop?.active === false)
     throw new Error(`Komoditas ${commodity} sedang dinonaktifkan di profil`);
   if (crop) return Number(crop.min_price_idr);
+  // Jenis cabai memakai harga minimal "Cabai Merah" bila profil hanya mencatat itu.
+  if (/^cabai merah (keriting|besar)$/i.test(commodity)) {
+    const { data: induk, error: e } = await db.from("farmer_crops").select("min_price_idr").eq("farmer_id", farmerId).eq("commodity", "Cabai Merah").maybeSingle();
+    if (e) throw new Error(e.message);
+    if (induk) return Number(induk.min_price_idr);
+  }
   const farmer = await getFarmer(farmerId);
   if (farmer.min_price_idr == null) {
     if (!wajib) return null;

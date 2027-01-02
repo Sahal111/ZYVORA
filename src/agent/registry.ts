@@ -95,11 +95,12 @@ export const TOOLS = [
   defineTool({
     name: "list_buyers",
     description:
-      "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). phone = nomor telepon, belum tentu terdaftar di WhatsApp; berikan bila petani memintanya. volumeKg, pricePerKg, needDate = catatan petani yang BELUM dikonfirmasi pembeli; null = belum diketahui. Bila kebutuhanTerkonfirmasi=true, volumeKg adalah permintaan yang dicatat petani sebagai dikonfirmasi pembeli (berlaku sampai berlakuSampai), cocokKg = bagian yang tertutup stok, jarakKm = garis lurus dari lahan; daftar sudah diurutkan dari yang paling cocok. " +
+      "Calon pembeli milik petani yang punya kontak (dari halaman Jaringan Pembeli). phone = nomor telepon, belum tentu terdaftar di WhatsApp; sebutkan saat petani ingin menjual atau memintanya. volumeKg, pricePerKg, needDate = catatan petani yang BELUM dikonfirmasi pembeli; null = belum diketahui. Bila kebutuhanTerkonfirmasi=true, volumeKg adalah permintaan yang dicatat petani sebagai dikonfirmasi pembeli (berlaku sampai berlakuSampai), cocokKg = bagian yang tertutup stok, jarakKm = garis lurus dari lahan; daftar sudah diurutkan dari yang paling cocok. " +
       "semuaDrafBelumTerkirim = seluruh draf petani dari mana pun (obrolan ini, obrolan lain, halaman Penawaran); pakai ini bila petani menanyakan draf mana yang belum disetujui atau dikirim, dan pakai offerId-nya untuk send_offer. drafObrolanIni = draf dari obrolan ini yang belum dikirim; status persetujuan = belum disetujui, disetujui = sudah disetujui. buyers kosong = belum ada calon pembeli berkontak. tidakBisaDitawari = pembeli milik petani yang tidak bisa dibuatkan draf, beserta alasannya.",
     risk: "low",
-    schema: z.object({}),
-    run: (_a, ctx) => listOfferableBuyers(ctx.farmerId, ctx.runId),
+    // Bukan "commodity": nama di sini tidak harus ada di data harga.
+    schema: z.object({ komoditas: z.string().max(80).optional().describe("Saring pembeli untuk komoditas ini") }),
+    run: (a, ctx) => listOfferableBuyers(ctx.farmerId, ctx.runId, a.komoditas),
   }),
   defineTool({
     name: "search_buyers",

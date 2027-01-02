@@ -66,7 +66,7 @@ async function ambilDraf(offerId: number, runId: string, farmerId: string) {
   if (!ini?.user_id || String(ini.input_text ?? "").startsWith(AWALAN_OTOMATIS)) return;
   const { data: o, error } = await db
     .from("prospect_offers")
-    .select("run_id")
+    .select("run_id,prospect_id,commodity,volume_kg,need_date")
     .eq("id", offerId)
     .eq("farmer_id", farmerId)
     .eq("status", "persetujuan")
@@ -74,6 +74,8 @@ async function ambilDraf(offerId: number, runId: string, farmerId: string) {
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!o || o.run_id === runId) return;
+  // Dicek sebelum kartu lama ditutup: bila gagal, kartu itu tetap ada.
+  await periksaDraf(o, farmerId);
   if (o.run_id) {
     if ((await pemilik(o.run_id))?.user_id !== ini.user_id) return;
     const tunggu = await db.from("approvals").select("id,params").eq("run_id", o.run_id).eq("action", "send_offer").eq("status", "pending");
@@ -95,7 +97,7 @@ async function ambilDraf(offerId: number, runId: string, farmerId: string) {
 }
 
 // ---------- TOOL: list_buyers ----------
-export async function listOfferableBuyers(farmerId: string, runId?: string) {
+export async function listOfferableBuyers(farmerId: string, runId?: string, komoditas?: string) {
   const { data, error } = await getSupabase()
     .from("buyer_prospects")
     .select(KOLOM)
@@ -103,7 +105,11 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
   if (error) throw new Error(error.message);
   const bisa = (p: { status: string; phone: string | null; email: string | null }) =>
     p.status !== "tidak_berminat" && Boolean(p.phone || p.email);
-  const semua = (data ?? []).filter(bisa).map((p) => ({ ...p, tahap: tahapPembeli(p, hariIni()) }));
+  // "Cabai Merah" dan "Cabai Merah Keriting" dianggap sekomoditas.
+  const kecil = (s: unknown) => String(s ?? "").trim().toLowerCase();
+  const k = kecil(komoditas);
+  const sesuai = (p: { commodity: unknown }) => !k || kecil(p.commodity) === k || kecil(p.commodity).startsWith(`${k} `) || k.startsWith(`${kecil(p.commodity)} `);
+  const semua = (data ?? []).filter((p) => bisa(p) && sesuai(p)).map((p) => ({ ...p, tahap: tahapPembeli(p, hariIni()) }));
   const bahan = semua.some((p) => p.tahap === "active") ? await bahanCocok(farmerId) : null;
   const urut = semua.map((p) => ({ ...p, cocok: bahan && cocokkan(p, bahan.stok, bahan.lahan) })).sort(urutCocok);
   // Riwayat obrolan hanya berupa teks, jadi offerId draf yang belum disetujui diambil lewat sini.
@@ -125,7 +131,7 @@ export async function listOfferableBuyers(farmerId: string, runId?: string) {
       status: d.status === "persetujuan" ? "menunggu persetujuan" : "disetujui, belum dikirim",
     })),
     // Ikut dikirim supaya model tahu pembeli yang disebut petani ada, dan tidak menggantinya dengan yang lain.
-    tidakBisaDitawari: (data ?? []).filter((p) => !bisa(p)).map((p) => ({
+    tidakBisaDitawari: (data ?? []).filter((p) => !bisa(p) && sesuai(p)).map((p) => ({
       name: p.name as string,
       commodity: p.commodity as string,
       alasan: p.status === "tidak_berminat" ? "tidak berminat" : "belum ada kontak",
@@ -252,7 +258,9 @@ async function sumberHarga(
   const komoditas = input.commodity.trim().toLowerCase();
   const cocokEstimasi = (stepRes.data ?? []).some((s) => {
     const o = (s.result as { response?: { output?: { commodity?: string; usang?: boolean; ranking?: { suggestedPrice?: number; usang?: boolean }[] } } })?.response?.output;
-    return String(o?.commodity ?? "").trim().toLowerCase() === komoditas &&
+    const dari = String(o?.commodity ?? "").trim().toLowerCase();
+    // Data "Cabai Merah" sudah lama, jadi estimasi jenis keriting atau besar sah untuknya.
+    return (dari === komoditas || (komoditas === "cabai merah" && /^cabai merah (keriting|besar)$/.test(dari))) &&
       // Usang dinilai per kota; hasil lama tanpa tanda per kota memakai tanda keseluruhan.
       (o?.ranking ?? []).some((r) => !(r.usang ?? o?.usang) && Number(r.suggestedPrice) === input.pricePerKg);
   });
@@ -321,6 +329,15 @@ export async function createOfferDraft(
   };
 }
 
+// Syarat draf bisa disetujui; mengembalikan pembelinya.
+async function periksaDraf(o: { prospect_id: unknown; commodity: string; volume_kg: unknown; need_date: string | null }, farmerId: string) {
+  if (o.need_date && o.need_date < hariIni())
+    throw new Error("Tanggal kebutuhan penawaran sudah lewat; buat penawaran baru");
+  const kurang = await cekStok(farmerId, o.commodity, Number(o.volume_kg));
+  if (kurang) throw new Error(kurang);
+  return pembeliMilik(farmerId, Number(o.prospect_id));
+}
+
 // Penawaran harus milik run ini: model tidak bisa mengirim penawaran run lain.
 async function loadOffer(offerId: number, runId: string, farmerId: string) {
   const { data: o, error } = await getSupabase()
@@ -335,11 +352,7 @@ async function loadOffer(offerId: number, runId: string, farmerId: string) {
     throw new Error(
       `Penawaran berstatus ${o.status}; hanya yang menunggu persetujuan bisa disetujui`,
     );
-  if (o.need_date && o.need_date < hariIni())
-    throw new Error("Tanggal kebutuhan penawaran sudah lewat; buat penawaran baru");
-  const kurang = await cekStok(farmerId, o.commodity, Number(o.volume_kg));
-  if (kurang) throw new Error(kurang);
-  const buyer = await pembeliMilik(farmerId, Number(o.prospect_id));
+  const buyer = await periksaDraf(o, farmerId);
   const farmer = await getFarmer(farmerId);
   const offer = {
     offerId,
