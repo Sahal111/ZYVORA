@@ -310,7 +310,7 @@ describe("list_buyers", () => {
   it("pembeli tanpa kontak tetap dikenali, dengan alasannya", async () => {
     t.buyer_prospects.push({ id: 2, farmer_id: FID, name: "test bug 3", status: "berminat", phone: null, email: null });
     const r = await callTool("list_buyers", {}, ctx);
-    expect(r).toMatchObject({ result: { buyers: [{ name: "Pasar Induk A" }], tidakBisaDitawari: [{ name: "test bug 3", alasan: "belum ada kontak" }] } });
+    expect(r).toMatchObject({ result: { buyers: [{ name: "Pasar Induk A", phone: "081234567890" }], tidakBisaDitawari: [{ name: "test bug 3", alasan: "belum ada kontak" }] } });
   });
 });
 
