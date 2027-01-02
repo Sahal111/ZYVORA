@@ -72,6 +72,17 @@ const offerFlow = () =>
   ]);
 
 describe("runAgent", () => {
+  it("bentrok nomor urut dengan proses lain tidak menandai run gagal", async () => {
+    setSupabaseForTests(fakeSupabase(t, { agent_steps: "seq" }));
+    const runId = await createRun("tes");
+    const model: Model = async () => {
+      (t.agent_steps ??= []).push({ run_id: runId, seq: 1 });
+      return say("ok");
+    };
+    expect((await runAgent(runId, FID, model)).status).toBe("failed");
+    expect(t.agent_runs[0].status).toBe("running");
+  });
+
   it("jawaban lanjutan membawa percakapan sebelumnya milik petani yang sama saja", async () => {
     const lama = (id: string, user_id: string, input_text: string, menit: number) => ({
       id, user_id, input_text, status: "completed", created_at: new Date(Date.now() - menit * 60_000).toISOString(),

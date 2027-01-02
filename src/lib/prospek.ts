@@ -59,7 +59,8 @@ export async function tambahProspek(farmerId: string | number, raw: unknown) {
     .upsert({ ...p.data, farmer_id: farmerId }, { onConflict: "farmer_id,name,location,commodity", ignoreDuplicates: true })
     .select("id");
   // baru=false: nama, lokasi, dan komoditas sudah ada, tidak ada yang ditulis.
-  return error ? { ok: false as const, galat: error.message } : { ok: true as const, baru: !!data?.length };
+  if (error) console.error("tambah prospek:", error.message);
+  return error ? { ok: false as const, galat: "Gagal menyimpan." } : { ok: true as const, baru: !!data?.length };
 }
 
 const Status = z.enum(["perlu_ditinjau", "berminat", "tidak_berminat"]);

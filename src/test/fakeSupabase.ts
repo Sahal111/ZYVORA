@@ -109,6 +109,7 @@ class Query implements PromiseLike<{ data: any; error: any }> {
           return {
             data: null,
             error: {
+              code: "23505",
               message: `duplicate key value violates unique constraint on (${this.unique})`,
             },
           };

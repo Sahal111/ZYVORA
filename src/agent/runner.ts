@@ -148,6 +148,7 @@ async function finish(
 // Menjalankan (atau melanjutkan) satu run sampai selesai, gagal, atau menunggu persetujuan.
 // Dipanggil sekali saat run dibuat, dan sekali lagi setelah petani menyetujui (T-016).
 // shortcut: tidak ada kunci antarproses; dua pemanggilan bersamaan pada run yang sama ditolak oleh unique (run_id, seq).
+// Yang kalah tidak menulis status run; tambah kunci per run bila persetujuan bersamaan jadi sering.
 export async function runAgent(
   runId: string,
   farmerId: string,
@@ -181,6 +182,7 @@ export async function runAgent(
   const steps: Step[] = rows ?? [];
   let seq = steps.length ? steps[steps.length - 1].seq + 1 : 1;
   const ctx = { farmerId, runId };
+  let bentrok = false;
 
   async function addStep(
     kind: string,
@@ -189,6 +191,8 @@ export async function runAgent(
   ) {
     const row = { run_id: runId, seq: seq++, kind, result, ...extra };
     const { error: e } = await db.from("agent_steps").insert(row);
+    // 23505 = nomor urut sudah dipakai: proses lain sedang melanjutkan run ini.
+    if (e?.code === "23505") bentrok = true;
     if (e) throw new Error(e.message);
     steps.push({ seq: row.seq, kind, result });
   }
@@ -263,7 +267,7 @@ export async function runAgent(
     }
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    await finish(runId, "failed", msg);
+    if (!bentrok) await finish(runId, "failed", msg);
     return { status: "failed", error: msg };
   }
 }

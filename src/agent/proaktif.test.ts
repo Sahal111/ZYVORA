@@ -42,11 +42,20 @@ it.each([
   ["stok habis", () => (t.harvest_lots = [])],
   ["pembeli tanpa kontak", () => (t.buyer_prospects[0].phone = null)],
   ["penawaran masih terbuka", () => t.prospect_offers.push({ farmer_id: FID, commodity: K, is_current: true, status: "terkirim" })],
-  ["persetujuan menunggu", () => t.agent_runs.push({ id: "x", user_id: UID, status: "awaiting_approval", input_text: "a", created_at: "2000-01-01" })],
+  ["persetujuan menunggu", () => {
+    t.agent_runs.push({ id: "x", user_id: UID, status: "awaiting_approval", input_text: "a", created_at: "2000-01-01" });
+    t.prospect_offers.push({ farmer_id: FID, run_id: "x", commodity: "lain", status: "persetujuan" });
+  }],
 ])("dilewati: %s", async (_n, ubah) => {
   ubah();
   setSupabaseForTests(fakeSupabase(t));
   expect(await saring(FID, UID)).toHaveProperty("lewati");
+});
+
+it("persetujuan yang penawarannya sudah ditutup tidak menahan agen", async () => {
+  t.agent_runs.push({ id: "x", user_id: UID, status: "awaiting_approval", input_text: "a", created_at: "2000-01-01" });
+  t.prospect_offers.push({ farmer_id: FID, run_id: "x", commodity: K, is_current: true, status: "ditolak" });
+  expect(await saring(FID, UID)).toHaveProperty("komoditas");
 });
 
 it("run otomatis tidak bisa memanggil Apify", async () => {

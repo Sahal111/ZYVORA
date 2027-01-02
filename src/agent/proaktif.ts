@@ -24,7 +24,11 @@ function awalHariWib(now = Date.now()) {
 export async function saring(farmerId: string, userId: string): Promise<{ komoditas: string } | { lewati: string }> {
   const db = getSupabase();
   const menunggu = await baca(db.from("agent_runs").select("id").eq("user_id", userId).eq("status", "awaiting_approval"));
-  if (menunggu.length) return { lewati: "masih ada persetujuan yang menunggu" };
+  // Run yang penawarannya sudah ditutup (mis. pembeli tidak berminat) tidak boleh menahan agen selamanya.
+  const tertahan = menunggu.length
+    ? await baca(db.from("prospect_offers").select("id").in("run_id", menunggu.map((r: any) => r.id)).eq("status", "persetujuan"))
+    : [];
+  if (tertahan.length) return { lewati: "masih ada persetujuan yang menunggu" };
   const hariIni = await baca<{ input_text: string; status: string }>(
     db.from("agent_runs").select("input_text,status").eq("user_id", userId).gte("created_at", awalHariWib()),
   );
