@@ -451,7 +451,9 @@ Aplikasi ini menggunakan sistem autentikasi **Supabase Auth** (email/kata sandi 
 
 ### Lisensi
 
-- Saat ini belum terdapat berkas `LICENSE` di root repository; metadata `package.json` mencantumkan lisensi **`ISC`**. `[Lengkapi atau tambahkan berkas LICENSE sesuai keputusan tim sebelum publikasi akhir]`.
+- Proyek ini menggunakan lisensi **ISC** sesuai metadata pada [`package.json`](package.json).
+- Dataset kode wilayah [`cahyadsn/wilayah`](https://github.com/cahyadsn/wilayah) menggunakan lisensi [MIT](public/wilayah/LICENSE.txt).
+- Dataset harga pangan WFP via HDX menggunakan lisensi **CC BY-IGO**.
 
 ### Framework dan Library Utama
 
