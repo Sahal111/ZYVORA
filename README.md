@@ -18,7 +18,7 @@ Dari informasi panen menjadi rencana jual, dengan keputusan akhir tetap di tanga
 
 ### [Buka Aplikasi →](https://zyvoplan.vercel.app)
 
-[Tentang](#tentang-zyvoplan) · [Fitur](#solusi-dan-fitur-utama) · [Arsitektur](#arsitektur-sistem) · [AI Agent](#cara-kerja-ai-agent) · [Basis Data](#basis-data) · [Instalasi](#instalasi) · [Akun Demo](#akun-demo) · [Status](#status-pengembangan)
+[Tentang](#tentang-zyvoplan) · [Fitur](#fitur-utama) · [Arsitektur](#arsitektur-sistem) · [Perjalanan](#perjalanan-pengguna) · [AI Agent](#cara-kerja-ai-agent) · [Basis Data](#basis-data) · [Teknologi](#teknologi) · [Instalasi](#instalasi)
 
 <img src="public/landing/hero.jpg" alt="Lahan pertanian dataran tinggi" width="100%" />
 
@@ -28,21 +28,13 @@ Zyvoplan adalah AI Agent yang membantu petani merencanakan penjualan hasil panen
 
 > Karya **Tech League 2026, cabang Software Development** (GDGoC IPB University).
 
-## Akun demo
-
-| Email | Kata sandi |
-|---|---|
-| `awrhel25@gmail.com` | `admin123` |
-
-Masuk lewat [halaman masuk](https://zyvoplan.vercel.app/masuk). Akun ini dipakai bersama: mohon jangan mengubah kata sandi dan jangan memasukkan data pribadi.
-
 ## Tentang Zyvoplan
 
 Aplikasi pencatatan pertanian menyimpan apa yang sudah terjadi. Zyvoplan membantu menjawab pertanyaan berikutnya: **ke mana panen ini sebaiknya dijual, kepada siapa, dan dengan harga berapa?**
 
 Petani menulis perintah dalam bahasa Indonesia. Agen memilih *tool* yang diperlukan, mengambil data, menghitung perbandingan, lalu menyiapkan draf penawaran. Sebelum penawaran disetujui, sistem **berhenti di server** dan menunggu petani.
 
-## Permasalahan yang diangkat
+### Masalah yang diangkat
 
 | Permasalahan petani | Jawaban Zyvoplan |
 |---|---|
@@ -52,83 +44,98 @@ Petani menulis perintah dalam bahasa Indonesia. Agen memilih *tool* yang diperlu
 | Sulit membandingkan peluang dan biaya | Peringkat kota berdasarkan estimasi hasil bersih |
 | Menawarkan panen memakan waktu | Draf pesan siap kirim lewat WhatsApp atau email |
 
-## Solusi dan fitur utama
+### Akun demo
 
-| Fitur | Cara kerja | Manfaat | Status |
-|---|---|---|---|
-| **Beranda dasbor** | Meringkas stok, harga, dan tindakan prioritas | Tahu apa yang perlu dikerjakan | Tersedia |
-| **Profil dan lahan** | Identitas, banyak lahan, tanaman, harga minimal | Analisis sesuai kondisi petani | Tersedia |
-| **Data panen** | Lot berstatus perencanaan, menunggu, siap, selesai | Penawaran tidak melebihi stok siap | Tersedia |
-| **Analisis pasar** | Perbandingan kota, tren, deteksi lonjakan, estimasi | Dasar memilih tujuan jual | Tersedia |
-| **AI Agent** | Memanggil 10 *tool*, langkahnya tampil langsung | Satu perintah, beberapa pekerjaan | Tersedia |
-| **Peta 3D** | Lahan, calon pembeli, dan aktivitas *tool* | Gambaran geografis | Tersedia |
-| **Jaringan pembeli** | Prospek manual atau pencarian Apify, tahap pembeli | Memperluas pilihan pembeli | Sebagian: verifikasi dicatat petani |
-| **Penawaran** | Draf, persetujuan, kirim sendiri, catat balasan dan kesepakatan | Proses jual terlacak | Tersedia, tanpa kirim otomatis |
-| **Jadwal dan laporan** | Agenda pengiriman, ekspor PDF dan Excel | Rekap yang bisa disimpan | Tersedia |
-| **Agen proaktif** | Jadwal harian menyiapkan draf bila stok siap | Petani tidak harus memulai | Perlu dikonfigurasi |
-| **Notifikasi** | *Toast* dalam aplikasi; email dari agen proaktif | Umpan balik tindakan | Belum ada notifikasi browser |
-
-## Teknologi
-
-| Lapisan | Teknologi |
+| Email | Kata sandi |
 |---|---|
-| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4, Three.js |
-| Backend | Server Actions dan Route Handlers Next.js, TypeScript, `zod` |
-| Database dan auth | Supabase: PostgreSQL, Auth, Storage |
-| AI / LLM | Google Gemini melalui `@google/genai`, loop agen buatan sendiri |
-| API eksternal | BMKG, Apify, WFP via HDX |
-| Dokumen dan email | jsPDF, generator `.xlsx` internal, Nodemailer |
-| Deployment | Vercel (region `fra1`), GitHub Actions |
-| Pengujian | Vitest dengan Supabase tiruan |
+| `awrhel25@gmail.com` | `admin123` |
+
+Masuk lewat [halaman masuk](https://zyvoplan.vercel.app/masuk). Akun ini dipakai bersama: mohon jangan mengubah kata sandi dan jangan memasukkan data pribadi.
+
+## Fitur utama
+
+### Data petani
+
+| Fitur | Tujuan | Cara kerja | Data | Kaitan dengan penjualan |
+|---|---|---|---|---|
+| **Akun** | Memisahkan data tiap petani | Daftar, masuk (email atau Google), atur ulang sandi | Supabase Auth | Semua penawaran terikat ke satu akun |
+| **Profil dan lahan** | Mengenali usaha tani | Petani mengisi lokasi, lahan, komoditas, harga minimal | `farmers`, `farmer_lands`, `farmer_crops` | Lokasi dan harga minimal dipakai analisis |
+| **Data panen** | Mencatat stok nyata | Lot panen dengan status, tanggal tanam per lahan | `harvest_lots`, `farmer_plantings` | Penawaran tidak boleh melebihi stok siap |
+
+### Pasar dan AI
+
+| Fitur | Tujuan | Cara kerja | Data | Kaitan dengan penjualan |
+|---|---|---|---|---|
+| **Beranda dasbor** | Ringkasan harian | Merangkum stok, harga, dan tindakan | Panen, harga, penawaran | Menunjukkan langkah berikutnya |
+| **Analisis pasar** | Memilih tujuan jual | Perbandingan kota, tren, lonjakan, estimasi bersih | `price_observations`, `app_settings` | Dasar menentukan harga |
+| **AI Agent** | Satu perintah, beberapa pekerjaan | Memanggil 10 *tool*, langkahnya tampil langsung | Profil, harga, cuaca, pembeli | Menyiapkan draf penawaran |
+| **Peta 3D** | Gambaran geografis | Lahan, calon pembeli, dan aktivitas *tool* | Koordinat lahan dan prospek | Melihat jarak ke pembeli |
+
+### Pembeli dan transaksi
+
+| Fitur | Tujuan | Cara kerja | Data | Kaitan dengan penjualan |
+|---|---|---|---|---|
+| **Jaringan pembeli** | Memperluas pilihan pembeli | Prospek manual atau Apify; tahap Prospect → Qualified → Verified → Active dicatat petani | `buyer_prospects` | Pembeli Active dicocokkan dengan stok dan jarak |
+| **Penawaran** | Melacak proses jual | Draf (agen atau manual), persetujuan, kirim sendiri, catat kesepakatan | `prospect_offers` | Inti proses penjualan |
+| **Jadwal pengiriman** | Melacak barang | Disiapkan, diantar, tiba, diterima | `farmer_schedules` | Tindak lanjut kesepakatan |
+| **Laporan** | Rekap | Ekspor PDF dan Excel | Penawaran dan jadwal | Arsip hasil penjualan |
+| **Agen proaktif** (perlu dikonfigurasi) | Petani tidak harus memulai | GitHub Actions harian menyiapkan draf bila stok siap, email opsional | Stok dan pembeli berkontak | Draf tetap menunggu persetujuan |
 
 ## Arsitektur sistem
 
 ```mermaid
-flowchart TB
+flowchart LR
   U(["Petani"]):::ui --> UI["Antarmuka web"]:::ui
   subgraph BE["Server Next.js"]
-    PX["proxy.ts: penyegaran sesi"]:::srv
-    SA["Server Actions"]:::srv
-    API["API: /api/runs dan /api/approvals"]:::srv
+    SA["Halaman dan Server Actions"]:::srv
+    API["API /api/runs dan /api/approvals"]:::srv
     BL["Logika bisnis: src/lib"]:::srv
   end
   subgraph AG["AI Agent"]
-    ORC["Orkestrator: runner.ts"]:::ai
-    REG["Tool Registry + zod"]:::ai
+    ORC["Orkestrator"]:::ai
+    REG["Tool Registry"]:::ai
     GATE["Gerbang persetujuan"]:::ai
   end
-  subgraph SB["Supabase"]
-    AUTH["Auth"]:::db
-    PG[("PostgreSQL")]:::db
-    ST["Storage"]:::db
-  end
-  subgraph EX["Layanan eksternal"]
-    GEM["Gemini"]:::ext
-    BMKG["BMKG"]:::ext
-    APF["Apify"]:::ext
-  end
-  UI --> PX
-  PX --> SA
-  PX --> API
-  SA --> AUTH
+  GHA["GitHub Actions: agen proaktif dan impor harga"]:::srv
+  SB[("Supabase: Auth, PostgreSQL, Storage")]:::db
+  GEM["Gemini"]:::ext
+  EXT["BMKG dan Apify"]:::ext
+  SRC["WFP via HDX"]:::ext
+  MAIL["Gmail SMTP"]:::ext
+  UI --> SA
+  UI --> API
   SA --> BL
-  SA --> ST
+  SA --> SB
   API --> ORC
   ORC <--> GEM
   ORC --> REG
   REG --> GATE
   REG --> BL
-  BL --> PG
-  BL --> BMKG
-  BL --> APF
-  GATE --> PG
+  BL --> SB
+  BL --> EXT
+  BL --> GEM
+  GATE --> SB
   API -. "langkah agen (NDJSON)" .-> UI
+  GHA --> ORC
+  GHA --> SB
+  GHA --> SRC
+  GHA --> EXT
+  GHA --> MAIL
   classDef ui fill:#E8F5E3,stroke:#3D8B40,color:#161917
   classDef srv fill:#FFFFFF,stroke:#161917,color:#161917
   classDef ai fill:#FFF4DC,stroke:#F2A413,color:#161917
   classDef db fill:#E3EEF8,stroke:#3B6EA5,color:#161917
   classDef ext fill:#F1F1EF,stroke:#8A8F86,color:#161917
 ```
+
+| Komponen | Fungsi dan komunikasi |
+|---|---|
+| Antarmuka web | Halaman dasbor. Formulir memanggil Server Actions, obrolan agen memanggil API |
+| Server Next.js | Memeriksa sesi, memvalidasi isian, menjalankan logika bisnis. `proxy.ts` menyegarkan sesi |
+| AI Agent | Orkestrator bertanya ke Gemini, menjalankan *tool* lewat registry, berhenti di gerbang persetujuan |
+| Supabase | Akun, data, dan foto profil |
+| Layanan eksternal | BMKG untuk cuaca, Apify untuk mencari usaha, Gemini juga memperhalus pesan penawaran |
+| GitHub Actions | Impor harga terjadwal dan agen proaktif (email lewat Gmail SMTP bila diisi) |
 
 ## Perjalanan pengguna
 
@@ -141,6 +148,9 @@ flowchart TD
   E --> F["Lihat harga pasar"]:::ui
   F --> G["Minta AI Agent menganalisis"]:::ai
   G --> H["Cari dan cocokkan calon pembeli"]:::ai
+  F --> MB["Kelola pembeli di Jaringan Pembeli"]:::ui
+  MB --> MD["Susun penawaran manual"]:::ui
+  MD --> J
   H --> I["Tinjau rekomendasi dan draf"]:::ui
   I --> J{"Disetujui?"}
   J -- "Tidak" --> G
@@ -149,13 +159,21 @@ flowchart TD
   L --> M{"Sepakat?"}
   M -- "Ya" --> N["Jadwal, pengiriman, laporan"]:::ui
   M -- "Belum" --> L
-  L -. "Belum ada" .-> P["Portal pembeli dan balasan otomatis"]:::ext
+  M -- "Batal" --> X["Penawaran ditolak"]:::ext
   classDef ui fill:#E8F5E3,stroke:#3D8B40,color:#161917
   classDef srv fill:#FFFFFF,stroke:#161917,color:#161917
   classDef ai fill:#FFF4DC,stroke:#F2A413,color:#161917
   classDef db fill:#E3EEF8,stroke:#3B6EA5,color:#161917
   classDef ext fill:#F1F1EF,stroke:#8A8F86,color:#161917
 ```
+
+1. **Daftar atau masuk** dengan email atau Google. Akun tanpa profil petani diarahkan ke halaman profil.
+2. **Lengkapi profil** berisi lokasi, lahan, komoditas, dan harga minimal.
+3. **Catat panen.** Hanya lot berstatus siap yang bisa ditawarkan.
+4. **Lihat harga pasar**, lalu pilih: meminta AI Agent atau mengelola pembeli sendiri.
+5. **Tinjau draf.** Petani menyetujui, mengubah harga, atau menolak.
+6. **Kirim sendiri** lewat tautan WhatsApp atau email, lalu tandai terkirim.
+7. **Catat hasil.** Balasan pembeli terjadi di luar aplikasi; kesepakatan dicatat petani, lalu dijadwalkan dan dilaporkan.
 
 ## Use case
 
@@ -167,7 +185,7 @@ flowchart LR
   AI(["AI Agent"]):::ai
   PB(["Pembeli, tanpa akun"]):::ext
   subgraph Z["Zyvoplan"]
-    U1(["Daftar dan masuk"])
+    U1(["Daftar, masuk, atur ulang sandi"])
     U2(["Kelola profil dan panen"])
     U3(["Lihat harga pasar"])
     U4(["Minta analisis"])
@@ -203,35 +221,34 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  S(["Perintah ke AI Agent"]):::ui --> A{"Sesi sah?"}
-  A -- "Tidak" --> X1["Minta masuk"]:::ext
-  A -- "Ya" --> Q{"Kuota harian tersisa?"}
-  Q -- "Tidak" --> X2["Batas tercapai"]:::ext
-  Q -- "Ya" --> P["Ambil profil, panen, dan harga"]:::srv
-  P --> H{"Data cukup?"}
-  H -- "Tidak" --> X3["Agen menjelaskan data yang kurang"]:::ai
-  H -- "Ya" --> C["Bandingkan kota dan estimasi"]:::ai
-  C --> B{"Ada calon pembeli berkontak?"}
-  B -- "Tidak" --> SR["Cari di Apify atau minta input petani"]:::ai
-  SR --> B2{"Pembeli ditemukan?"}
-  B2 -- "Tidak" --> X3
-  B2 -- "Ya" --> ST
-  B -- "Ya" --> ST{"Stok siap mencukupi?"}
-  ST -- "Tidak" --> X4["Draf ditolak"]:::ext
-  ST -- "Ya" --> D["Simpan draf"]:::db
-  D --> AP{"Petani menyetujui?"}
-  AP -- "Tidak" --> X5["Ditolak dan dicatat"]:::ext
-  AP -- "Ya" --> OK{"Eksekusi berhasil?"}
-  OK -- "Tidak" --> X6["Pesan galat"]:::ext
-  OK -- "Ya" --> HS["Tandai disetujui, simpan riwayat"]:::db
-  HS --> F(["Hasil ditampilkan"]):::ui
-  X3 --> F
+  S(["Perintah ke AI Agent"]):::ui --> O{"Asal permintaan dan sesi sah?"}
+  O -- "Tidak" --> X1["Ditolak: 403 atau 401"]:::ext
+  O -- "Ya" --> V{"Isian 1 sampai 1000 karakter dan obrolan milik sendiri?"}
+  V -- "Tidak" --> X2["Ditolak: 400 atau 404"]:::ext
+  V -- "Ya" --> Q{"Kuota harian tersisa?"}
+  Q -- "Tidak" --> X3["Ditolak: 429"]:::ext
+  Q -- "Ya" --> R["Buat run di agent_runs"]:::db
+  R --> M["Loop agen: Gemini dan tool"]:::ai
+  M --> H{"Hasil"}
+  H -- "Galat atau lebih dari 12 panggilan" --> F1["Run failed"]:::ext
+  H -- "Jawaban akhir" --> C["Run completed"]:::db
+  H -- "Aksi berisiko tinggi" --> W["Run awaiting_approval"]:::db
+  W --> D{"Keputusan petani"}
+  D -- "Tolak" --> T["Penawaran ditolak"]:::ext
+  D -- "Setujui atau ubah harga" --> K{"Stok siap cukup?"}
+  K -- "Tidak" --> X4["Ditolak: 409"]:::ext
+  K -- "Ya" --> M
+  C --> OUT(["Hasil ditampilkan"]):::ui
+  F1 --> OUT
+  T --> OUT
   classDef ui fill:#E8F5E3,stroke:#3D8B40,color:#161917
   classDef srv fill:#FFFFFF,stroke:#161917,color:#161917
   classDef ai fill:#FFF4DC,stroke:#F2A413,color:#161917
   classDef db fill:#E3EEF8,stroke:#3B6EA5,color:#161917
   classDef ext fill:#F1F1EF,stroke:#8A8F86,color:#161917
 ```
+
+Setiap permintaan diperiksa sebelum kuota terpakai. Data yang kurang tidak menghentikan server: model menjelaskannya dalam jawaban, dan galat *tool* dikembalikan ke model. Bila masih ada persetujuan lain yang menunggu di run yang sama, penolakan satu aksi tidak mengakhiri run. Penawaran manual dari halaman Jaringan Pembeli tidak melewati loop agen, tetapi tetap diperiksa stoknya.
 
 ## Diagram sekuens
 
@@ -304,7 +321,8 @@ sequenceDiagram
     S->>D: Simpan prospek, status perlu ditinjau
     S-->>F: Daftar calon pembeli
     U->>F: Periksa lalu naikkan tahap
-    F->>D: Qualified, Verified, permintaan aktif
+    F->>S: Qualified, Verified, permintaan aktif
+    S->>D: Simpan tahap dan catatan bukti
     S->>D: Baca stok dan lahan
     S-->>F: Pembeli aktif diurutkan menurut kecocokan
   else Kuota habis atau Apify gagal
@@ -521,14 +539,24 @@ flowchart TD
   H -- "Setujui / ubah" --> X
   A -- "Ya" --> X
   X --> L[("Catat ke agent_steps")]:::db
-  ER --> M
-  L --> M
+  ER --> L
+  L --> N{"Sudah 12 panggilan model?"}
+  N -- "Belum" --> M
+  N -- "Sudah" --> E2["Run gagal"]:::ext
   classDef ui fill:#E8F5E3,stroke:#3D8B40,color:#161917
   classDef srv fill:#FFFFFF,stroke:#161917,color:#161917
   classDef ai fill:#FFF4DC,stroke:#F2A413,color:#161917
   classDef db fill:#E3EEF8,stroke:#3B6EA5,color:#161917
   classDef ext fill:#F1F1EF,stroke:#8A8F86,color:#161917
 ```
+
+### Cara kerja
+
+1. Server membuat run, lalu mengirim riwayat dan daftar *tool* ke Gemini. Percakapan singkat sebelumnya ikut dibawa.
+2. Gemini memilih satu atau beberapa *tool*. Panggilan dalam satu giliran dijalankan paralel.
+3. Argumen divalidasi `zod`, nama komoditas dan wilayah dicocokkan dengan isi database.
+4. Hasil atau galat dicatat di `agent_steps` dan dikirim balik ke model.
+5. Loop berhenti saat ada jawaban akhir, butuh persetujuan, atau gagal. Status run disimpan di database, sehingga bisa dilanjutkan setelah petani memutuskan.
 
 ### Komponen
 
@@ -557,7 +585,33 @@ flowchart TD
 
 Meski bernama `send_offer`, tool ini **tidak mengirim pesan**. Ia menandai penawaran disetujui; petani yang mengirimnya.
 
-## Contoh skenario
+### Keamanan dan validasi
+
+- **Autentikasi:** Supabase Auth, token di cookie `httpOnly`, diverifikasi pada setiap permintaan.
+- **Otorisasi:** identitas petani diambil dari sesi, bukan dari input atau model. Run milik orang lain dijawab 404.
+- **RLS:** aktif di semua tabel tanpa *policy* publik. Server memakai *service role* yang melewati RLS, sehingga cek kepemilikan di kode adalah penjaga utama.
+- **Validasi:** `zod` untuk argumen tool dan isi API.
+- **Risiko dan persetujuan:** tiga tingkat risiko; `send_offer` wajib disetujui.
+- **Harga tidak boleh dikarang:** draf ditolak bila harga tidak berasal dari pesan petani, estimasi terbaru, catatan harga pembeli, atau harga minimal.
+- **Batas harian:** run agen (bawaan 20), pencarian pembeli (5), penyusunan pesan dengan AI (20).
+- **Lainnya:** cek asal permintaan pada route POST, *Content Security Policy*, dan log `agent_steps`.
+- **Rahasia:** disimpan di `.env` atau *secrets* hosting.
+
+Keterbatasan: CSP masih mengizinkan skrip *inline*, belum ada audit keamanan independen, dan uji lintas akun pada database nyata belum didokumentasikan.
+
+### Transparansi
+
+Langkah agen tampil langsung di layar dan tersimpan di `agent_runs`, `agent_steps` (nama *tool*, argumen, hasil, durasi), dan `approvals`.
+
+### Batas kemampuan
+
+- Tidak mengirim pesan dan tidak menerima balasan pembeli.
+- Estimasi memakai asumsi susut, faktor grosir, dan ongkos angkut; bukan jaminan harga.
+- Prakiraan cuaca hanya sampai 3 hari.
+- Hasil Apify belum terverifikasi.
+- Agen proaktif tidak boleh mencari pembeli baru.
+
+### Contoh skenario
 
 **Situasi:** petani di Garut memperkirakan 2 ton cabai rawit siap panen minggu depan.
 
@@ -579,7 +633,17 @@ Meski bernama `send_offer`, tool ini **tidak mengirim pesan**. Ia menandai penaw
 
 **Hasil:** perbandingan kota beserta estimasi, daftar calon pembeli yang perlu diperiksa, dan (bila stok siap) draf penawaran. Semua angka adalah estimasi, bukan jaminan harga atau transaksi.
 
-## Integrasi eksternal
+## Teknologi
+
+| Kelompok | Teknologi |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4, Three.js |
+| Backend | Server Actions dan Route Handlers, TypeScript, `zod`, jsPDF, generator `.xlsx` internal, Nodemailer |
+| AI / LLM | Google Gemini (`@google/genai`), loop agen buatan sendiri |
+| Database | Supabase: PostgreSQL, Auth, Storage |
+| Development | Vitest, `tsx`, GitHub Actions, Vercel (region `fra1`) |
+
+### Integrasi eksternal
 
 | Layanan | Tujuan | Dikirim → diterima | Dipakai di | Status |
 |---|---|---|---|---|
@@ -593,19 +657,7 @@ Meski bernama `send_offer`, tool ini **tidak mengirim pesan**. Ia menandai penaw
 
 Keaktifan integrasi di produksi bergantung pada konfigurasi.
 
-## Keamanan dan validasi
-
-- **Autentikasi:** Supabase Auth, token di cookie `httpOnly`, diverifikasi pada setiap permintaan.
-- **Otorisasi:** identitas petani diambil dari sesi, bukan dari input atau model. Run milik orang lain dijawab 404.
-- **RLS:** aktif di semua tabel tanpa *policy* publik. Server memakai *service role* yang melewati RLS, sehingga cek kepemilikan di kode adalah penjaga utama.
-- **Validasi:** `zod` untuk argumen tool dan isi API.
-- **Risiko dan persetujuan:** tiga tingkat risiko; `send_offer` wajib disetujui.
-- **Lainnya:** cek asal permintaan pada route POST, *Content Security Policy*, batas harian, dan log `agent_steps`.
-- **Rahasia:** disimpan di `.env` atau *secrets* hosting.
-
-Keterbatasan: CSP masih mengizinkan skrip *inline*, belum ada audit keamanan independen, dan uji lintas akun pada database nyata belum didokumentasikan.
-
-## Struktur direktori
+## Struktur repository
 
 ```text
 src/
@@ -613,13 +665,13 @@ src/
   components/   antarmuka dasbor, peta 3D
   agent/        orkestrator, registry, tools, persetujuan
   api/          handler HTTP
+  test/         Supabase tiruan dan data uji
   lib/          logika bisnis dan akses data
 scripts/        impor harga, CLI agen, agen proaktif
 supabase/       migrasi SQL dan seed
 data/           data harga sumber
 public/         logo, gambar, kode wilayah
-docs/           keputusan, data, deklarasi AI, aturan lomba
-.github/        tes, impor harga, agen proaktif
+.github/        tes, impor harga (WFP dan Bapanas), agen proaktif
 ```
 
 ## Instalasi
@@ -633,7 +685,15 @@ npm install
 cp .env.example .env
 ```
 
-1. Isi `.env`.
+1. Isi `.env`. Minimal:
+   ```env
+   SUPABASE_URL=
+   SUPABASE_ANON_KEY=
+   SUPABASE_SERVICE_ROLE_KEY=
+   GEMINI_API_KEY=
+   GEMINI_MODEL=gemini-3.1-flash-lite
+   APP_URL=http://localhost:3000
+   ```
 2. Di SQL Editor Supabase, jalankan seluruh migrasi berurutan, lalu `supabase/seed.sql`.
 3. Impor data harga:
    ```bash
@@ -674,27 +734,10 @@ npm run build
 
 </details>
 
-## Status pengembangan
-
-| Status | Cakupan |
-|---|---|
-| **Implemented** | Akun, profil, data panen, analisis pasar, AI Agent, persetujuan, penawaran manual, jadwal, laporan, peta 3D |
-| **Partially Implemented** | Jaringan pembeli (verifikasi manual), agen proaktif (perlu konfigurasi) |
-| **Simulation** | Demonstrasi di landing page; data contoh berlabel `(dummy)` |
-| **Planned** | Portal pembeli, pengiriman otomatis, notifikasi browser / Web Push |
-
-*Implemented* berarti ada di kode; pengujian otomatis memakai Supabase tiruan.
-
-## Roadmap
-
-- **Sudah tersedia:** alur dari data panen sampai pencatatan kesepakatan, dengan persetujuan petani.
-- **Sedang disiapkan:** pemeriksaan di lingkungan produksi dan berkas lomba.
-- **Berikutnya:** verifikasi pembeli, portal pembeli, notifikasi, pengiriman otomatis dengan persetujuan penerima.
-
 ## Penutup
 
-Zyvoplan menempatkan AI sebagai pekerja yang mengumpulkan data dan menyiapkan langkah, sementara petani tetap menjadi pengambil keputusan.
+Zyvoplan, produk dari **ZYVORA**, menempatkan AI sebagai pekerja yang mengumpulkan data dan menyiapkan langkah, sementara petani tetap menjadi pengambil keputusan.
 
-Dikembangkan oleh tim **ZYVORA**. Lihat juga [keputusan teknis](docs/decisions/DECISIONS.md), [data dan atribusi](docs/technical/DATA.md), [deklarasi penggunaan AI](docs/AI_USAGE.md), dan [riwayat perubahan](CHANGELOG.md).
+Lihat juga [riwayat perubahan](CHANGELOG.md).
 
 **Lisensi:** belum ada berkas `LICENSE`. Data wilayah dari `cahyadsn/wilayah` ([MIT](public/wilayah/LICENSE.txt)). Harga: WFP via HDX (CC BY-IGO) dan Badan Pangan Nasional. Cuaca: BMKG.
