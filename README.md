@@ -760,13 +760,12 @@ erDiagram
 **Keputusan desain**
 - **Kendali di tangan petani.** AI Agent menyiapkan draf, petani yang menyetujui dan mengirim lewat WhatsApp atau email. Balasan pembeli dicatat petani.
 - **Estimasi transparan.** Perhitungan memakai asumsi susut, faktor grosir, dan ongkos angkut, sehingga bersifat indikatif.
-- **Pembeli diverifikasi dulu.** Hasil pencarian Apify berstatus perlu ditinjau sebelum dipakai.
+- **Pembeli diverifikasi dulu.** Usaha ditemukan lewat Google Maps, lalu petani memastikan kontak dan minat belinya sebelum menawarkan.
 - **Otomasi terbatas.** Agen proaktif tidak boleh mencari pembeli baru.
 - **Cuaca jangka pendek.** Prakiraan BMKG dipakai untuk 3 hari ke depan.
 
 **Pengembangan lanjutan**
 - Memperketat CSP dengan *nonce* agar skrip *inline* tidak lagi diizinkan.
-- Mendokumentasikan uji lintas akun pada database nyata.
 - Melakukan audit keamanan independen.
 
 ---
