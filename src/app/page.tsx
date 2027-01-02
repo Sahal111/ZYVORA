@@ -414,16 +414,20 @@ function Panel({
       </span>
       <div className="h-full rounded-[20px] border border-[#E5E8E3] bg-white p-1.5 shadow-md transition-transform group-hover:-translate-y-1">
         <div
-          className={`relative h-full overflow-hidden rounded-xl p-3.5 pb-10 sm:p-4 sm:pb-10 ${warna}`}
+          className={`relative flex h-full flex-col overflow-hidden rounded-xl p-4 pb-12 sm:p-5 sm:pb-12 ${warna}`}
         >
-          <span className="mb-1.5 mt-1.5 inline-block rounded-full border border-current/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider">
-            ● {label}
+          <span className="mb-2.5 inline-flex w-fit items-center gap-1.5 rounded-full border border-current/20 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em]">
+            <span
+              aria-hidden="true"
+              className="size-1.5 shrink-0 rounded-full bg-current"
+            />
+            {label}
           </span>
-          <h3 className="m-0 mb-1 font-rubik text-base leading-snug">
+          <h3 className="m-0 mb-1.5 font-rubik text-[17px] font-bold leading-snug tracking-[-0.01em]">
             {judul}
           </h3>
-          <p className="m-0 text-xs leading-snug md:text-sm">{isi}</p>
-          <div className="mt-3 text-xs">{children}</div>
+          <p className="m-0 text-[13px] leading-relaxed opacity-85">{isi}</p>
+          <div className="mt-auto pt-4 text-xs">{children}</div>
           <span
             aria-hidden="true"
             className="absolute bottom-0 right-0 flex size-9 items-center justify-center rounded-tl-2xl bg-white text-[#27642A]"
@@ -944,11 +948,14 @@ export default function Beranda() {
                   warna="border border-[#E5E8E3] bg-[#F6F8F5]"
                   isi="Menjawab pertanyaan lewat percakapan sesuai kemampuan dan sumber data yang terhubung."
                 >
-                  <dl className="m-0 space-y-1 rounded-xl border border-[#E5E8E3] bg-white px-3 py-2">
+                  <dl className="m-0 flex min-h-[72px] flex-col justify-center divide-y divide-[#E5E8E3]/70 rounded-xl border border-[#E5E8E3] bg-white px-3.5">
                     {["Akses Data Harga", "Analisis Pembeli"].map((t) => (
-                      <div key={t} className="flex justify-between gap-2">
-                        <dt>{t}</dt>
-                        <dd className="m-0 text-right font-semibold">
+                      <div
+                        key={t}
+                        className="flex items-center justify-between gap-3 py-2 text-[12px]"
+                      >
+                        <dt className="text-[#525652]">{t}</dt>
+                        <dd className="m-0 text-right font-semibold text-[#161917]">
                           Bergantung pada integrasi
                         </dd>
                       </div>
@@ -970,7 +977,7 @@ export default function Beranda() {
                   warna="bg-gradient-to-br from-[#161917] via-[#161917] to-[#1F2E21] text-white"
                   isi="Menyusun analisis, mengambil data pasar dan pembeli, lalu menyajikan perbandingan opsi penjualan untuk ditinjau petani."
                 >
-                  <dl className="m-0 grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2">
+                  <dl className="m-0 grid min-h-[72px] grid-cols-2 gap-2 sm:grid-cols-3">
                     {[
                       ["Tahapan Analisis", "Sesuai Skenario"],
                       ["Sumber Data", "Harga Pasar · Cuaca"],
@@ -978,12 +985,16 @@ export default function Beranda() {
                     ].map(([t, d], idx) => (
                       <div
                         key={t}
-                        className={`rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 sm:px-3 ${
+                        className={`flex flex-col justify-center rounded-xl border border-white/12 bg-white/[0.07] px-3 py-2.5 ${
                           idx === 2 ? "col-span-2 sm:col-span-1" : ""
                         }`}
                       >
-                        <dt className="text-[10px] uppercase opacity-75 sm:text-[11px]">{t}</dt>
-                        <dd className="m-0 font-semibold text-[#9BE08A]">{d}</dd>
+                        <dt className="text-[10px] font-medium uppercase tracking-[0.06em] text-white/60">
+                          {t}
+                        </dt>
+                        <dd className="m-0 mt-1 text-[12px] font-semibold leading-snug text-[#9BE08A]">
+                          {d}
+                        </dd>
                       </div>
                     ))}
                   </dl>
@@ -1002,9 +1013,21 @@ export default function Beranda() {
                   warna="border border-[#3D8B40]/20 bg-gradient-to-br from-[#EBF5E9] via-white to-[#DFEFE0]"
                   isi="Menyusun tahapan analisis dari data komoditas, volume, lokasi, dan target waktu jual."
                 >
-                  <ul className="m-0 list-none space-y-1 rounded-xl border border-[#3D8B40]/20 bg-white px-3 py-2 font-medium text-[#161917]">
-                    <li>● Pecah target tonase &amp; waktu panen</li>
-                    <li>● Susun prioritas wilayah pembeli</li>
+                  <ul className="m-0 flex min-h-[76px] list-none flex-col justify-center divide-y divide-[#E5E8E3]/70 rounded-xl border border-[#3D8B40]/15 bg-white/95 px-3.5 py-0 text-[12px] font-medium text-[#161917]">
+                    <li className="flex items-center gap-2 py-2">
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 shrink-0 rounded-full bg-[#3D8B40]"
+                      />
+                      <span>Pecah target tonase &amp; waktu panen</span>
+                    </li>
+                    <li className="flex items-center gap-2 py-2">
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 shrink-0 rounded-full bg-[#3D8B40]"
+                      />
+                      <span>Susun prioritas wilayah pembeli</span>
+                    </li>
                   </ul>
                 </Panel>
               </div>
@@ -1018,14 +1041,17 @@ export default function Beranda() {
                   warna="bg-gradient-to-br from-[#27642A] via-[#3D8B40] to-[#3D8B40] text-white"
                   isi="Mengakses tools untuk mengambil referensi harga pasar, cuaca, calon pembeli, dan estimasi biaya."
                 >
-                  <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0 text-center font-semibold text-[#161917]">
+                  <ul className="m-0 grid min-h-[76px] list-none grid-cols-2 content-center gap-2 p-0 text-center text-[11.5px] font-semibold text-[#1F2E21]">
                     {[
                       "Harga Pasar",
                       "Calon Pembeli",
                       "Cuaca 3 Hari",
                       "Biaya Kirim",
                     ].map((t) => (
-                      <li key={t} className="rounded-lg bg-white py-1">
+                      <li
+                        key={t}
+                        className="rounded-xl border border-white/25 bg-white/95 px-2.5 py-1.5 shadow-[0_1px_2px_rgba(22,25,23,0.08)]"
+                      >
                         {t}
                       </li>
                     ))}
@@ -1042,14 +1068,16 @@ export default function Beranda() {
                   warna="bg-gradient-to-br from-[#1F2E21] to-[#161917] text-white"
                   isi="Membandingkan opsi penjualan dari harga, kecocokan pembeli, lokasi, dan biaya untuk ditinjau petani."
                 >
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2">
-                    <div>
-                      <span className="block uppercase opacity-75">
+                  <div className="flex min-h-[76px] items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.07] px-3.5 py-3">
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-medium uppercase tracking-[0.06em] text-white/60">
                         Validasi Akhir
                       </span>
-                      <b>Perkiraan Hasil &amp; Tujuan</b>
+                      <b className="mt-0.5 block text-[12px] font-semibold leading-snug text-white">
+                        Perkiraan Hasil &amp; Tujuan
+                      </b>
                     </div>
-                    <span className="shrink-0 rounded-lg bg-[#9BE08A] px-2.5 py-1 text-[11px] font-bold text-[#161917]">
+                    <span className="shrink-0 rounded-full bg-[#9BE08A] px-3 py-1 text-[11px] font-bold text-[#161917] shadow-sm">
                       Siap Disetujui
                     </span>
                   </div>
