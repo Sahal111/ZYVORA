@@ -101,6 +101,7 @@ Masuk lewat [halaman masuk](https://zyvoplan.vercel.app/masuk). Akun ini dipakai
 ## Arsitektur sistem
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
   U(["Petani"]):::ui --> UI["Antarmuka web"]:::ui
   subgraph BE["Server Next.js"]
@@ -157,6 +158,7 @@ flowchart LR
 ## Perjalanan pengguna
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TD
   A["Buka Zyvoplan"]:::ui --> B["Daftar atau masuk"]:::ui
   B --> C["Lengkapi profil, lahan, komoditas"]:::ui
@@ -197,6 +199,7 @@ flowchart TD
 Aktor manusia yang punya akun hanya **petani**. Pembeli berada di luar sistem: ia menerima pesan dari petani, dan balasannya dicatat oleh petani.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
   PT(["Petani"]):::ui
   AI(["AI Agent"]):::ai
@@ -237,6 +240,7 @@ flowchart LR
 ## Flowchart sistem
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TD
   S(["Perintah ke AI Agent"]):::ui --> O{"Asal permintaan dan sesi sah?"}
   O -- "Tidak" --> X1["Ditolak: 403 atau 401"]:::ext
@@ -539,6 +543,7 @@ Tabel tanpa relasi: `app_settings` (parameter asumsi) dan `weather_cache` (cache
 Chatbot menjawab lalu selesai. Agen Zyvoplan **bekerja berulang**: memilih *tool*, membaca hasilnya, menentukan langkah berikutnya, dan berhenti saat butuh izin.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TD
   I["Instruksi petani"]:::ui --> V{"Sesi, kepemilikan, kuota"}
   V -- "Gagal" --> E["Ditolak"]:::ext
