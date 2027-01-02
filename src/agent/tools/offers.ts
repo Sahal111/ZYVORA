@@ -191,7 +191,7 @@ export async function searchBuyers(
       commodity: input.commodity,
       foundNew: false,
       note: r.galat,
-      ...(await listOfferableBuyers(farmerId, runId)),
+      ...(await listOfferableBuyers(farmerId, runId, input.commodity)),
     };
   }
   return {
@@ -199,7 +199,7 @@ export async function searchBuyers(
     commodity: input.commodity,
     foundNew: true,
     note: "Calon pembeli baru dari Google Maps (Apify) disimpan dengan status perlu_ditinjau (belum terverifikasi, belum tentu membeli jumlah besar).",
-    ...(await listOfferableBuyers(farmerId, runId)),
+    ...(await listOfferableBuyers(farmerId, runId, input.commodity)),
   };
 }
 

@@ -6,6 +6,7 @@
     "demo": "tsx scripts/demo_tools.ts",
     "import": "tsx scripts/import_prices.ts",
     "gemini": "tsx scripts/test_gemini.ts",
+    "uji": "tsx scripts/uji_tanya.ts",
     "agent": "tsx scripts/run_agent.ts",
     "proaktif": "tsx scripts/proaktif.ts",
     "api": "tsx scripts/serve_api.ts",
