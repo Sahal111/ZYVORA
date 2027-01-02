@@ -46,12 +46,11 @@ Proyek ini dikembangkan untuk kompetisi **Tech League 2026 — cabang Software D
 ### Tim Pengembang
 
 - **Nama Tim:** ZYVORA
-- **Anggota Tim:**
-  - `[Nama Anggota 1]` — `[Peran, mis. Fullstack Developer]`
-  - `[Nama Anggota 2]` — `[Peran, mis. AI Engineer]`
-  - `[Nama Anggota 3]` — `[Peran, mis. UI/UX & Product]`
 
-> *Catatan: Silakan lengkapi nama dan peran anggota tim sesuai daftar pendaftaran kompetisi.*
+| Anggota | Peran Teknis |
+| :--- | :--- |
+| Muhammad Sahal Anwar Hadi | Pengembangan aplikasi: agen AI, backend, frontend, basis data |
+| Juwita Sara Safitri | Pengujian, dokumentasi, dan penyusunan proposal |
 
 ---
 
@@ -417,7 +416,7 @@ Aplikasi ini menggunakan sistem autentikasi **Supabase Auth** (email/kata sandi 
 
 | Email | Kata Sandi | Peran |
 | :--- | :--- | :--- |
-| `awrhel25@gmail.com` | `admin123` | Akun Petani (Demo) |
+| `zyvoratim@gmail.com` | `admin123` | Akun Petani (Demo) |
 
 > **Perhatian:** Akun ini digunakan bersama untuk keperluan demonstrasi dan evaluasi. Mohon tidak mengubah kata sandi atau memasukkan data pribadi asli.
 
