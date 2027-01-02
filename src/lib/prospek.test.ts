@@ -21,7 +21,9 @@ const upsert = vi.fn(() => ({ select: async () => ({ data: [{ id: 1 }], error: n
 const eq = vi.fn();
 const baris = vi.fn(async () => ({ data: [{ id: 7 }], error: null }));
 const update = vi.fn(() => ({ eq: (...a: unknown[]) => (eq(...a), { eq: (...b: unknown[]) => (eq(...b), { select: baris }) }) }));
-const from = vi.fn((_t: string) => ({ upsert, update }));
+let jumlahCari = 1;
+const select = () => ({ eq: async () => ({ count: jumlahCari }) });
+const from = vi.fn((_t: string) => ({ upsert, update, select }));
 const rpc = vi.fn(async (): Promise<{ data: boolean | null; error: { message: string } | null }> => ({ data: true, error: null }));
 vi.mock("./supabase", () => ({ getSupabase: () => ({ from, rpc }) }));
 
@@ -44,8 +46,17 @@ it("hasil Google Maps yang sudah tersimpan tidak dihitung sebagai calon baru", a
   vi.stubGlobal("fetch", async () => Response.json([{ title: "Grosir A", address: "Bogor" }]));
   expect(await cariProspek(1, "Kota Bogor", "Cabai")).toEqual({
     ok: false,
-    galat: "Tidak ada calon pembeli baru ditemukan.",
+    galat: "Tidak ada calon pembeli baru: semua hasil sudah ada di daftar Anda.",
   });
+});
+
+it("menggilir kata kunci pencarian", async () => {
+  vi.stubEnv("APIFY_TOKEN", "x");
+  const fetch = vi.fn(async (_u: string, _i: RequestInit) => Response.json([]));
+  vi.stubGlobal("fetch", fetch);
+  for (jumlahCari of [1, 2, 5]) await cariProspek(1, "Kota Bogor", "Cabai");
+  expect(fetch.mock.calls.map((c) => JSON.parse(String(c[1].body)).searchStringsArray[0])).toEqual(["grosir Cabai", "pasar induk Cabai", "grosir Cabai"]);
+  jumlahCari = 1;
 });
 
 it("menyimpan koordinat yang sah dari Google Maps dan membuang yang tidak sah", async () => {

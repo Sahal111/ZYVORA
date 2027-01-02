@@ -399,6 +399,8 @@ export async function majukanPembeli(farmerId: string | number, id: number, aksi
 
 // Melindungi kredit Apify dari satu akun; pencarian gagal tetap dihitung karena bisa sudah ditagih.
 const BATAS_CARI_HARIAN = 5;
+// Digilir tiap pencarian agar Google Maps tidak mengembalikan tempat yang sama terus.
+const KATA_CARI = ["grosir", "pasar induk", "agen", "distributor"];
 const MAKS_BYTE_APIFY = 1_000_000;
 
 // Berhenti membaca begitu melewati batas; keluar dari loop membatalkan stream.
@@ -426,12 +428,15 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
     const jatah = await getSupabase().rpc("claim_prospect_search", { p_farmer_id: farmerId, p_limit: BATAS_CARI_HARIAN });
     if (jatah.error) throw new Error(jatah.error.message);
     if (!jatah.data) return { ok: false as const, galat: `Batas ${BATAS_CARI_HARIAN} pencarian per hari sudah tercapai. Coba lagi besok.` };
+    // Sudah termasuk pencarian ini; bila gagal dihitung, pakai kata pertama.
+    const { count } = await getSupabase().from("prospect_searches").select("id", { count: "exact", head: true }).eq("farmer_id", farmerId);
+    const kata = KATA_CARI[Math.max((count ?? 1) - 1, 0) % KATA_CARI.length];
     // fields: hanya kolom yang dipakai, supaya respons tetap kecil.
     const res = await fetchApify(token, "https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?fields=title,address,city,categoryName,phone,location", {
       method: "POST",
       // maxCrawledPlacesPerSearch membatasi biaya: Apify menagih per tempat.
       body: JSON.stringify({
-        searchStringsArray: [`grosir ${komoditas}`],
+        searchStringsArray: [`${kata} ${komoditas}`],
         locationQuery: `${wilayah}, Indonesia`,
         maxCrawledPlacesPerSearch: 15,
         language: "id",
@@ -470,7 +475,7 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
     }
     return n
       ? { ok: true as const }
-      : { ok: false as const, galat: ada ? "Tidak ada calon pembeli baru ditemukan." : "Tidak ada calon pembeli ditemukan." };
+      : { ok: false as const, galat: ada ? "Tidak ada calon pembeli baru: semua hasil sudah ada di daftar Anda." : "Tidak ada calon pembeli ditemukan." };
   } catch (e) {
     console.error("cari prospek:", e);
     return { ok: false as const, galat: "Pencarian gagal (cek token atau kredit Apify)." };

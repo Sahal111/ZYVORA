@@ -819,6 +819,10 @@ export function CariProspek({
       if (r.ok) {
         setGalat("");
         onToast?.(`Pencarian Google Maps untuk "${komoditas}" selesai.`);
+      } else if (r.galat.startsWith("Tidak ada calon pembeli")) {
+        // Bukan kegagalan, jadi tidak ditampilkan sebagai galat.
+        setGalat("");
+        onToast?.(r.galat);
       } else {
         setGalat(r.galat);
       }
