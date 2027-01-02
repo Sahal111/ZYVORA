@@ -433,7 +433,7 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
       body: JSON.stringify({
         searchStringsArray: [`grosir ${komoditas}`],
         locationQuery: `${wilayah}, Indonesia`,
-        maxCrawledPlacesPerSearch: 5,
+        maxCrawledPlacesPerSearch: 15,
         language: "id",
         skipClosedPlaces: true,
       }),
@@ -445,7 +445,7 @@ export async function cariProspek(farmerId: string | number, wilayah: string, ko
     const hasil: unknown = JSON.parse(badan.teks);
     let n = 0;
     let ada = false;
-    for (const x of Array.isArray(hasil) ? hasil.slice(0, 5) : []) {
+    for (const x of Array.isArray(hasil) ? hasil.slice(0, 15) : []) {
       const lokasi = String(x.address || x.city || wilayah).slice(0, 120).trim();
       if (!relevan(`${x.categoryName ?? ""} ${x.title ?? ""}`)) continue;
       const titik = Titik.safeParse(x.location);
