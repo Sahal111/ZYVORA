@@ -387,6 +387,14 @@ describe("draf dari giliran sebelumnya", () => {
     expect(await callTool("list_buyers", {}, ctx)).toMatchObject({ result: { buyers: [{ drafObrolanIni: [{ offerId: OFFER, status: "disetujui" }] }] } });
   });
 
+  it("harga dari pesan petani di giliran sebelumnya tetap sah", async () => {
+    t.agent_runs[0].input_text = "jual 100 kg harga 88.000";
+    t.agent_runs[1].input_text = "ke Pasar Induk A aja";
+    t.prospect_offers = [];
+    const r = await callTool("create_offer_draft", { prospectId: 1, commodity: "Chili (red, curly)", volumeKg: 100, pricePerKg: 88000 }, ctx);
+    expect(r).toMatchObject({ ok: true, result: { priceSource: "petani" } });
+  });
+
   it.each([
     ["obrolan baru", () => (t.agent_runs[1].parsed = { lanjutanDari: null })],
     ["run milik akun lain", () => (t.agent_runs[0].user_id = "user-2")],

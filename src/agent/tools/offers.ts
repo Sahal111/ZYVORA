@@ -221,7 +221,12 @@ async function sumberHarga(
   ]);
   if (runRes.error) throw new Error(runRes.error.message);
   if (stepRes.error) throw new Error(stepRes.error.message);
-  if (angkaDariTeks(String(runRes.data?.input_text ?? "")).has(input.pricePerKg)) return "petani";
+  // Harga sering disebut petani di giliran sebelumnya ("ke Hafidz aja" tidak mengulang angkanya).
+  const lama = await runSebelumnya(runId);
+  const lamaRes = lama.length ? await db.from("agent_runs").select("input_text").in("id", lama) : { data: [], error: null };
+  if (lamaRes.error) throw new Error(lamaRes.error.message);
+  const teks = [runRes.data, ...(lamaRes.data ?? [])];
+  if (teks.some((r) => angkaDariTeks(String(r?.input_text ?? "")).has(input.pricePerKg))) return "petani";
   const komoditas = input.commodity.trim().toLowerCase();
   const cocokEstimasi = (stepRes.data ?? []).some((s) => {
     const o = (s.result as { response?: { output?: { commodity?: string; usang?: boolean; ranking?: { suggestedPrice?: number; usang?: boolean }[] } } })?.response?.output;
