@@ -103,6 +103,85 @@
 @keyframes napas { 0%, 100% { transform: scale(1.01); } 50% { transform: scale(1.04) translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .napas { animation: none; } }
 
+/* Strip marquee hero melingkar tanpa putus (2 salinan identik bergeser -50%). */
+.landing-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.landing-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: landing-marquee 26s linear infinite;
+}
+.landing-marquee-wrap:hover .landing-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes landing-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-marquee-track {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Gerak masuk hero & scroll-reveal editorial landing page (aman tanpa JS: aktif hanya saat html[data-motion-ready]). */
+.hero-enter {
+  animation: hero-fade-up 760ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) both;
+}
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html[data-motion-ready="true"] [data-reveal] {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+html[data-motion-ready="true"] [data-reveal="up"] {
+  transform: translate3d(0, 24px, 0);
+}
+html[data-motion-ready="true"] [data-reveal="scale"] {
+  transform: translate3d(0, 16px, 0) scale(0.965);
+}
+html[data-motion-ready="true"] [data-reveal="left"] {
+  transform: translate3d(-22px, 0, 0);
+}
+html[data-motion-ready="true"] [data-reveal="right"] {
+  transform: translate3d(22px, 0, 0);
+}
+html[data-motion-ready="true"] [data-reveal="fade"] {
+  transform: none;
+}
+html[data-motion-ready="true"] [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter {
+    animation: none;
+  }
+  html[data-motion-ready="true"] [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* Dasbor: navigasi sidebar gelap dengan lekukan putih (curved cutout) 1:1 sesuai template. */
 .sidebar-nav-item {
   position: relative;

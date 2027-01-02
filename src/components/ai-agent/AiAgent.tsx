@@ -30,8 +30,8 @@ const SARAN_HARGA = {
 };
 
 const GAYA_PRESET = [
-  "border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917] hover:border-[#161917]/30 hover:bg-white text-[10.5px] font-medium transition-all",
-  "border border-[#161917] bg-[#161917] text-white text-[10.5px] font-semibold shadow-[0_2px_8px_rgba(22,25,23,0.14)] transition-all",
+  "border border-[#E5E8E3] bg-[#F6F8F5] text-[#161917] hover:border-[#161917]/30 hover:bg-white font-medium transition-all",
+  "border border-[#161917] bg-[#161917] text-white font-semibold shadow-[0_2px_8px_rgba(22,25,23,0.14)] transition-all",
 ];
 
 type Giliran = { id: string; tanya: string; jawab: string };
@@ -176,7 +176,7 @@ function ModalSesuaikanHarga({
                 if (galat) setGalat("");
               }}
               placeholder="Contoh: 12500 atau 12.500"
-              className="w-full rounded-xl border border-[#EFEFEF] bg-white px-3.5 py-2.5 text-sm font-semibold tabular-nums text-[#121315] transition-colors focus:border-[#3F7F20] focus:outline-none focus:ring-2 focus:ring-[#57A530]/15"
+              className="w-full rounded-xl border border-[#EFEFEF] bg-white px-3.5 py-2.5 text-base font-semibold tabular-nums text-[#121315] transition-colors focus:border-[#3F7F20] focus:outline-none focus:ring-2 focus:ring-[#57A530]/15 sm:text-sm"
             />
           </label>
           {nilaiValid !== null && (
@@ -434,7 +434,7 @@ export function AiAgent({
   const fase = FASE_META[kegiatan.fase];
 
   return (
-    <div className="agen flex min-h-dvh flex-col bg-white font-rubik text-[#121315] xl:h-dvh xl:overflow-hidden">
+    <div className="agen flex min-h-dvh flex-col overflow-x-clip bg-white font-rubik text-[#121315] xl:h-dvh xl:overflow-hidden">
       <MobileNavDrawer />
 
       {/* Mobile / Tablet Sticky Top Bar (< lg) */}
@@ -511,53 +511,78 @@ export function AiAgent({
             id="peta-radar-jabar"
             className="relative flex flex-col justify-between gap-3 py-0.5 xl:min-h-0 xl:flex-1 xl:justify-start xl:gap-2 xl:py-0"
           >
-            <div className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-2.5">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
-                  aria-hidden="true"
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+            <div className="relative z-30 flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5">
+              <div className="flex min-w-0 items-center justify-between gap-2.5 sm:justify-start">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#121315] text-white"
+                    aria-hidden="true"
                   >
-                    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
-                    <line x1="9" y1="3" x2="9" y2="18" />
-                    <line x1="15" y1="6" x2="15" y2="21" />
-                  </svg>
-                </span>
-                <div className="min-w-0">
-                  <h2 className="m-0 font-rubik text-sm font-bold text-[#121315] sm:text-base">
-                    Peta Lahan &amp; Calon Pembeli
-                  </h2>
-                  {kegiatan.teks && (
-                    <p className="m-0 truncate text-[11px] font-medium text-[#3F4142]">
-                      {kegiatan.teks}
-                    </p>
-                  )}
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+                      <line x1="9" y1="3" x2="9" y2="18" />
+                      <line x1="15" y1="6" x2="15" y2="21" />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="m-0 font-rubik text-sm font-bold leading-tight text-[#121315] sm:text-base">
+                      Peta Lahan &amp; Calon Pembeli
+                    </h2>
+                    {kegiatan.teks && (
+                      <p className="m-0 truncate text-[11px] font-medium text-[#3F4142]">
+                        {kegiatan.teks}
+                      </p>
+                    )}
+                  </div>
                 </div>
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[10.5px] font-semibold leading-none sm:hidden ${fase.cls}`}
+                  style={fase.style}
+                >
+                  {kegiatan.fase === "bekerja" ? (
+                    <span
+                      className="inline-flex h-3 shrink-0 items-end gap-[2px]"
+                      aria-hidden="true"
+                    >
+                      <span className="agent-wave-bar" />
+                      <span className="agent-wave-bar" />
+                      <span className="agent-wave-bar" />
+                    </span>
+                  ) : (
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${fase.dot} ${
+                        kegiatan.fase === "menunggu" ? "animate-pulse" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{fase.label}</span>
+                </span>
               </div>
 
-              <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
+              <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end">
                 {!peta.titik.length && (
                   <div
                     role="status"
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#E5E8E3] bg-white px-3 py-1.5 text-[11px] font-medium leading-none text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+                    className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[#E5E8E3] bg-white px-2.5 py-1.5 text-[10.5px] font-medium leading-none text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:px-3 sm:text-[11px]"
                   >
                     <span
                       className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D98E04]"
                       aria-hidden="true"
                     />
-                    <span className="whitespace-nowrap">Belum ada pin pembeli</span>
+                    <span className="truncate">Belum ada pin pembeli</span>
                     <Link
                       href="/dasbor/jaringan-pembeli"
-                      className="border-l border-[#E5E8E3] pl-2 font-semibold whitespace-nowrap text-[#27642A] no-underline hover:underline"
+                      className="shrink-0 whitespace-nowrap border-l border-[#E5E8E3] pl-2 font-semibold text-[#27642A] no-underline hover:underline"
                     >
                       Cari
                     </Link>
@@ -566,25 +591,25 @@ export function AiAgent({
                 {peta.tanpaLokasi > 0 && (
                   <div
                     role="status"
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#E5E8E3] bg-white px-3 py-1.5 text-[11px] font-medium leading-none text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.04)]"
+                    className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[#E5E8E3] bg-white px-2.5 py-1.5 text-[10.5px] font-medium leading-none text-[#525652] shadow-[0_1px_2px_rgba(22,25,23,0.04)] sm:px-3 sm:text-[11px]"
                   >
                     <span
                       className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D98E04]"
                       aria-hidden="true"
                     />
-                    <span className="whitespace-nowrap tabular-nums">
+                    <span className="truncate tabular-nums">
                       {peta.tanpaLokasi} tanpa lokasi peta
                     </span>
                     <Link
                       href="/dasbor/jaringan-pembeli"
-                      className="border-l border-[#E5E8E3] pl-2 font-semibold whitespace-nowrap text-[#27642A] no-underline hover:underline"
+                      className="shrink-0 whitespace-nowrap border-l border-[#E5E8E3] pl-2 font-semibold text-[#27642A] no-underline hover:underline"
                     >
                       Lengkapi
                     </Link>
                   </div>
                 )}
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold leading-none ${fase.cls}`}
+                  className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold leading-none sm:inline-flex ${fase.cls}`}
                   style={fase.style}
                 >
                   {kegiatan.fase === "bekerja" ? (
@@ -617,14 +642,14 @@ export function AiAgent({
               {/* Kartu Instruksi Cepat Petani */}
               <section
                 aria-label="Instruksi Cepat Petani"
-                className={`relative mx-auto flex w-full max-w-[520px] flex-col gap-2 overflow-y-auto rounded-[18px] border bg-white/95 px-3 py-2.5 shadow-[0_10px_28px_rgba(22,25,23,0.11)] backdrop-blur-xl transition-all sm:px-3.5 lg:max-h-[62%] lg:bg-white/88 lg:ring-1 lg:hover:bg-white/95 ${
+                className={`relative mx-auto flex w-full flex-col gap-2 overflow-y-auto rounded-[18px] border bg-white/95 px-3 py-2.5 shadow-[0_10px_28px_rgba(22,25,23,0.11)] backdrop-blur-xl transition-all sm:px-3.5 lg:max-h-[62%] lg:max-w-[520px] lg:bg-white/88 lg:ring-1 lg:hover:bg-white/95 ${
                   sibuk
                     ? "agent-scan-beam border-[#57A530]/45 lg:ring-[#57A530]/20"
                     : "border-[#E5E8E3] lg:border-white/85 lg:ring-[#161917]/8"
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-nowrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <span
                       className={`relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white shadow-[0_2px_8px_rgba(87,165,48,0.24)] transition-colors ${
                         sibuk ? "bg-[#161917]" : "bg-[#57A530]"
@@ -649,12 +674,12 @@ export function AiAgent({
                         <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4.3 10.7l5.8-1.9z" />
                       </svg>
                     </span>
-                    <span className="font-rubik text-[11px] font-bold uppercase tracking-[0.06em] text-[#161917]">
+                    <span className="truncate font-rubik text-[11px] font-bold uppercase tracking-[0.06em] text-[#161917]">
                       Asisten AI Zyvoplan
                     </span>
                     {sibuk && (
                       <span
-                        className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold leading-none text-white"
+                        className="hidden shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold leading-none text-white sm:inline-flex"
                         style={{
                           backgroundColor: "#161917",
                           border: "1px solid rgba(87, 165, 48, 0.45)",
@@ -675,19 +700,19 @@ export function AiAgent({
                       disabled={sibuk}
                       onClick={obrolanBaru}
                       title="Mulai obrolan baru"
-                      className="cursor-pointer rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-0.5 text-[10.5px] font-semibold leading-snug text-[#161917] transition-colors hover:border-[#161917]/30 hover:bg-white disabled:opacity-50"
+                      className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[#E5E8E3] bg-[#F6F8F5] px-2.5 py-0.5 text-[10.5px] font-semibold leading-snug text-[#161917] transition-colors hover:border-[#161917]/30 hover:bg-white disabled:opacity-50"
                     >
                       + Obrolan Baru
                     </button>
                   ) : (
-                    <span className="text-[10.5px] font-medium text-[#858585]">
+                    <span className="hidden shrink-0 text-[10.5px] font-medium text-[#858585] sm:inline">
                       Tulis perintah atau pilih saran cepat
                     </span>
                   )}
                 </div>
 
                 <form
-                  className="flex flex-col gap-1.5 sm:flex-row sm:items-center"
+                  className="flex flex-row items-center gap-1.5"
                   onSubmit={(e) => {
                     e.preventDefault();
                     kirim(teks, utas.at(-1)?.id);
@@ -699,7 +724,7 @@ export function AiAgent({
                       id="agent-instruction-input"
                       type="text"
                       aria-label="Instruksi untuk AI Agent"
-                      className="w-full min-w-0 border-0 bg-transparent p-0 text-xs text-[#161917] placeholder:text-[#858585] focus:outline-hidden focus:ring-0 sm:text-[11.5px]"
+                      className="w-full min-w-0 border-0 bg-transparent p-0 text-base text-[#161917] placeholder:text-[#858585] focus:outline-hidden focus:ring-0 sm:text-[11.5px]"
                       value={teks}
                       placeholder={
                         utas.length
@@ -719,10 +744,19 @@ export function AiAgent({
                   <button
                     id="btn-submit-prompt"
                     type="submit"
-                    className="group inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#161917] pl-3.5 pr-1.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(22,25,23,0.15)] transition-all hover:bg-[#252C24] disabled:cursor-wait disabled:opacity-90 sm:h-8 sm:pr-1 sm:text-[11.5px]"
+                    aria-label={
+                      sibuk
+                        ? "Agen bekerja"
+                        : utas.length
+                          ? "Kirim pesan"
+                          : "Mulai analisis"
+                    }
+                    className={`group inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#161917] text-xs font-semibold text-white shadow-[0_4px_12px_rgba(22,25,23,0.15)] transition-all hover:bg-[#252C24] disabled:cursor-wait disabled:opacity-90 sm:h-8 sm:w-auto sm:gap-1.5 sm:pl-3.5 sm:pr-1 sm:text-[11.5px] ${
+                      sibuk ? "w-9 p-0" : "gap-1.5 pl-3 pr-1.5"
+                    }`}
                     disabled={sibuk}
                   >
-                    <span>
+                    <span className={sibuk ? "sr-only sm:not-sr-only" : ""}>
                       {sibuk
                         ? "Agen bekerja…"
                         : utas.length
@@ -760,11 +794,15 @@ export function AiAgent({
                   </button>
                 </form>
 
-                <div className="flex items-center gap-1.5 border-t border-[#EFEFEF] pt-2">
-                  <span className="shrink-0 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#858585]">
+                <div className="flex items-center gap-1.5 border-t border-[#EFEFEF] pt-1.5 sm:pt-2">
+                  <span className="hidden shrink-0 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#858585] sm:inline">
                     Saran cepat
                   </span>
-                  <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+                  <div
+                    role="group"
+                    aria-label="Saran cepat"
+                    className="flex w-full min-w-0 flex-nowrap items-center gap-1 overflow-x-auto [scrollbar-width:none] sm:w-auto sm:flex-1 sm:gap-1.5 sm:py-0.5 [&::-webkit-scrollbar]:hidden"
+                  >
                     {tombolSaran.map(
                       (s, i) =>
                         s && (
@@ -774,10 +812,10 @@ export function AiAgent({
                             data-prompt-preset={s.teks}
                             aria-pressed={dipilih === i}
                             onClick={() => pilihSaran(i, s.teks)}
-                            className={`prompt-preset-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 ${GAYA_PRESET[+(dipilih === i)]}`}
+                            className={`prompt-preset-btn inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[9.5px] sm:gap-1.5 sm:px-2.5 sm:text-[10.5px] ${GAYA_PRESET[+(dipilih === i)]}`}
                           >
                             <span
-                              className="h-1.5 w-1.5 shrink-0 rounded-full"
+                              className="h-1 w-1 shrink-0 rounded-full sm:h-1.5 sm:w-1.5"
                               style={{
                                 backgroundColor:
                                   dipilih === i ? "#9BE08A" : "#57A530",
@@ -813,7 +851,7 @@ export function AiAgent({
                       {(utas.length > 0 || dikirim) && (
                         <div
                           ref={kotakObrolan}
-                          className="flex max-h-[38vh] flex-col gap-2 overflow-y-auto pr-0.5 xl:max-h-none xl:overflow-visible"
+                          className="flex max-h-[50dvh] flex-col gap-2 overflow-y-auto pr-0.5 xl:max-h-none xl:overflow-visible"
                         >
                           {utas.map((g) => (
                             <div key={g.id} className="flex flex-col gap-1.5">

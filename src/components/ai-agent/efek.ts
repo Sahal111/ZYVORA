@@ -190,18 +190,35 @@ export function buatEfek(dunia: T.Scene, lapisan: HTMLElement, cari: (k: Kunci) 
         return;
       }
       gerak.forEach((f) => f(t, bergerak ? umur : 9, bergerak, kamera));
-      // label yang bertabrakan dinaikkan, dari yang paling bawah
-      const taruh = label
+      const lw = lapisan.clientWidth;
+      const lh = lapisan.clientHeight;
+      const kecil = lw < 500;
+      const maks = kecil ? 2 : 5;
+      // Prioritaskan peringkat #1 (is-utama) di layar sempit supaya peta mobile tetap lega.
+      const pilih = [...label].sort(
+        (a, b) => Number(b.el.classList.contains("is-utama")) - Number(a.el.classList.contains("is-utama")),
+      );
+      pilih.forEach((item, i) => {
+        item.el.style.display = i < maks ? "" : "none";
+      });
+      const tampil = pilih.slice(0, maks);
+      // label yang bertabrakan dinaikkan, dari yang paling bawah, dan dijaga di dalam batas kanvas peta
+      const taruh = tampil
         .map(({ el, di }) => {
           v.copy(di).project(kamera);
-          return { el, x: ((v.x + 1) / 2) * lapisan.clientWidth, y: ((1 - v.y) / 2) * lapisan.clientHeight, w: el.offsetWidth, h: el.offsetHeight };
+          return { el, x: ((v.x + 1) / 2) * lw, y: ((1 - v.y) / 2) * lh, w: el.offsetWidth, h: el.offsetHeight };
         })
         .sort((a, b) => b.y - a.y);
+      const batasAtas = kecil ? 92 : 56;
+      const batasBawah = 10;
       taruh.forEach((a, i) => {
+        a.x = Math.max(a.w / 2 + 8, Math.min(Math.max(a.w / 2 + 8, lw - a.w / 2 - 8), a.x));
+        a.y = Math.max(a.h + batasAtas, Math.min(Math.max(a.h + batasAtas, lh - batasBawah), a.y));
         for (let lagi = true; lagi; ) {
           const b = taruh.slice(0, i).find((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y > b.y - b.h - 5 && a.y - a.h - 5 < b.y);
           lagi = !!b;
-          if (b) a.y = b.y - b.h - 5;
+          if (b) a.y = Math.max(a.h + batasAtas, b.y - b.h - 5);
+          if (b && a.y === a.h + batasAtas) lagi = false;
         }
         a.el.style.transform = `translate(${a.x}px, ${a.y}px) translate(-50%, -100%)`;
       });

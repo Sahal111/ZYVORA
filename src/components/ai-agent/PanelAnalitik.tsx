@@ -299,7 +299,7 @@ export function PanelAnalitik({
       >
         <section
           id="map-floating-popover"
-          className={`pointer-events-auto flex flex-col gap-3 overflow-hidden rounded-[20px] border bg-white/95 p-4 shadow-[0_14px_38px_rgba(18,19,21,0.14)] backdrop-blur-md xl:max-h-full xl:ring-1 xl:ring-[#161917]/6 ${
+          className={`pointer-events-auto flex flex-col gap-3 overflow-hidden rounded-[20px] border bg-white/95 p-3 shadow-[0_14px_38px_rgba(18,19,21,0.14)] backdrop-blur-md sm:p-4 xl:max-h-full xl:ring-1 xl:ring-[#161917]/6 ${
             sibuk ? "agent-scan-beam border-[#57A530]/40" : "border-[#E5E8E3]"
           }`}
         >
@@ -511,12 +511,12 @@ export function PanelAnalitik({
                   ].map((u) => (
                     <div
                       key={u.label}
-                      className="flex min-w-0 flex-col items-center justify-start rounded-xl border border-[#E5E8E3] bg-[#F6F8F5]/75 px-2 py-2.5"
+                      className="flex min-w-0 flex-col items-center justify-start rounded-xl border border-[#E5E8E3] bg-[#F6F8F5]/75 px-1.5 py-2 sm:px-2 sm:py-2.5"
                     >
                       <div className="truncate text-[9.5px] font-semibold uppercase tracking-wide text-[#525652]">
                         {u.label}
                       </div>
-                      <div className="mt-1 truncate text-xs font-bold text-[#161917]">
+                      <div className="mt-1 truncate text-[11px] font-bold text-[#161917] sm:text-xs">
                         {u.nilai}
                       </div>
                       {u.catatan && (
@@ -653,7 +653,7 @@ export function PanelAnalitik({
                 <button
                   type="button"
                   data-approval-action="approved"
-                  className="approval-action-btn rounded-full bg-[#3F7F20] py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#57A530]"
+                  className="approval-action-btn rounded-full bg-[#3F7F20] py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#57A530] sm:py-1.5"
                   onClick={() => putuskan({ decision: "approve" })}
                   disabled={!bisaPutus}
                   style={gayaTombol}
@@ -663,7 +663,7 @@ export function PanelAnalitik({
                 <button
                   type="button"
                   data-approval-action="revision"
-                  className="approval-action-btn rounded-full border border-white/20 bg-white/10 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/20"
+                  className="approval-action-btn rounded-full border border-white/20 bg-white/10 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-white/20 sm:py-1.5"
                   onClick={sesuaikan}
                   disabled={!bisaPutus}
                   style={gayaTombol}
@@ -673,7 +673,7 @@ export function PanelAnalitik({
                 <button
                   type="button"
                   data-approval-action="rejected"
-                  className="approval-action-btn rounded-full border border-white/20 bg-transparent py-1.5 text-[11px] font-semibold text-white/85 transition-colors hover:border-[#E04F47]/60 hover:bg-[#E04F47]/20 hover:text-white"
+                  className="approval-action-btn rounded-full border border-white/20 bg-transparent py-2 text-[11px] font-semibold text-white/85 transition-colors hover:border-[#E04F47]/60 hover:bg-[#E04F47]/20 hover:text-white sm:py-1.5"
                   onClick={() => putuskan({ decision: "reject" })}
                   disabled={!bisaPutus}
                   style={gayaTombol}

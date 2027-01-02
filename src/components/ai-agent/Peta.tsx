@@ -278,11 +278,11 @@ const DURASI_INFO_PIN = 5500;
 
 function InfoPinKartu({
   info,
-  jalan,
+  bekerja,
   onTutup,
 }: {
   info: string[];
-  jalan: boolean;
+  bekerja: boolean;
   onTutup: () => void;
 }) {
   const [jeda, setJeda] = useState(false);
@@ -308,8 +308,8 @@ function InfoPinKartu({
       aria-live="polite"
       onMouseEnter={() => setJeda(true)}
       onMouseLeave={() => setJeda(false)}
-      className={`toast-enter absolute left-3 z-20 w-[min(290px,calc(100%-24px))] overflow-hidden rounded-[16px] px-3.5 py-3 text-left text-white shadow-[0_14px_34px_rgba(22,25,23,0.28)] ${
-        jalan ? "top-[6.75rem]" : "top-14"
+      className={`toast-enter absolute left-3 right-3 z-20 overflow-hidden rounded-[16px] px-3.5 py-3 text-left text-white shadow-[0_14px_34px_rgba(22,25,23,0.28)] sm:bottom-auto sm:left-3 sm:right-auto sm:top-14 sm:w-[min(290px,calc(100%-24px))] ${
+        bekerja ? "bottom-14" : "bottom-3"
       }`}
       style={{
         backgroundColor: "#161917",
@@ -678,25 +678,27 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
         </div>
       )}
       <div className="relative xl:min-h-0 xl:flex-1">
-        <div
-          ref={wadah}
-          role="group"
-          aria-label="Peta 3D Indonesia berisi lahan dan calon pembeli"
-          className="relative h-[max(480px,min(720px,76dvh))] w-full cursor-grab touch-none overflow-hidden rounded-[20px] border border-[#E5E8E3]/80 bg-gradient-to-b from-[#F9FBF9] via-white to-[#F4F8F4] active:cursor-grabbing xl:h-full xl:min-h-0"
-        >
-          <div ref={nama} aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${pakaiNama ? "" : "hidden"}`} />
-          <div ref={peniti} className="peniti pointer-events-none absolute inset-0 overflow-hidden" />
-        </div>
-        {!siap && (
-          <div className="absolute inset-0 overflow-hidden rounded-[20px] border border-[#E5E8E3]/80 bg-white">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/peta.webp" alt="" className="size-full object-contain p-4" />
-            <button type="button" onClick={() => setSiap(true)} className="absolute left-1/2 top-1/3 -translate-x-1/2 cursor-pointer whitespace-nowrap rounded-full bg-[#161917] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(22,25,23,0.22)] transition-transform hover:scale-105">
-              Buka peta interaktif
-            </button>
+        {/* Pembungkus khusus area peta agar lapisan callout, info pin, dan indikator live terukur tepat sebesar kanvas WebGL */}
+        <div className="relative h-[clamp(300px,46dvh,420px)] w-full sm:h-[clamp(380px,54dvh,520px)] lg:h-[clamp(480px,64dvh,640px)] xl:h-full xl:min-h-0">
+          <div
+            ref={wadah}
+            role="group"
+            aria-label="Peta 3D Indonesia berisi lahan dan calon pembeli"
+            className="relative size-full cursor-grab touch-none overflow-hidden rounded-[20px] border border-[#E5E8E3]/80 bg-gradient-to-b from-[#F9FBF9] via-white to-[#F4F8F4] active:cursor-grabbing"
+          >
+            <div ref={nama} aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${pakaiNama ? "" : "hidden"}`} />
+            <div ref={peniti} className="peniti pointer-events-none absolute inset-0 overflow-hidden" />
           </div>
-        )}
-        <div ref={lapisan} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" />
+          {!siap && (
+            <div className="absolute inset-0 overflow-hidden rounded-[20px] border border-[#E5E8E3]/80 bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/peta.webp" alt="" className="size-full object-contain p-4" />
+              <button type="button" onClick={() => setSiap(true)} className="absolute left-1/2 top-1/3 -translate-x-1/2 cursor-pointer whitespace-nowrap rounded-full bg-[#161917] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(22,25,23,0.22)] transition-transform hover:scale-105">
+                Buka peta interaktif
+              </button>
+            </div>
+          )}
+          <div ref={lapisan} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" />
 
         {/* Baris Kontrol Atas Peta: Kiri = Dropdown Wilayah & Tahap, Kanan = Zoom/Putar/Reset/Nama tempat */}
         {siap && (
@@ -713,26 +715,26 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
                     setBukaFilter(false);
                     setBukaWilayah((v) => !v);
                   }}
-                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border py-1 pl-1.5 pr-3 text-[11.5px] font-semibold shadow-[0_6px_20px_rgba(22,25,23,0.08)] backdrop-blur-md transition-all ${
+                  className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border py-1 pl-1 pr-2.5 text-[11px] font-semibold shadow-[0_6px_20px_rgba(22,25,23,0.08)] backdrop-blur-md transition-all sm:h-9 sm:pl-1.5 sm:pr-3 sm:text-[11.5px] ${
                     bukaWilayah
                       ? "border-[#161917] bg-[#161917] text-white"
                       : "border-[#E5E8E3] bg-white/92 text-[#161917] hover:border-[#161917]/35"
                   }`}
                 >
                   <span
-                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 ${
                       bukaWilayah
                         ? "bg-[#57A530] text-white"
                         : "bg-[#EBF5E9] text-[#27642A]"
                     }`}
                     aria-hidden="true"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                       <circle cx="12" cy="10" r="3" />
                     </svg>
                   </span>
-                  <span className="max-w-[116px] truncate whitespace-nowrap">
+                  <span className="max-w-[92px] truncate whitespace-nowrap sm:max-w-[116px]">
                     {wilayahAktif === "Semua" ? "Semua wilayah" : wilayahAktif}
                   </span>
                   <svg
@@ -749,7 +751,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
                   <div
                     role="listbox"
                     aria-label="Lompat ke wilayah"
-                    className="dasbor-drawer-enter absolute left-0 top-full z-30 mt-2 w-[264px] rounded-[20px] border border-[#E5E8E3] bg-white/95 p-2 shadow-[0_16px_38px_rgba(22,25,23,0.14)] backdrop-blur-xl"
+                    className="dasbor-drawer-enter absolute left-0 top-full z-30 mt-2 w-[min(264px,calc(100vw-3rem))] rounded-[20px] border border-[#E5E8E3] bg-white/95 p-2 shadow-[0_16px_38px_rgba(22,25,23,0.14)] backdrop-blur-xl"
                   >
                     <p className="m-0 mb-1.5 px-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
                       Fokus Wilayah
@@ -804,7 +806,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
                         setBukaWilayah(false);
                         setBukaFilter((v) => !v);
                       }}
-                      className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border pl-2.5 pr-2.5 text-[11.5px] font-semibold shadow-[0_6px_20px_rgba(22,25,23,0.08)] backdrop-blur-md transition-all ${
+                      className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border pl-2 pr-2 text-[11px] font-semibold shadow-[0_6px_20px_rgba(22,25,23,0.08)] backdrop-blur-md transition-all sm:h-9 sm:pl-2.5 sm:pr-2.5 sm:text-[11.5px] ${
                         bukaFilter || tab !== "all"
                           ? "border-[#161917] bg-[#161917] text-white"
                           : "border-[#E5E8E3] bg-white/92 text-[#161917] hover:border-[#161917]/35"
@@ -817,7 +819,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
                         }}
                         aria-hidden="true"
                       />
-                      <span className="max-w-[96px] truncate whitespace-nowrap">
+                      <span className="max-w-[82px] truncate whitespace-nowrap sm:max-w-[96px]">
                         {tab === "all" ? "Semua tahap" : labelPendek}
                       </span>
                       <span
@@ -849,7 +851,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
                       <div
                         role="listbox"
                         aria-label="Filter pembeli di peta"
-                        className="dasbor-drawer-enter absolute left-0 top-full z-30 mt-2 w-[228px] rounded-[20px] border border-[#E5E8E3] bg-white/95 p-1.5 shadow-[0_16px_38px_rgba(22,25,23,0.14)] backdrop-blur-xl"
+                        className="dasbor-drawer-enter absolute right-0 top-full z-30 mt-2 w-[min(228px,calc(100vw-3rem))] rounded-[20px] border border-[#E5E8E3] bg-white/95 p-1.5 shadow-[0_16px_38px_rgba(22,25,23,0.14)] backdrop-blur-xl sm:left-0 sm:right-auto"
                       >
                         <p className="m-0 mb-1 px-2.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#525652]">
                           Tahap Pembeli
@@ -909,7 +911,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
             <div
               role="group"
               aria-label="Kontrol kamera dan label peta"
-              className="pointer-events-auto inline-flex h-9 shrink-0 items-center gap-0.5 rounded-full border border-[#E5E8E3] bg-white/92 p-1 shadow-[0_6px_20px_rgba(22,25,23,0.08)] backdrop-blur-md"
+              className="pointer-events-auto ml-auto inline-flex h-8 shrink-0 items-center gap-0.5 rounded-full border border-[#E5E8E3] bg-white/92 p-0.5 shadow-[0_6px_20px_rgba(22,25,23,0.08)] backdrop-blur-md sm:ml-0 sm:h-9 sm:p-1"
             >
               <button
                 type="button"
@@ -1001,7 +1003,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
           <InfoPinKartu
             key={infoSeq}
             info={info}
-            jalan={false}
+            bekerja={kegiatan.fase === "bekerja"}
             onTutup={() => setInfo(null)}
           />
         )}
@@ -1010,7 +1012,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
         {kegiatan.fase === "bekerja" && kegiatan.teks && (
           <p
             role="status"
-            className="toast-enter pointer-events-none absolute bottom-3 left-3 z-20 m-0 inline-flex max-w-[min(280px,calc(100%-24px))] items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-semibold leading-snug text-white shadow-[0_8px_22px_rgba(22,25,23,0.18)]"
+            className="toast-enter pointer-events-none absolute bottom-3 left-3 z-20 m-0 inline-flex max-w-[min(280px,calc(100%-24px))] items-center gap-2 rounded-full px-3 py-1.5 text-[10.5px] font-semibold leading-snug text-white shadow-[0_8px_22px_rgba(22,25,23,0.18)] sm:px-3.5 sm:text-[11px]"
             style={{
               backgroundColor: "#161917",
               border: "1px solid rgba(87, 165, 48, 0.42)",
@@ -1027,6 +1029,7 @@ export function Peta({ data, kegiatan, children }: { data: DataPeta; kegiatan: A
             <span className="min-w-0 truncate">{kegiatan.teks}</span>
           </p>
         )}
+        </div>
 
         <div className="mt-3 lg:pointer-events-none lg:absolute lg:inset-x-3 lg:bottom-3 lg:top-20 lg:mt-0 lg:flex lg:items-end lg:*:pointer-events-auto">{children}</div>
       </div>

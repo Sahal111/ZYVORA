@@ -52,7 +52,7 @@ export function NavLanding() {
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-30 bg-[#121315]/30 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-30 bg-[#161917]/35 backdrop-blur-[2px] lg:hidden"
         />
       )}
 
@@ -64,12 +64,12 @@ export function NavLanding() {
             aria-label="Navigasi Utama"
             className={`flex items-center justify-between rounded-full border pl-2.5 pr-1.5 transition-all duration-300 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:pl-3.5 lg:pr-2.5 ${
               scrolled
-                ? "h-[50px] border-white/85 bg-white/95 text-[#252C24] shadow-lg md:h-14"
-                : "h-[52px] border-white/20 bg-[#0c160a]/65 text-white backdrop-blur-lg md:h-[62px]"
+                ? "h-[50px] border-white/10 bg-[#161917]/95 text-white shadow-[0_14px_34px_rgba(22,25,23,0.24)] backdrop-blur-xl md:h-14"
+                : "h-[52px] border-white/15 bg-[#161917]/80 text-white backdrop-blur-lg md:h-[62px]"
             }`}
           >
             <a href="#beranda" className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-2 ring-[#57A530]/25 sm:h-9 sm:w-9">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-2 ring-[#3D8B40]/35 sm:h-9 sm:w-9">
                 <Image
                   src="/logo.png"
                   alt=""
@@ -93,12 +93,10 @@ export function NavLanding() {
                 <li key={id}>
                   <a
                     href={`#${id}`}
-                    className={`block rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                    className={`block rounded-full px-3.5 py-1.5 text-sm transition-colors ${
                       aktif === id
-                        ? scrolled
-                          ? "bg-[#57A530]/10 text-[#3F7F20]"
-                          : "bg-white/20"
-                        : "hover:bg-black/5"
+                        ? "bg-white font-semibold text-[#161917] shadow-sm"
+                        : "font-medium text-white/75 hover:bg-white/[0.08] hover:text-white"
                     }`}
                   >
                     {nama}
@@ -110,7 +108,7 @@ export function NavLanding() {
             <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
               <Link
                 href="/masuk"
-                className="hidden items-center gap-2 rounded-full bg-[#3F7F20] py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#4A9128] sm:inline-flex"
+                className="hidden items-center gap-2 rounded-full bg-[#3D8B40] py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#2E6E31] sm:inline-flex"
               >
                 <span>Mulai Sekarang</span>
                 <span
@@ -126,11 +124,7 @@ export function NavLanding() {
                 aria-expanded={open}
                 aria-controls="landing-mobile-drawer"
                 aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
-                className={`flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors lg:hidden ${
-                  scrolled
-                    ? "border-[#EFEFEF] bg-white text-[#121315] hover:bg-[#F7F8F7]"
-                    : "border-white/20 bg-white/10 text-white hover:bg-white/20"
-                }`}
+                className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 lg:hidden"
               >
                 {open ? (
                   <svg
@@ -173,7 +167,7 @@ export function NavLanding() {
             <nav
               id="landing-mobile-drawer"
               aria-label="Menu Navigasi Mobile"
-              className="dasbor-drawer-enter mt-2.5 flex max-h-[calc(100dvh-88px)] flex-col gap-3 overflow-y-auto rounded-[20px] border border-white/10 bg-[#121315] p-4 text-white shadow-[0_20px_44px_rgba(18,19,21,0.34)] lg:hidden"
+              className="dasbor-drawer-enter mt-2.5 flex max-h-[calc(100dvh-88px)] flex-col gap-3 overflow-y-auto rounded-[20px] border border-white/10 bg-[#161917] p-4 text-white shadow-[0_20px_44px_rgba(22,25,23,0.34)] lg:hidden"
             >
               <div className="flex flex-col gap-1">
                 <p className="m-0 px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/50">
@@ -188,14 +182,14 @@ export function NavLanding() {
                       onClick={() => setOpen(false)}
                       className={`flex items-center justify-between rounded-full px-3.5 py-2.5 text-xs transition-colors ${
                         isAct
-                          ? "bg-[#3F7F20] font-semibold text-white"
+                          ? "bg-white font-semibold text-[#161917]"
                           : "font-medium text-white/80 hover:bg-white/[0.08] hover:text-white"
                       }`}
                     >
                       <span>{nama}</span>
                       {isAct && (
                         <span
-                          className="h-1.5 w-1.5 rounded-full bg-white"
+                          className="h-1.5 w-1.5 rounded-full bg-[#3D8B40]"
                           aria-hidden="true"
                         />
                       )}
@@ -208,7 +202,7 @@ export function NavLanding() {
                 <Link
                   href="/masuk"
                   onClick={() => setOpen(false)}
-                  className="flex w-full items-center justify-between rounded-full bg-[#3F7F20] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#4A9128]"
+                  className="flex w-full items-center justify-between rounded-full bg-[#3D8B40] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2E6E31]"
                 >
                   <span>Mulai Sekarang</span>
                   <span
