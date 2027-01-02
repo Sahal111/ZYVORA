@@ -36,6 +36,8 @@ const PROSES: Record<string, string> = {
   estimate_net_return: "Menghitung peringkat tujuan…",
   get_weather_forecast: "Memeriksa cuaca…",
   get_order_status: "Memeriksa pesanan…",
+  get_offer_history: "Memeriksa riwayat penawaran…",
+  get_harvest_data: "Memeriksa data panen…",
   create_offer_draft: "Menyusun draf penawaran…",
   send_offer: "Memeriksa persetujuan…",
 };

@@ -5,6 +5,7 @@ import { assertKnownOptions } from "./tools/options";
 import { estimateNetReturn } from "./tools/ranking";
 import { getWeatherForecast } from "./tools/weather";
 import { getOrderStatus } from "./tools/orders";
+import { getHarvestData, getOfferHistory } from "./tools/dashboard";
 import {
   createOfferDraft,
   listOfferableBuyers,
@@ -164,6 +165,23 @@ export const TOOLS = [
     risk: "low",
     schema: z.object({}),
     run: (_a, ctx) => getOrderStatus(ctx.farmerId),
+  }),
+  defineTool({
+    name: "get_offer_history",
+    description:
+      "Semua penawaran milik petani dengan status apa pun (persetujuan, disetujui, terkirim = menunggu balasan, kesepakatan = sepakat, ditolak), balasan pembeli, jumlah per status, dan total sepakat. " +
+      "Status ditolak mencakup yang ditolak petani di kartu persetujuan atau ditutup sistem; jangan menyimpulkan siapa penolaknya bila tidak ada balasan pembeli.",
+    risk: "low",
+    schema: z.object({}),
+    run: (_a, ctx) => getOfferHistory(ctx.farmerId),
+  }),
+  defineTool({
+    name: "get_harvest_data",
+    description:
+      "Data halaman Data Panen: ringkasan dan tiap lot (status, mutu, volume, sudah terjual berapa dan ke siapa, jadwal dan tanggal petik).",
+    risk: "low",
+    schema: z.object({}),
+    run: (_a, ctx) => getHarvestData(ctx.farmerId),
   }),
   defineTool({
     name: "create_offer_draft",

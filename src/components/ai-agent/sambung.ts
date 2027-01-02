@@ -13,6 +13,8 @@ export const NAMA_TOOL: Record<string, string> = {
   estimate_net_return: "peringkat tujuan",
   get_weather_forecast: "cuaca BMKG",
   get_order_status: "status pesanan",
+  get_offer_history: "riwayat penawaran",
+  get_harvest_data: "data panen",
   create_offer_draft: "draf penawaran",
   send_offer: "persetujuan",
 };
